@@ -30,6 +30,7 @@
 #define CALIBRATION_VISJONESTABLE_H
 
 #include <calibration/CalTables/CalTable.h>
+#include <string>
 #include <calibration/CalTables/VisJonesDesc.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -80,7 +81,7 @@ class VisJonesTable : public CalTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   VisJonesTable (const String& tableName,
+   VisJonesTable (const std::string& tableName,
 		  Table::TableOption access = Table::Old);
 
  private:

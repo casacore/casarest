@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <msvis/MSVis/VisBuffer.h>
+#include <string>
 #include <casacore/casa/Arrays/Cube.h>
 #include <cmath>
 
@@ -38,8 +39,8 @@ void VisBuffer::chanAveVisCube(Cube<T>& data, Int nChanOut)
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
   if(nChan0 == nChanOut)
     return;                     // No-op.
 
@@ -104,8 +105,8 @@ void VisBuffer::chanAccCube(Cube<T>& cube, Int nChanOut)
     // It's possible that cube has already been squeezed.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't accumulate " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't accumulate " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
   if(nChan0 == nChanOut)
     return;                     // No-op.
 

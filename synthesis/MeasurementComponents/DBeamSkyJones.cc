@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/VPSkyJones.h>
 
@@ -67,18 +68,18 @@ DBeamSkyJones::DBeamSkyJones(MeasurementSet& ms,
 
   if (makePBs) {
     MSColumns msc(ms);
-    ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
+    ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
         
     for (uInt i=0; i < telescopesCol.nrow(); i++) {
-      String telescope_p = telescopesCol(i); // access to protected member of
+      std::string telescope_p = telescopesCol(i); // access to protected member of
                           // the base class (not a good style, but left as is)
       // if operator condition checks that the names are not redundant
       if (indexTelescope(telescope_p)<0) {
 	// Ultimately, we need to get the Beam parameters from the MS.beamSubTable,
 	// but until then we will use this: figure it out from Telescope and Freq
-	String band;
+	std::string band;
 	PBMath::CommonPB whichPB;
-	String commonPBName;
+	std::string commonPBName;
 	// This frequency is ONLY required to determine which PB model to use:
 	// The VLA, the ATNF, and WSRT have frequency - dependent PB models
 	Quantity freq( msc.spectralWindow().refFrequency()(0), "Hz");

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/BPoly.h>
+#include <string>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Utilities/Assert.h>
@@ -424,7 +425,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // By constraint, this solver should see data only from one sideband.
   // Pick up the frequency group name from the current spectral window
   // accordingly.
-  String freqGroup("");
+  std::string freqGroup("");
 
   Double timeref(-1.0);
   Double timewtsum(0.0);
@@ -845,8 +846,8 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // Update the output calibration table
   Vector<Int> antId(nAnt());
   indgen(antId);
-  Vector<String> polyType(nAnt(), "CHEBYSHEV");
-  Vector<String> phaseUnits(nAnt(), "RADIANS");
+  Vector<std::string> polyType(nAnt(), "CHEBYSHEV");
+  Vector<std::string> phaseUnits(nAnt(), "RADIANS");
   Vector<Int> refAnt(nAnt(), refant());
   
   
@@ -1032,7 +1033,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   // By constraint, this solver should see data only from one sideband.
   // Pick up the frequency group name from the current spectral window
   // accordingly.
-  String freqGroup("");
+  std::string freqGroup("");
 
   solTimeStamp=refTime();
   solFldId=currField();
@@ -1414,8 +1415,8 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   // Update the output calibration table
   Vector<Int> antId(nAnt());
   indgen(antId);
-  Vector<String> polyType(nAnt(), "CHEBYSHEV");
-  Vector<String> phaseUnits(nAnt(), "RADIANS");
+  Vector<std::string> polyType(nAnt(), "CHEBYSHEV");
+  Vector<std::string> phaseUnits(nAnt(), "RADIANS");
   Vector<Int> refAnt(nAnt(), refant());
   
   updateCalTable (freqGroup, antId, polyType, scaleFactor, validDomain,
@@ -1449,14 +1450,14 @@ void BJonesPoly::calcPar() {
 
 //----------------------------------------------------------------------------
     
-void BJonesPoly::updateCalTable (const String& freqGrpName, 
+void BJonesPoly::updateCalTable (const std::string& freqGrpName,
 				 const Vector<Int>& antennaId,
-				 const Vector<String>& polyType, 
+				 const Vector<std::string>& polyType,
 				 const Vector<Complex>& scaleFactor,
 				 const Matrix<Double>& validDomain,
 				 const Matrix<Double>& polyCoeffAmp,
 				 const Matrix<Double>& polyCoeffPhase,
-				 const Vector<String>& phaseUnits,
+				 const Vector<std::string>& phaseUnits,
 				 const Vector<Complex>& sideBandRef,
 				 const Vector<MFrequency>& refFreq, 
 				 const Vector<Int>& refAnt)
@@ -1616,7 +1617,7 @@ Bool BJonesPoly::maskedChannel (const Int& chan, const Int& nChan)
 
 //----------------------------------------------------------------------------
     
-void BJonesPoly::load (const String& applyTable) 
+void BJonesPoly::load (const std::string& applyTable)
 {
 // Load and cache the polynomial bandpass corrections
 // Input:
@@ -1635,7 +1636,7 @@ void BJonesPoly::load (const String& applyTable)
   BJonesPolyTable calTable(applyTable, Table::Update);
 
   // Ensure sort on TIME, so CalSet is filled in order
-  Block <String> sortCol(1,"TIME");
+  Block <std::string> sortCol(1,"TIME");
   calTable.sort2(sortCol);
 
   // Attach a calibration table columns accessor
@@ -1705,7 +1706,7 @@ void BJonesPoly::load (const String& applyTable)
     ipos(2)=ipos4(2)=antennaId;
 
     // Frequency group name
-    String freqGrpName = col.freqGrpName().asString(row);
+    std::string freqGrpName = col.freqGrpName().asString(row);
 
     // Extract the polynomial scale factor
     Complex factor = col.scaleFactor().asComplex(row);
@@ -1891,7 +1892,7 @@ Double BJonesPoly::meanFrequency (const Vector<Int>& spwid)
 
 //----------------------------------------------------------------------------
     
-String BJonesPoly::freqGrpName (const Int& spwId) 
+std::string BJonesPoly::freqGrpName (const Int& spwId)
 {
 // Return the frequency group name for a given spectral window id.
 // Input:
@@ -1910,7 +1911,7 @@ String BJonesPoly::freqGrpName (const Int& spwId)
 
 //----------------------------------------------------------------------------
     
-Vector<Int> BJonesPoly::spwIdsInGroup (const String& freqGrpName) 
+Vector<Int> BJonesPoly::spwIdsInGroup (const std::string& freqGrpName)
 {
 // Return the spw. id.'s in a freq. group of a given name
 // Input:
@@ -1921,7 +1922,8 @@ Vector<Int> BJonesPoly::spwIdsInGroup (const String& freqGrpName)
 //    spwIdsInGroup   Vector<Int>              Spw. id.'s in freq. group
 //
   // Open a SPECTRAL_WINDOW sub-table index
-  MeasurementSet ms(vs_p->msName().before("/SELECTED"));
+  const auto msName = vs_p->msName();
+      MeasurementSet ms(msName.substr(0, msName.find("/SELECTED")));
   MSSpWindowIndex spwIndex(ms.spectralWindow());
   return spwIndex.matchFreqGrpName(freqGrpName);
 }
@@ -1973,7 +1975,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
 
   LogIO os (LogOrigin("BJonesPoly", "plotsolve2()", WHERE));
 
-  String device;
+  std::string device;
   device=calTableName() + ".ps/cps";
 
   os << LogIO::NORMAL 
@@ -2169,10 +2171,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
 */
       pg.sci(1); pg.sch(1.5);
       pg.lab(" ", "Phase (deg)", " ");
-      pg.mtxt("T",0.75,0.5,0.5,titlelab);
+      pg.mtxt("T",0.75,0.5,0.5,titlelab.str());
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,phadeg);
-      pg.mtxt("B",-1.5,0.95,1.0,pharms);
+      pg.mtxt("T",-1.5,0.95,1.0,phadeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,pharms.str());
 
 
       // plot amp in upper half
@@ -2195,10 +2197,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sls(1);
 */
       pg.sci(1) ; pg.sch(1.5);
-      pg.lab(xlab, "Amp", " ");
+      pg.lab(xlab.str(), "Amp", " ");
       pg.sch(1.2);
-      pg.mtxt("T",-1.5,0.95,1.0,ampdeg);
-      pg.mtxt("B",-1.5,0.95,1.0,amprms);
+      pg.mtxt("T",-1.5,0.95,1.0,ampdeg.str());
+      pg.mtxt("B",-1.5,0.95,1.0,amprms.str());
 
 
     } else {
@@ -2208,7 +2210,7 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       pg.sch(2.0);
       ostringstream oos;
       oos << "No data for baseline " << ant1idx(ibl) << " & " << ant2idx(ibl);
-      pg.ptxt(0.5,0.5,0.0,0.5,oos);
+      pg.ptxt(0.5,0.5,0.0,0.5,oos.str());
       pg.sch(1.0);
     }
   }

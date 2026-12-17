@@ -25,6 +25,7 @@
 //#
 
 #include <calibration/CalTables/CalDescColumns2.h>
+#include <string>
 //#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffGroupAcc.h>
@@ -206,7 +207,7 @@ void AMueller::store()
   }
 }
 
-void AMueller::hurl(const String& origin, const String& msg)
+void AMueller::hurl(const std::string& origin, const std::string& msg)
 {
   LogIO os(LogOrigin("AMueller", origin, WHERE));
   
@@ -412,7 +413,7 @@ void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
 
   acorruptor_p->initialize(Seed,Amp);
 
-  String Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
+  std::string Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
   if (simpar.isDefined("mode")) {    
     Mode=simpar.asString("mode");
   }

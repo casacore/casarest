@@ -27,6 +27,7 @@
 //# $Id$
  
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -78,7 +79,7 @@ PBMath2D::~PBMath2D()
 
 void PBMath2D::summary(Int nValues)
 {
-  String  name;
+  std::string  name;
   namePBClass(name);
   LogIO os(LogOrigin("PBMath2D", "summary"));
   os << "Using " << name << " PB Class " <<  LogIO::POST;

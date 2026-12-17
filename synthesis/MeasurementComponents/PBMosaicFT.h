@@ -41,6 +41,7 @@
 // #include <casacore/casa/Arrays/Matrix.h>
 // #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <synthesis/MeasurementComponents/nPBWProjectFT.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
@@ -55,7 +56,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     PBMosaicFT(MeasurementSet& ms, 
-	       Int nFacets, Long cachesize, String& cfCacheDirName,
+	       Int nFacets, Long cachesize, std::string& cfCacheDirName,
 	       Bool applyPointingOffset=True,
 	       Bool doPBCorr=True,
 	       Int tilesize=16, 
@@ -90,7 +91,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual void finalizeToSky();
     virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
 				 const VisBuffer& vb);
-    virtual String name() {return "PBMosaicFT";};
+    virtual std::string name() {return "PBMosaicFT";};
     virtual Bool verifyShapes(IPosition , IPosition )
     {return True;};
 

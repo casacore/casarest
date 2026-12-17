@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <synthesis/MeasurementComponents/ConvFuncDiskCache.h>
+#include <string>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <casacore/casa/Exceptions/Error.h>
 #if defined(casacore)
@@ -47,7 +48,7 @@ namespace casacore{
   void ConvFuncDiskCache::initCache()
   {
     ostringstream name;
-    String line;
+    std::string line;
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -59,15 +60,15 @@ namespace casacore{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isWritable()) || (!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable/unwriteable")));
       }
 
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
 	ifstream aux;
 	Bool readFromFile=False;
@@ -77,7 +78,7 @@ namespace casacore{
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
-	      throw(SynthesisFTMachineError(String("Error while reading convolution function cache file ")+String(name)));
+	      throw(SynthesisFTMachineError(std::string("Error while reading convolution function cache file ")+name.str()));
 	  }
 
 	if (Npa > 0)
@@ -110,7 +111,7 @@ namespace casacore{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
@@ -136,7 +137,7 @@ namespace casacore{
 					    Int &convSize,
 					    Cube<Int> &convSupport, 
 					    Float convSampling,
-					    String nameQualifier,
+					    std::string nameQualifier,
 					    Bool savePA)
   {
     Int N=paList.nelements();
@@ -181,7 +182,7 @@ namespace casacore{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -268,7 +269,7 @@ namespace casacore{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cfWt(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -419,8 +420,8 @@ namespace casacore{
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(String("Error while writing ")
-				      + String(name) + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + name.str() + x.getMesg()));
       }
   }
   //
@@ -436,15 +437,15 @@ namespace casacore{
     try
       {
 	IPosition newShape(avgPB.shape());
-	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name);
+	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name.str());
 	
 	LatticeExpr<Float> le(avgPB);
 	tmp.copyData(le);
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(String("Error while writing ")
-				      + String(Name) + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + Name.str() + x.getMesg()));
       }
   }
   //
@@ -467,8 +468,8 @@ namespace casacore{
                         // Ultimately, this should be used to make
 			// the state of this object consistant.
       {
-	throw(SynthesisFTMachineError(String("Error while loading \"")+
-				      String(name) + String("\": ") + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+				      name.str() + std::string("\": ") + x.getMesg()));
       }
   }
   //
@@ -488,7 +489,7 @@ namespace casacore{
 					   Cube<Int> &convSupport,
 					   Vector<Float>& convSampling,
 					   Double& cfRefFreq, CoordinateSystem& coordSys,
-					   String prefix)
+					   std::string prefix)
   {
     if (Dir.length() == 0) return False;
     if (where < (Int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return False;
@@ -547,8 +548,8 @@ namespace casacore{
 	  }
 	catch(AipsError &x)
 	  {
-	    throw(SynthesisFTMachineError(String("Error while loading \"")+
-					  String(name) + String("\": ") + x.getMesg()));
+	    throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+					  name.str() + std::string("\": ") + x.getMesg()));
 	  }
 	
       }

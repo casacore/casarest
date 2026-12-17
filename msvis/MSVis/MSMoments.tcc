@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <msvis/MSVis/MSMoments.h>
+#include <string>
 #include <casacore/ms/MSSel/MSSelection.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -87,7 +88,7 @@ MSMoments<T>::~MSMoments()
 {
   delete ms_p ;
   if ( msSel_p != 0 ) {
-    String name = msSel_p->tableName() ;
+    std::string name = msSel_p->tableName() ;
     delete msSel_p ;
     msSel_p = 0 ;
     Table::deleteTable( name, True ) ;
@@ -146,7 +147,7 @@ Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
     ostringstream oss ;
     oss << "Moments can only be evaluated from MS of type : " 
         << TpFloat << " and " << TpDouble << endl ;
-    String tmp( oss ) ;
+    std::string tmp( oss ) ;
     os_p << LogIO::SEVERE << tmp << LogIO::POST ;
     goodParameterStatus_p = False ;
     return False ;
@@ -260,7 +261,7 @@ Bool MSMoments<T>::setSmoothMethod(const Vector<Int> &smoothAxesU,
   Int nK = kernelWidthsU.nelements() ;
   for ( i = 0 ; i < Int(kernelWidths_p.nelements()) ; i++ ) {
     if ( kernelTypes_p( i ) == VectorKernel::HANNING ) {
-      Quantum<Double> tmp( 3.0, String("pix") ) ;
+      Quantum<Double> tmp( 3.0, std::string("pix") ) ;
       kernelWidths_p( i ) = tmp ;
     }
     else if ( kernelTypes_p( i ) == VectorKernel::BOXCAR ) {
@@ -296,7 +297,7 @@ Bool MSMoments<T>::setSmoothMethod(const Vector<Int> &smoothAxesU,
 template<class T>
 Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
                                  Bool doTemp, 
-                                 const String& outName )
+                                 const std::string& outName )
 {
   // Resize the vector of pointers for output data
   outPt.resize( moments_p.nelements() ) ;
@@ -333,7 +334,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
 
     worldMomentAxis_p = cSys.pixelAxisToWorldAxis( momentAxis_p ) ;
   }
-  String momentAxisUnits = cSys.worldAxisUnits()( worldMomentAxis_p ) ;
+  std::string momentAxisUnits = cSys.worldAxisUnits()( worldMomentAxis_p ) ;
   os_p << LogIO::NORMAL << "Moment axis type is " << cSys.worldAxisNames()( worldMomentAxis_p ) 
        << LogIO::POST ;
 
@@ -379,14 +380,14 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   // selected.
   PtrHolder<MeasurementSet> pSmoothedDataHolder ;
   MeasurementSet *pSmoothedData = 0 ;
-  String smoothName ;
+  std::string smoothName ;
   if ( doSmooth_p ) {
     if ( !smoothData( pSmoothedDataHolder, smoothName ) )
       return False ;
     pSmoothedData = pSmoothedDataHolder.ptr() ;
   }
 
-  Vector<String> outFiles( moments_p.nelements(), "" ) ;
+  Vector<std::string> outFiles( moments_p.nelements(), "" ) ;
 
   Bool goodUnits ;
   Bool giveMessage = True ;
@@ -395,7 +396,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   ArrayColumn<Float> floatDataCol( *ms_p, "FLOAT_DATA" ) ;
   ColumnDesc desc = floatDataCol.columnDesc() ;
   TableRecord rec = desc.rwKeywordSet() ;
-  String inUnit ;
+  std::string inUnit ;
   if ( rec.nfields() != 0 ) {
     if ( rec.isDefined("UNIT") )
       rec.get( rec.fieldNumber( "UNIT" ), inUnit ) ;
@@ -410,7 +411,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   Unit dataUnits = Unit( inUnit ) ;
   for ( uInt i = 0 ; i < moments_p.nelements() ; i++ ) {
     // Loop over desired output moments
-    String suffix ;
+    std::string suffix ;
     Unit momentUnits ;
 
     // Set moment data units and assign pointer to output moments array
@@ -419,8 +420,8 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
                                     momentAxisUnits, moments_p( i ),
                                     convertToVelocity_p ) ;
     // create output MSs
-    const String in = ms_p->tableName() ;
-    String outFileName ;
+    const std::string in = ms_p->tableName() ;
+    std::string outFileName ;
     if ( outName.empty() ) {
       outFileName = in + suffix ;
     }
@@ -432,7 +433,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     }
     if ( !overWriteOutput_p ) {
       NewFile x ;
-      String error ;
+      std::string error ;
       if ( !x.valueOK( outFileName, error ) ) {
         os_p << LogIO::NORMAL << error << LogIO::POST ;
         return False ;
@@ -617,7 +618,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       arrLatOutPts[i] = 0 ;
     }
     if ( msSel_p != 0 ) {
-      String name = msSel_p->tableName() ;
+      std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
       Table::deleteTable( name, True ) ;
@@ -638,7 +639,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       arrLatOutPts[i] = 0 ;
     }
     if ( msSel_p != 0 ) {
-      String name = msSel_p->tableName() ;
+      std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
       Table::deleteTable( name, True ) ;
@@ -671,14 +672,14 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     }
     for ( uInt i = 0 ; i < outPt.nelements() ; i++ ) {
       if ( outPt[i] ) {
-        String tmpname = outPt[i]->tableName() ;
+        std::string tmpname = outPt[i]->tableName() ;
         delete outPt[i] ;
         outPt[i] = 0 ;
         Table::deleteTable( tmpname, True ) ;
       }
     }
     if ( msSel_p != 0 ) {
-      String name = msSel_p->tableName() ;
+      std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
       Table::deleteTable( name, True ) ;
@@ -748,7 +749,7 @@ CoordinateSystem MSMoments<T>::coordinates()
           restFreqCol.get( i, rfs, True ) ;
         }
         catch ( AipsError e ) {
-          if ( e.getMesg().find( "no array" ) != String::npos ) {
+          if ( e.getMesg().find( "no array" ) != std::string::npos ) {
             isNull = True ;
           }
           else {
@@ -822,7 +823,7 @@ IPosition MSMoments<T>::getShape()
 
 template<class T>
 Bool MSMoments<T>::smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
-                               String& smoothName)
+                               std::string& smoothName)
 {
   Int axMax = max( smoothAxes_p ) + 1 ;
   if ( axMax > Int( getShape().size() ) ) {
@@ -832,8 +833,8 @@ Bool MSMoments<T>::smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
 
   if ( smoothOut_p.empty() ) {
     File inputMSName( ms_p->tableName() ) ;
-    const String path = inputMSName.path().dirName() + "/" ;
-    Path fileName = File::newUniqueName( path, String("MSMoments_Smooth_") ) ;
+    const std::string path = inputMSName.path().dirName() + "/" ;
+    Path fileName = File::newUniqueName( path, std::string("MSMoments_Smooth_") ) ;
     smoothName = fileName.absoluteName() ;
   }
   else {

@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -106,7 +108,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
-  String ca_str = Aipsrc::get(caiRC_p);
+  std::string ca_str = Aipsrc::get(caiRC_p);
   std::sscanf(std::string(ca_str).c_str(), "%f", &userPrintActivityInterval_p);
   userPrintActivityInterval_p = abs(userPrintActivityInterval_p);
 
@@ -160,7 +162,7 @@ SolvableVisCal::SolvableVisCal(const Int& nAnt) :
 
   caiRC_p = Aipsrc::registerRC("calibrater.activity.interval", "3600.0");
   cafRC_p = Aipsrc::registerRC("calibrater.activity.fraction", "0.00001");
-  String ca_str = Aipsrc::get(caiRC_p);
+  std::string ca_str = Aipsrc::get(caiRC_p);
   std::sscanf(std::string(ca_str).c_str(), "%f", &userPrintActivityInterval_p);
   userPrintActivityInterval_p = abs(userPrintActivityInterval_p);
 
@@ -311,7 +313,7 @@ void SolvableVisCal::setApply(const Record& apply) {
     //    }
     //    cout << "spwsel = " << spwsel << endl;
 
-    String fldsel("");
+    std::string fldsel("");
     if (apply.isDefined("field")) {
       ostringstream os;
       os << Vector<Int>(apply.asArrayInt("field"));
@@ -527,15 +529,15 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   if (simpar.isDefined("simint"))
     simint()=simpar.asString("simint");
   
-  if (upcase(simint()).contains("INF") || simint()=="") {
+  if ((upcase(simint()).find("INF") != std::string::npos) || simint()=="") {
     simint()="infinite";
     interval()=-1.0;
-  } else if (upcase(simint()).contains("INT")) {
+  } else if ((upcase(simint()).find("INT") != std::string::npos)) {
     simint()="integration";
     interval()=0.0;
   } else {
     QuantumHolder qhsimint;
-    String error;
+    std::string error;
     Quantity qsimint;
     qhsimint.fromString(error,simint());
     if (error.length()!=0)
@@ -927,14 +929,14 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
 
 
 
-String SolvableVisCal::siminfo() {
+std::string SolvableVisCal::siminfo() {
 
   ostringstream o;
   o << "simulated " << typeName() 
     << ": output table="      << calTableName()
     << " simint="     << simint()
     << " t="          << interval();
-  return String(o);
+  return o.str();
 }
 
 // ===================================================
@@ -944,7 +946,7 @@ String SolvableVisCal::siminfo() {
 
 
 
-String SolvableVisCal::applyinfo() {
+std::string SolvableVisCal::applyinfo() {
 
   ostringstream o;
   o << typeName()
@@ -956,7 +958,7 @@ String SolvableVisCal::applyinfo() {
     << " calWt=" << calWt();
     //    << " t="      << interval();
 
-  return String(o);
+  return o.str();
 
 }
 
@@ -1014,15 +1016,15 @@ void SolvableVisCal::setSolve(const Record& solve)
     solint()=solve.asString("solint");
 
   // Handle solint format
-  if (upcase(solint()).contains("INF") || solint()=="") {
+  if ((upcase(solint()).find("INF") != std::string::npos) || solint()=="") {
     solint()="inf";
     interval()=-1.0;
   }
-  else if (upcase(solint()).contains("INT"))
+  else if ((upcase(solint()).find("INT") != std::string::npos))
     interval()=0.0;
   else {
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -1055,7 +1057,7 @@ void SolvableVisCal::setSolve(const Record& solve)
 
   if (solve.isDefined("apmode"))
     apmode()=solve.asString("apmode");
-  apmode().upcase();
+  casacore::ToUpperCaseInPlace(apmode());
 
   if (solve.isDefined("append"))
     append()=solve.asBool("append");
@@ -1106,10 +1108,10 @@ void SolvableVisCal::setSolve(const Record& solve)
 
 }
 
-String SolvableVisCal::solveinfo() {
+std::string SolvableVisCal::solveinfo() {
 
   // Get the refant name from the MS
-  String refantName("none");
+  std::string refantName("none");
   /*
   if (refant()>-1) {
     MeasurementSet ms(msName());
@@ -1132,14 +1134,14 @@ String SolvableVisCal::solveinfo() {
     << " minsnr=" << minSNR()
     << " apmode="  << apmode()
     << " solnorm=" << solnorm();
-  return String(o);
+  return o.str();
 
 }
 
 
 void SolvableVisCal::setAccumulate(VisSet& vs,
-				   const String& table,
-				   const String& select,
+				   const std::string& table,
+				   const std::string& select,
 				   const Double& t,
 				   const Int& refAnt) {
 
@@ -1379,8 +1381,8 @@ void SolvableVisCal::specify(const Record& specify) {
   IPosition ip1(4,0,0,0,0);
 
   if (specify.isDefined("caltype")) {
-    String caltype=specify.asString("caltype");
-    if (upcase(caltype).contains("PH"))
+    std::string caltype=specify.asString("caltype");
+    if ((upcase(caltype).find("PH") != std::string::npos))
       apmode()="P";
     else
       apmode()="A";
@@ -1430,7 +1432,7 @@ void SolvableVisCal::specify(const Record& specify) {
   }
   if (specify.isDefined("pol")) {
     // TBD: the pols (in order) identifying the solutions
-    String polstr=specify.asString("pol");
+    std::string polstr=specify.asString("pol");
     //    cout << "pol = " << polstr << endl;
     if (polstr=="R" || polstr=="X") 
       // Fill in only first pol
@@ -2628,7 +2630,7 @@ void SolvableVisCal::updatePar(const Vector<Complex> dCalPar,const Vector<Comple
   invalidateCalMat();
 
   // Ensure phaseonly-ness, if necessary
-  //  if (apmode()=='P') {   
+  //  if (apmode()=="P") {
   //  NB: Disable this, for the moment (07May24); testing a fix for
   //      a problem Kumar noticed.  See VC::makeSolnPhaseOnly(), etc.
   if (False) {
@@ -2698,7 +2700,7 @@ void SolvableVisCal::applySNRThreshold() {
 }
 
 void SolvableVisCal::smooth(Vector<Int>& fields,
-			    const String& smtype,
+			    const std::string& smtype,
 			    const Double& smtime) {
 
   if (smoothable()) 
@@ -2806,7 +2808,7 @@ void SolvableVisCal::reportSolvedQU() {
   MSFieldColumns msfldcol(ms.field());
   String fldname(msfldcol.name()(currField()));
   */
-  String fldname(csmi.getFieldName(currField()));
+  std::string fldname(csmi.getFieldName(currField()));
 
   if (solvePol()==2) {
     Float Q=real(srcPolPar()(0));
@@ -2904,10 +2906,10 @@ void SolvableVisCal::enforceAPonSoln() {
 	//	amps(operator!(LogicalArray(cs().parOK(ispw))))=1.0f;
 
 	Array<Complex> cor(amps.shape());
-	if (apmode()=='P')
+	if (apmode()=="P")
 	  // we will scale solns by amp to make them phase-only
 	  convertArray(cor,amps);
-	else if (apmode()=='A') {
+	else if (apmode()=="A") {
 	  // we will scale solns by "phase" to make them amp-only
 	  cor=cs().par(ispw);
 	  cor/=amps;
@@ -2958,7 +2960,7 @@ void SolvableVisCal::store() {
 
 }
 
-void SolvableVisCal::store(const String& table,const Bool& append) {
+void SolvableVisCal::store(const std::string& table,const Bool& append) {
 
   if (prtlev()>3) cout << " SVC::store(table,append)" << endl;
 
@@ -3083,17 +3085,17 @@ void SolvableVisCal::deleteSVC() {
   solveParSNR_=NULL;
 }
 
-void SolvableVisCal::verifyCalTable(const String& caltablename) {
+void SolvableVisCal::verifyCalTable(const std::string& caltablename) {
 
   // Call external method to get type (will throw if bad table)
-  String calType=calTableType(caltablename);
+  std::string calType=calTableType(caltablename);
 
   // Check if proper Calibration type...
   if (calType!=typeName()) {
     ostringstream o;
     o << "Table " << caltablename 
       << " has wrong Calibration type: " << calType;
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
   }
 }
 
@@ -4257,7 +4259,7 @@ void SolvableVisJones::applyRefAnt() {
     throw(AipsError("No refant specified."));
 
   // Get the refant name from the nMS
-  String refantName("none");
+  std::string refantName("none");
   /*
   MeasurementSet ms(msName());
   MSAntennaColumns msantcol(ms.antenna());
@@ -4672,7 +4674,7 @@ void SolvableVisJones::applyRefAnt() {
 void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
                                  const Vector<Int>& tranFieldIn,
                                  const Vector<Int>& inRefSpwMap,
-				 const Vector<String>& fldNames,
+				 const Vector<std::string>& fldNames,
                                  Matrix<Double>& fluxScaleFactor) {
 
   // For updating the MS History Table
@@ -4771,7 +4773,7 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
           else x << "Index="<<refField(iRef)+1<<"=out-of-range ";
         }
       }
-      String noRefSol=x.str();
+      std::string noRefSol=x.str();
       logSink() << LogIO::WARN
 		<< " The following reference fields have no solutions available: "
 		<< noRefSol
@@ -4807,7 +4809,7 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
             else x << "Index="<<tranField(iTran)+1<<"=out-of-range ";
           }
         }
-        String noTranSol=x.str();
+        std::string noTranSol=x.str();
 	logSink() << LogIO::WARN
 		  << " The following transfer fields have no solutions available: "
 		  << noTranSol
@@ -4818,14 +4820,14 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
     tranField.shape(nTran);
 
     // Report ref, tran field info
-    String refNames(fldNames(refField(0)));
+    std::string refNames(fldNames(refField(0)));
     for (Int iRef=1; iRef<nRef; iRef++) {
       refNames+=" ";
       refNames+=fldNames(refField(iRef));
     }
     logSink() << " Found reference field(s): " << refNames 
 	      << LogIO::POST;
-    String tranNames(fldNames(tranField(0)));
+    std::string tranNames(fldNames(tranField(0)));
     for (Int iTran=1; iTran<nTran; iTran++) {
       tranNames+=" ";
       tranNames+=fldNames(tranField(iTran));
@@ -4870,7 +4872,7 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
     Matrix<Double> fluxScaleRerr(nSpw(),nFld,0.0);
 
     // Field names for log messages
-    Vector<String> fldname(nFld,"");
+    Vector<std::string> fldname(nFld,"");
 
     //    cout << "Filling mgnorms....";
 
@@ -5188,7 +5190,8 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
     /*
     {
 
-      MeasurementSet ms(vs_->msName().before("/SELECTED"));
+      const auto msName = vs_->msName();
+      MeasurementSet ms(msName.substr(0, msName.find("/SELECTED")));
       Table historytab = Table(ms.historyTableName(),
                                TableLock(TableLock::UserNoReadLocking),
                                Table::Update);
@@ -5223,7 +5226,7 @@ void SolvableVisJones::fluxscale(const Vector<Int>& refFieldIn,
 void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                const Vector<Int> uantids,
                                const Matrix<Int> uchanids, 
-			                   const String& listfile,
+			                   const std::string& listfile,
                                const Int& maxScrRows) {
 
     char cfill = cout.fill(' '); // Set fill character for terminal output
@@ -5251,7 +5254,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
         // Guard against trampling existing file
         File diskfile(listfile);
         if (diskfile.exists()) {
-            String errmsg = "File: " + listfile + 
+            std::string errmsg = "File: " + listfile +
                 " already exists; delete it or choose a different name.";
             throw(AipsError(errmsg));
         }
@@ -5276,8 +5279,8 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
     Vector<String> fldname(msfld.name().getColumn());
     */
 
-    Vector<String> antname=csmi.getAntNames();
-    Vector<String> fldname=csmi.getFieldNames();
+    Vector<std::string> antname=csmi.getAntNames();
+    Vector<std::string> fldname=csmi.getFieldNames();
 
     // Default header info.
     logSink() << LogIO::NORMAL1 << "MS name = " << msName() << LogIO::POST;        
@@ -5295,9 +5298,9 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
         // If Spw is out of range for cal table, go to next spw.
         // if (spwID<0 || cs().nTime(spwID)==0) { // ri 20100816 spwID is unsigned
         if (cs().nTime(spwID)==0) {
-            String errMsg;
+            std::string errMsg;
             errMsg = "Nothing to list for selected SpwID: " 
-                            + errMsg.toString(spwID);
+                            + std::to_string(spwID);
             logSink() << LogIO::NORMAL1 << errMsg << LogIO::POST;
         } else { // Spw is not out of range.  Proceed with listing...
 
@@ -5329,7 +5332,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                 throw(AipsError("Start channel must be less than or equal to stop channel."));
             } else if ((stopChan < 0) || (startChan > (Int)nchan - 1)) { 
                 // All selected channels out of range
-                String errMsg = "None of the selected channels are present in cal table.";
+                std::string errMsg = "None of the selected channels are present in cal table.";
                 logSink() << LogIO::SEVERE << errMsg
                           << endl << "Selected channel range = [" 
                           << msSelStartChan << "," << msSelStopChan << "]" << endl
@@ -5379,7 +5382,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             for (Int iElem=0;iElem<cs().nElem(); iElem++) {
                 for (Int itime=0;itime<cs().nTime(spwID);++itime) {
                     Int fldid(cs().fieldId(spwID)(itime));
-                    String fldstr=(fldname(fldid)); 
+                    std::string fldstr=(fldname(fldid));
                     uInt fldstrLength = fldstr.length();
                     if (wField_p < fldstrLength) { wField_p = fldstrLength; }
                 }
@@ -5423,7 +5426,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             wTotal_p = wPreAnt_p + 1 + wAntCol_p*numAntCols;
             
             // Construct the horizontal separator
-            String hSeparator=replicate('-',wTotal_p); 
+            std::string hSeparator=replicate('-',wTotal_p);
             uInt colPos=0;
             colPos+=wPreAnt_p; hSeparator[colPos]='|'; colPos++;
             for(uInt iPol=0; iPol<numAntCols*2; iPol++) {
@@ -5437,10 +5440,10 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                 << "   (" << typeName() << ") "
                 << LogIO::POST;
             
-            String dateTimeStr0=MVTime(cs().time(spwID)(0)/C::day).string(MVTime::YMD,7);
-            String dateStr0=dateTimeStr0.substr(0,10);
+            std::string dateTimeStr0=MVTime(cs().time(spwID)(0)/C::day).string(MVTime::YMD,7);
+            std::string dateStr0=dateTimeStr0.substr(0,10);
             
-            String headLine = "SpwID = " + String::toString(spwID) + ", "
+            std::string headLine = "SpwID = " + casacore::ValueToString(spwID) + ", "
                               "Date = " + dateStr0 + ",  " +
                               "CalTable = " + calTableName() + " (" + typeName() + "), " +
                               "MS name = " + msName();
@@ -5450,7 +5453,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             scrRows+=2;
             
             // labels for flagged solutions
-            Vector<String> flagstr(2); 
+            Vector<std::string> flagstr(2);
             flagstr(0)="F";
             flagstr(1)=" ";
             
@@ -5494,14 +5497,14 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                         Int fldid(cs().fieldId(spwID)(itime));
                         
                         // Get date-time string
-                        String dateTimeStr=MVTime(cs().time(spwID)(itime)/C::day).string(MVTime::YMD,7);
-                        String dateStr=dateTimeStr.substr(0,10);
-                        String timeStr=dateTimeStr.substr(11,10);
+                        std::string dateTimeStr=MVTime(cs().time(spwID)(itime)/C::day).string(MVTime::YMD,7);
+                        std::string dateStr=dateTimeStr.substr(0,10);
+                        std::string timeStr=dateTimeStr.substr(11,10);
                         // Get field string
-                        String fldStr=(fldname(fldid));
+                        std::string fldStr=(fldname(fldid));
                         
-                        String tmp_timestr = timeStr; // tmp_ variables get reset during the loop
-                        String tmp_fldstr = fldStr; //
+                        std::string tmp_timestr = timeStr; // tmp_ variables get reset during the loop
+                        std::string tmp_fldstr = fldStr; //
                         
                         // If no user-specified fields, or fldid is in user's list
                         if (ufldids.nelements()==0 || anyEQ(ufldids,fldid) ) {
@@ -5519,7 +5522,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                     for(uInt k=0; k<(wPreAnt_p); k++) { cout<<" "; }
                                     cout << "|";
                                     for(uInt k=0; (k<numAntCols) and (iElem+k<=numAnts-1); k++) {
-                                        String tAntName = " Ant = " + String(antname(pAntids(iElem+k)));
+                                        std::string tAntName = " Ant = " + std::string(antname(pAntids(iElem+k)));
                                         cout.setf(ios::left,ios::adjustfield);
                                         cout << setw(wAntCol_p-1) << tAntName << "|";
                                     }
@@ -5563,7 +5566,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                                 if (maxScrRows>0 && (scrRows >= maxScrRows-1) ) { // scrRows counts from 0
                                     scrRows = 0; // signal a new page
                                     if (prompt) { // query the user, if we are interactive
-                                        string contStr;
+                                        std::string contStr;
                                         cout << "Type Q to quit, A to list all, or RETURN to continue [continue]: ";
                                         getline(cin,contStr);
                                         if ( (contStr.compare(0,1,"q") == 0) or 
@@ -5623,7 +5626,7 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
     }
     cout << endl;    lineCount++;
     // Construct the horizontal separator
-    String hSeparator=replicate('-',wTotal_p); 
+    std::string hSeparator=replicate('-',wTotal_p);
     uInt colPos=0;
     colPos+=wTime_p; hSeparator[colPos]='|'; colPos++;
     colPos+=wField_p; hSeparator[colPos]='|'; colPos++;
@@ -5641,14 +5644,14 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
 // Globals
 
 // Return a cal table's type, verifying its existence
-String calTableType(const String& tablename) {
+std::string calTableType(const std::string& tablename) {
 
   // Check existence...
   if (!Table::isReadable(tablename)) {
     ostringstream o;
     o << "Table " << tablename
       << " does not exist.";
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
   }
 
   // Table exists...
@@ -5662,7 +5665,7 @@ String calTableType(const String& tablename) {
       << " is not a valid Calibration table."
       << " (expected type = \"Calibration\"; type found = \""
       << ti.type() << "\")";
-    throw(AipsError(String(o)));
+    throw(AipsError(o.str()));
     
   }
   

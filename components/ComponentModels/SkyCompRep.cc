@@ -26,6 +26,7 @@
 //# $Id: SkyCompRep.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/ComponentShape.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/ConstantSpectrum.h>
 #include <components/ComponentModels/PointShape.h>
@@ -124,8 +125,8 @@ SkyCompRep::~SkyCompRep() {}
 
 SkyCompRep& SkyCompRep::operator=(const SkyCompRep& other) {
   if (this != &other) {
-    itsShapePtr = other.itsShapePtr->clone();
-    itsSpectrumPtr = other.itsSpectrumPtr->clone();
+    itsShapePtr.reset(other.itsShapePtr->clone());
+    itsSpectrumPtr.reset(other.itsSpectrumPtr->clone());
     itsFlux = other.itsFlux.copy();
     itsLabel = other.itsLabel;
     itsOptParms = other.itsOptParms;
@@ -152,7 +153,7 @@ ComponentShape& SkyCompRep::shape() {
 }
 
 void SkyCompRep::setShape(const ComponentShape& newShape) {
-  itsShapePtr = newShape.clone();
+  itsShapePtr.reset(newShape.clone());
 }
 
 SpectralModel& SkyCompRep::spectrum() {
@@ -164,14 +165,14 @@ const SpectralModel& SkyCompRep::spectrum() const {
 }
 
 void SkyCompRep::setSpectrum(const SpectralModel& newSpectrum) {
-  itsSpectrumPtr = newSpectrum.clone();
+  itsSpectrumPtr.reset(newSpectrum.clone());
 }
 
-String& SkyCompRep::label() {
+std::string& SkyCompRep::label() {
   return itsLabel;
 }
 
-const String& SkyCompRep::label() const {
+const std::string& SkyCompRep::label() const {
   return itsLabel;
 }
 
@@ -355,10 +356,10 @@ void SkyCompRep::visibility(Cube<DComplex>& visibilities,
 
 }
 
-Bool SkyCompRep::fromRecord(String& errorMessage,
+Bool SkyCompRep::fromRecord(std::string& errorMessage,
 			    const RecordInterface& record) {
   {
-    const String fluxString("flux");
+    const std::string fluxString("flux");
     if (record.isDefined(fluxString)) {
       const RecordFieldId flux(fluxString);
       if (record.dataType(flux) != TpRecord) {
@@ -380,7 +381,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   {
-    const String shapeString("shape");
+    const std::string shapeString("shape");
     if (record.isDefined(shapeString)) {
       const RecordFieldId shape(shapeString);
       if (record.dataType(shape) != TpRecord) {
@@ -391,7 +392,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
       const ComponentType::Shape recType = 
 	ComponentShape::getType(errorMessage, shapeRec);
       if (recType >= ComponentType::UNKNOWN_SHAPE) {
-	errorMessage += String("Cannot create a component with a '" +
+	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' shape\n");
 	return False;
       }
@@ -412,13 +413,13 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
 	     << "The default is a point component at the J2000 north pole"
 	     << LogIO::POST;
       const Unit deg("deg");
-      itsShapePtr = new PointShape(MDirection(Quantum<Double>(0.0, deg),
+      itsShapePtr = std::make_shared<PointShape>(MDirection(Quantum<Double>(0.0, deg),
 					      Quantum<Double>(90.0, deg),
 					      MDirection::J2000));
     }
   }
   {
-    const String spectrumString("spectrum");
+    const std::string spectrumString("spectrum");
     if (record.isDefined(spectrumString)) {
       const RecordFieldId spectrum(spectrumString);
       if (record.dataType(spectrum) != TpRecord) {
@@ -429,7 +430,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
       const ComponentType::SpectralShape recType = 
 	SpectralModel::getType(errorMessage, spectrumRec);
       if (recType >= ComponentType::UNKNOWN_SPECTRAL_SHAPE) {
-	errorMessage += String("Cannot create a component with a '" +
+	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' spectrum\n");
 	return False;
       }
@@ -448,11 +449,11 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
 	     << "The component does not have a 'spectrum' field." << endl
 	     << "The default is a constant spectrum"
 	     << LogIO::POST;
-      itsSpectrumPtr = new ConstantSpectrum;
+      itsSpectrumPtr = std::make_shared<ConstantSpectrum>();
     }
   }
   {
-    const String labelString("label");
+    const std::string labelString("label");
     if (record.isDefined(labelString)) {
       const RecordFieldId label(labelString);
       if (record.dataType(label) != TpString) {
@@ -467,7 +468,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   { 
-    const String optParmString("optionalParameters");
+    const std::string optParmString("optionalParameters");
     if (record.isDefined(optParmString)) {
       const RecordFieldId optionalParameters(optParmString);
       if (record.dataType(optionalParameters) != TpArrayDouble) {
@@ -480,7 +481,7 @@ Bool SkyCompRep::fromRecord(String& errorMessage,
   return True;
 }
 
-Bool SkyCompRep::toRecord(String& errorMessage, 
+Bool SkyCompRep::toRecord(std::string& errorMessage,
 			  RecordInterface& record) const {
   {
     Record fluxRec;
@@ -514,7 +515,7 @@ Bool SkyCompRep::toRecord(String& errorMessage,
 }
 
 Bool SkyCompRep::ok() const {
-  if (itsShapePtr.null()) {
+  if (itsShapePtr == nullptr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Shape pointer is null"
            << LogIO::POST;
@@ -526,7 +527,7 @@ Bool SkyCompRep::ok() const {
            << LogIO::POST;
     return False;
   }
-  if (itsSpectrumPtr.null()) {
+  if (itsSpectrumPtr == nullptr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Spectrum pointer is null"
            << LogIO::POST;
@@ -729,7 +730,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 	const Bool integralIsJy
 ) {
 	// Define "pixel" units
-	Vector<String> units(2);
+	Vector<std::string> units(2);
 	units.set("rad");
 	DirectionCoordinate dirCoord2 = dirCoord;
 	dirCoord2.setWorldAxisUnits(units);
@@ -738,18 +739,18 @@ Unit SkyCompRep::defineBrightnessUnits (
 	// Define "beam" units if needed
 	// ugh this gets confusing because of the static nature of UnitMap. In some
 	// cases elsewhere beam and pixel are dimensionless
-	if (brightnessUnitIn.getName().contains("beam")) {
+	if ((brightnessUnitIn.getName().find("beam") != std::string::npos)) {
 		if (! restoringBeam.isNull()) {
 			// GaussianBeam rB = restoringBeam;
 			// Double fac = C::pi / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
 			Double fac = restoringBeam.getArea("rad2");
-            UnitMap::putUser("beam", UnitVal(fac,String("rad2")));
+            UnitMap::putUser("beam", UnitVal(fac,std::string("rad2")));
 		}
 		else {
 			throw AipsError("No beam defined even though the image brightness units are " + brightnessUnitIn.getName());
 		}
 	}
-	UnitMap::putUser("pixel", UnitVal(abs(inc(0)*inc(1)), String("rad2")));
+	UnitMap::putUser("pixel", UnitVal(abs(inc(0)*inc(1)), std::string("rad2")));
 
 	// We must tell the old unit that it has been redefined
 
@@ -800,7 +801,7 @@ Quantity SkyCompRep::peakToIntegralFlux (
 	// Define /beam and /pixel units.
 
 	Unit unitIn = peakFlux.getFullUnit();
-	String unitName = unitIn.getName();
+	std::string unitName = unitIn.getName();
 	Bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 
 	Unit brightnessUnit = SkyCompRep::defineBrightnessUnits(
@@ -869,7 +870,7 @@ Quantity SkyCompRep::integralToPeakFlux (
 	}
 	// Define /beam and /pixel units.
 
-	String unitName = brightnessUnit.getName();
+	std::string unitName = brightnessUnit.getName();
 	Bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 	Unit unitIn = SkyCompRep::defineBrightnessUnits(
 		os, brightnessUnit, dirCoord,
@@ -918,8 +919,8 @@ Double SkyCompRep::convertToJy (const Unit& brightnessUnit)
    // static nature
    SkyCompRep::undefineBrightnessUnits();
 
-   UnitMap::putUser("pixel", UnitVal(1.0,String("")));
-   UnitMap::putUser("beam",  UnitVal(1.0,String("")));
+   UnitMap::putUser("pixel", UnitVal(1.0,std::string("")));
+   UnitMap::putUser("beam",  UnitVal(1.0,std::string("")));
    unitIn = Unit(unitIn.getName());                // Tell system to update this unit
    Quantum<Double> tmp(1.0, unitIn);
    Double facToJy = 1.0;

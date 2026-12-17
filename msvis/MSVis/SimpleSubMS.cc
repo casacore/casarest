@@ -25,6 +25,7 @@
 //#
 //# $Id$
 #include <casacore/casa/System/AppInfo.h>
+#include <string>
 #include <casacore/casa/Utilities/GenSort.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisibilityIterator.h>
@@ -40,7 +41,7 @@ namespace casacore {
 
   }
 
-  MeasurementSet* SimpleSubMS::makeMemSubMS(const MS::PredefinedColumns& whichcol, const String& name){
+  MeasurementSet* SimpleSubMS::makeMemSubMS(const MS::PredefinedColumns& whichcol, const std::string& name){
     LogIO os(LogOrigin("SimpleSubMS", "makeMemSubMS()"));
     
     if(max(fieldid_p) >= Int(ms_p.field().nrow())){
@@ -69,7 +70,7 @@ namespace casacore {
       return 0;
     }
     //Make sure the damn ms is sorted the way we want ...to copy the meta-columns as is.
-    Block<String> sortcol(4);
+    Block<std::string> sortcol(4);
     sortcol[0]=MS::columnName(MS::ARRAY_ID);
     sortcol[1]=MS::columnName(MS::FIELD_ID);
     sortcol[2]=MS::columnName(MS::DATA_DESC_ID);
@@ -77,7 +78,7 @@ namespace casacore {
     MeasurementSet msselsort(mssel_p.sort(sortcol, Sort::Ascending, Sort::QuickSort));
 
     mscIn_p=new ROMSColumns(msselsort);
-    String msname=name;
+    std::string msname=name;
     if(msname==""){
       msname=AppInfo::workFileName(100, "TempSubMS");
     }

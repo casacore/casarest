@@ -29,6 +29,7 @@
 #define MS_MSUVWGENERATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>

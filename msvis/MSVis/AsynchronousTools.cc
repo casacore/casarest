@@ -6,6 +6,7 @@
  */
 
 #include <assert.h>
+#include <string>
 #include <cstdarg>
 #include <cstring>
 #include <errno.h>
@@ -152,7 +153,7 @@ Condition::wait (Mutex & mutex, int milliseconds)
         gotWait = false;
     }
     else{
-        ThrowIfError (code, format ("Condition::wait (%d)", milliseconds));
+        ThrowIfError (code, utilj::format ("Condition::wait (%d)", milliseconds));
     }
 
     return gotWait;
@@ -203,7 +204,7 @@ Logger::log (const char * format, ...)
 
     // Grab the timestamp and pid (for IDing threads)
 
-    String threadNameText;
+    std::string threadNameText;
 
     {
         MutexLocker ml (* nameMutex_p);
@@ -211,18 +212,18 @@ Logger::log (const char * format, ...)
         pthread_t tid = pthread_self();
         ThreadNames::iterator threadName = threadNames_p.find (tid);
         if (threadName != threadNames_p.end ()){
-            threadNameText = String (" [") + (threadName->second) + "] : ";
+            threadNameText = std::string (" [") + (threadName->second) + "] : ";
         }
         else{
             threadNameText = utilj::format (" [0x%08x] : ", tid);
         }
     }
 
-    String prefix = utilj::getTimestamp() + threadNameText;
+    std::string prefix = utilj::getTimestamp() + threadNameText;
 
     // Allocate a buffer to put into the queue
 
-    string outputText = prefix + buffer;
+    std::string outputText = prefix + buffer;
 
     va_end (vaList);
 
@@ -233,7 +234,7 @@ Logger::log (const char * format, ...)
 }
 
 void
-Logger::registerName (const String & threadName)
+Logger::registerName (const std::string & threadName)
 {
     Assert (nameMutex_p != NULL);
 
@@ -275,7 +276,7 @@ Logger::LoggerThread::~LoggerThread ()
 }
 
 void
-Logger::LoggerThread::log (const string & text)
+Logger::LoggerThread::log (const std::string & text)
 {
     MutexLocker m (mutex_p);
 
@@ -317,7 +318,7 @@ Logger::LoggerThread::run ()
 
         while (True){
 
-            string text;
+            std::string text;
 
             {
                 // Pop the front block of output off of the queue
@@ -383,7 +384,7 @@ Logger::LoggerThread::run ()
 }
 
 void
-Logger::LoggerThread::setLogFilename (const String & filename)
+Logger::LoggerThread::setLogFilename (const std::string & filename)
 {
     logFilename_p = filename;
 }
@@ -447,7 +448,7 @@ Mutex::lock (Int milliseconds)
         gotLock = false;
     }
     else{
-        ThrowIfError (code, format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (code, utilj::format ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotLock;
@@ -598,7 +599,7 @@ Semaphore::wait (int milliseconds)
     } else if (errno == ETIMEDOUT){
         gotSemaphore = False;
     } else {
-        ThrowIfError (errno, format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (errno, utilj::format ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotSemaphore;

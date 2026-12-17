@@ -29,6 +29,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
@@ -51,7 +52,7 @@ int main(int argc, char* argv[])
   // Parse argument(s), if any.
   Bool require_stdtable = true;
   if(argc > 1){
-    const String arg(argv[1]);
+    const std::string arg(argv[1]);
 
     if(arg == "y"){
       require_stdtable = true;
@@ -80,16 +81,16 @@ int main(int argc, char* argv[])
 int main() {
 ***/
   try {
-    String fluxScaleName;
+    std::string fluxScaleName;
     Bool matchedScale=False;
 
     //leave possibility to expand
-    Vector<String> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
+    Vector<std::string> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
     qsScNames[0] = "Scaife-Heald 2012";  qsScEnums[0] = FluxStandard::SCAIFE_HEALD_2012;
 
     //Vector<String> srcNames(2);
     //Vector<String> srcNames(3);
-    Vector<String> srcNames(6);
+    Vector<std::string> srcNames(6);
     srcNames[0] = "3C48";  //non-variable for S-H 2012? 
     srcNames[1] = "3C147"; 
     srcNames[2] = "3C196";

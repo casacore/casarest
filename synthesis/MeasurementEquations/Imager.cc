@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/iostream.h>
 #include <synthesis/MeasurementEquations/Imager.h>
 #include <synthesis/MeasurementComponents/EPJones.h>
@@ -363,7 +365,7 @@ Imager::Imager(const Imager & other)
 
 Imager &Imager::operator=(const Imager & other)
 {
-  if (!ms_p.null() && this != &other) {
+  if (ms_p != nullptr && this != &other) {
     *ms_p = *(other.ms_p);
   }
   if(this != &other){
@@ -384,7 +386,7 @@ Imager &Imager::operator=(const Imager & other)
     doTrackSource_p=other.doTrackSource_p;
     trackDir_p=other.trackDir_p;
     smallScaleBias_p=other.smallScaleBias_p;
-    if (!mssel_p.null() && this != &other) {
+    if (mssel_p != nullptr && this != &other) {
       *mssel_p = *(other.mssel_p);
     }
     if (vs_p && this != &other) {
@@ -464,13 +466,18 @@ Imager::~Imager()
 
   }
   catch (AipsError x){
-    String mess=x.getMesg();
+    std::string mess=x.getMesg();
     //This is a bug for wproject and facet together...
     //somebody is erasing a TempLattice before desturctor.
     //will keep this in place till i figure it out...its benign
-    if(mess.contains("does not exist") && mess.contains("TempLattice")){
-      String rootpath="/"+String(mess.after("/")).before("TempLattice");
-      String pid=String(mess.after("TempLattice")).before("_");
+    if((mess.find("does not exist") != std::string::npos) && (mess.find("TempLattice") != std::string::npos)){
+      const auto latticeStart = mess.find("TempLattice");
+      const auto pathStart = mess.find('/');
+      const std::string rootpath = pathStart < latticeStart
+        ? mess.substr(pathStart, latticeStart - pathStart) : "/";
+      const auto pidStart = latticeStart + sizeof("TempLattice") - 1;
+      const auto pidEnd = mess.find('_', pidStart);
+      const std::string pid = mess.substr(pidStart, pidEnd - pidStart);
       DirectoryIterator dir(rootpath, Regex(Regex::fromPattern("TempLattice"+pid+"*")));
       while(!dir.pastEnd()){
 	  Directory ledir(rootpath+"/"+dir.name());
@@ -497,11 +504,11 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 
   LogIO os(LogOrigin("Imager", "open()", WHERE));
   
-  if (!ms_p.null()) {
+  if (ms_p != nullptr) {
     *ms_p = theMs;
   } else {
-    ms_p = new MeasurementSet(theMs);
-    AlwaysAssert(!ms_p.null(), AipsError);
+    ms_p = std::make_shared<MeasurementSet>(theMs);
+    AlwaysAssert(ms_p != nullptr, AipsError);
   }
   
 
@@ -539,7 +546,7 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
     // Now open the selected MeasurementSet to be initially the
     // same as the original MeasurementSet
 
-    mssel_p=new MeasurementSet(*ms_p);
+    mssel_p = std::make_shared<MeasurementSet>(*ms_p);
     useModelCol_p=useModelCol;
     
     // Now create the VisSet
@@ -548,7 +555,7 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
     
     // Polarization
     ROMSColumns msc(*mssel_p);
-    Vector<String> polType=msc.feed().polarizationType()(0);
+    Vector<std::string> polType=msc.feed().polarizationType()(0);
     if (polType(0)!="X" && polType(0)!="Y" &&
 	polType(0)!="R" && polType(0)!="L") {
       this->unlock();
@@ -612,7 +619,7 @@ Bool Imager::close()
   return True;
 }
 
-String Imager::name() const
+std::string Imager::name() const
 {
   if (detached()) {
     return "none";
@@ -658,11 +665,11 @@ Bool Imager::summary()
 
 Bool Imager::setimage(const Int nx, const Int ny,
 		      const Quantity& cellx, const Quantity& celly,
-		      const String& stokes,
+		      const std::string& stokes,
 		      Bool doShift,
 		      const MDirection& phaseCenter, 
 		      const Quantity& shiftx, const Quantity& shifty,
-		      const String& mode, const Int nchan,
+		      const std::string& mode, const Int nchan,
 		      const Int start, const Int step,
 		      const MRadialVelocity& mStart, const MRadialVelocity& mStep,
 		      const Vector<Int>& spectralwindowids,
@@ -705,7 +712,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
   ostringstream clicom;
   clicom << " phaseCenter='" << phaseCenter;
   clicom << "' mStart='" << mStart << "' mStep='" << mStep << "'";
-  os << String(clicom);
+  os << clicom.str();
   
   try {
     
@@ -766,7 +773,7 @@ Bool Imager::setimage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
@@ -855,9 +862,9 @@ Bool Imager::setimage(const Int nx, const Int ny,
 
 Bool Imager::defineImage(const Int nx, const Int ny,
 			 const Quantity& cellx, const Quantity& celly,
-			 const String& stokes,
+			 const std::string& stokes,
 			 const MDirection& phaseCenter, const Int fieldid,
-			 const String& mode, const Int nchan,
+			 const std::string& mode, const Int nchan,
 			 const Int start, const Int step,
 			 const MFrequency& mFreqStart,
 			 const MRadialVelocity& mStart, 
@@ -903,7 +910,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
   }
   clicom << "' mStart='" << mStart << "' qStep='" << qStep << "'";
   clicom << "' mFreqStart='" << mFreqStart;
-  os << String(clicom);
+  os << clicom.str();
   os << LogIO::POST;
   
   try {
@@ -972,15 +979,15 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     distance_p=distance;
     stokes_p=stokes;
     imageMode_p=mode;
-    imageMode_p.upcase();
+    casacore::ToUpperCaseInPlace(imageMode_p);
     imageNchan_p=nchan;
     imageStart_p=start;
     imageStep_p=step;
-    if(mode.contains("VEL")){
+    if((mode.find("VEL") != std::string::npos)){
       mImageStart_p=mStart;
       mImageStep_p=MRadialVelocity(qStep);
     }
-    if(mode.contains("FREQ")){
+    if((mode.find("FREQ") != std::string::npos)){
       mfImageStart_p=mFreqStart;
       mfImageStep_p=MFrequency(qStep);
     }
@@ -1248,18 +1255,18 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 
 
 
-Bool Imager::setDataPerMS(const String& msname, const String& mode, 
+Bool Imager::setDataPerMS(const std::string& msname, const std::string& mode,
 			  const Vector<Int>& nchan, 
 			  const Vector<Int>& start,
 			  const Vector<Int>& step,
 			  const Vector<Int>& spectralwindowids,
 			  const Vector<Int>& fieldids,
-			  const String& msSelect, const String& timerng,
-			  const String& fieldnames, 
+			  const std::string& msSelect, const std::string& timerng,
+			  const std::string& fieldnames,
 			  const Vector<Int>& antIndex,
-			  const String& antnames,
-			  const String& spwstring,
-                          const String& uvdist, const String& scan, const Bool useModelCol)
+			  const std::string& antnames,
+			  const std::string& spwstring,
+                          const std::string& uvdist, const std::string& scan, const Bool useModelCol)
 {
   LogIO os(LogOrigin("imager", "setdata()"), logSink_p);
   if(msname != ""){
@@ -1285,23 +1292,23 @@ Bool Imager::setDataPerMS(const String& msname, const String& mode,
 }
 
 
-Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
+Bool Imager::setdata(const std::string& mode, const Vector<Int>& nchan,
 		     const Vector<Int>& start, const Vector<Int>& step,
 		     const MRadialVelocity& mStart,
 		     const MRadialVelocity& mStep,
 		     const Vector<Int>& spectralwindowids,
 		     const Vector<Int>& fieldids,
-		     const String& msSelect, const String& timerng,
-		     const String& fieldnames, const Vector<Int>& antIndex,
-		     const String& antnames, const String& spwstring,
-                     const String& uvdist, const String& scan,
+		     const std::string& msSelect, const std::string& timerng,
+		     const std::string& fieldnames, const Vector<Int>& antIndex,
+		     const std::string& antnames, const std::string& spwstring,
+                     const std::string& uvdist, const std::string& scan,
                      const Bool /*useModelCol*/,
                      const Bool be_calm)
 {
   logSink_p.clearLocally();
   LogIO os(LogOrigin("imager", "data selection"), logSink_p);
 
-  if(ms_p.null()) {
+  if(ms_p == nullptr) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::EXCEPTION;
     nullSelect_p=true;
@@ -1312,7 +1319,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
      <<  " start=" << start << " step=" << step;
   ostringstream clicom;
   clicom <<  " mstart='" << mStart << "' mstep='" << mStep;
-  os << String(clicom) ;
+  os << clicom.str() ;
   os <<  "' spectralwindowids=" << spectralwindowids
      << " fieldids=" << fieldids << " msselect=" << msSelect;
 
@@ -1365,7 +1372,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
       os << LogIO::DEBUG1 << "Selecting on antenna ids" << LogIO::POST;	
     }
     if(antnames != ""){
-      Vector<String>antNames(1, antnames);
+      Vector<std::string>antNames(1, antnames);
       //       thisSelection.setAntennaExpr(MSSelection::nameExprStr(antNames));
       thisSelection.setAntennaExpr(antnames);
       os << LogIO::DEBUG1 << "Selecting on antenna names" << LogIO::POST; 
@@ -1578,20 +1585,20 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
       }
     }
     if(!(exprNode.isNull())){
-      mssel_p = new MeasurementSet((*ms_p)(exprNode));
+      mssel_p = std::make_shared<MeasurementSet>((*ms_p)(exprNode));
     }
     else{
       // Null take all the ms ...setdata() blank means that
-      mssel_p = new MeasurementSet(*ms_p);
+      mssel_p = std::make_shared<MeasurementSet>(*ms_p);
     }
-    AlwaysAssert(!mssel_p.null(), AipsError);
+    AlwaysAssert(mssel_p != nullptr, AipsError);
     if(mssel_p->nrow()==0) {
       //delete mssel_p; 
       mssel_p=0;
       os << (be_calm ? LogIO::NORMAL4 : LogIO::WARN)
          << "Selection is empty: reverting to sorted MeasurementSet"
 	 << LogIO::POST;
-      mssel_p=new MeasurementSet(*ms_p);
+      mssel_p = std::make_shared<MeasurementSet>(*ms_p);
       nullSelect_p=True;
     }
     else {
@@ -1665,10 +1672,10 @@ Bool Imager::setmfcontrol(const Float cyclefactor,
                           const Float cyclemaxpsffraction, 
 			  const Int stoplargenegatives, 
 			  const Int stoppointmode,
-			  const String& scaleType,
+			  const std::string& scaleType,
 			  const Float minPB,
 			  const Float constPB,
-			  const Vector<String>& fluxscale,
+			  const Vector<std::string>& fluxscale,
 			  const Bool flatnoise)
 {  
   cyclefactor_p = cyclefactor;
@@ -1689,11 +1696,11 @@ Bool Imager::setmfcontrol(const Float cyclefactor,
 
 Bool Imager::setvp(const Bool dovp,
 		   const Bool doDefaultVPs,
-		   const String& vpTable,
+		   const std::string& vpTable,
 		   const Bool doSquint,
 		   const Quantity &parAngleInc,
 		   const Quantity &skyPosThreshold,
-		   String defaultTel,
+		   std::string defaultTel,
                    const Bool verbose)
 {
 
@@ -1759,15 +1766,15 @@ Bool Imager::setvp(const Bool dovp,
   return True;
 }
 
-Bool Imager::setoptions(const String& ftmachine, const Long cache, const Int tile,
-			const String& gridfunction, const MPosition& mLocation,
+Bool Imager::setoptions(const std::string& ftmachine, const Long cache, const Int tile,
+			const std::string& gridfunction, const MPosition& mLocation,
                         const Float padding,
 			const Int wprojplanes,
-			const String& epJTableName,
+			const std::string& epJTableName,
 			const Bool applyPointingOffsets,
 			const Bool doPointingCorrection,
-			const String& cfCacheDirName,const Float& paStep, 
-			const Float& pbLimit, const String& interpMeth, const Int imageTileVol,
+			const std::string& cfCacheDirName,const Float& paStep,
+			const Float& pbLimit, const std::string& interpMeth, const Int imageTileVol,
 			const Bool singprec)
 {
 
@@ -1842,7 +1849,7 @@ Bool Imager::setoptions(const String& ftmachine, const Long cache, const Int til
 }
 
 Bool Imager::setsdoptions(const Float scale, const Float weight, 
-			  const Int convsupport, String pointCol)
+			  const Int convsupport, std::string pointCol)
 {
 
 #ifdef PABLO_IO
@@ -1867,7 +1874,7 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   sdWeight_p=weight;
   sdConvSupport_p=convsupport;
   pointingDirCol_p=pointCol;
-  pointingDirCol_p.upcase();
+  casacore::ToUpperCaseInPlace(pointingDirCol_p);
   if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
     os << LogIO::SEVERE
        << "No such direction column as "<< pointingDirCol_p
@@ -1885,7 +1892,7 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   return True;
 }
 
-Bool Imager::mask(const String& mask, const String& image,
+Bool Imager::mask(const std::string& mask, const std::string& image,
 		  const Quantity& threshold) 
 {
   //if(!valid()) return False;
@@ -1899,7 +1906,7 @@ Bool Imager::mask(const String& mask, const String& image,
       os << LogIO::SEVERE << "Need name for template image" << LogIO::EXCEPTION;
       return False;
     }
-    String maskName(mask);
+    std::string maskName(mask);
     if(maskName=="") {
       maskName=image+".mask";
     }
@@ -1938,7 +1945,7 @@ Bool Imager::mask(const String& mask, const String& image,
   return True;
 }
 
-Bool Imager::boxmask(const String& mask, const Vector<Int>& blc,
+Bool Imager::boxmask(const std::string& mask, const Vector<Int>& blc,
 		  const Vector<Int>& trc, const Float value) 
 {
   if(!valid()) return False;
@@ -1985,7 +1992,7 @@ Bool Imager::boxmask(const String& mask, const Vector<Int>& blc,
   return True;
 }
 
-  Bool Imager::regionmask(const String& maskimage, Record* imageRegRec, 
+  Bool Imager::regionmask(const std::string& maskimage, Record* imageRegRec,
 			  Matrix<Quantity>& blctrcs, Matrix<Float>& circles, 
 			  const Float& value){
 
@@ -1998,7 +2005,7 @@ Bool Imager::boxmask(const String& mask, const Vector<Int>& blc,
 
 }
 
-  Bool Imager::regionToImageMask(const String& maskimage, Record* imageRegRec, Matrix<Quantity>& blctrcs, Matrix<Float>& circles, const Float& value){
+  Bool Imager::regionToImageMask(const std::string& maskimage, Record* imageRegRec, Matrix<Quantity>& blctrcs, Matrix<Float>& circles, const Float& value){
   PagedImage<Float> maskImage(maskimage);
   CoordinateSystem cSys=maskImage.coordinates();
   maskImage.table().markForDelete();
@@ -2107,7 +2114,7 @@ Bool Imager::regionToMask(ImageInterface<Float>& maskImage, ImageRegion& imagreg
 }
 
 
-Bool Imager::clipimage(const String& image, const Quantity& threshold)
+Bool Imager::clipimage(const std::string& image, const Quantity& threshold)
 {
   if(!valid()) return False;
   
@@ -2142,8 +2149,8 @@ Bool Imager::clipimage(const String& image, const Quantity& threshold)
 }
 
 // Add together low and high resolution images in the Fourier plane
-Bool Imager::feather(const String& image, const String& highRes,
-		     const String& lowRes, const String& lowPSF)
+Bool Imager::feather(const std::string& image, const std::string& highRes,
+		     const std::string& lowRes, const std::string& lowPSF)
 {
   // if(!valid()) return False;
   
@@ -2153,8 +2160,8 @@ Bool Imager::feather(const String& image, const String& highRes,
   
   try {
     Bool noStokes=False;
-    String outLowRes=lowRes;
-    String outHighRes=highRes;
+    std::string outLowRes=lowRes;
+    std::string outHighRes=highRes;
     {
       if ( ! doVP_p ) {
 	this->unlock();
@@ -2225,7 +2232,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	if (doDefaultVP_p) {
 	  // look up the telescope in ObsInfo
 	  ObsInfo oi = low0.coordinates().obsInfo();
-	  String myTelescope = oi.telescope();
+	  std::string myTelescope = oi.telescope();
 	  if (myTelescope == "") {
 	    this->unlock();
 	    os << LogIO::SEVERE << "No telescope imbedded in low res image" 
@@ -2241,7 +2248,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	    SpectralCoordinate
 	      spectralCoord=
 	      low0.coordinates().spectralCoordinate(spectralIndex);
-	    Vector<String> units(1); units = "Hz";
+	    Vector<std::string> units(1); units = "Hz";
 	    spectralCoord.setWorldAxisUnits(units);	
 	    Vector<Double> spectralWorld(1);
 	    Vector<Double> spectralPixel(1);
@@ -2250,9 +2257,9 @@ Bool Imager::feather(const String& image, const String& highRes,
 	    Double freq  = spectralWorld(0);
 	    qFreq = Quantity( freq, "Hz" );
 	  }
-	  String band;
+	  std::string band;
 	  PBMath::CommonPB whichPB;
-	  String pbName;
+	  std::string pbName;
 	  // get freq from coordinates
 	  PBMath::whichCommonPBtoUse (myTelescope, qFreq, band, whichPB, 
 				      pbName);
@@ -2266,7 +2273,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	} else {
 	  // get the PB from the vpTable
 	  Table vpTable( vpTableStr_p );
-	  ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
+	  ScalarColumn<TableRecord> recCol(vpTable, (std::string)"pbdescription");
 	  myPBp = new PBMath(recCol(0));
 	}
 	AlwaysAssert((myPBp != 0), AipsError);
@@ -2467,10 +2474,10 @@ Bool Imager::feather(const String& image, const String& highRes,
       { // write data processing history into image logtable
 	LoggerHolder imagelog (False);
 	LogSink& sink = imagelog.sink();
-	LogOrigin lor(String("imager"), String("feather()"));
+	LogOrigin lor(std::string("imager"), std::string("feather()"));
 	LogMessage msg(lor);
-	if (!ms_p.null()) {
-	  String info = "MeasurementSet is " + ms_p->tableName() + "\n";
+	if (ms_p != nullptr) {
+	  std::string info = "MeasurementSet is " + ms_p->tableName() + "\n";
 	  sink.postLocally(msg.message(info));
 	  ROMSHistoryColumns msHis(ms_p->history());
 	  if (msHis.nrow()>0) {
@@ -2482,7 +2489,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	      oos << (msHis.message())(i)
 		  << endl;
 	    }
-	    String historyline(oos);
+	    std::string historyline = oos.str();
 	    sink.postLocally(msg.message(historyline));
 	  }
 	}
@@ -2492,7 +2499,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	    << "High resolution image ='" << highRes << "'" << endl
 	    << "Low resolution image = '" << lowRes  << "'" << endl
 	    << "Low resolution PSF =   '" << lowPSF  << "'" << endl << endl;
-	String inputs(oos);
+	std::string inputs = oos.str();
 	sink.postLocally(msg.message(inputs));
 	imagelog.flush();
 
@@ -2533,10 +2540,10 @@ Bool Imager::feather(const String& image, const String& highRes,
 
 
 
-Bool Imager::linearmosaic(const String& mosaic,
-			  const String& fluxscale,
-			  const String& sensitivity,
-			  const Vector<String>& images,
+Bool Imager::linearmosaic(const std::string& mosaic,
+			  const std::string& fluxscale,
+			  const std::string& sensitivity,
+			  const Vector<std::string>& images,
 			  const Vector<Int>& fieldids)
 
 {
@@ -2563,7 +2570,7 @@ Bool Imager::linearmosaic(const String& mosaic,
     Double meminMB=Double(HostInfo::memoryTotal(true))/1024.0;
     PagedImage<Float> mosaicImage( mosaic );
     CoordinateSystem cs=mosaicImage.coordinates();
-    String err;
+    std::string err;
     //for some reason subimages below  fail if they are in some frames like BARY
     if(CoordinateUtil::setSpectralConversion(err, cs, "LSRK")){
       mosaicImage.setCoordinateInfo(cs);
@@ -2695,7 +2702,7 @@ Bool Imager::linearmosaic(const String& mosaic,
 }
 
 // Weight the MeasurementSet
-Bool Imager::weight(const String& type, const String& rmode,
+Bool Imager::weight(const std::string& type, const std::string& rmode,
                  const Quantity& noise, const Double robust,
                  const Quantity& fieldofview,
 		    const Int npixels, const Bool multiField)
@@ -2732,7 +2739,7 @@ Bool Imager::weight(const String& type, const String& rmode,
       if(!assertDefinedImageParameters()) return False;
       Quantity actualFieldOfView(fieldofview);
       Int actualNPixels(npixels);
-      String wtype;
+      std::string wtype;
       if(type=="briggs") {
         wtype = "Briggs";
       }
@@ -2811,7 +2818,7 @@ Bool Imager::weight(const String& type, const String& rmode,
 
 
 // Filter the MeasurementSet
-Bool Imager::filter(const String& type, const Quantity& bmaj,
+Bool Imager::filter(const std::string& type, const Quantity& bmaj,
 		 const Quantity& bmin, const Quantity& bpa)
 {
   if(!valid()) return False;
@@ -2874,7 +2881,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 
     this->lock();
       
-    if(mssel_p.null()){ os << "Please setdata first before using uvrange " << LogIO::POST; return False; }
+    if(mssel_p == nullptr){ os << "Please setdata first before using uvrange " << LogIO::POST; return False; }
 
 
      // use the average wavelength for the selected windows to convert
@@ -2923,11 +2930,11 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      strUVmax << auvmax; 
      strUVmin << auvmin;
      ostrInvLambda << invLambda; 
-     String strInvLambda=ostrInvLambda;
+     std::string strInvLambda=ostrInvLambda.str();
      MeasurementSet* mssel_p2;
 
      // Apply the TAQL selection string, to remake the selected MS
-     String parseString="select from $1 where (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + strInvLambda + " > " + String(strUVmin) + " &&  (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + strInvLambda + " < " + String(strUVmax) ;
+     std::string parseString="select from $1 where (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + strInvLambda + " > " + strUVmin.str() + " &&  (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + strInvLambda + " < " + strUVmax.str() ;
 
      mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p).table());
      AlwaysAssert(mssel_p2, AipsError);
@@ -2941,13 +2948,13 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 	    << LogIO::POST;
 	 delete mssel_p2;
      } else {
-       if (!mssel_p.null()) {
+       if (mssel_p != nullptr) {
 	     os << LogIO::NORMAL // Loglevel INFO
                 << "By UVRANGE selection previously selected number of rows "
                 << mssel_p->nrow() << "  are now reduced to "
                 << mssel_p2->nrow() << LogIO::POST; 
 	     //delete mssel_p; 
-	     mssel_p=mssel_p2;
+	     mssel_p.reset(mssel_p2);
 	     mssel_p->flush();
 	 }
      }
@@ -3015,8 +3022,8 @@ Bool Imager::sensitivity(Quantity& pointsourcesens, Double& relativesens,
 // can be calculated at a time. The complex Image make
 // be retained if a name is given. This does not use
 // the SkyEquation.
-Bool Imager::makeimage(const String& type, const String& image,
-                       const String& compleximage, const Bool verbose)
+Bool Imager::makeimage(const std::string& type, const std::string& image,
+                       const std::string& compleximage, const Bool verbose)
 {
 #ifdef PABLO_IO
   traceEvent(1,"Entering Imager::makeimage",23);
@@ -3181,14 +3188,14 @@ Bool Imager::makeimage(const String& type, const String& image,
     
     // Now make the images. If we didn't specify the names then
     // delete on exit.
-    String imageName(image);
+    std::string imageName(image);
     if(image=="") {
       imageName=Imager::imageName()+".image";
     }
     os << LogIO::NORMAL << "Image is : " << imageName << LogIO::POST; // Loglevel INFO
     Bool keepImage=(image!="");
     Bool keepComplexImage=(compleximage!="")||(type=="holography")||(type=="holography-observed");
-    String cImageName(compleximage);
+    std::string cImageName(compleximage);
 
     if(compleximage=="") {
       cImageName=imageName+".compleximage";
@@ -3260,7 +3267,7 @@ Bool Imager::makeimage(const String& type, const String& image,
     cImageImage.setMiscInfo(info);
 
     
-    String ftmachine(ftmachine_p);
+    std::string ftmachine(ftmachine_p);
     if (!ft_p)
       createFTMachine();
     
@@ -3307,10 +3314,10 @@ Bool Imager::makeimage(const String& type, const String& image,
 }  
 
 // Restore: at least one model must be supplied
-Bool Imager::restore(const Vector<String>& model,
-		     const String& complist,
-		     const Vector<String>& image,
-		     const Vector<String>& residual)
+Bool Imager::restore(const Vector<std::string>& model,
+		     const std::string& complist,
+		     const Vector<std::string>& image,
+		     const Vector<std::string>& residual)
 {
   
   if(!valid()) return False;
@@ -3344,7 +3351,7 @@ Bool Imager::restore(const Vector<String>& model,
     }
     
     if(redoSkyModel_p){
-      Vector<String> imageNames(image);
+      Vector<std::string> imageNames(image);
       if(image.nelements()<model.nelements()) {
 	imageNames.resize(model.nelements());
 	for(Int i=0;i<Int(model.nelements()); ++i) {
@@ -3366,7 +3373,7 @@ Bool Imager::restore(const Vector<String>& model,
 	if(!clone(model(thismodel), imageNames(thismodel))) return False;
       }
       
-      Vector<String> residualNames(residual);
+      Vector<std::string> residualNames(residual);
       if(residual.nelements()<model.nelements()) {
 	residualNames.resize(model.nelements());
 	for(Int i=0;i<Int(model.nelements());++i) {
@@ -3393,7 +3400,7 @@ Bool Imager::restore(const Vector<String>& model,
       else {
 	os << LogIO::NORMAL // Loglevel INFO
            << "Calculating PSF using current parameters" << LogIO::POST;
-	String psf;
+	std::string psf;
 	psf=imageNames(0)+".psf";
 	if(!clone(imageNames(0), psf)) return False;
 	Imager::makeimage("psf", psf);
@@ -3423,10 +3430,10 @@ Bool Imager::restore(const Vector<String>& model,
   return True;
 }
 
-Bool Imager::updateresidual(const Vector<String>& model,
-		     const String& complist,
-		     const Vector<String>& image,
-		     const Vector<String>& residual)
+Bool Imager::updateresidual(const Vector<std::string>& model,
+		     const std::string& complist,
+		     const Vector<std::string>& image,
+		     const Vector<std::string>& residual)
 {
   
   if(!valid()) return False;
@@ -3453,7 +3460,7 @@ Bool Imager::updateresidual(const Vector<String>& model,
 	throw(AipsError("Could not do an updateresidual please use restore"));      
     addResiduals(residual);
     for (Int thismodel=0;thismodel<Int(residuals_p.nelements());++thismodel) {
-      if(!residuals_p[thismodel].null()) 
+      if(residuals_p[thismodel] != nullptr)
 	sm_p->addResidual(thismodel, *residuals_p[thismodel]);   
     }
     sm_p->solveResiduals(*se_p);
@@ -3476,9 +3483,9 @@ Bool Imager::updateresidual(const Vector<String>& model,
 }
 
 // Residual
-Bool Imager::residual(const Vector<String>& model,
-		      const String& complist,
-		      const Vector<String>& image)
+Bool Imager::residual(const Vector<std::string>& model,
+		      const std::string& complist,
+		      const Vector<std::string>& image)
 {
   
   if(!valid()) return False;
@@ -3489,7 +3496,7 @@ Bool Imager::residual(const Vector<String>& model,
     if(!assertDefinedImageParameters()) return False;
     os << LogIO::NORMAL // Loglevel INFO
        << "Calculating residual image using full sky equation" << LogIO::POST;
-    Vector<String> theModels=model;
+    Vector<std::string> theModels=model;
 
     Bool deleteModel=False;
 
@@ -3514,7 +3521,7 @@ Bool Imager::residual(const Vector<String>& model,
 	 << " models" << LogIO::POST;
     }
     
-    Vector<String> imageNames(image);
+    Vector<std::string> imageNames(image);
     if(image.nelements()<theModels.nelements()) {
       imageNames.resize(model.nelements());
       for(Int i=Int(image.nelements());i<Int(theModels.nelements());++i) {
@@ -3555,7 +3562,7 @@ Bool Imager::residual(const Vector<String>& model,
 }
 
 // Residual
-Bool Imager::approximatepsf(const String& psf)
+Bool Imager::approximatepsf(const std::string& psf)
 {
   
   if(!valid()) return False;
@@ -3577,7 +3584,7 @@ Bool Imager::approximatepsf(const String& psf)
     removeTable(psf);
     make(psf);
     
-    Vector<String>onepsf(1,psf);
+    Vector<std::string>onepsf(1,psf);
     // Previous SkyEquation if they exist is not useful
     destroySkyEquation();
     //    if (!se_p)
@@ -3618,8 +3625,8 @@ Bool Imager::approximatepsf(const String& psf)
   return True;
 }
 
-Bool Imager::smooth(const Vector<String>& model, 
-		    const Vector<String>& image, Bool usefit, 
+Bool Imager::smooth(const Vector<std::string>& model,
+		    const Vector<std::string>& image, Bool usefit,
 		    Quantity& mbmaj, Quantity& mbmin, Quantity& mbpa,
 		    Bool normalizeVolume)
 {
@@ -3658,7 +3665,7 @@ Bool Imager::smooth(const Vector<String>& model,
       else {
 	os << LogIO::NORMAL // Loglevel INFO
            << "Calculating PSF using current parameters" << LogIO::POST;
-	String psf;
+	std::string psf;
 	psf=model(0)+".psf";
 	if(!clone(model(0), psf)) return False;
 	Imager::makeimage("psf", psf);
@@ -3671,7 +3678,7 @@ Bool Imager::smooth(const Vector<String>& model,
     }
     
     // Smooth all the images
-    Vector<String> imageNames(image);
+    Vector<std::string> imageNames(image);
     for (Int thismodel=0;thismodel<Int(image.nelements()); ++thismodel) {
       if(imageNames(thismodel)=="") {
         imageNames(thismodel)=model(thismodel)+".smoothed";
@@ -3705,17 +3712,17 @@ Bool Imager::smooth(const Vector<String>& model,
 }
 
 // Clean algorithm
-Bool Imager::clean(const String& algorithm,
+Bool Imager::clean(const std::string& algorithm,
 		   const Int niter, 
 		   const Float gain,
 		   const Quantity& threshold, 
 		   const Bool /*displayProgress*/,
-		   const Vector<String>& model, const Vector<Bool>& fixed,
-		   const String& complist,
-		   const Vector<String>& mask,
-		   const Vector<String>& image,
-		   const Vector<String>& residual,
-		   const Vector<String>& psfnames,
+		   const Vector<std::string>& model, const Vector<Bool>& fixed,
+		   const std::string& complist,
+		   const Vector<std::string>& mask,
+		   const Vector<std::string>& image,
+		   const Vector<std::string>& residual,
+		   const Vector<std::string>& psfnames,
                    const Bool firstrun)
 {
 #ifdef PABLO_IO
@@ -3771,7 +3778,7 @@ Bool Imager::clean(const String& algorithm,
       }
     }
     
-    Vector<String> modelNames=model;
+    Vector<std::string> modelNames=model;
     // Make first image with the required shape and coordinates only if
     // it doesn't exist yet. Otherwise we'll throw an exception later
     if(modelNames(0)=="") modelNames(0)=imageName()+".clean";
@@ -3805,7 +3812,7 @@ Bool Imager::clean(const String& algorithm,
 	   << LogIO::POST;
       }
     }
-    Vector<String> maskNames(nmodels);
+    Vector<std::string> maskNames(nmodels);
     if(Int(mask.nelements())==nmodels) {
       maskNames=mask;
     }
@@ -3828,13 +3835,13 @@ Bool Imager::clean(const String& algorithm,
       }
       else{
 	for (Int k=0; k < nmodels ; ++k){
-	  if(!(images_p[k]->name().contains(modelNames[k]))) destroySkyEquation();
+	  if(!((images_p[k]->name().find(modelNames[k]) != std::string::npos))) destroySkyEquation();
 	}
       }
     }
 
     // Always fill in the residual images
-    Vector<String> residualNames(nmodels);
+    Vector<std::string> residualNames(nmodels);
     if(Int(residual.nelements())==nmodels) {
 	residualNames=residual;
     }
@@ -3869,7 +3876,7 @@ Bool Imager::clean(const String& algorithm,
       if(algorithm.substr(0,5)=="clark") {
 	// Support serial and parallel specializations
 	setClarkCleanImageSkyModel();
-	if(algorithm.contains("stokes"))
+	if((algorithm.find("stokes") != std::string::npos))
           sm_p->setJointStokesClean(False);
 	os << LogIO::NORMAL // Loglevel INFO.        Stating the algo is more for
            << "Using Clark clean" << LogIO::POST; // the logfile than the window.
@@ -3908,7 +3915,7 @@ Bool Imager::clean(const String& algorithm,
       else if (algorithm.substr(0,7)=="mfclark" || algorithm=="mf") {
 	sm_p = new MFCleanImageSkyModel();
 	sm_p->setSubAlgorithm("clark");
-	if(algorithm.contains("stokes"))
+	if((algorithm.find("stokes") != std::string::npos))
           sm_p->setJointStokesClean(False);
 
 	doMultiFields_p = True;
@@ -3998,7 +4005,7 @@ Bool Imager::clean(const String& algorithm,
 	}
 	os << LogIO::NORMAL // Loglevel INFO
            << "Using multi frequency synthesis algorithm" << LogIO::POST;
-	((WBCleanImageSkyModel*)sm_p)->imageNames = Vector<String>(image);
+	((WBCleanImageSkyModel*)sm_p)->imageNames = Vector<std::string>(image);
 	/* Check masks. Should be only one per field. Duplicate the name ntaylor_p times 
 	   Note : To store taylor-coefficients, msmfs uses the same data structure as for
 	          multi-field imaging. In the case of multifield and msmfs, the list of 
@@ -4059,7 +4066,7 @@ Bool Imager::clean(const String& algorithm,
       ostringstream oos;
       oos << "Clean gain = " <<gain<<", Niter = "<<niter<<", Threshold = "
 	  << threshold;
-      os << LogIO::NORMAL << String(oos) << LogIO::POST; // More for the
+      os << LogIO::NORMAL << oos.str() << LogIO::POST; // More for the
                                                          // logfile than the
                                                          // log window.
     }
@@ -4104,20 +4111,20 @@ Bool Imager::clean(const String& algorithm,
      // write data processing history into image logtable
       LoggerHolder imagelog (False);
       LogSink& sink = imagelog.sink();
-      LogOrigin lor( String("imager"), String("clean()") );
+      LogOrigin lor( std::string("imager"), std::string("clean()") );
       LogMessage msg(lor);
       sink.postLocally(msg);
       
       ROMSHistoryColumns msHis(ms_p->history());
       const ScalarColumn<Double> &time_col = msHis.time();
-      const ScalarColumn<String> &origin_col = msHis.origin();
-      const ArrayColumn<String> &cli_col = msHis.cliCommand();
-      const ScalarColumn<String> &message_col = msHis.message();
+      const ScalarColumn<std::string> &origin_col = msHis.origin();
+      const ArrayColumn<std::string> &cli_col = msHis.cliCommand();
+      const ScalarColumn<std::string> &message_col = msHis.message();
       if (msHis.nrow()>0) {
 	ostringstream oos;
 	uInt nmessages = time_col.nrow();
 	for (uInt i=0; i < nmessages; i++) {
-	  String tmp=frmtTime(time_col(i));
+	  std::string tmp=frmtTime(time_col(i));
 	  oos << tmp
 	      << "  HISTORY " << origin_col(i);
 	  oos << " " << cli_col(i) << " ";
@@ -4169,7 +4176,7 @@ Bool Imager::clean(const String& algorithm,
       //os << LogIO::WARN << x.what() << LogIO::POST;
       savePSF(psfnames);
       this->unlock();
-      throw(AipsError(String("PSFZero  ")+ x.getMesg() + String(" : Please check that the required data exists and is not flagged.")));
+      throw(AipsError(std::string("PSFZero  ")+ x.getMesg() + std::string(" : Please check that the required data exists and is not flagged.")));
       return True;
     }  
   catch (exception &x) { 
@@ -4199,19 +4206,19 @@ Bool Imager::clean(const String& algorithm,
 }
 
 // Mem algorithm
-Bool Imager::mem(const String& algorithm,
+Bool Imager::mem(const std::string& algorithm,
 		 const Int niter, 
 		 const Quantity& sigma, 
 		 const Quantity& targetFlux,
 		 const Bool constrainFlux,
 		 const Bool displayProgress, 
-		 const Vector<String>& model, 
+		 const Vector<std::string>& model,
 		 const Vector<Bool>& fixed,
-		 const String& complist,
-		 const Vector<String>& prior,
-		 const Vector<String>& mask,
-		 const Vector<String>& image,
-		 const Vector<String>& residual)
+		 const std::string& complist,
+		 const Vector<std::string>& prior,
+		 const Vector<std::string>& mask,
+		 const Vector<std::string>& image,
+		 const Vector<std::string>& residual)
 {
    if(!valid())
     {
@@ -4243,7 +4250,7 @@ Bool Imager::mem(const String& algorithm,
       }
     }
     
-    Vector<String> modelNames=model;
+    Vector<std::string> modelNames=model;
     // Make first image with the required shape and coordinates only if
     // it doesn't exist yet. Otherwise we'll throw an exception later
     if(modelNames(0)=="") modelNames(0)=imageName()+".mem";
@@ -4251,7 +4258,7 @@ Bool Imager::mem(const String& algorithm,
       make(modelNames(0));
     }
     
-    Vector<String> maskNames(nmodels);
+    Vector<std::string> maskNames(nmodels);
     if(Int(mask.nelements())==nmodels) {
       maskNames=mask;
       for(Int k=0; k < nmodels; ++k){
@@ -4271,7 +4278,7 @@ Bool Imager::mem(const String& algorithm,
     }
     
     // Always fill in the residual images
-    Vector<String> residualNames(nmodels);
+    Vector<std::string> residualNames(nmodels);
     if(Int(residual.nelements())==nmodels) {
       residualNames=residual;
     }
@@ -4352,7 +4359,7 @@ Bool Imager::mem(const String& algorithm,
       ostringstream oos;
       oos << "MEM algorithm = " <<algorithm<<", Niter = "<<niter<<", Sigma = "
 	  <<sigma << ", Target Flux = " << targetFlux;
-      os << LogIO::DEBUG1 << String(oos) << LogIO::POST;
+      os << LogIO::DEBUG1 << oos.str() << LogIO::POST;
     }
  
     //    if (!se_p)
@@ -4393,7 +4400,7 @@ Bool Imager::mem(const String& algorithm,
       { // write data processing history into image logtable
 	LoggerHolder imagelog (False);
 	LogSink& sink = imagelog.sink();
-	LogOrigin lor( String("imager"), String("mem()") );
+	LogOrigin lor( std::string("imager"), std::string("mem()") );
 	LogMessage msg(lor);
 	sink.postLocally(msg);
 	
@@ -4408,7 +4415,7 @@ Bool Imager::mem(const String& algorithm,
 	    oos << (msHis.message())(i)
 		<< endl;
 	  }
-	  String historyline(oos);
+	  std::string historyline = oos.str();
 	  sink.postLocally(msg.message(historyline));
 	}
 	
@@ -4451,13 +4458,13 @@ Bool Imager::mem(const String& algorithm,
 
     
 // NNLS algorithm
-Bool Imager::nnls(const String&,  const Int niter, const Float tolerance, 
-		  const Vector<String>& model, const Vector<Bool>& fixed,
-		  const String& complist,
-		  const Vector<String>& fluxMask,
-		  const Vector<String>& dataMask,
-		  const Vector<String>& residual,
-		  const Vector<String>& image)
+Bool Imager::nnls(const std::string&,  const Int niter, const Float tolerance,
+		  const Vector<std::string>& model, const Vector<Bool>& fixed,
+		  const std::string& complist,
+		  const Vector<std::string>& fluxMask,
+		  const Vector<std::string>& dataMask,
+		  const Vector<std::string>& residual,
+		  const Vector<std::string>& image)
 {
   if(!valid()) return False;
   LogIO os(LogOrigin("imager", "nnls()", WHERE));
@@ -4495,7 +4502,7 @@ Bool Imager::nnls(const String&,  const Int niter, const Float tolerance,
     }
     
     // Always fill in the residual images
-    Vector<String> residualNames(nmodels);
+    Vector<std::string> residualNames(nmodels);
     if(Int(residual.nelements())==nmodels) {
       residualNames=residual;
     }
@@ -4553,7 +4560,7 @@ Bool Imager::nnls(const String&,  const Int niter, const Float tolerance,
 }
 
 // Fourier transform the model and componentlist
-Bool Imager::ft(const Vector<String>& model, const String& complist,
+Bool Imager::ft(const Vector<std::string>& model, const std::string& complist,
 		const Bool incremental)
 {
   if(!valid()) return False;
@@ -4609,11 +4616,11 @@ Bool Imager::ft(const Vector<String>& model, const String& complist,
 
 Bool Imager::setjy(const Int fieldid, 
 		   const Int spectralwindowid,
-		   const Vector<Double>& fluxDensity, const String& standard)
+		   const Vector<Double>& fluxDensity, const std::string& standard)
 {
   // the old interface to new interface
-  String fieldnames="";
-  String spwstring="";
+  std::string fieldnames="";
+  std::string spwstring="";
   Vector<Int>fldids(1,fieldid);
   Vector<Int>spwids(1,spectralwindowid);
   return setjy(fldids, spwids, fieldnames, spwstring, fluxDensity, standard);
@@ -4622,15 +4629,15 @@ Bool Imager::setjy(const Int fieldid,
 
 Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 		   const Vector<Int>& /*spectralwindowid*/,
-		   const String& fieldnames, const String& spwstring,
-		   const Vector<Double>& fluxDensity, const String& standard)
+		   const std::string& fieldnames, const std::string& spwstring,
+		   const Vector<Double>& fluxDensity, const std::string& standard)
 {
   if(!valid()) return False;
   logSink_p.clearLocally();
   LogIO os(LogOrigin("imager", "setjy()"), logSink_p);
   this->lock();
 
-  String tempCL;
+  std::string tempCL;
   try {
     Bool precompute=(fluxDensity(0) <= 0);
 
@@ -4644,7 +4651,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 
     // Loop over field id. and spectral window id.
     Vector<Double> fluxUsed(4);
-    String fluxScaleName;
+    std::string fluxScaleName;
     Bool matchedScale=False;
     Int spwid, fldid;
     ROMSColumns msc(*ms_p);
@@ -4654,7 +4661,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
       fldid=fldids[kk];
       // Extract field name and field center position 
       MDirection position=msc.field().phaseDirMeas(fldid);
-      String fieldName=msc.field().name()(fldid);
+      std::string fieldName=msc.field().name()(fldid);
 
       for (uInt jj=0; jj< spwids.nelements(); ++jj) {
 	spwid=spwids[jj];
@@ -4693,7 +4700,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	  // model information in it.
 
 
-	  else if (standard==String("SOURCE")) {
+	  else if (standard==std::string("SOURCE")) {
 		// Look in the SOURCE_MODEL column of the SOURCE subtable for 
 		// the name of the CL which contains the model.
 
@@ -4704,9 +4711,9 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	
 			// Get the name of the model component list from the table record
 			Table modelRecordTable = 
-				modelRecord.asTable(modelRecord.fieldNumber(String ("model")));
-			String modelCLName = modelRecordTable.tableName();
-			modelRecord.closeTable(modelRecord.fieldNumber(String ("model")));
+				modelRecord.asTable(modelRecord.fieldNumber(std::string ("model")));
+			std::string modelCLName = modelRecordTable.tableName();
+			modelRecord.closeTable(modelRecord.fieldNumber(std::string ("model")));
 
 			// Now grab the flux from the model component list and use.
 			ComponentList modelCL = ComponentList(Path(modelCLName), True);
@@ -4743,8 +4750,8 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	SkyComponent skycomp(fluxval, point, cspectrum);
 
 	// Create a component list containing this entry
-	String baseString=msname_p + "." + fieldName + ".spw" +
-	  String::toString(spwid);
+	std::string baseString=msname_p + "." + fieldName + ".spw" +
+	  casacore::ValueToString(spwid);
 	tempCL=baseString + ".tempcl";
 
 	// Force a call to the ComponentList destructor
@@ -4760,7 +4767,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	Vector<Int> selectSpw(1), selectField(1);
 	selectSpw(0)=spwid;
 	selectField(0)=fldid;
-	String msSelectString = "";
+	std::string msSelectString = "";
 	Vector<Int> numDeChan(1);
 	numDeChan[0]=0;
 	Vector<Int> begin(1);
@@ -4775,7 +4782,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	if (!nullSelect_p) {
 
 	  // Transform the component model table
-	  Vector<String> model;
+	  Vector<std::string> model;
 	  ft(model, tempCL, False);
 
 	  // Log flux density used for this field and spectral window
@@ -4814,10 +4821,10 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 // This is the one used by im.setjy() (because it has a model arg).
 Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
                    const Vector<Int>& /*spectralwindowid*/,
-                   const String& fieldnames, const String& spwstring,
-                   const String& model,
+                   const std::string& fieldnames, const std::string& spwstring,
+                   const std::string& model,
                    const Vector<Double>& fluxDensity, 
-                   const String& standard, const Bool chanDep)
+                   const std::string& standard, const Bool chanDep)
 {
 
   if(!valid()) return False;
@@ -4832,7 +4839,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
       fluxdens(i)=0.0;
   }
 
-  Vector<String> tempCLs;
+  Vector<std::string> tempCLs;
   TempImage<Float> *tmodimage(NULL);
 
   try {
@@ -4852,7 +4859,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 
     // Warn against multiple fields in some circumstances.
     if (fldids.nelements() > 1 && (model != "" || !precompute)) {
-      String errmsg("setjy is applying a single ");
+      std::string errmsg("setjy is applying a single ");
 
       if(model != ""){
 	errmsg += "modimage";
@@ -4893,7 +4900,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
     // Loop over field id. and spectral window id.
     Vector<Double> fluxUsed(4);
     Matrix<Double> fluxUsedPerChan; // 4 rows nchan col ...will resize when needed
-    String fluxScaleName("user-specified");
+    std::string fluxScaleName("user-specified");
     FluxStandard::FluxScale fluxScaleEnum;
     if(!FluxStandard::matchStandard(standard, fluxScaleEnum, fluxScaleName))
       throw(AipsError(standard + " is not a recognized flux density scale"));
@@ -4941,7 +4948,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
       fldid = fldids[fldInd];
       // Extract field name and field center position 
       MDirection fieldDir=msc.field().phaseDirMeas(fldid);
-      String fieldName=msc.field().name()(fldid);
+      std::string fieldName=msc.field().name()(fldid);
       Bool foundSrc = false;
      
       fluxUsed=fluxdens;
@@ -4973,7 +4980,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
         }
 
         if(!foundSrc){
-          if (standard==String("SOURCE")) {
+          if (standard==std::string("SOURCE")) {
             // dgoscha, NCSA, 02 May, 2002
             // this else condtion is to handle the case where the user
             // specifies standard='SOURCE' in the setjy argument.  This will
@@ -4991,9 +4998,9 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	
               // Get the name of the model component list from the table record
               Table modelRecordTable = 
-                modelRecord.asTable(modelRecord.fieldNumber(String ("model")));
-              String modelCLName = modelRecordTable.tableName();
-              modelRecord.closeTable(modelRecord.fieldNumber(String ("model")));
+                modelRecord.asTable(modelRecord.fieldNumber(std::string ("model")));
+              std::string modelCLName = modelRecordTable.tableName();
+              modelRecord.closeTable(modelRecord.fieldNumber(std::string ("model")));
 
               // Now grab the flux from the model component list and use.
               ComponentList modelCL = ComponentList(Path(modelCLName), True);
@@ -5095,7 +5102,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
 	  SpectralCoordinate spcsys=csys.spectralCoordinate(icoord);
 	  spcsys.setReferenceValue(Vector<Double>(1,medianFreq));
 	  spcsys.setReferencePixel(Vector<Double>(1,0.0));
-	  spcsys.setWorldAxisUnits(Vector<String>(1,mfreqs[selspw][0].getUnit().getName()));
+	  spcsys.setWorldAxisUnits(Vector<std::string>(1,mfreqs[selspw][0].getUnit().getName()));
 	  spcsys.setIncrement(Vector<Double>(1,freqWidth));
 	  // make a cube model
 	  if(chanDep && (fluxUsedPerChan.ncolumn() > 1)){
@@ -5129,7 +5136,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
         	  
 
           // Check direction consistency (reported in log message below)
-	  String err;
+	  std::string err;
 	  if(!CoordinateUtil::setDirectionConversion(err, csys, fieldDir.getRefString())){
 	    os << "LogIO::WARN " 
 	       << "Could not set direction conversion between flux image and " 
@@ -5235,7 +5242,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
         Vector<Int> selectSpw(1), selectField(1);
         selectSpw(0)=rawspwid;
         selectField(0)=fldid;
-        String msSelectString = "";
+        std::string msSelectString = "";
         Vector<Int> numDeChan(1);
         numDeChan[0]=0;
         Vector<Int> begin(1);
@@ -5251,7 +5258,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
         if (!nullSelect_p) {
 
           // Use ft to form visibilities
-          Vector<String> modelv;
+          Vector<std::string> modelv;
           if (useimage) {
 	    if(sm_p) destroySkyEquation();
 	    if(!ft_p) createFTMachine();
@@ -5300,7 +5307,7 @@ Bool Imager::setjy(const Vector<Int>& /*fieldid*/,
   return True;
 }
 
-Bool Imager::clone(const String& imageName, const String& newImageName)
+Bool Imager::clone(const std::string& imageName, const std::string& newImageName)
 {
   //if(!valid()) return False;
   // This is not needed if(!assertDefinedImageParameters()) return False;
@@ -5320,7 +5327,7 @@ Bool Imager::clone(const String& imageName, const String& newImageName)
 }
 
 // Make an empty image
-Bool Imager::make(const String& model)
+Bool Imager::make(const std::string& model)
 {
 
 #ifdef PABLO_IO
@@ -5351,7 +5358,7 @@ Bool Imager::make(const String& model)
       }
     
     // Make an image with the required shape and coordinates
-    String modelName(model);
+    std::string modelName(model);
     if(modelName=="") modelName=imageName()+".model";
     os << LogIO::DEBUG1
        << "Making empty image: " << modelName << LogIO::POST;
@@ -5397,7 +5404,7 @@ Bool Imager::make(const String& model)
 }
 
 // Fit the psf. If psf is blank then make the psf first.
-Bool Imager::fitpsf(const String& psf, Quantity& mbmaj, Quantity& mbmin,
+Bool Imager::fitpsf(const std::string& psf, Quantity& mbmaj, Quantity& mbmin,
 		    Quantity& mbpa)
 {
 
@@ -5430,7 +5437,7 @@ Bool Imager::fitpsf(const String& psf, Quantity& mbmaj, Quantity& mbmin,
     
     os << LogIO::NORMAL << "Fitting to psf" << LogIO::POST; // Loglevel PROGRESS
     
-    String lpsf; lpsf=psf;
+    std::string lpsf; lpsf=psf;
     if(lpsf=="") {
       lpsf=imageName()+".psf";
       makeimage("psf", lpsf);
@@ -5487,7 +5494,7 @@ return True;
 }
 
 
-Bool Imager::setscales(const String& scaleMethod,
+Bool Imager::setscales(const std::string& scaleMethod,
 			    const Int inscales,
 			    const Vector<Float>& userScaleSizes)
 {
@@ -5675,7 +5682,7 @@ Bool Imager::plotuv(const Bool rotate)
 }
 
 // Plot the visibilities
-Bool Imager::plotvis(const String& type, const Int increment) 
+Bool Imager::plotvis(const std::string& type, const Int increment)
 {
 #ifndef CASA_STANDALONE
 
@@ -5695,7 +5702,7 @@ Bool Imager::plotvis(const String& type, const Int increment)
     Bool hasModel= !(msc.modelData().isNull());
 
     Bool twoPol=True;
-    Vector<String> polType=msc.feed().polarizationType()(0);
+    Vector<std::string> polType=msc.feed().polarizationType()(0);
     if (polType(0)!="X" && polType(0)!="Y" &&
 	polType(0)!="R" && polType(0)!="L") {
       twoPol=False;
@@ -5846,16 +5853,16 @@ Bool Imager::plotvis(const String& type, const Int increment)
 
     Float Ymax(0.0);
 
-    if (type.contains("corrected") && hasCorrected)
+    if ((type.find("corrected") != std::string::npos) && hasCorrected)
       if(maxCorrectedAmp>Ymax) Ymax = maxCorrectedAmp;
 
-    if (type.contains("model") && hasModel)
+    if ((type.find("model") != std::string::npos) && hasModel)
       if(maxModelAmp>Ymax)     Ymax = maxModelAmp;
 
-    if (type.contains("residual") && (hasModel && hasCorrected))
+    if ((type.find("residual") != std::string::npos) && (hasModel && hasCorrected))
       if(maxResidualAmp>Ymax)  Ymax = maxResidualAmp;
 
-    if (type.contains("observed"))
+    if ((type.find("observed") != std::string::npos))
       if(maxAmp>Ymax)          Ymax = maxAmp;
 
     if ((type=="all") || (type == ""))
@@ -5875,17 +5882,17 @@ Bool Imager::plotvis(const String& type, const Int increment)
 
     plotter->release( panel_id.getInt( ) );
 
-    if(type=="all"||type==""||type.contains("observed")) {
+    if(type=="all"||type==""||(type.find("observed") != std::string::npos)) {
       plotter->scatter(dbus::af(uvDistance),dbus::af(amp),"blue","observed","hexagon",6,-1,panel_id.getInt( ));
       
     }
-    if((type=="all"||type==""||type.contains("corrected")) && hasCorrected) {
+    if((type=="all"||type==""||(type.find("corrected") != std::string::npos)) && hasCorrected) {
       plotter->scatter(dbus::af(uvDistance),dbus::af(correctedAmp),"red","corrected","ellipse",6,-1,panel_id.getInt( ));
     }
-    if((type=="all"||type==""||type.contains("model")) && hasModel) {
+    if((type=="all"||type==""||(type.find("model") != std::string::npos)) && hasModel) {
       plotter->scatter(dbus::af(uvDistance),dbus::af(modelAmp),"green","model","rect",6,-1,panel_id.getInt( ));
     }
-    if((type=="all"||type==""||type.contains("residual")) && (hasCorrected && hasModel)) {
+    if((type=="all"||type==""||(type.find("residual") != std::string::npos)) && (hasCorrected && hasModel)) {
       plotter->scatter(dbus::af(uvDistance),dbus::af(residualAmp),"yellow","residual","cross",6,-1,panel_id.getInt( ));
     }
 
@@ -6290,7 +6297,7 @@ Bool Imager::plotsummary()
 
 Bool Imager::detached() const
 {
-  if (ms_p.null()) {
+  if (ms_p == nullptr) {
     LogIO os(LogOrigin("imager", "detached()", WHERE));
     os << LogIO::SEVERE << 
       "imager is detached - cannot perform operation." << endl <<
@@ -6300,8 +6307,8 @@ Bool Imager::detached() const
   return False;
 }
 
-Bool Imager::makemodelfromsd(const String& sdImage, const String& modelImage, 
-			     const String& lowPSF, String& maskImage)
+Bool Imager::makemodelfromsd(const std::string& sdImage, const std::string& modelImage,
+			     const std::string& lowPSF, std::string& maskImage)
 {
 
  if(!valid()) return False;
@@ -6323,12 +6330,12 @@ Bool Imager::makemodelfromsd(const String& sdImage, const String& modelImage,
     CoordinateSystem coordsys;
     //imagecoordinates(coordsys);
     imagecoordinates2(coordsys);
-    String modelName=modelImage;
+    std::string modelName=modelImage;
     this->makeEmptyImage(coordsys, modelName, fieldid_p);
     
     PagedImage<Float> model(modelImage);
     PagedImage<Float> low0(sdImage);
-    String sdObs=low0.coordinates().obsInfo().telescope();
+    std::string sdObs=low0.coordinates().obsInfo().telescope();
 
     Vector<Quantum<Double> > lBeam;
     ImageInfo lowInfo=low0.imageInfo();
@@ -6426,7 +6433,7 @@ Bool Imager::makemodelfromsd(const String& sdImage, const String& modelImage,
       Int directionIndex=model.coordinates().findCoordinate(Coordinate::DIRECTION);
       DirectionCoordinate
 	directionCoord=model.coordinates().directionCoordinate(directionIndex);
-      Vector<String> units(2); units.set("arcsec");
+      Vector<std::string> units(2); units.set("arcsec");
       directionCoord.setWorldAxisUnits(units); 
       Vector<Double> incr= directionCoord.increment();
       if(beamFactor >0.0) {
@@ -6500,8 +6507,8 @@ bool interactive_clean_callback::callback( const DBus::Message &msg ) {
 }
 #endif
 
-Int Imager::interactivemask(const String& image, const String& mask, 
-			    Int& niter, Int& ncycles, String& thresh, const Bool forceReload){
+Int Imager::interactivemask(const std::string& image, const std::string& mask,
+			    Int& niter, Int& ncycles, std::string& thresh, const Bool forceReload){
 
 #ifndef CASA_STANDALONE
 
@@ -6664,49 +6671,49 @@ Int Imager::interactivemask(const String& image, const String& mask,
 #endif
 }
 
-  Bool Imager::iClean(const String& algorithm, const Int niter, const Double gain, 
+  Bool Imager::iClean(const std::string& algorithm, const Int niter, const Double gain,
 		      const Quantity& threshold,
 		      const Bool displayprogress,
-		      const Vector<String>& model,
-		      const Vector<Bool>& keepfixed, const String& complist,
-		      const Vector<String>& mask,
-		      const Vector<String>& image,
-		      const Vector<String>& residual,
-		      const Vector<String>& psfnames,
+		      const Vector<std::string>& model,
+		      const Vector<Bool>& keepfixed, const std::string& complist,
+		      const Vector<std::string>& mask,
+		      const Vector<std::string>& image,
+		      const Vector<std::string>& residual,
+		      const Vector<std::string>& psfnames,
 		      const Bool interactive, const Int npercycle,
-		      const String& masktemplate)
+		      const std::string& masktemplate)
   {
     Bool rstat(False);
       
     logSink_p.clearLocally();
     LogIO os(LogOrigin("imager", "iClean()"), logSink_p);
 
-    if(!ms_p.null()) {
+    if(ms_p != nullptr) {
       //try
        {
        
-	Vector<String> amodel(model);
+	Vector<std::string> amodel(model);
 	Vector<Bool>   fixed(keepfixed);
-	Vector<String> amask(mask);
-	Vector<String> aimage(image);
-	Vector<String> aresidual(residual);
-	Vector<String> apsf(psfnames);
+	Vector<std::string> amask(mask);
+	Vector<std::string> aimage(image);
+	Vector<std::string> aresidual(residual);
+	Vector<std::string> apsf(psfnames);
 	
-	if(String(algorithm) != "msmfs") ntaylor_p=1; /* masks increment by ntaylor_p only for msmfs */
+	if(std::string(algorithm) != "msmfs") ntaylor_p=1; /* masks increment by ntaylor_p only for msmfs */
 
-	if( (apsf.nelements()==1) && apsf[0]==String(""))
+	if( (apsf.nelements()==1) && apsf[0]==std::string(""))
 	  apsf.resize();
 	if(!interactive){
-	  rstat = clean(String(algorithm), niter, gain,  
+	  rstat = clean(std::string(algorithm), niter, gain,
 			threshold, displayprogress, 
-			amodel, fixed, String(complist), amask,  
+			amodel, fixed, std::string(complist), amask,
 			aimage, aresidual, apsf);
 	}
 	else{
-	  if((amask.nelements()==0) || (amask[0]==String(""))){
+	  if((amask.nelements()==0) || (amask[0]==std::string(""))){
 	    amask.resize(amodel.nelements());
 	    for (uInt k=0; k < amask.nelements(); ++k){
-	      amask[k]=amodel[k]+String(".mask");
+	      amask[k]=amodel[k]+std::string(".mask");
 	    }
 	  }
 	  Vector<Bool> nointerac(amodel.nelements());
@@ -6723,17 +6730,17 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	  Int elniter=npercycle;
 	  ostringstream oos;
 	  threshold.print(oos);
-	  String thresh=String(oos);
-	  if(String(masktemplate) != String("")){
+	  std::string thresh=oos.str();
+	  if(std::string(masktemplate) != std::string("")){
 	    continter=interactivemask(masktemplate, amask[0], 
 						 elniter, nloop, thresh);
 	  }
 	  else {
 	    // do a zero component clean to get started
-	    clean(String(algorithm), 0, gain, 
+	    clean(std::string(algorithm), 0, gain,
 		  threshold, displayprogress,
-		  amodel, fixed, String(complist), amask,  
-		  aimage, aresidual, Vector<String>(0), false);
+		  amodel, fixed, std::string(complist), amask,
+		  aimage, aresidual, Vector<std::string>(0), false);
 	    for (uInt nIm=0; nIm < aresidual.nelements(); nIm+=ntaylor_p){
 	      if(Table::isReadable(aimage[nIm]) && Table::isWritable(aresidual[nIm]) ){
 		PagedImage<Float> rest(aimage[nIm]);
@@ -6765,16 +6772,16 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	      thrsh=casacore::Quantity(0, "Jy");
 	      thresh="0.0Jy";
 	    }
-	    Vector<String> elpsf(0);
+	    Vector<std::string> elpsf(0);
 	    //Need to save psfs in interactive only once and lets do it the 
 	    //first time
 	    if(k==0)
 	      elpsf=apsf;
 	    if(anyEQ(fixed, False)){
-	      rstat = clean(String(algorithm), elniter, gain, 
+	      rstat = clean(std::string(algorithm), elniter, gain,
 			    thrsh, 
 			    displayprogress,
-			    amodel, fixed, String(complist), 
+			    amodel, fixed, std::string(complist),
 			    amask,  
 			    aimage, aresidual, elpsf, k == 0);
 	      //if clean converged... equivalent to stop

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/DataSampling/SynDataSampling.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>

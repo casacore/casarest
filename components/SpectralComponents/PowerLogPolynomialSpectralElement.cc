@@ -26,12 +26,15 @@
 //# $Id: SpectralElement.cc 21024 2011-03-01 11:46:18Z gervandiepen $
 
 #include <components/SpectralComponents/PowerLogPolynomialSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 
 #include <casacore/scimath/Functionals/PowerLogarithmicPolynomial.h>
 
 #include <casacore/casa/iostream.h>
 
-#define _ORIGIN  String("PowerLogPolynomialSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  std::string("PowerLogPolynomialSpectralElement::") + __FUNCTION__ + ":" + casacore::ValueToString(__LINE__) + ": "
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -45,7 +48,7 @@ PowerLogPolynomialSpectralElement::PowerLogPolynomialSpectralElement(
 	}
 	//_makeFunction();
 	_setFunction(
-		CountedPtr<PowerLogarithmicPolynomial<Double> >(
+		std::shared_ptr<PowerLogarithmicPolynomial<Double> >(
 			new PowerLogarithmicPolynomial(n)
 		)
 	);
@@ -56,7 +59,7 @@ PowerLogPolynomialSpectralElement::PowerLogPolynomialSpectralElement(
 ) : SpectralElement(SpectralElement::POWERLOGPOLY, param) {
 	//_makeFunction();
 	_setFunction(
-		CountedPtr<PowerLogarithmicPolynomial<Double> >(
+		std::shared_ptr<PowerLogarithmicPolynomial<Double> >(
 			new PowerLogarithmicPolynomial<Double>(param.tovector())
 		)
 	);
@@ -64,7 +67,7 @@ PowerLogPolynomialSpectralElement::PowerLogPolynomialSpectralElement(
 
 /*
 void PowerLogPolynomialSpectralElement::_makeFunction() {
-	ostringstream function;
+	std::ostringstream function;
 	function << "p0";
 	uInt n = get().size();
 	for (uInt i=1; i<n; i++) {
@@ -106,7 +109,7 @@ SpectralElement* PowerLogPolynomialSpectralElement::clone() const {
 
 ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	ostringstream function;
+	std::ostringstream function;
 	function << "p0";
 	uInt n = elem.get().size();
 	for (uInt i=1; i<n; i++) {

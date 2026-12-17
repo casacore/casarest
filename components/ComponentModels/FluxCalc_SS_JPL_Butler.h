@@ -30,6 +30,7 @@
 
 //# include directives
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MEpoch.h>
 //#include <casacore/measures/Measures/MFrequency.h>
@@ -93,20 +94,20 @@ class FluxCalc_SS_JPL_Butler
   FluxCalc_SS_JPL_Butler();
 
   // The more useful constructor.
-  FluxCalc_SS_JPL_Butler(const String& objname, const MEpoch& time);
+  FluxCalc_SS_JPL_Butler(const std::string& objname, const MEpoch& time);
   
   ~FluxCalc_SS_JPL_Butler();
 
   // Chooses an object, and returns whether was successful.  It ignores the
   // case of objname.
-  Bool setObj(const String& objname);
+  Bool setObj(const std::string& objname);
   
   void setTime(const MEpoch& time);
   //void setFreq(const MFrequency& freq);
 
   // These return whether or not the item has been set, and if has, copy their
   // item to the arg.
-  Bool getName(String& output) const;
+  Bool getName(std::string& output) const;
   Bool getTime(MEpoch& output) const;
   //Bool getFreq(MFrequency& output) const;
 
@@ -235,7 +236,7 @@ class FluxCalc_SS_JPL_Butler
   // Put a quadratic, linear, or nearest neighbor interpolation of colname into
   // val.  Returns whether or not it did it.
   // verbose: Send a message to the logger if nearest neighbor is used.
-  static Bool get_interpolated_value(Double& val, const String& colname,
+  static Bool get_interpolated_value(Double& val, const std::string& colname,
                                      const Table& tab, const uInt rowbef,
                                      const uInt rowclosest, const uInt rowaft,
                                      const Double f, const Double dt,
@@ -243,7 +244,7 @@ class FluxCalc_SS_JPL_Butler
                                      const Bool verbose=True);
 
   // Data members which are initialized in the c'tor's initialization list:
-  String     name_p;
+  std::string     name_p;
   Bool       hasName_p;
   MEpoch     time_p;
   Bool       hasTime_p;

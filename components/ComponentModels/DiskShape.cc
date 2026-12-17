@@ -26,6 +26,7 @@
 //# $Id: DiskShape.cc 21451 2014-06-10 07:48:08Z gervandiepen $
 
 #include <components/ComponentModels/DiskShape.h>
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -338,7 +339,7 @@ Double DiskShape::calcSample(const MDirection::MVType& compDirValue,
   return 0.0;
 }
 
-String DiskShape::sizeToString() const {
+std::string DiskShape::sizeToString() const {
 	return TwoSidedShape::sizeToString(
 		Quantity(itsMajValue, "rad"),
 		Quantity(itsMinValue, "rad"),

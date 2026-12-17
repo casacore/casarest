@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <memory>
 #include <synthesis/Utilities/ThreadCoordinator.h>
 //#include <msvis/MSVis/UtilJ.h>
 #include <synthesis/MeasurementComponents/Utils.h>
@@ -52,7 +53,7 @@ namespace casacore{
   //---------------------------------------------------------------------------------------
   //
   MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const Bool& doublePrecision,
-								     CountedPtr<VisibilityResamplerBase>& visResampler, 
+								     std::shared_ptr<VisibilityResamplerBase>& visResampler,
 								     const Int& n):
     resamplers_p(), doubleGriddedData_p(), singleGriddedData_p(), sumwt_p(), gridderWorklets_p(), 
     vbsVec_p(), threadClerk_p(),threadStarted_p(False), visResamplerCtor_p(visResampler), 
@@ -130,7 +131,7 @@ namespace casacore{
 	//      threadClerk_p->getToWork(NULL); // Signal the threads to quit
 	threadClerk_p->giveWorkToWorkers(NULL); // Signal the threads to quit
 	threadClerk_p->setNThreads(0);
-	//	if (!threadClerk_p.null()) {delete &(*threadClerk_p);}
+	//	if (threadClerk_p != nullptr) {delete &(*threadClerk_p);}
 	vbsVec_p.resize(0,0);
 	resamplers_p.resize(0);
 	//    for(Int i=0; i<gridderWorklets_p.nelements(); i++) delete &(*gridderWorklets_p[i]);
@@ -152,11 +153,11 @@ namespace casacore{
     //
     // Fill the various containers (allocate buffers)
     //----------------------------------------------------------------
-    if (threadClerk_p.null()) threadClerk_p = new ThreadCoordinator<Int>(nelements());
+    if (threadClerk_p == nullptr) threadClerk_p = std::make_shared<ThreadCoordinator<Int>>(nelements());
     for (Int i=0;i<nelements();i++)
       {
-	resamplers_p[i] = visResamplerCtor_p->clone();
-	gridderWorklets_p[i] = new ResamplerWorklet();
+	resamplers_p[i].reset(visResamplerCtor_p->clone());
+	gridderWorklets_p[i] = std::make_shared<ResamplerWorklet>();
       }
   }
   //
@@ -172,9 +173,9 @@ namespace casacore{
 	// *(for gridding) and accumulating sum-of-weights (also
 	// *during gridding).  These may or may not be shared.
 	//
-	if (doublePrecision_p) doubleGriddedData_p[i] = new Array<DComplex>;
-	else                   singleGriddedData_p[i] = new Array<Complex>;
-	sumwt_p[i] = new Matrix<Double>;
+	if (doublePrecision_p) doubleGriddedData_p[i] = std::make_shared<Array<DComplex>>();
+	else                   singleGriddedData_p[i] = std::make_shared<Array<Complex>>();
+	sumwt_p[i] = std::make_shared<Matrix<Double>>();
 	if (!threadStarted_p)
 	  {
 	    if (doublePrecision_p) totalMem += (*doubleGriddedData_p[i]).size()*sizeof(DComplex);
@@ -210,7 +211,7 @@ namespace casacore{
     Double totalMem=0;
     //    if (nelements() > 1)
       {
-	if (visResamplerCtor_p.null())
+	if (visResamplerCtor_p == nullptr)
 	  log_p << "Internal Error: VisResampler Ctor not initialized" << LogIO::EXCEPTION;
 
 	log_p << "Allocating buffers per thread.  No. of threads = " << nelements() << endl;
@@ -445,9 +446,9 @@ namespace casacore{
 		// cerr << &(*gridderWorklets_p[i]) << " "
 		//      << &(*singleGriddedData_p[i]) << " " 
 		//      << &(*sumwt_p[i]) << " " << i << endl;
-		// if(gridderWorklets_p[i].null()) cerr << "worklet null" << endl;
-		// if (singleGriddedData_p[i].null()) cerr << "data null" << endl;
-		// if (sumwt_p[i].null()) cerr << "wt null" << endl;
+		// if(gridderWorklets_p[i] == nullptr) cerr << "worklet null" << endl;
+		// if (singleGriddedData_p[i] == nullptr) cerr << "data null" << endl;
+		// if (sumwt_p[i] == nullptr) cerr << "wt null" << endl;
 		(*gridderWorklets_p[i]).initToSky(&vbsVec_p(i,currentVBS_p), 
 						  &(*singleGriddedData_p[i]),
 						  &(*sumwt_p[i]));

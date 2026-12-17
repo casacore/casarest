@@ -31,6 +31,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
@@ -39,7 +40,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //# Forward Declarations
 class SpectralElement;
 class RecordInterface;
-class String;
+
 
 // <summary>
 // A set of SpectralElements
@@ -160,7 +161,7 @@ class SpectralList {
 
   // Convert to and from a Record (see details in SpectralElement)
   // <group>
-  Bool fromRecord (String& errMsg, const RecordInterface& container);
+  Bool fromRecord (std::string& errMsg, const RecordInterface& container);
   Bool toRecord(RecordInterface& container) const;
   //</group>
 

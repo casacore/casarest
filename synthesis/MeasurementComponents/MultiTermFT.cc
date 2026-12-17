@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisBuffer.h>
+#include <string>
 #include <msvis/MSVis/VisSet.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -66,7 +67,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //---------------------------------------------------------------------- 
 //-------------------- constructors and descructors ---------------------- 
 //---------------------------------------------------------------------- 
-  MultiTermFT::MultiTermFT(FTMachine *subftm, String subFTMname, Int nterms, Double reffreq)
+  MultiTermFT::MultiTermFT(FTMachine *subftm, std::string subFTMname, Int nterms, Double reffreq)
     :FTMachine(), subftm_p(subftm), subFTMname_p(subFTMname), nterms_p(nterms), 
      thisterm_p(0), reffreq_p(reffreq), machineName_p("MultiTermFT")
   {
@@ -87,7 +88,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 MultiTermFT::MultiTermFT(const RecordInterface& stateRec)
 : FTMachine()
 {
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -105,14 +106,14 @@ MultiTermFT::MultiTermFT(const MultiTermFT& other) : machineName_p("MultiTermFT"
     // Make the new instance of subftm_p here. 
     // Ideally, this should call "clone" of that ftm, so that the if/else stuff can all go away.
     if(other.subFTMname_p=="ft") 
-      { subftm_p = new GridFT(static_cast<const GridFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<GridFT>(static_cast<const GridFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="wproject") 
-      { subftm_p = new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<WProjectFT>(static_cast<const WProjectFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="wbawp") 
-      { subftm_p = new AWProjectWBFT(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<AWProjectWBFT>(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="nift") 
       { 
-        subftm_p = ((rGridFT*)&(*other.subftm_p))->clone();
+        subftm_p.reset(static_cast<rGridFT&>(*other.subftm_p).clone());
 	//cout << "MTFT : copy constructor : newft->visresampler_p : " << &(*(subftm_p->visResampler_p)) << endl;
       }
     else 
@@ -281,7 +282,7 @@ void MultiTermFT::makeImage(FTMachine::Type type, VisSet& vs,
 //---------------------------------------------------------------------------------------------------
 //------------------------ To / From Records ---------------------------------------------------------
 //---------------------------------------------------------------------------------------------------
-Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImage) 
+Bool MultiTermFT::toRecord(std::string& error, RecordInterface& outRec, Bool withImage)
 {
    if(dbg_p) cerr << "MTFT :: toRecord for term " << thisterm_p << endl;
  Bool retval = True;
@@ -300,7 +301,7 @@ return retval;
 }
 
 //---------------------------------------------------------------------------------------------------
-Bool MultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
+Bool MultiTermFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   if(dbg_p) cerr << "MTFT :: fromRecord for term " << thisterm_p << endl;
   Bool retval = True;

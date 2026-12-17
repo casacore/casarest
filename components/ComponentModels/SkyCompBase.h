@@ -30,6 +30,7 @@
 #define COMPONENTS_SKYCOMPBASE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/Utilities/RecordTransformable.h>
@@ -43,7 +44,7 @@ class MDirection;
 class MVDirection;
 class MVAngle;
 class RecordInterface;
-class String;
+
 class ComponentShape;
 class SpectralModel;
 class Unit;
@@ -202,8 +203,8 @@ public:
   // return a reference to the label associated with this component. The label
   // is a text string for general use.
   // <group>
-  virtual String& label() = 0;
-  virtual const String& label() const = 0;
+  virtual std::string& label() = 0;
+  virtual const std::string& label() const = 0;
   // </group>
 
   // return a reference to the label associated with this component. The label
@@ -271,9 +272,9 @@ public:
   // False if the record is malformed and append an error message to the
   // supplied string giving the reason.
   // <group>
-  virtual Bool fromRecord(String& errorMessage,
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(String& errorMessage, 
+  virtual Bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 

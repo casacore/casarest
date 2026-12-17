@@ -29,6 +29,7 @@
 #define COMPONENTS_SPECTRALMODEL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/Utilities/RecordTransformable.h>
@@ -39,7 +40,7 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 class RecordInterface;
-class String;
+
 
 // <summary>Base class for spectral models</summary>
 
@@ -163,7 +164,7 @@ public:
   // String. 
   // <group>
   virtual ComponentType::SpectralShape type() const = 0;
-  virtual const String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference frequency
@@ -243,9 +244,9 @@ public:
   // representation of a frequency measure.  The interpretation of all other
   // fields depends on the specific spectral model used.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(String& errorMessage,
+  virtual Bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 
@@ -256,7 +257,7 @@ public:
   // parameters. The new units must have the same dimensions as the existing
   // ones. If there is any problem parsing the record then an error message is
   // appended to the supplied string and the function returns False. 
-  virtual Bool convertUnit(String& errorMessage,
+  virtual Bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record) = 0;
 
   // Return the spectral shape that the supplied record represents. The
@@ -265,7 +266,7 @@ public:
   // (which contains a string) could not be translated into a known spectral
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::SpectralShape getType(String& errorMessage,
+  static ComponentType::SpectralShape getType(std::string& errorMessage,
 					      const RecordInterface& record);
 
   // Function which checks the internal data of this class for correct

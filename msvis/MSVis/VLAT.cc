@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <assert.h>
+#include <string>
 #include <time.h>
 #include <sys/time.h>
 
@@ -119,7 +120,7 @@ VlaData::~VlaData ()
 void
 VlaData::addModifier (RoviaModifier * modifier)
 {
-    Log (1, "VlaData::addModifier: {%s}\n", lexical_cast<string> (* modifier).c_str());
+    Log (1, "VlaData::addModifier: {%s}\n", lexical_cast<std::string> (* modifier).c_str());
 
     MutexLocker ml (vlaDataMutex_p);
 
@@ -234,11 +235,11 @@ VlaData::initializeLogging()
 	// If the log file variable is defined then start
 	// up the logger
 
-	const String logFileVariable = "Casa_VIA_LogFile";
-	const String logLevelVariable = "Casa_VIA_LogLevel";
+	const std::string logFileVariable = "Casa_VIA_LogFile";
+	const std::string logLevelVariable = "Casa_VIA_LogLevel";
 
-	String logFilename;
-	Bool logFileFound = AipsrcValue<String>::find (logFilename,
+	std::string logFilename;
+	Bool logFileFound = AipsrcValue<std::string>::find (logFilename,
 	                                               ROVisibilityIteratorAsync::getAipsRcBase () + ".debug.logFile",
 	                                               "");
 
@@ -351,13 +352,13 @@ VlaData::isValidSubChunk (Int chunkNumber, Int subChunkNumber) const
 	return validSubChunk;
 }
 
-String
+std::string
 VlaData::makeReport ()
 {
-    String report;
+    std::string report;
 
     DeltaThreadTimes duration = (timeStop_p - timeStart_p); // seconds
-    report += format ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",
+    report += utilj::format ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",
                       readWait_p.n(), duration.elapsed());
     report += "...ReadWait:    " + readWait_p.formatAverage () + "\n";
     report += "...ReadOperate: " + readOperate_p.formatAverage() + "\n";
@@ -369,9 +370,9 @@ VlaData::makeReport ()
 
     Double syncCycle = fillOperate_p.elapsedAvg() + readOperate_p.elapsedAvg();
     Double asyncCycle = max (fillCycle_p.elapsedAvg(), readCycle_p.elapsedAvg());
-    report += format ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
-    report += format ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
-    report += format ("...Total time savings estimate is %7.3f seconds\n", fillOperate_p.elapsed ());
+    report += utilj::format ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
+    report += utilj::format ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
+    report += utilj::format ("...Total time savings estimate is %7.3f seconds\n", fillOperate_p.elapsed ());
 
     return report;
 
@@ -1046,7 +1047,7 @@ VLAT::setPrefetchColumns (const ROVisibilityIteratorAsync::PrefetchColumns & col
 		 c != columns.end();
 		 c ++){
 
-	    ThrowIf (! containsKey (*c, fillerDictionary_p), format ("Unknown prefetch column id (%d)", *c));
+	    ThrowIf (! containsKey (*c, fillerDictionary_p), utilj::format ("Unknown prefetch column id (%d)", *c));
 
 		fillers_p.push_back (fillerDictionary_p [*c]->clone());
 	}

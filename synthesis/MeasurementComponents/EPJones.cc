@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/EPJones.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -124,7 +125,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::setModel(const String& modelImageName)
+  void EPJones::setModel(const std::string& modelImageName)
   {
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
@@ -145,7 +146,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     Int nFacets=1; Long cachesize=200000000;
     Float paInc=1.0; // 1 deg.
-    String cfCacheDirName("tmpCFCache.dir");
+    std::string cfCacheDirName("tmpCFCache.dir");
     Bool doPBCorr=True, applyPointingOffsets=True;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
@@ -207,7 +208,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
        solint()=solve.asString("solint");
     
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -636,7 +637,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::store(const String& table,const Bool& append) 
+  void EPJones::store(const std::string& table,const Bool& append)
   {
     if (prtlev()>3) cout << " EPJ::store(table,append)" << endl;
     

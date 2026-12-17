@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <msvis/MSVis/SubMS.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -48,7 +49,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if(!beLazy || nInCol > outTab.actualTableDesc().ncolumn()){
       LogIO os(LogOrigin("SubMS", "addOptionalColumns()"));
 
-      Vector<String> oldColNames = inTD.columnNames();
+      Vector<std::string> oldColNames = inTD.columnNames();
       
       for(uInt k = 0; k < nInCol; ++k){
         if(!outTab.actualTableDesc().isColumn(oldColNames[k])){

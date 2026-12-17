@@ -26,6 +26,7 @@
 //# $Id: SpectralModel.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/SpectralModel.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Containers/RecordFieldId.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -84,9 +85,9 @@ SpectralModel& SpectralModel::operator=(const SpectralModel& other) {
 SpectralModel::~SpectralModel() {
 }
 
-const String& SpectralModel::ident() const {
+const std::string& SpectralModel::ident() const {
   DebugAssert(SpectralModel::ok(), AipsError);
-  static String typeString;
+  static std::string typeString;
   typeString = ComponentType::name(type());
   return typeString;
 }
@@ -105,7 +106,7 @@ Double SpectralModel::refFreqInFrame(const MFrequency::Ref& elframe) const {
       nu0 = (MFrequency::Convert(refFreq, elframe))().getValue().getValue();
     }
     catch(...){
-      throw(AipsError(String("Cannot transform frequency from ") +  MFrequency::showType(elframe.getType()) + String(" to ") + MFrequency::showType(refFreq.getRef().getType())));
+      throw(AipsError(std::string("Cannot transform frequency from ") +  MFrequency::showType(elframe.getType()) + std::string(" to ") + MFrequency::showType(refFreq.getRef().getType())));
     }
   } else {
     nu0 = refFreq.getValue().getValue();
@@ -155,9 +156,9 @@ void  SpectralModel::sample(Vector<Double>& scale,
   }
 }
 
-Bool SpectralModel::fromRecord(String& errorMessage, 
+Bool SpectralModel::fromRecord(std::string& errorMessage,
 				  const RecordInterface& record) {
-  const String freqString("frequency");
+  const std::string freqString("frequency");
   if (!record.isDefined(freqString)) {
     errorMessage += "The 'frequency' field does not exist\n";
     return False;
@@ -166,7 +167,7 @@ Bool SpectralModel::fromRecord(String& errorMessage,
   if (record.dataType(frequency) != TpRecord) {
     if ((record.dataType(frequency) == TpString) && 
 	(record.shape(frequency) == IPosition(1,1)) &&
-	(record.asString(frequency) == String("current"))) {
+	(record.asString(frequency) == std::string("current"))) {
       return True;
     } else {
       errorMessage += "The 'frequency' field must be a record\n";
@@ -188,7 +189,7 @@ Bool SpectralModel::fromRecord(String& errorMessage,
   return True;
 }
 
-Bool SpectralModel::toRecord(String& errorMessage,
+Bool SpectralModel::toRecord(std::string& errorMessage,
 			     RecordInterface& record) const {
   DebugAssert(SpectralModel::ok(), AipsError);
   record.define(RecordFieldId("type"), ComponentType::name(type()));
@@ -198,13 +199,13 @@ Bool SpectralModel::toRecord(String& errorMessage,
     errorMessage += "Could not convert the reference frequency to a record\n";
     return False;
   }
-  const String m0String("m0");
+  const std::string m0String("m0");
   if (freqRecord.isDefined(m0String)) {
     const RecordFieldId m0(m0String);
     if (freqRecord.dataType(m0) == TpRecord) {
       Record m0Rec = freqRecord.asRecord(m0);
       QuantumHolder qh;
-      String error;
+      std::string error;
       if (qh.fromRecord(error, m0Rec) && qh.isQuantumDouble()) {
 	Quantum<Double> q = qh.asQuantumDouble();
 	q.convert(frequencyUnit());
@@ -220,25 +221,25 @@ Bool SpectralModel::toRecord(String& errorMessage,
 }
 
 ComponentType::SpectralShape SpectralModel::
-getType(String& errorMessage, const RecordInterface& record) {
-  const String typeString("type");
+getType(std::string& errorMessage, const RecordInterface& record) {
+  const std::string typeString("type");
   if (!record.isDefined(typeString)) {
     errorMessage += 
-      String("\nThe record does not have a 'type' field.");
+      std::string("\nThe record does not have a 'type' field.");
     return ComponentType::UNKNOWN_SPECTRAL_SHAPE;
   }
   const RecordFieldId type(typeString);
   if (record.dataType(type) != TpString) {
-    errorMessage += String("\nThe 'type' field in the spectrum record,")
-      + String("must be a String");
+    errorMessage += std::string("\nThe 'type' field in the spectrum record,")
+      + std::string("must be a String");
     return ComponentType::UNKNOWN_SPECTRAL_SHAPE;
   }      
   if (record.shape(type) != IPosition(1,1)) {
-    errorMessage += String("The 'type' field, in the spectrum record,") + 
-      String(" must have only 1 element\n");
+    errorMessage += std::string("The 'type' field, in the spectrum record,") +
+      std::string(" must have only 1 element\n");
     return ComponentType::UNKNOWN_SPECTRAL_SHAPE;
   }      
-  const String& typeVal = record.asString(type);
+  const std::string& typeVal = record.asString(type);
   return ComponentType::spectralShape(typeVal);
 }
 

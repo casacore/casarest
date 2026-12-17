@@ -28,6 +28,7 @@
 //# Includes
 
 #include <synthesis/Parallel/PTransport.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -88,7 +89,7 @@ Int SerialTransport::put(const Double &d){
 Int SerialTransport::put(const Int &i){
    return add2Queue((void *)&i);
 }
-Int SerialTransport::put(const String &s){
+Int SerialTransport::put(const std::string &s){
    return add2Queue((void *)&s);
 }
 Int SerialTransport::put(const Bool &b){
@@ -158,9 +159,9 @@ Int SerialTransport::get(Int &i){
    return(r_status);
 }
 
-Int SerialTransport::get(String &s){
+Int SerialTransport::get(std::string &s){
    Int r_status(1);
-   s = *((String *)getFromQueue());
+   s = *((std::string *)getFromQueue());
    return(r_status);
 }
 

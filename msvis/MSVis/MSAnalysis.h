@@ -28,6 +28,7 @@
 
 // includes
 #include <msvis/MSVis/MSMoments.h>
+#include <string>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/casa/Logging/LogIO.h>
 
@@ -69,20 +70,20 @@ public:
   // moment calculation
   MeasurementSet *moments( const Vector<Int> &whichmoments,
                            //const String &mask,
-                           const String &antenna,
-                           const String &field,
-                           const String &spw,
-                           const Vector<String> &method,
+                           const std::string &antenna,
+                           const std::string &field,
+                           const std::string &spw,
+                           const Vector<std::string> &method,
                            const Vector<Int> &smoothAxes,
-                           const Vector<String> &kernels,
+                           const Vector<std::string> &kernels,
                            const Vector<Quantity> &kernelWidths,
                            const Vector<Float> &includemask,
                            const Vector<Float> &excludemask,
                            const Double peaksnr,
                            const Double stddev,
-                           const String &velocityType,
-                           const String &out,
-                           const String &smoothOut,
+                           const std::string &velocityType,
+                           const std::string &out,
+                           const std::string &smoothOut,
                            //const String &pgdevice,
                            //const Int nx,
                            //const Int ny,
@@ -93,11 +94,11 @@ private:
   // Set other data
   // <group>
   void setMS( casacore::MeasurementSet *inMS ) ;
-  void setMS( const casacore::String name ) ;
+  void setMS( const std::string name ) ;
   // </group>
 
   // Select data from input MS
-  void selectMS( const String antenna, const String field, const String spw ) ;
+  void selectMS( const std::string antenna, const std::string field, const std::string spw ) ;
 
   // Clean up temporary files
   void cleanup() ;
@@ -106,16 +107,16 @@ private:
   void init( const casacore::MeasurementSet *inMS ) ;
 
   // Add comments on HISTORY table
-  void addHistory( String tableName, String suffix ) ;
+  void addHistory( std::string tableName, std::string suffix ) ;
 
   // MeasurementSet data (should have FLOAT_DATA column)
   MeasurementSet *ms_p ;
 
   // Selected Table name
-  String tableName_ ;
+  std::string tableName_ ;
 
   // Original Table name
-  String tableIn_ ;
+  std::string tableIn_ ;
 
   // Logger
   LogIO *itsLog ;

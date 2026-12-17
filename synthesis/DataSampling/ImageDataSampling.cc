@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/DataSampling/ImageDataSampling.h>
+#include <string>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>

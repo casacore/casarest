@@ -26,6 +26,8 @@
 //#
 //# $Id$
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisImagingWeight.h>
 #include <casacore/casa/Quanta/MVAngle.h>
@@ -40,10 +42,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     }
 
-  VisImagingWeight::VisImagingWeight(const String& type) : doFilter_p(False) {
+  VisImagingWeight::VisImagingWeight(const std::string& type) : doFilter_p(False) {
 
         wgtType_p=type;
-        wgtType_p.downcase();
+        casacore::ToLowerCaseInPlace(wgtType_p);
         if (wgtType_p != "natural" && wgtType_p != "radial"){
 
             throw(AipsError("Programmer error...wrong constructor used"));
@@ -52,7 +54,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
 
 
-    VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, const String& rmode, const Quantity& noise,
+    VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, const std::string& rmode, const Quantity& noise,
                                        const Double robust, const Int nx, const Int ny,
                                        const Quantity& cellx, const Quantity& celly,
                                        const Int uBox, const Int vBox, const Bool multiField) : doFilter_p(False) {
@@ -78,7 +80,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	multiFieldMap_p.clear();
 	vi.originChunks();
 	vi.origin();
-	String mapid=String::toString(vi.msId())+String("_")+String::toString(vi.fieldId());
+	std::string mapid=casacore::ValueToString(vi.msId())+std::string("_")+casacore::ValueToString(vi.fieldId());
 	multiFieldMap_p.insert(std::make_pair(mapid, 0));
         gwt_p[0].resize(nx, ny);
         gwt_p[0].set(0.0);
@@ -87,7 +89,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
             for (vi.origin();vi.more();vi++) {
 	      if(vi.newFieldId()){
-		 mapid=String::toString(vi.msId())+String("_")+String::toString(vi.fieldId());
+		 mapid=casacore::ValueToString(vi.msId())+std::string("_")+casacore::ValueToString(vi.fieldId());
 		if(multiField){
 		  if(multiFieldMap_p.find(mapid) == multiFieldMap_p.end()){
 		    fields+=1;
@@ -110,7 +112,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
         for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
             for (vi.origin();vi.more();vi++) {
 	      if(vi.newFieldId())
-		mapid=String::toString(vi.msId())+String("_")+String::toString(vi.fieldId());
+		mapid=casacore::ValueToString(vi.msId())+std::string("_")+casacore::ValueToString(vi.fieldId());
 	      fid=multiFieldMap_p.at(mapid);
               Int nRow=vb.nRow();
               Int nChan=vb.nChannel();
@@ -187,7 +189,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
 
 
-  void VisImagingWeight::setFilter(const String& type, const Quantity& bmaj,
+  void VisImagingWeight::setFilter(const std::string& type, const Quantity& bmaj,
 				   const Quantity& bmin, const Quantity& bpa)
   {
 
@@ -197,7 +199,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       
       Bool lambdafilt=False;
       
-      if( bmaj.getUnit().contains("lambda"))
+      if( (bmaj.getUnit().find("lambda") != std::string::npos))
 	lambdafilt=True;
       if(lambdafilt){
 	os << "Filtering for Gaussian of shape: " 
@@ -278,7 +280,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // cout << " WEIG " << nx_p << "  " << ny_p << "   " << gwt_p.shape() << endl;
       // cout << "f2 " << f2_p << " d2 " << d2_p << " uscale " << uscale_p << " vscal " << vscale_p << endl;
       // cout << "min max gwt " << min(gwt_p) << "    " << max(gwt_p) << endl; 
-      String mapid=String::toString(msId)+String("_")+String::toString(fieldId);
+      std::string mapid=casacore::ValueToString(msId)+std::string("_")+casacore::ValueToString(fieldId);
       
       if(multiFieldMap_p.find(mapid) == multiFieldMap_p.end())
 	throw(AipsError("Imaging weight calculation is requested for a data that was not selected"));
@@ -396,7 +398,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
         return *this;
     }
 
-    String VisImagingWeight::getType() const{
+    std::string VisImagingWeight::getType() const{
 
         return wgtType_p;
 

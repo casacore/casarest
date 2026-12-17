@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <msvis/MSVis/VisBuffer.h>
+#include <string>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/measures/Measures/MEpoch.h>
@@ -51,7 +52,7 @@ namespace casacore{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, Bool writeReIm)
+  void storeImg(std::string fileName,ImageInterface<Complex>& theImg, Bool writeReIm)
   {
     PagedImage<Complex> ctmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Complex> le(theImg);
@@ -62,32 +63,32 @@ namespace casacore{
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
 	  LatticeExpr<Float> le(abs(theImg));
 	  tmp.copyData(le);
 	}
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
 	  LatticeExpr<Float> le(arg(theImg));
 	  tmp.copyData(le);
 	}
       }
   }
   
-  void storeImg(String fileName,ImageInterface<Float>& theImg)
+  void storeImg(std::string fileName,ImageInterface<Float>& theImg)
   {
     PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Float> le(theImg);
     tmp.copyData(le);
   }
 
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<Complex>& theImg)
   {
     PagedImage<Complex> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<Float>& theImg)
   {
     PagedImage<Float> ctmp(theImg.shape(), coord, fileName);
@@ -128,7 +129,7 @@ namespace casacore{
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
     MPosition pos;
     MSObservationColumns msoc(ms.observation());
-    String ObsName=msoc.telescopeName()(vb.arrayId());
+    std::string ObsName=msoc.telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       throw(AipsError("Observatory position for "+ ObsName + " not found"));
@@ -174,7 +175,7 @@ namespace casacore{
   //
   // Make stokes axis, given the polarization types.
   //
-  void makeStokesAxis(Int npol_p, Vector<String>& polType, Vector<Int>& whichStokes)
+  void makeStokesAxis(Int npol_p, Vector<std::string>& polType, Vector<Int>& whichStokes)
   {
     //    Vector<String> polType=msc.feed().polarizationType()(0);
     SkyModel::PolRep polRep_p;
@@ -244,7 +245,7 @@ namespace casacore{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  Bool isVBNaN(const VisBuffer &vb,String& mesg)
+  Bool isVBNaN(const VisBuffer &vb,std::string& mesg)
   {
     IPosition ndx(3,0);
     Int N = vb.nRow();
@@ -521,7 +522,7 @@ namespace casacore{
 					  CoordinateSystem& inCS,
 					  Array<Complex>& outArray,
 					  Double dAngleRad,
-					  String interpMethod,
+					  std::string interpMethod,
 					  Bool modifyInCS)
   {
 //     logio << LogOrigin("SynthesisUtils", "rotateComplexArray")
@@ -738,7 +739,7 @@ namespace casacore{
     defaultStr << defaultVal;
     Int val;
     uInt handle = Aipsrc::registerRC(name, defaultStr.str().c_str());    
-    String strVal = Aipsrc::get(handle);
+    std::string strVal = Aipsrc::get(handle);
     stringstream toT(strVal);
     toT >> val;
     // Looks like Aipsrc did not find the named variable.  See if an

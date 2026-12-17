@@ -29,6 +29,7 @@
 #define SYNTHESIS_IMAGERMULTIMS_H
 
 #include <synthesis/MeasurementEquations/Imager.h>
+#include <string>
 
 namespace casacore {
 
@@ -41,46 +42,46 @@ namespace casacore {
       ImagerMultiMS();
       //Copy the sub ms to memory useful when imaging only 
       //a few channels 
-      virtual Bool setDataToMemory(const String& msname, const String& mode, 
+      virtual Bool setDataToMemory(const std::string& msname, const std::string& mode,
 				   const Vector<Int>& nchan, 
 				   const Vector<Int>& start,
 				   const Vector<Int>& step,
 				   const Vector<Int>& spectralwindowids,
 				   const Vector<Int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<Int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-				   const String& scan);
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+				   const std::string& scan);
       // Set the data selection on for each ms seperately
-      virtual  Bool setDataPerMS(const String& msname, const String& mode, 
+      virtual  Bool setDataPerMS(const std::string& msname, const std::string& mode,
 				 const Vector<Int>& nchan, 
 				 const Vector<Int>& start,
 				 const Vector<Int>& step,
 				 const Vector<Int>& spectralwindowids,
 				 const Vector<Int>& fieldids,
-				 const String& msSelect="",
-				 const String& timerng="",
-				 const String& fieldnames="",
+				 const std::string& msSelect="",
+				 const std::string& timerng="",
+				 const std::string& fieldnames="",
 				 const Vector<Int>& antIndex=Vector<Int>(),
-				 const String& antnames="",
-				 const String& spwstring="",
-				 const String& uvdist="",
-                                 const String& scan="",
+				 const std::string& antnames="",
+				 const std::string& spwstring="",
+				 const std::string& uvdist="",
+                                 const std::string& scan="",
                                  const Bool useModel=False);
 
 
        // Set image construction parameters
       virtual Bool setimage(const Int nx, const Int ny,
 		const Quantity& cellx, const Quantity& celly,
-		const String& stokes,
+		const std::string& stokes,
                 Bool doShift,
 		const MDirection& phaseCenter, 
                 const Quantity& shiftx, const Quantity& shifty,
-		const String& mode, const Int nchan,
+		const std::string& mode, const Int nchan,
                 const Int start, const Int step,
 		const MRadialVelocity& mStart, const MRadialVelocity& mStep,
 		const Vector<Int>& spectralwindowids, const Int fieldid,
@@ -105,20 +106,20 @@ namespace casacore {
       Block<Vector<Int> > blockStep_p;
       Block<Vector<Int> > blockSpw_p;
       Block<MeasurementSet> blockMSSel_p;
-      Bool setDataOnThisMS(MeasurementSet& ms, const String& mode="none", 
+      Bool setDataOnThisMS(MeasurementSet& ms, const std::string& mode="none",
 			   const Vector<Int>& nchan=Vector<Int>(0), 
 			   const Vector<Int>& start=Vector<Int>(1,0),
 			   const Vector<Int>& step=Vector<Int>(1,1),
 			   const Vector<Int>& spectralwindowids=Vector<Int>(0),
 			   const Vector<Int>& fieldids=Vector<Int>(0),
-			   const String& msSelect="",
-			   const String& timerng="",
-			   const String& fieldnames="",
+			   const std::string& msSelect="",
+			   const std::string& timerng="",
+			   const std::string& fieldnames="",
 			   const Vector<Int>& antIndex=Vector<Int>(),
-			   const String& antnames="",
-			   const String& spwstring="",
-			   const String& uvdist="",
-			   const String& scan="");
+			   const std::string& antnames="",
+			   const std::string& spwstring="",
+			   const std::string& uvdist="",
+			   const std::string& scan="");
       Int numMS_p;
       Bool dataSet_p;
 

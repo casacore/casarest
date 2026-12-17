@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/BasicSL/Complex.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/measures/Measures/MeasConvert.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -89,7 +90,7 @@ void PSkyEquation::predict(Bool incremental) {
   AlwaysAssert(sm_, AipsError);
   AlwaysAssert(vs_, AipsError);
   PredictAlgorithm  predictVis;
-  String errorString; 
+  std::string errorString;
   Bool allDone, assigned; 
   Int rank;
   
@@ -178,7 +179,7 @@ void PSkyEquation::gradientsChiSquared(Bool incremental) {
     scaleImage(model, incremental);
   }
 
-  String errorString;
+  std::string errorString;
   ResidualAlgorithm  residualVis;
   Bool allDone, assigned;
   Int rank;
@@ -294,7 +295,7 @@ void PSkyEquation::unlock(){
 vs_->unlock();
 };
 
-String PSkyEquation::associatedMSName(){
+std::string PSkyEquation::associatedMSName(){
 return vs_->msName();
 }
 

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <synthesis/MeasurementComponents/CSCleanImageSkyModel.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>

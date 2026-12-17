@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -106,7 +107,7 @@ int main()
                                     -10.0*C::pi/180.0/3600.0, 10.0*C::pi/180.0/3600.0,
                                     xform,                              
                                     64, 0);  
-      Vector<String> units(2); units = "deg";                       
+      Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
       
       // StokesCoordinate

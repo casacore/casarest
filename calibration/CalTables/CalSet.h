@@ -28,6 +28,7 @@
 #ifndef CALTABLES_CALSET_H
 #define CALTABLES_CALSET_H
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays.h>
@@ -69,8 +70,8 @@ public:
   // From existing CalTable
   //   (apply context)
   //   (for now, we will verify that filled solutions match nPar,nElem,nSpw)
-  CalSet(const String& calTableName,
-	 const String& select,
+  CalSet(const std::string& calTableName,
+	 const std::string& select,
 	 const Int& nSpw,
 	 const Int& nPar,
 	 const Int& nElem);
@@ -120,8 +121,8 @@ public:
   Vector<Double>& stopTime(const Int& spw)     { return *MJDStop_[spw]; };
   Vector<Double>& time(const Int& spw)         { return *MJDTimeStamp_[spw]; };
   Vector<Int>&    fieldId(const Int& spw)      { return *fieldId_[spw]; };
-  Vector<String>& fieldName(const Int& spw)    { return *fieldName_[spw]; };
-  Vector<String>& sourceName(const Int& spw)   { return *sourceName_[spw]; };
+  Vector<std::string>& fieldName(const Int& spw)    { return *fieldName_[spw]; };
+  Vector<std::string>& sourceName(const Int& spw)   { return *sourceName_[spw]; };
   Array<T>&       par(const Int& spw)          { return *par_[spw]; };
   Array<Bool>&    parOK(const Int& spw)        { return *parOK_[spw]; };
   Array<Float>&   parErr(const Int& spw)       { return *parErr_[spw]; };
@@ -137,13 +138,13 @@ public:
 
   // Store/Retrieve solutions to/from a table.
   //  (will evolve to use table iteration)
-  virtual void initCalTableDesc(const String& type, const Int& parType);
+  virtual void initCalTableDesc(const std::string& type, const Int& parType);
   virtual void attach();
-  virtual void store(const String& file, const String& type, const Bool& append,
-		     const String& msname="");
+  virtual void store(const std::string& file, const std::string& type, const Bool& append,
+		     const std::string& msname="");
 //   virtual void store(const String& file, const String& type, 
 // 		     const String& msname, const Bool& append);
-  virtual void load(const String& file, const String& select);
+  virtual void load(const std::string& file, const std::string& select);
 
 protected:
 
@@ -156,7 +157,7 @@ private:
 
 
   // Table name
-  String calTableName_;
+  std::string calTableName_;
 
   // Number of Spectral windows
   Int nSpw_;
@@ -185,8 +186,8 @@ private:
   PtrBlock<Vector<Double>*> MJDStop_;        // (nSpw_)(numberSlots_)
   PtrBlock<Vector<Double>*> MJDTimeStamp_;   // (nSpw_)(numberSlots_)
   PtrBlock<Vector<Int>*>    fieldId_;        // (nSpw_)(numberSlots_)
-  PtrBlock<Vector<String>*> fieldName_;      // (nSpw_)(numberSlots_)
-  PtrBlock<Vector<String>*> sourceName_;     // (nSpw_)(numberSlots_)
+  PtrBlock<Vector<std::string>*> fieldName_;      // (nSpw_)(numberSlots_)
+  PtrBlock<Vector<std::string>*> sourceName_;     // (nSpw_)(numberSlots_)
 
   // Per spw, per channel, per element, per slot solution generic PARAMETER storage  
   PtrBlock<Array<T>*>      par_;    // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
@@ -216,7 +217,7 @@ private:
 
 // Smooth the solutions in a CalSet
   void smooth(CalSet<Complex>& cs,
-	      const String& smtype,
+	      const std::string& smtype,
 	      const Double& smtime,
 	      Vector<Int> selfields);
 

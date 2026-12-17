@@ -29,6 +29,7 @@
 #define SYNTHESIS_PREDICTALGORITHM_H
 
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <msvis/MSVis/VisSet.h>
@@ -88,15 +89,15 @@ class PredictAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  String &name();
+  std::string &name();
 
 private:
   // Private data
   Int model_p;
 
   TempImage<Complex> *cImage_p;
-  String myName_p;
-  String msName_p;
+  std::string myName_p;
+  std::string msName_p;
   Bool incremental_p;
   TempImage<Float> psf_p;
   FTMachine* ft_p;

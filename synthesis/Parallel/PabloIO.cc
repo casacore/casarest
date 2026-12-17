@@ -29,6 +29,7 @@
 
 //# Includes
 #include <synthesis/Parallel/PabloIO.h>
+#include <string>
 #include <casacore/casa/OS/EnvVar.h>
 #include <casacore/casa/OS/Path.h>
 #include <casacore/casa/OS/File.h>
@@ -60,12 +61,12 @@ void PabloIO::init(Int argc, Char **argv, Int tracenode){
   // stats files should go the default is /var/tmp be careful...
   //
   Path myname(argv[0]);
-  if(EnvironmentVariable::isDefined(String("PABLOSTATS"))){
-     String pablostats(EnvironmentVariable::get(String("PABLOSTATS")));
-     Regex lookfor(String("\\:")+myname.baseName()+String("\\:"));
-     if(pablostats.contains(lookfor) || pablostats == String("all")){
-        String pablostatsdir("/var/tmp");
-        if(EnvironmentVariable::isDefined(String("PABLOSTATSDIR"))){
+  if(EnvironmentVariable::isDefined(std::string("PABLOSTATS"))){
+     std::string pablostats(EnvironmentVariable::get(std::string("PABLOSTATS")));
+     Regex lookfor(std::string("\\:")+myname.baseName()+std::string("\\:"));
+     if((pablostats.find(lookfor) != std::string::npos) || pablostats == std::string("all")){
+        std::string pablostatsdir("/var/tmp");
+        if(EnvironmentVariable::isDefined(std::string("PABLOSTATSDIR"))){
            pablostatsdir = EnvironmentVariable::get("PABLOSTATSDIR");
         }
 

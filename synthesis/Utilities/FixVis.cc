@@ -1,4 +1,5 @@
 #include <synthesis/Utilities/FixVis.h>
+#include <string>
 #include <msvis/MSVis/MSUVWGenerator.h>
 #include <msvis/MSVis/SubMS.h>
 #include <casacore/measures/Measures/MeasTable.h>
@@ -29,7 +30,7 @@
 
 namespace casacore {
 
-FixVis::FixVis(MeasurementSet& ms, const String& dataColName) :
+FixVis::FixVis(MeasurementSet& ms, const std::string& dataColName) :
   FTMachine(),
   ms_p(ms),
   msc_p(NULL),
@@ -87,7 +88,7 @@ FixVis::~FixVis()
 }
 
 // Interpret field indices (MSSelection)
-Vector<Int> FixVis::getFieldIdx(const String& fields)
+Vector<Int> FixVis::getFieldIdx(const std::string& fields)
 {
   MSSelection mssel;
 
@@ -96,7 +97,7 @@ Vector<Int> FixVis::getFieldIdx(const String& fields)
 }
 
 // Set the required field Ids
-uInt FixVis::setField(const String& field)
+uInt FixVis::setField(const std::string& field)
 {
   Vector<Int> fldIndices(getFieldIdx(field));
   
@@ -362,7 +363,7 @@ uInt FixVis::check_fields()
 }
 
 // Calculate the (u, v, w)s and store them in ms_p.
-Bool FixVis::calc_uvw(const String& refcode, const Bool reuse)
+Bool FixVis::calc_uvw(const std::string& refcode, const Bool reuse)
 {
   Bool retval = false;
   
@@ -478,7 +479,7 @@ void FixVis::rotateUVW(const MDirection &indir, const MDirection::Ref& newref)
 }
 
 // Don't just calculate the (u, v, w)s, do everything and store them in ms_p.
-Bool FixVis::fixvis(const String& refcode, const String& dataColName)
+Bool FixVis::fixvis(const std::string& refcode, const std::string& dataColName)
 {
   logSink() << LogOrigin("FixVis", "fixvis");
 
@@ -706,7 +707,7 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   ready_msc_p();
 
   //defining observatory...needed for position on earth
-  String telescop = msc_p->observation().telescopeName()(0);
+  std::string telescop = msc_p->observation().telescopeName()(0);
 
   // defining epoch as begining time from timerange in OBSERVATION subtable
   // Using first observation for now

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalMainBuffer.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/MaskedArray.h>
@@ -809,7 +810,7 @@ Vector<Int>& CalMainBuffer::freqGrp()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::freqGrpName()
+Vector<std::string>& CalMainBuffer::freqGrpName()
 {
 // FREQ_GROUP_NAME data field accessor
 // Input from private data:
@@ -828,7 +829,7 @@ Vector<String>& CalMainBuffer::freqGrpName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::fieldName()
+Vector<std::string>& CalMainBuffer::fieldName()
 {
 // FIELD_NAME data field accessor
 // Input from private data:
@@ -847,7 +848,7 @@ Vector<String>& CalMainBuffer::fieldName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::fieldCode()
+Vector<std::string>& CalMainBuffer::fieldCode()
 {
 // FIELD_CODE data field accessor
 // Input from private data:
@@ -866,7 +867,7 @@ Vector<String>& CalMainBuffer::fieldCode()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::sourceName()
+Vector<std::string>& CalMainBuffer::sourceName()
 {
 // SOURCE_NAME data field accessor
 // Input from private data:
@@ -885,7 +886,7 @@ Vector<String>& CalMainBuffer::sourceName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::sourceCode()
+Vector<std::string>& CalMainBuffer::sourceCode()
 {
 // SOURCE_CODE data field accessor
 // Input from private data:
@@ -1271,7 +1272,7 @@ Vector<Int>& CalMainBuffer::asVecInt (const MSCalEnums::colDef& calEnum)
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalMainBuffer::asVecString (const MSCalEnums::colDef& calEnum)
+Vector<std::string>& CalMainBuffer::asVecString (const MSCalEnums::colDef& calEnum)
 {
 // Generic access to string-type cal buffer columns
 // Input:
@@ -1363,7 +1364,7 @@ Vector<Int> CalMainBuffer::matchAntenna1AndFieldId (const Int& antennaId,
 //----------------------------------------------------------------------------
 
 Vector<Int> CalMainBuffer::matchAntenna1AndFreqGrp (const Int& antennaId,
-						    const String& frqGrpName)
+						    const std::string& frqGrpName)
 {
 // Find matching rows for a given antenna 1 id. and freq. group name
 // Input:

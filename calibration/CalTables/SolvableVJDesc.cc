@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/SolvableVJDesc.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ArrColDesc.h>
 
@@ -48,7 +49,7 @@ SolvableVisJonesDesc::SolvableVisJonesDesc() : TimeVarVisJonesDesc(),
 
 //----------------------------------------------------------------------------
 
-SolvableVisJonesDesc::SolvableVisJonesDesc (const String& type) : 
+SolvableVisJonesDesc::SolvableVisJonesDesc (const std::string& type) :
   TimeVarVisJonesDesc (type), itsFitDesc()
 {
 // Constructor for time-variable VisJones calibration table description (v2.0)

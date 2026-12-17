@@ -26,6 +26,8 @@
 //# $Id: SpectralElement.cc 21451 2014-06-10 07:48:08Z gervandiepen $
 
 #include <components/SpectralComponents/SpectralElement.h>
+#include <string>
+#include <memory>
 
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -52,7 +54,7 @@ SpectralElement::SpectralElement(const SpectralElement &other)
 : _type(other._type), _params(other._params.copy()), _errors(other._errors.copy()),
   _fixed(other._fixed.copy()),
   _function(
-		CountedPtr<Function<Double, Double> >(
+		std::shared_ptr<Function<Double, Double> >(
 			other._function->clone()
 		)
 	) {}
@@ -71,7 +73,7 @@ SpectralElement &SpectralElement::operator=(
 		_errors = other._errors.copy();
 		_fixed.resize(n);
 		_fixed = other._fixed.copy();
-		_function = CountedPtr<Function<Double, Double> >(
+		_function = std::shared_ptr<Function<Double, Double> >(
 			other._function->clone()
 		);
 	}
@@ -98,17 +100,17 @@ Bool SpectralElement::operator==(
 	);
 }
 
-const String* SpectralElement::allTypes(
+const std::string* SpectralElement::allTypes(
 	Int &nall, const SpectralElement::Types *&typ
 ) {
-	static const String tname[SpectralElement::N_Types] = {
-		String("GAUSSIAN"),
-		String("POLYNOMIAL"),
-		String("COMPILED"),
-		String("GAUSSIAN MULTIPLET"),
-		String("LORENTZIAN"),
-		String("POWER LOGARITHMIC POLYNOMIAL"),
-		String("LOGARITHMIC TRANSFORMED POLYNOMIAL")
+	static const std::string tname[SpectralElement::N_Types] = {
+		std::string("GAUSSIAN"),
+		std::string("POLYNOMIAL"),
+		std::string("COMPILED"),
+		std::string("GAUSSIAN MULTIPLET"),
+		std::string("LORENTZIAN"),
+		std::string("POWER LOGARITHMIC POLYNOMIAL"),
+		std::string("LOGARITHMIC TRANSFORMED POLYNOMIAL")
 
 	};
 
@@ -139,19 +141,19 @@ void SpectralElement::_setType(const SpectralElement::Types type) {
 	_type = type;
 }
 
-const String &SpectralElement::fromType(SpectralElement::Types tp) {
+const std::string &SpectralElement::fromType(SpectralElement::Types tp) {
 	Int nall;
 	const SpectralElement::Types *typ;
-	const String *const tname = SpectralElement::allTypes(nall, typ);
+	const std::string *const tname = SpectralElement::allTypes(nall, typ);
 	return tname[tp];
 }
 
 Bool SpectralElement::toType(
-	SpectralElement::Types &tp, const String &typname
+	SpectralElement::Types &tp, const std::string &typname
 ) {
 	Int nall;
 	const SpectralElement::Types *typ;
-	const String *const tname = SpectralElement::allTypes(nall, typ);
+	const std::string *const tname = SpectralElement::allTypes(nall, typ);
 
 	// Make sure a value returned
 	tp = typ[0];
@@ -164,7 +166,7 @@ Bool SpectralElement::toType(
 }
 
 void SpectralElement::_setFunction(
-	const CountedPtr<Function<Double, Double> >& f
+	const std::shared_ptr<Function<Double, Double> >& f
 ) {
 	_function = f;
 }

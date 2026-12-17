@@ -25,6 +25,7 @@
 //#
 
 #include <calibration/CalTables/CalInterp.h>
+#include <string>
 
 #include <casacore/casa/Arrays.h>
 #include <casacore/scimath/Mathematics/MatrixMathLA.h>
@@ -41,8 +42,8 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 CalInterp::CalInterp(CalSet<Complex>& cs,
-		     const String& timetype,
-		     const String& freqtype) :
+		     const std::string& timetype,
+		     const std::string& freqtype) :
   cs_(&cs),
   timeType_(timetype),
   freqType_(freqtype),

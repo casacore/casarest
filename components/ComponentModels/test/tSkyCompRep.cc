@@ -26,6 +26,7 @@
 //# $Id: tSkyCompRep.cc 21451 2014-06-10 07:48:08Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -38,7 +39,6 @@
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ConstantSpectrum.h>
@@ -73,7 +73,7 @@ int main() {
     AlwaysAssert(constComp.spectrum().type() == 
 		 ComponentType::CONSTANT_SPECTRUM, AipsError);
 //   virtual const String & label() const;
-    AlwaysAssert(constComp.label() == String(""), AipsError);
+    AlwaysAssert(constComp.label() == std::string(""), AipsError);
 //   SkyCompRep(const ComponentType::Shape & shape);
     SkyCompRep gComp(ComponentType::GAUSSIAN);
     AlwaysAssert(gComp.shape().type() == ComponentType::GAUSSIAN,
@@ -96,7 +96,7 @@ int main() {
 					 MFrequency::TOPO)),
 			     -0.2);
       gComp = SkyCompRep(flux, shape, spectrum);
-      gComp.label() = String("Original component");
+      gComp.label() = std::string("Original component");
       flux.setValue(20.0);
       shape.setRefDirection(MDirection(Quantity(10, "deg"), 
 				       Quantity(20, "deg"), 
@@ -124,7 +124,7 @@ int main() {
       const SpectralIndex & si((const SpectralIndex &) gComp.spectrum());
       AlwaysAssert(near(si.index(), -0.2, C::dbl_epsilon), AipsError);
     }
-    AlwaysAssert(gComp.label() == String("Original component"), AipsError);
+    AlwaysAssert(gComp.label() == std::string("Original component"), AipsError);
 //   SkyCompRep(const SkyCompRep & other);
     SkyCompRep saveComp(gComp);
 //   virtual Flux<Double> & flux();
@@ -134,7 +134,7 @@ int main() {
 //   virtual SpectralModel & spectrum();
     gComp.setSpectrum(ConstantSpectrum());
 //   virtual String & label();
-    gComp.label() = String("New one"); 
+    gComp.label() = std::string("New one");
     AlwaysAssert(near(saveComp.flux().value(0), 10, C::dbl_epsilon), AipsError);
     AlwaysAssert(saveComp.shape().type() == ComponentType::POINT,
 		 AipsError);
@@ -154,7 +154,7 @@ int main() {
       const SpectralIndex & si((const SpectralIndex &) saveComp.spectrum());
       AlwaysAssert(near(si.index(), -0.2, C::dbl_epsilon), AipsError);
     }
-    AlwaysAssert(saveComp.label() == String("Original component"), AipsError);
+    AlwaysAssert(saveComp.label() == std::string("Original component"), AipsError);
     AlwaysAssert(near(gComp.flux().value(0), 100, C::dbl_epsilon), AipsError);
     AlwaysAssert(gComp.shape().type() == ComponentType::GAUSSIAN,
 		 AipsError);
@@ -166,7 +166,7 @@ int main() {
     AlwaysAssert(gComp.spectrum().type() == 
 		 ComponentType::CONSTANT_SPECTRUM, AipsError);
     AlwaysAssert(gComp.spectrum().nParameters() == 0, AipsError);
-    AlwaysAssert(gComp.label() == String("New one"), AipsError);
+    AlwaysAssert(gComp.label() == std::string("New one"), AipsError);
 //   virtual Flux<Double> sample(const MDirection & direction, 
 // 			      const MVAngle & pixelSize, 
 // 			      const MFrequency & centerFrequency) const;
@@ -217,9 +217,9 @@ int main() {
 // Now Flux and shape
 
       Flux<Double> flux(100.0, 0.1, 0.2, 0.01);
-      Quantum<Double> majorAxis(100.0, String("arcsec"));
-      Quantum<Double> minorAxis(50.0, String("arcsec"));
-      Quantum<Double> pa(120.0, String("deg"));
+      Quantum<Double> majorAxis(100.0, std::string("arcsec"));
+      Quantum<Double> minorAxis(50.0, std::string("arcsec"));
+      Quantum<Double> pa(120.0, std::string("deg"));
       ConstantSpectrum cs;
 
 // Try reflection test for just one case.  We are only testing
@@ -240,7 +240,7 @@ int main() {
 
 // First check the scale factor function
 
-         Unit brightnessUnit(String("mJy/beam"));
+         Unit brightnessUnit(std::string("mJy/beam"));
          Double facToJy = SkyCompRep::convertToJy (brightnessUnit);
          AlwaysAssert(near(facToJy, 1.0e-3), AipsError);      
 

@@ -28,6 +28,7 @@
 #define SYNTHESIS_CALIBRATER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
@@ -61,79 +62,79 @@ class Calibrater
   
 
   // Set uv-data selection via MSSelection
-  void selectvis(const String& time="",
-		 const String& spw="",
-		 const String& scan="",
-		 const String& field="",
-		 const String& intent="",
-		 const String& baseline="",
-		 const String& uvrange="",
-		 const String& chanmode="none",
+  void selectvis(const std::string& time="",
+		 const std::string& spw="",
+		 const std::string& scan="",
+		 const std::string& field="",
+		 const std::string& intent="",
+		 const std::string& baseline="",
+		 const std::string& uvrange="",
+		 const std::string& chanmode="none",
 		 const Int& nchan=1,
 		 const Int& start=0, 
 		 const Int& step=1,
 		 const MRadialVelocity& mStart=MRadialVelocity(),
 		 const MRadialVelocity& mStep=MRadialVelocity(),
-		 const String& msSelect="");
+		 const std::string& msSelect="");
 
   // Initialize calibration components to be apply or solved for
   //  Bool setapply(const String& type, const Record& applypar);
-  Bool setapply (const String& type, 
+  Bool setapply (const std::string& type,
 		 const Double& t,
-		 const String& table,
-		 const String& interp,
-		 const String& select,
+		 const std::string& table,
+		 const std::string& interp,
+		 const std::string& select,
 		 const Bool& calwt,
 		 const Vector<Int>& spwmap,
 		 const Float& opacity);
 
   // Set up to apply calibration (using MSSelection syntax)
-  Bool setapply (const String& type, 
+  Bool setapply (const std::string& type,
 		 const Double& t,
-		 const String& table,
-		 const String& spw,
-		 const String& field,
-		 const String& interp,
+		 const std::string& table,
+		 const std::string& spw,
+		 const std::string& field,
+		 const std::string& interp,
 		 const Bool& calwt,
 		 const Vector<Int>& spwmap,
 		 const Float& opacity);
 
-  Bool setapply (const String& type, 
+  Bool setapply (const std::string& type,
 		 const Record& applypar);
 
-  Bool setmodel(const String& modelImage);
+  Bool setmodel(const std::string& modelImage);
   Bool setModel(const Vector<Double>& stokes);
 
   //  Arrange to solve
-  Bool setsolve (const String& type, 
+  Bool setsolve (const std::string& type,
 		 const Double& t,
 		 const Double& preavg, 
 		 const Bool& phaseonly,
 		 const Int& refant, 
-		 const String& table,
+		 const std::string& table,
 		 const Bool& append,
-		 const String& cfCache="",
+		 const std::string& cfCache="",
 		 const Float& paInc=360.0f);
 
   // Arrange to solve (using MSSelection syntax)
-  Bool setsolve (const String& type, 
-		 const String& solint,
-		 const String& table,
+  Bool setsolve (const std::string& type,
+		 const std::string& solint,
+		 const std::string& table,
 		 const Bool append,
 		 const Double preavg, 
-		 const String& apmode="AP",
+		 const std::string& apmode="AP",
 		 const Int minblperant=4,
-		 const String& refant="",
+		 const std::string& refant="",
 		 const Bool solnorm=False,
 		 const Float minsnr=0.0f,
-		 const String& combine="",
+		 const std::string& combine="",
 		 const Int fillgaps=0,
-		 const String& cfcache="",
+		 const std::string& cfcache="",
 		 const Double painc=360.0,
                  const Int fitorder=0);
 
   // Arrange to solve for BPOLY
-  Bool setsolvebandpoly(const String& table,
+  Bool setsolvebandpoly(const std::string& table,
 			const Bool& append,
 			const Vector<Int>& degree,
 			const Bool& visnorm,
@@ -143,21 +144,21 @@ class Calibrater
 			const Int& refant);
 
   // Arrange to solve for BPOLY (using MSSelection syntax)
-  Bool setsolvebandpoly(const String& table,
+  Bool setsolvebandpoly(const std::string& table,
 			const Bool& append,
-			const String& solint,
-			const String& combine,
+			const std::string& solint,
+			const std::string& combine,
 			const Vector<Int>& degree,
 			const Bool& visnorm,
 			const Bool& solnorm,
 			const Int& maskcenter,
 			const Float& maskedge,
-			const String& refant);
+			const std::string& refant);
 
   // Arrange to solve for GSPLINE 
-  Bool setsolvegainspline(const String& table,
+  Bool setsolvegainspline(const std::string& table,
 			  const Bool& append,
-			  const String& mode,
+			  const std::string& mode,
 			  const Double& splinetime,
 			  const Double& preavg,
 			  const Int& refant,
@@ -165,16 +166,16 @@ class Calibrater
 			  const Double& phasewrap);
 
   // Arrange to solve for GSPLINE (using MSSelection syntax)
-  Bool setsolvegainspline(const String& table,
+  Bool setsolvegainspline(const std::string& table,
 			  const Bool& append,
-			  const String& mode,
+			  const std::string& mode,
 			  const Double& splinetime,
 			  const Double& preavg,
 			  const Int& numpoint,
 			  const Double& phasewrap,
-			  const String& refant);
+			  const std::string& refant);
 
-  Bool setsolve (const String& type, 
+  Bool setsolve (const std::string& type,
 		 const Record& solvepar);
 
   // Unset all (default) or one apply calibration component
@@ -201,32 +202,32 @@ class Calibrater
 
   // Modelfit
   Vector<Double> modelfit(const Int& iter,
-			  const String& stype,
+			  const std::string& stype,
 			  const Vector<Double>& par,
 			  const Vector<Bool>& vary,
-			  const String& file);
+			  const std::string& file);
 
   // Fluxscale
-  void fluxscale(const String& infile, 
-		 const String& outfile,
-		 const Vector<String>& refFields, 
+  void fluxscale(const std::string& infile,
+		 const std::string& outfile,
+		 const Vector<std::string>& refFields,
 		 const Vector<Int>& refSpwMap,
-		 const Vector<String>& tranFields,
+		 const Vector<std::string>& tranFields,
 		 const Bool& append,
 		 Matrix<Double>& fluxScaleFactor);
 
   // Fluxscale (using MSSelection syntax for fields)
-  void fluxscale(const String& infile, 
-		 const String& outfile,
-		 const String& refFields, 
+  void fluxscale(const std::string& infile,
+		 const std::string& outfile,
+		 const std::string& refFields,
 		 const Vector<Int>& refSpwMap,
-		 const String& tranFields,
+		 const std::string& tranFields,
 		 const Bool& append,
 		 Matrix<Double>& fluxScaleFactor);
 
   // Fluxscale (via field indices)
-  void fluxscale(const String& infile, 
-		 const String& outfile,
+  void fluxscale(const std::string& infile,
+		 const std::string& outfile,
 		 const Vector<Int>& refField, 
 		 const Vector<Int>& refSpwMap,
 		 const Vector<Int>& tranField,
@@ -234,65 +235,65 @@ class Calibrater
 		 Matrix<Double>& fluxScaleFactor);
 
   // Accumulate (incremental)
-  void accumulate(const String& intab,
-		  const String& incrtab,
-		  const String& outtab,
-		  const Vector<String>& fields,
-		  const Vector<String>& calFields,
-		  const String& interp="linear",
+  void accumulate(const std::string& intab,
+		  const std::string& incrtab,
+		  const std::string& outtab,
+		  const Vector<std::string>& fields,
+		  const Vector<std::string>& calFields,
+		  const std::string& interp="linear",
 		  const Double& t=-1.0,
 		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
 
   // Accumulate (using MSSelection syntax)
-  void accumulate(const String& intab,
-		  const String& incrtab,
-		  const String& outtab,
-		  const String& fields,
-		  const String& calFields,
-		  const String& interp="linear",
+  void accumulate(const std::string& intab,
+		  const std::string& incrtab,
+		  const std::string& outtab,
+		  const std::string& fields,
+		  const std::string& calFields,
+		  const std::string& interp="linear",
 		  const Double& t=-1.0,
 		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
 
   // Accumululate (via field indices)
-  void accumulate(const String& intab,
-		  const String& incrtab,
-		  const String& outtab,
+  void accumulate(const std::string& intab,
+		  const std::string& incrtab,
+		  const std::string& outtab,
 		  const Vector<Int>& fields,
 		  const Vector<Int>& calFields,
-		  const String& interp="linear",
+		  const std::string& interp="linear",
 		  const Double& t=-1.0,
 		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
   
   // Generate cal table from specified values
-  void specifycal(const String& type,
-		  const String& caltable,
-		  const String& time,
-		  const String& spw,
-		  const String& antenna,
-		  const String& pol,
+  void specifycal(const std::string& type,
+		  const std::string& caltable,
+		  const std::string& time,
+		  const std::string& spw,
+		  const std::string& antenna,
+		  const std::string& pol,
 		  const Vector<Double>& parameter);
 
   // Smooth  calibration
-  Bool smooth(const String& infile,
-              String& outfile, 
-	      const String& smoothtype, 
+  Bool smooth(const std::string& infile,
+              std::string& outfile,
+	      const std::string& smoothtype,
 	      const Double& smoothtime,
-	      const Vector<String>& fields);
+	      const Vector<std::string>& fields);
 
   // Smooth  calibration (using MSSelection syntax
-  Bool smooth(const String& infile,
-              String& outfile, 
-	      const String& smoothtype, 
+  Bool smooth(const std::string& infile,
+              std::string& outfile,
+	      const std::string& smoothtype,
 	      const Double& smoothtime,
-	      const String& fields);
+	      const std::string& fields);
 
 
   // List a calibration table
-  Bool listCal(const String& infile,
-	       const String& field,
-	       const String& antenna,
-	       const String& spw,
-	       const String& listfile="",
+  Bool listCal(const std::string& infile,
+	       const std::string& field,
+	       const std::string& antenna,
+	       const std::string& spw,
+	       const std::string& listfile="",
 	       const Int& pagerows=50);
 
   // Initialize the calibrator object from an input MeasurementSet.
@@ -323,34 +324,34 @@ class Calibrater
   LogIO& logSink();
 
   // Time functions and variables
-  String timerString();
+  std::string timerString();
   Timer timer_p;
 
   // Select on channel using MSSelection
-  void selectChannel(const String& spw);
+  void selectChannel(const std::string& spw);
 
   // Channel mask services
   void initChanMask();
 
   // Select on channel in the VisSet
-  void selectChannel(const String& mode, 
+  void selectChannel(const std::string& mode,
 		     const Int& nchan, const Int& start, const Int& step,
 		     const MRadialVelocity& mStart,
 		     const MRadialVelocity& mStep);
   
   // Interpret refant index
-  Int getRefantIdx(const String& refant);
+  Int getRefantIdx(const std::string& refant);
   
-  Vector<Int> getAntIdx(const String& antenna);
+  Vector<Int> getAntIdx(const std::string& antenna);
 
   // Interpret field indices (MSSelection)
-  Vector<Int> getFieldIdx(const String& fields);
+  Vector<Int> getFieldIdx(const std::string& fields);
 
   // Interpret spw indices (MSSelection)
-  Vector<Int> getSpwIdx(const String& spws);
+  Vector<Int> getSpwIdx(const std::string& spws);
 
   // Interpret spw indices (MSSelection)
-  Matrix<Int> getChanIdx(const String& spws);
+  Matrix<Int> getChanIdx(const std::string& spws);
   
   // Query apply types to see if we need to calibrate the weights
   Bool calWt();
@@ -360,7 +361,7 @@ class Calibrater
 
   // Given a (supplied) list of uncalibrated spws, determines and returns if there were
   // any, and if so sends them as a warning message to the logger.
-  Bool summarize_uncalspws(const Vector<Bool>& uncalspw, const String& origin);
+  Bool summarize_uncalspws(const Vector<Bool>& uncalspw, const std::string& origin);
 
   // Create a VisSet for raw phase transfer if needed
   void getRawPhaseVisSet(Vector<Int>& spwid); 
@@ -371,7 +372,7 @@ class Calibrater
   Bool genericGatherAndSolve();
 
   // Input MeasurementSet and derived selected MeasurementSet
-  String msname_p;
+  std::string msname_p;
   MeasurementSet* ms_p;
   MeasurementSet* mssel_p;
   MeasurementSet* msselRaw_p;
@@ -389,7 +390,7 @@ class Calibrater
   SolvableVisCal* svc_p;
 
   // MeasurementSet selection parameters
-  String dataMode_p;
+  std::string dataMode_p;
   Int dataNchan_p, dataStart_p, dataStep_p;
   MRadialVelocity mDataStart_p, mDataStep_p;
 

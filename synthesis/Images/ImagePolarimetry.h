@@ -31,6 +31,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Block.h> 
 #include <casacore/measures/Measures/Stokes.h>
@@ -352,7 +353,7 @@ private:
                         ImageInterface<Float>& in) const;
 
 // For traiditional RM approach, give output a mask if possible
-   Bool dealWithMask (Lattice<Bool>*& pMask, ImageInterface<Float>*& pIm, LogIO& os, const String& type) const;
+   Bool dealWithMask (Lattice<Bool>*& pMask, ImageInterface<Float>*& pIm, LogIO& os, const std::string& type) const;
 
 // Change the Stokes Coordinate for the given float image to be of the specified Stokes type
    void fiddleStokesCoordinate(ImageInterface<Float>& ie, Stokes::StokesTypes type) const;
@@ -376,7 +377,7 @@ private:
                              const Array<Bool>& paMask, 
                              const Array<Float>& paerr, 
                              Float rmfg, Float rmmax, Float paErrMax,
-                             PGPlotter& plotter, const String& posString);
+                             PGPlotter& plotter, const std::string& posString);
 
 // Find the Stokes in the construction image and assign pointers
    void findStokes();
@@ -396,7 +397,7 @@ private:
 
 // Make an IE for the specified Stokes
    ImageExpr<Float> makeStokesExpr(ImageInterface<Float>* imPtr,
-                                   Stokes::StokesTypes type, const String& name) const;
+                                   Stokes::StokesTypes type, const std::string& name) const;
 
 // Make a SubImage from the construction image for the specified pixel
 // along the specified pixel axis
@@ -413,7 +414,7 @@ private:
                       Float& pa0Fitted, Float& pa0ErrFitted,
                       Float& rChiSqFitted, const Vector<Float>& wsq, 
                       const Vector<Float>& pa, const Vector<Float>& paerr, 
-                      Float rmmax, PGPlotter& plotter, const String& posString);
+                      Float rmmax, PGPlotter& plotter, const std::string& posString);
 
 // Fit the spectrum of position angles to find the rotation measure via Leahy algorithm
 // for supplementary (n==2) points
@@ -423,7 +424,7 @@ private:
                             const Vector<Float>& pa, const Vector<Float>& paerr);
 
 // Return I, Q, U or V for specified integer index (0-3)
-   String stokesName (ImagePolarimetry::StokesTypes index) const;
+   std::string stokesName (ImagePolarimetry::StokesTypes index) const;
 
 // Return I, Q, U or V for specified integer index (0-3)
    Stokes::StokesTypes stokesType (ImagePolarimetry::StokesTypes index) const;

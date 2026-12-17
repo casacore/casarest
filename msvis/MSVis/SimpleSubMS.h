@@ -28,6 +28,7 @@
 //# $Id$
 
 #include <msvis/MSVis/SubMS.h>
+#include <string>
 
 
 #ifndef MSVIS_SIMPLESUBMS_H
@@ -73,7 +74,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //Die...die
   ~SimpleSubMS();
   // In this form whichDataCol gets passed to parseColumnNames().
-  virtual MeasurementSet* makeMemSubMS(const MS::PredefinedColumns& datacol, const String& diskname=String(""));
+  virtual MeasurementSet* makeMemSubMS(const MS::PredefinedColumns& datacol, const std::string& diskname=std::string(""));
   
 
 

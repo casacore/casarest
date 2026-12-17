@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <casacore/casa/sstream.h>
+#include <string>
 #include <casacore/casa/iostream.h>
 #include <casacore/casa/iomanip.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -258,8 +259,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if(writeResults) {
       ostringstream name;
       name << "Screen" << iw+1;
-      if(TableUtil::canDeleteTable(name)) TableUtil::deleteTable(name);
-      PagedImage<Float> thisScreen(pbShape, coords, name);
+      if(TableUtil::canDeleteTable(name.str())) TableUtil::deleteTable(name.str());
+      PagedImage<Float> thisScreen(pbShape, coords, name.str());
       LatticeExpr<Float> le(real(twoDPB));
       thisScreen.copyData(le);
     }
@@ -280,8 +281,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       delete ftdc; ftdc=0;
       ostringstream name;
       name << "FTScreen" << iw+1;
-      if(TableUtil::canDeleteTable(name)) TableUtil::deleteTable(name);
-      PagedImage<Float> thisScreen(pbShape, ftCoords, name);
+      if(TableUtil::canDeleteTable(name.str())) TableUtil::deleteTable(name.str());
+      PagedImage<Float> thisScreen(pbShape, ftCoords, name.str());
       LatticeExpr<Float> le(real(twoDPB));
       thisScreen.copyData(le);
     }
@@ -351,10 +352,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
   convSupportBlock_p.resize(actualConvIndex_p+1);
-  convSupportBlock_p[actualConvIndex_p]= new Vector<Int>();
+  convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>();
   convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
   convFunctions_p.resize(actualConvIndex_p+1);
-  convFunctions_p[actualConvIndex_p]= new Cube<Complex>();
+  convFunctions_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
   Int newConvSize=2*(max(convSupport)+2)*convSampling;
   
   if(newConvSize < convSize){
@@ -408,7 +409,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
   oos << ny_p << "_"<< fabs(incr(1));
-  String imageKey(oos);
+  std::string imageKey = oos.str();
 
   if(convFunctionMap_p.empty()){
     convFunctionMap_p.insert(std::make_pair(imageKey, 0));    

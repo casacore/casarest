@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CEMemImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/casa/OS/File.h>
@@ -63,8 +64,8 @@ CEMemImageSkyModel::
 CEMemImageSkyModel(Float sigma, 
 		   Float targetFlux,
 		   Bool constrainFlux,
-		   const Vector<String>& priors,
-		   const String& entropy)
+		   const Vector<std::string>& priors,
+		   const std::string& entropy)
  : 
   itsSigma(sigma),
   itsTargetFlux(targetFlux),
@@ -193,7 +194,7 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
       eqn_p = new LatConvEquation (psf_sl, dirty_sl);
 
       IncEntropy * myEnt_p;
-      String entString = entropy();
+      std::string entString = entropy();
       if(entString=="entropy") {
 	os << "Deconvolving image using maximum entropy algorithm"
 	   << LogIO::POST;

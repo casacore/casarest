@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/BJonesTable.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -50,7 +51,7 @@ BJonesTable::~BJonesTable()
 
 //----------------------------------------------------------------------------
 
-BJonesTable::BJonesTable (const String& tableName, 
+BJonesTable::BJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsBJonesDesc()
 {
@@ -91,7 +92,7 @@ BJonesPolyTable::~BJonesPolyTable()
 
 //----------------------------------------------------------------------------
 
-BJonesPolyTable::BJonesPolyTable (const String& tableName, 
+BJonesPolyTable::BJonesPolyTable (const std::string& tableName,
 				  Table::TableOption access) :
   itsBJonesPolyDesc()
 {

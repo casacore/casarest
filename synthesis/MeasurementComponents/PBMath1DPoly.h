@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATH1DPOLY_H
 
 #include <casacore/casa/aips.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/PBMath1D.h>
 #include <casacore/measures/Measures.h>
 
@@ -118,7 +119,7 @@ public:
   PBMath1DPoly& operator=(const PBMath1DPoly& other);
 
   // Clone the object
-  //  CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // Destructor
   ~PBMath1DPoly();  

@@ -26,6 +26,7 @@
 //# $Id: TwoSidedShape.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/TwoSidedShape.h>
+#include <string>
 #include <casacore/casa/iomanip.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -224,7 +225,7 @@ void TwoSidedShape::setOptParameters(const Vector<Double>& newOptParms){
   if (&newOptParms == 0) {};
 }
 
-Bool TwoSidedShape::fromRecord(String& errorMessage,
+Bool TwoSidedShape::fromRecord(std::string& errorMessage,
 			       const RecordInterface& record) {
   if (!ComponentShape::fromRecord(errorMessage, record)) return False;
   Quantum<Double> majorAxis, minorAxis, pa;
@@ -260,7 +261,7 @@ Bool TwoSidedShape::fromRecord(String& errorMessage,
   return True;
 }
 
-Bool TwoSidedShape::toRecord(String& errorMessage,
+Bool TwoSidedShape::toRecord(std::string& errorMessage,
 			     RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   if (!ComponentShape::toRecord(errorMessage, record)) return False;
@@ -321,11 +322,11 @@ Bool TwoSidedShape::toRecord(String& errorMessage,
   return True;
 }
 
-Bool TwoSidedShape::convertUnit(String& errorMessage,
+Bool TwoSidedShape::convertUnit(std::string& errorMessage,
  				const RecordInterface& record) {
   const Unit deg("deg");
   {
-    const String fieldString("majoraxis");
+    const std::string fieldString("majoraxis");
     if (!record.isDefined(fieldString)) {
       errorMessage += "The 'majoraxis' field does not exist\n";
       return False;
@@ -346,7 +347,7 @@ Bool TwoSidedShape::convertUnit(String& errorMessage,
     itsMajUnit = unit;
   }
   {
-    const String fieldString("minoraxis");
+    const std::string fieldString("minoraxis");
     if (!record.isDefined(fieldString)) {
       errorMessage += "The 'minoraxis' field does not exist\n";
       return False;
@@ -367,7 +368,7 @@ Bool TwoSidedShape::convertUnit(String& errorMessage,
     itsMinUnit = unit;
   }
   {
-    const String fieldString("positionangle");
+    const std::string fieldString("positionangle");
     if (!record.isDefined(fieldString)) {
       errorMessage += "The 'positionangle' field does not exist\n";
       return False;
@@ -641,13 +642,13 @@ MDirection TwoSidedShape::directionFromCartesian (Double width, Double pa,
    return dir;
 }
 
-String TwoSidedShape::sizeToString(
+std::string TwoSidedShape::sizeToString(
 		Quantity major, Quantity minor, Quantity posangle,
 		Bool includeUncertainties, Quantity majorErr,
 		Quantity minorErr, Quantity posanErr
 ) {
 	// Inputs all as angle quanta
-	Vector<String> angUnits(5);
+	Vector<std::string> angUnits(5);
 	angUnits[0] = "deg";
 	angUnits[1] = "arcmin";
 	angUnits[2] = "arcsec";
@@ -658,7 +659,7 @@ String TwoSidedShape::sizeToString(
 		posangle += Quantity(180, "deg");
 	}
 
-	String prefUnits;
+	std::string prefUnits;
 	Quantity vmax(max(fabs(major.getValue("arcsec")), fabs(minor.getValue("arcsec"))), "arcsec");
 
 	for (uInt i=0; i<angUnits.size(); i++) {

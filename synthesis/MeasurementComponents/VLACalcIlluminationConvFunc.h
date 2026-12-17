@@ -30,6 +30,7 @@
 #define SYNTHESIS_VLACALCILLUMINATIONCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/IlluminationConvFunc.h>
+#include <string>
 #include <synthesis/MeasurementComponents/BeamCalcConstants.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
 #include <synthesis/MeasurementComponents/BeamCalcAntenna.h>
@@ -42,7 +43,7 @@
 #include <synthesis/MeasurementComponents/Utils.h>
 namespace casacore{
 
-  Int getVLABandID(Double& freq,String&telescopeName);
+  Int getVLABandID(Double& freq,std::string&telescopeName);
   class VLACalcIlluminationConvFunc: public IlluminationConvFunc
   {
   public:
@@ -55,11 +56,11 @@ namespace casacore{
     // void storeImg(String &fileName,ImageInterface<Complex>& img);
     // void storeImg(String &fileName,ImageInterface<Float>& img);
     // void store(String &fileName);
-    void loadFromImage(String &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
-    void storePB(String& fileName);
+    void storePB(std::string& fileName);
 
     Bool pbReady() {return pbRead_p;}
 

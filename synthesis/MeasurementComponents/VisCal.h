@@ -30,6 +30,7 @@
 #define SYNTHESIS_VISCAL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -61,7 +62,7 @@ public:
   // Enumeration of parameter types (Complex, Real, or Both)
   enum ParType{Co,Re,CoRe};
 
-  static String nameOfType(Type type) {
+  static std::string nameOfType(Type type) {
     switch (type) {
     case ANoise: return "ANoise";
     case M: return "M";
@@ -91,8 +92,8 @@ public:
   virtual Type type()=0;
 
   // Return type name as string
-  virtual String typeName()     { return "Unknown VisCal"; };
-  virtual String longTypeName() { return "Unknown VisCal"; };
+  virtual std::string typeName()     { return "Unknown VisCal"; };
+  virtual std::string longTypeName() { return "Unknown VisCal"; };
 
   // Return the parameter type (nominally complex)
   virtual VisCalEnum::VCParType parType() { return VisCalEnum::COMPLEX; };
@@ -131,11 +132,11 @@ public:
   virtual void setApply(const Record& apply);
 
   // Apply info/params, suitable for logging
-  virtual String applyinfo();
+  virtual std::string applyinfo();
 
   // simulation params - for a VC, sim is apply; for a SVC this will get 
   // overriden
-  inline virtual String siminfo() { return applyinfo(); };
+  inline virtual std::string siminfo() { return applyinfo(); };
 
   // Trigger calibration of weights
   inline Bool& calWt() { return calWt_; };
@@ -161,14 +162,14 @@ public:
   inline Int blnidx(const Int& a1, 
 		    const Int& a2) { return  a1*nAnt() - a1*(a1+1)/2 + a2; };
 
-  inline String& extraTag() { return extratag_; };
+  inline std::string& extraTag() { return extratag_; };
  
 protected:
 
   // Set applied state flag
   inline void setApplied(const Bool& flag) {applied_=flag;};
 
-  inline String& msName() { return msName_; };
+  inline std::string& msName() { return msName_; };
 
   // General Shape Info 
   inline Int& nSpw() { return nSpw_; };
@@ -276,7 +277,7 @@ private:
   void deleteVisCal();
 
   // Associated MS name
-  String msName_;
+  std::string msName_;
   
   // Number of Spectral windows
   Int nSpw_;
@@ -334,7 +335,7 @@ private:
   // Print level
   Int prtlev_;
 
-  String extratag_;  // e.g. to tag as noise scale
+  std::string extratag_;  // e.g. to tag as noise scale
 
 
 };

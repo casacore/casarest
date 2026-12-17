@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATH_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PBMathInterface.h>
 #include <synthesis/MeasurementComponents/PBMath1DGauss.h>
 #include <synthesis/MeasurementComponents/PBMath1DNumeric.h>
@@ -41,7 +42,7 @@
 #include <synthesis/MeasurementComponents/BeamSquint.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/measures/Measures.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -153,7 +154,7 @@ public:
 
   //Make a PB from a telescopename and frequency
 
-  PBMath(String& telescopeName, Bool useSymmetricBeam=False, 
+  PBMath(std::string& telescopeName, Bool useSymmetricBeam=False,
 	 Quantity freq=Quantity(0.0, "Hz"));
 
   //Make a PB by dish diameter
@@ -365,18 +366,18 @@ public:
 
   // given the Telescope name and the frequency, guess the most approrpiate
   // CommonPB primary beam type and the band
-  static void whichCommonPBtoUse (String &telescope, Quantity &freq, 
-				  String &band, PBMath::CommonPB &whichPB, 
-				  String &pbName);
+  static void whichCommonPBtoUse (std::string &telescope, Quantity &freq,
+				  std::string &band, PBMath::CommonPB &whichPB,
+				  std::string &pbName);
 
   // converts the enumrated type into a string
-  static void nameCommonPB(const PBMath::CommonPB iPB, String & str);
+  static void nameCommonPB(const PBMath::CommonPB iPB, std::string & str);
   
   // converts the PB String into an enumrated type
-  static void enumerateCommonPB(const String & str, PBMath::CommonPB &ipb);
+  static void enumerateCommonPB(const std::string & str, PBMath::CommonPB &ipb);
 
   // gives the name of the PB Class that has been used
-  void namePBClass(String & name) {  pb_pointer_p->namePBClass(name); }  
+  void namePBClass(std::string & name) {  pb_pointer_p->namePBClass(name); }
 
 
   // Gradient stuff: this needs more thought, as it is not
@@ -424,15 +425,15 @@ protected:
 
 private:    
   
-  CountedPtr<PBMathInterface> pb_pointer_p;
+  std::shared_ptr<PBMathInterface> pb_pointer_p;
   
 
   // These should probably move to RecordInterface when we are happy with their performance
   // <group>
 
-  Bool getQuantity(const RecordInterface& rec, const String& item, 
+  Bool getQuantity(const RecordInterface& rec, const std::string& item,
 		   Quantity& returnedQuantity) const;
-  Bool getMDirection(const RecordInterface& rec, const String& item, 
+  Bool getMDirection(const RecordInterface& rec, const std::string& item,
 		     MDirection& returnedMDirection) const;
   //Function to initialize the state of the tool
   void initByTelescope(PBMath::CommonPB myPBType, Bool useSymmetricBeam=False, 

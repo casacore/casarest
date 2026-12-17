@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/measures/Measures.h>
@@ -85,7 +86,7 @@ main()
     // Build the table description.
     TableDesc td("", "1", TableDesc::Scratch);
     td.comment() = "A test of PB Table";
-    td.addColumn (ScalarColumnDesc<String>("telescope","Which telescope is the PB valide for?"));
+    td.addColumn (ScalarColumnDesc<std::string>("telescope","Which telescope is the PB valide for?"));
     td.addColumn (ScalarColumnDesc<Int>("antenna","Which antenna is this PB valid for? -1=all"));
     td.addColumn (ScalarRecordColumnDesc("pbdescription", "record containing PB description"));
  
@@ -113,18 +114,18 @@ main()
 
 void buildTable(Table& tab) 
 {
-  ScalarColumn<String> telCol(tab, "telescope");
+  ScalarColumn<std::string> telCol(tab, "telescope");
   ScalarColumn<Int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
   uInt ii=0;
   
   {
-    String telescope("VLA");
+    std::string telescope("VLA");
     Int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "GAUSS");
     {
       Record subrec;                
@@ -186,11 +187,11 @@ void buildTable(Table& tab)
   
   
   {
-    String telescope("GMRT");
+    std::string telescope("GMRT");
     Int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "GAUSS");
     {
       Record subrec;                
@@ -254,11 +255,11 @@ void buildTable(Table& tab)
 
 
   {
-    String telescope("WSRT");
+    std::string telescope("WSRT");
     Int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "WSRT");
     {
@@ -279,11 +280,11 @@ void buildTable(Table& tab)
   
 
   {
-    String telescope("FUTURE TELESCOPE");
+    std::string telescope("FUTURE TELESCOPE");
     Int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "VLA_INVERSE");
     {

@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
+#include <memory>
 #include <synthesis/MeasurementComponents/MFMSCleanImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/casa/OS/File.h>
@@ -208,7 +210,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     progress_p = new LatticeCleanProgress( pgplotter_p );
     }*/
 
-  Block<CountedPtr<ImageMSCleaner > > cleaner(numberOfModels());
+  Block<std::shared_ptr<ImageMSCleaner > > cleaner(numberOfModels());
 
   Int cycle=0;
   Bool stop=False;
@@ -326,7 +328,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 	      if(nchan>1) {
 		os << LogIO::NORMAL    // Loglevel PROGRESS
                    <<"Processing channel "<<chan<<" of 0 to "<<nchan-1<<LogIO::POST;
-		if(!cleaner[model].null()) cleaner[model]=0;
+		if(cleaner[model] != nullptr) cleaner[model]=0;
 	      }
 	      
 	      blcDirty(3) = chan;
@@ -358,7 +360,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 		  }
 		}
 		if(!skipThisPlane){
-		  if(!cleaner[model].null()) {
+		  if(cleaner[model] != nullptr) {
 		    os << LogIO::NORMAL2    // Loglevel PROGRESS
                        << "Updating multiscale cleaner with new residual images"
 		       << LogIO::POST;
@@ -368,7 +370,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
 		    os << LogIO::NORMAL2    // Loglevel PROGRESS
                        << "Creating multiscale cleaner with psf and residual images"
                        << LogIO::POST;
-		    cleaner[model]=new ImageMSCleaner(subPSF, subResid);
+		    cleaner[model] = std::make_shared<ImageMSCleaner>(subPSF, subResid);
 		    //setScales(*(cleaner[model]));
 		    cleaner[model]->setscales(userScaleSizes_p);
                     cleaner[model]->setSmallScaleBias(smallScaleBias_p);

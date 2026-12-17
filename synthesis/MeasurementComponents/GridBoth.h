@@ -30,6 +30,7 @@
 #define SYNTHESIS_GRIDBOTH_H
 
 #include <synthesis/MeasurementComponents/GridFT.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SDGrid.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -116,22 +117,22 @@ public:
   // that location iso the image center.
   // <group>
   GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   Float padding=1.0,
 	   Float sdScale=1.0,
 	   Float sdWeight=1.0);
   GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
 	   MPosition mLocation,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   Float padding=1.0,
 	   Float sdScale=1.0,
 	   Float sdWeight=1.0);
   GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
 	   MPosition mLocation, MDirection mTangent,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   Float padding=1.0,
 	   Float sdScale=1.0,
 	   Float sdWeight=1.0);
@@ -186,9 +187,9 @@ public:
   void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRec, 
+  virtual Bool toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRec);
+  virtual Bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Has this operator changed since the last application?
   virtual Bool changed(const VisBuffer& vb);

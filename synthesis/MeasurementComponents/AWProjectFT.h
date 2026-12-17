@@ -30,6 +30,9 @@
 #define SYNTHESIS_AWPROJECTFT_H
 
 #include <synthesis/MeasurementComponents/VLACalcIlluminationConvFunc.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 #include <synthesis/MeasurementComponents/VLAIlluminationConvFunc.h>
 #include <synthesis/MeasurementComponents/AWVisResampler.h>
 //#include <synthesis/MeasurementComponents/ConvolutionFunction.h>
@@ -147,9 +150,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     AWProjectFT(Int nwPlanes, Long cachesize, 
-		CountedPtr<CFCache>& cfcache,
-		CountedPtr<ConvolutionFunction>& cf,
-		CountedPtr<VisibilityResamplerBase>& visResampler,
+		std::shared_ptr<CFCache>& cfcache,
+		std::shared_ptr<ConvolutionFunction>& cf,
+		std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		Bool applyPointingOffset=True,
 		Bool doPBCorr=True,
 		Int tilesize=16, 
@@ -169,7 +172,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     ~AWProjectFT() CASAREST_NOEXCEPT;
     
     //   void setEPJones(EPJones* ep_j) {epJ = ep_j;}
-    void setEPJones(SolvableVisJones* ep_j) {epJ_p = ep_j;}
+    void setEPJones(SolvableVisJones* ep_j) {epJ_p.reset(ep_j);}
     
     void setDOPBCorrection(Bool doit=True) {doPBCorrection=doit;};
     // Initialize transform to Visibility plane using the image
@@ -328,7 +331,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     void setPAIncrement(const Quantity &paIncrement);
 
     Vector<Int>& getPolMap() {return polMap;};
-    virtual String name(){ return "AWProjectFT";};
+    virtual std::string name(){ return "AWProjectFT";};
     virtual Bool verifyAvgPB(ImageInterface<Float>& pb, ImageInterface<Float>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
 
@@ -345,7 +348,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual void setMiscInfo(const Int qualifier)
     {
       sensitivityPatternQualifier_p=qualifier;
-      sensitivityPatternQualifierStr_p = "_tt"+String::toString(sensitivityPatternQualifier_p);
+      sensitivityPatternQualifierStr_p = "_tt"+casacore::ValueToString(sensitivityPatternQualifier_p);
     }
     virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected);
   protected:
@@ -387,11 +390,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Bool isTiled;
     
     // Array lattice
-    CountedPtr<Lattice<Complex> > arrayLattice;
+    std::shared_ptr<Lattice<Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
-    CountedPtr<Lattice<Complex> > lattice;
+    std::shared_ptr<Lattice<Complex> > lattice;
     
     Float maxAbsData;
     
@@ -410,7 +413,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Grid/degrid zero spacing points?
     Bool usezero_p;
     
-    //    CountedPtr<ConvolutionFunction> telescopeConvFunc_p;
+    //    std::shared_ptr<ConvolutionFunction> telescopeConvFunc_p;
     //    CFStore cfs_p, cfwts_p;
     // Array<Complex> convFunc_p, convWeights_p;
     //
@@ -423,8 +426,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // The average PB for sky image normalization
     //
-    CountedPtr<ImageInterface<Float> > avgPB_p;
-    CountedPtr<ImageInterface<Complex> > avgPBSq_p;
+    std::shared_ptr<ImageInterface<Float> > avgPB_p;
+    std::shared_ptr<ImageInterface<Complex> > avgPBSq_p;
     //
     // No. of vis. polarization planes used in making the user defined
     // Stokes images
@@ -436,12 +439,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     Float pbLimit_p;
 
-    CountedPtr<SolvableVisJones> epJ_p;
+    std::shared_ptr<SolvableVisJones> epJ_p;
     Double sigma;
     Int Nant_p, doPointing;
     Bool doPBCorrection, makingPSF;
     
-    //    CountedPtr<CFCache> cfCache_p;
+    //    std::shared_ptr<CFCache> cfCache_p;
     ParAngleChangeDetector paChangeDetector;
     Bool rotateAperture_p;
 
@@ -472,9 +475,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			      const Vector<Double>& dphase);
 
     //    AWVisResampler visResampler_p;
-    CountedPtr<VisibilityResamplerBase> visResampler_p;
+    std::shared_ptr<VisibilityResamplerBase> visResampler_p;
     Int sensitivityPatternQualifier_p;
-    String sensitivityPatternQualifierStr_p;
+    std::string sensitivityPatternQualifierStr_p;
     CFStore rotatedConvFunc_p;
   Vector<Int> ConjCFMap_p, CFMap_p;
 #include "synthesis/MeasurementComponents/AWProjectFT.FORTRANSTUFF.INC"

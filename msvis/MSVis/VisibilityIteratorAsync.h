@@ -9,13 +9,14 @@
 #define VisibilityIteratorAsync_H_
 
 #include <set>
+#include <string>
 using std::set;
 
 #include "VisibilityIterator.h"
 #include "UtilJ.h"
 
 
-#define NotImplementedROVIA throw utilj::AipsErrorTrace (String ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
+#define NotImplementedROVIA throw utilj::AipsErrorTrace (std::string ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
 
 namespace casacore {
 
@@ -193,7 +194,7 @@ public:
     // -1.
 
     static int getDefaultNBuffers ();
-    static String getAipsRcBase();
+    static std::string getAipsRcBase();
     static Bool isAsynchronousIoEnabled ();
     static PrefetchColumns prefetchColumnsAll ();
     static PrefetchColumns prefetchAllColumnsExcept (int firstColumnId, ...);
@@ -210,7 +211,7 @@ public:
     void allSelectedSpectralWindows(Vector<Int>& , Vector<Int>& ) { NotImplementedROVIA; }
     Vector<Int>& antenna1(Vector<Int>& ) const { NotImplementedROVIA; }
     Vector<Int>& antenna2(Vector<Int>& ) const { NotImplementedROVIA; }
-    const Vector<String>& antennaMounts() const { NotImplementedROVIA; }
+    const Vector<std::string>& antennaMounts() const { NotImplementedROVIA; }
     Vector<MDirection> azel(Double ) const { NotImplementedROVIA; }
     MDirection azel0(Double ) const { NotImplementedROVIA; }
     Vector<Int>& channel(Vector<Int>& ) const { NotImplementedROVIA; }
@@ -232,8 +233,8 @@ public:
     void getInterpolatedFloatDataFlagWeight() const { NotImplementedROVIA; }
     void getInterpolatedVisFlagWeight(DataColumn /*whichOne*/) const { NotImplementedROVIA; }
     Int arrayId() const { NotImplementedROVIA; }
-    String fieldName() const { NotImplementedROVIA; }
-    String sourceName() const { NotImplementedROVIA; }
+    std::string fieldName() const { NotImplementedROVIA; }
+    std::string sourceName() const { NotImplementedROVIA; }
     Cube<Bool>& flag(Cube<Bool>& ) const { NotImplementedROVIA; }
     Matrix<Bool>& flag(Matrix<Bool>& ) const { NotImplementedROVIA; }
     Vector<Bool>& flagRow(Vector<Bool>& ) const { NotImplementedROVIA; }
@@ -284,7 +285,7 @@ public:
     Vector<Double>& timeInterval(Vector<Double>& ) const { NotImplementedROVIA; }
     Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& ) const { NotImplementedROVIA; }
     Matrix<Double>& uvwMat(Matrix<Double>& ) const { NotImplementedROVIA; }
-    ROVisibilityIterator& velInterpolation(const String& ) { NotImplementedROVIA; }
+    ROVisibilityIterator& velInterpolation(const std::string& ) { NotImplementedROVIA; }
     Cube<Complex>& visibility(Cube<Complex>& , DataColumn ) const { NotImplementedROVIA; }
     Matrix<CStokesVector>& visibility(Matrix<CStokesVector>& , DataColumn ) const { NotImplementedROVIA; }
     IPosition visibilityShape() const { NotImplementedROVIA; }
@@ -292,7 +293,7 @@ public:
     Matrix<Float>& weightMat(Matrix<Float>& ) const { NotImplementedROVIA; }
     Cube<Float>& weightSpectrum(Cube<Float>& ) const { NotImplementedROVIA; }
 
-    static String prefetchColumnName (Int id); // for debug only
+    static std::string prefetchColumnName (Int id); // for debug only
 
 protected:
 
@@ -427,8 +428,8 @@ private:
     Int width_p;
 
     void print (std::ostream & o) const;
-    String toCsv (const Block< Vector<Int> > & bv) const;
-    String toCsv (const Vector<Int> & v) const;
+    std::string toCsv (const Block< Vector<Int> > & bv) const;
+    std::string toCsv (const Vector<Int> & v) const;
 
 };
 

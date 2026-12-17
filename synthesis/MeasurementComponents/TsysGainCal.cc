@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/TsysGainCal.h>
+#include <string>
 // not yet: #include <synthesis/MeasurementComponents/CalCorruptor.h>
 
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -107,7 +108,7 @@ void StandardTsys::setSpecify(const Record& specify) {
   Vector<Int> nSlot(nSpw(),0);
 
   // Count slots per spw, and set nChan  
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysCalTab(sysCalTabName_,Table::Old);
@@ -168,7 +169,7 @@ void StandardTsys::specify(const Record& specify) {
   // Keep a count of the number of Tsys found per spw/ant
   Matrix<Int> tsyscount(nSpw(),nElem(),0);
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysCalTab(sysCalTabName_,Table::Old);
@@ -340,7 +341,7 @@ void EVLAGainTsys::setSpecify(const Record& specify) {
   Vector<Int> nSlot(nSpw(),0);
 
   // Count slots per spw, and set nChan  
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysPowTab(sysPowTabName_,Table::Old);
@@ -385,7 +386,7 @@ void EVLAGainTsys::specify(const Record& specify) {
   // Keep a count of the number of Tsys found per spw/ant
   Matrix<Int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysPowTab(sysPowTabName_,Table::Old);
@@ -535,7 +536,7 @@ void EVLAGainTsys::fillTcals() {
 
   logSink() << "Filling Tcals from the CALDEVICE table." << LogIO::POST;
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "SPECTRAL_WINDOW_ID";
   columns[1] = "ANTENNA_ID";
   Table calDevTab(calDevTabName_,Table::Old);

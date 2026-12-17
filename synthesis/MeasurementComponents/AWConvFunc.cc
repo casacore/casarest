@@ -27,6 +27,7 @@
 //# $Id$
 //
 #include <synthesis/MeasurementComponents/AWConvFunc.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/SynthesisError.h>
 #include <synthesis/MeasurementComponents/WTerm.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -175,8 +176,8 @@ namespace casacore{
     writeResults=False;
     
     Int inner=convSize/convSampling;
-    cfs.data = new Array<Complex>(IPosition(4,convSize,convSize, wConvSize,polInUse));
-    cfwts.data = new Array<Complex>(IPosition(4,convSize,convSize, wConvSize,polInUse));
+    cfs.data = std::make_shared<Array<Complex>>(IPosition(4,convSize,convSize, wConvSize,polInUse));
+    cfwts.data = std::make_shared<Array<Complex>>(IPosition(4,convSize,convSize, wConvSize,polInUse));
     convFunc_l.reference(*cfs.data);
     convWeights_l.reference(*cfwts.data);
     convFunc_l=0;
@@ -625,8 +626,8 @@ namespace casacore{
     //
     localPB.set(1.0);
 
-    // Block<CountedPtr<ImageInterface<Float > > > tmpBlock(1);
-    // tmpBlock[0]=CountedPtr<ImageInterface<Float> >(&localPB, False);
+    // Block<std::shared_ptr<ImageInterface<Float > > > tmpBlock(1);
+    // tmpBlock[0]=std::shared_ptr<ImageInterface<Float> >(&localPB, [](auto*) {});
     // ATerm_p->applySky(tmpBlock, vb, 0, False);
     ATerm_p->applySky(localPB, vb, False, 0);
 

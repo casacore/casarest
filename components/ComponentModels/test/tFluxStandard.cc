@@ -25,6 +25,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
 //#include <components/ComponentModels/FluxCalcQS.h>
@@ -43,17 +44,17 @@
 #include <casacore/casa/namespace.h>
 int main() {
   try {
-    String fluxScaleName;
+    std::string fluxScaleName;
     Bool matchedScale=False;
 
-    Vector<String> qsScNames(5);          Vector<FluxStandard::FluxScale> qsScEnums(5);
+    Vector<std::string> qsScNames(5);          Vector<FluxStandard::FluxScale> qsScEnums(5);
     qsScNames[0] = "Perley-Butler 2010";  qsScEnums[0] = FluxStandard::PERLEY_BUTLER_2010;
     qsScNames[1] = "Baars";               qsScEnums[1] = FluxStandard::BAARS;
     qsScNames[2] = "Perley-Taylor 99";    qsScEnums[2] = FluxStandard::PERLEY_TAYLOR_99;
     qsScNames[3] = "Perley-Taylor 95";    qsScEnums[3] = FluxStandard::PERLEY_TAYLOR_95;
     qsScNames[4] = "Perley 90";           qsScEnums[4] = FluxStandard::PERLEY_90;
 
-    Vector<String> srcNames(2);
+    Vector<std::string> srcNames(2);
     srcNames[0] = "3C147";
     //srcNames[1] = "1934-638";    
     srcNames[1] = "PKS J1939-6342";    

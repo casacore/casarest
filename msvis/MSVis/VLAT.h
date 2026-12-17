@@ -30,6 +30,7 @@
 #define VLAT_H_
 
 #include "AsynchronousTools.h"
+#include <string>
 #include "UtilJ.h"
 using casacore::utilj::ThreadTimes;
 using casacore::utilj::DeltaThreadTimes;
@@ -119,7 +120,7 @@ public:
                (first == other.first && second < other.second);
     }
 
-    String toString () const
+    std::string toString () const
     {
         return utilj::format ("(%d,%d)", first, second);
     }
@@ -310,7 +311,7 @@ private:
 	mutable async::Mutex vlaDataMutex_p;
 
     Int clock (Int arg, Int base);
-    String makeReport ();
+    std::string makeReport ();
 
     void resetBufferData ();
     Bool statsEnabled () const;

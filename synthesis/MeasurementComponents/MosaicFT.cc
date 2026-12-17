@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -85,7 +87,7 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-  MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, String stokes,
+  MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, std::string stokes,
 		   Long icachesize, Int itilesize, 
 		     Bool usezero, Bool useDoublePrec)
   : FTMachine(), sj_p(sj),
@@ -100,7 +102,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   lastIndex_p=0;
   doneWeightImage_p=False;
   convWeightImage_p=0;
-  pbConvFunc_p=new SimplePBConvFunc();
+  pbConvFunc_p = std::make_shared<SimplePBConvFunc>();
     
   mLocation_p=mloc;
   useDoubleGrid_p=useDoublePrec;  
@@ -112,7 +114,7 @@ MosaicFT::MosaicFT(const RecordInterface& stateRec)
   : FTMachine()
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create MosaicFT: " + error));
   };
@@ -148,7 +150,7 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     doneWeightImage_p=other.doneWeightImage_p;
     pbConvFunc_p=other.pbConvFunc_p;
     stokes_p=other.stokes_p;
-    if(!other.skyCoverage_p.null())
+    if(other.skyCoverage_p != nullptr)
       skyCoverage_p=other.skyCoverage_p;
     else
       skyCoverage_p=0;
@@ -247,7 +249,7 @@ MosaicFT::~MosaicFT() {
 }
 
 
-void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
+void MosaicFT::setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc){
 
 
   pbConvFunc_p=pbconvFunc;
@@ -255,7 +257,7 @@ void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
 
 }
 
-CountedPtr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
+std::shared_ptr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
   return pbConvFunc_p;
 }
 //copy the innards to save on conv function calculation and storage
@@ -291,8 +293,8 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
   
   
   convSampling=1;
-  if(pbConvFunc_p.null())
-    pbConvFunc_p=new SimplePBConvFunc();
+  if(pbConvFunc_p == nullptr)
+    pbConvFunc_p = std::make_shared<SimplePBConvFunc>();
   pbConvFunc_p->setSkyJones(sj_p);
   pbConvFunc_p->findConvFunction(iimage, vb, convSampling, convFunc, weightConvFunc_p, convSizePlanes_p, convSupportPlanes_p, convRowMap_p);
   //For now only use one size and support
@@ -339,7 +341,7 @@ void MosaicFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> > (image, False);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -355,7 +357,7 @@ void MosaicFT::initializeToVis(ImageInterface<Complex>& iimage,
     griddedData(blc, trc) = image->getSlice(start, image->shape());
     
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   
@@ -445,7 +447,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, False);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, [](auto*) {});
     if( !doneWeightImage_p && (convWeightImage_p==0)){
       
       convWeightImage_p=new  TempImage<Complex> (iimage.shape(), 
@@ -455,7 +457,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
 
 
       convWeightImage_p->set(Complex(0.0));
-      weightLattice=convWeightImage_p;
+      weightLattice = std::shared_ptr<Lattice<Complex>>(convWeightImage_p, [](auto*) {});
 
     }
   }
@@ -468,7 +470,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
       griddedData2=DComplex(0.0);
     }
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
       
     if( !doneWeightImage_p && (convWeightImage_p==0)){
@@ -493,7 +495,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
 	griddedWeight=Complex(0.0);
       }
       //if(weightLattice) delete weightLattice; weightLattice=0;
-      weightLattice = new ArrayLattice<Complex>(griddedWeight);
+      weightLattice = std::make_shared<ArrayLattice<Complex>>(griddedWeight);
 
     }
 
@@ -590,7 +592,7 @@ void MosaicFT::finalizeToSky()
     imshp(2)=npol;
 
 
-    skyCoverage_p=new TempImage<Float> (imshp, coords);
+    skyCoverage_p = std::make_shared<TempImage<Float>>(imshp, coords);
     IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
 		    (ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
     IPosition stride(4, 1);
@@ -1297,12 +1299,12 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
 
 }
 
-CountedPtr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
+std::shared_ptr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
   if(!doneWeightImage_p)
     finalizeToSky();
   return skyCoverage_p;
 }
-Bool MosaicFT::toRecord(String& error, RecordInterface& outRec, 
+Bool MosaicFT::toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage) {
   
   // Save the current MosaicFT object to an output state record
@@ -1312,14 +1314,14 @@ Bool MosaicFT::toRecord(String& error, RecordInterface& outRec,
   outRec.define("tile", tilesize);
   
   Vector<Double> phaseValue(2);
-  String phaseUnit;
+  std::string phaseUnit;
   phaseValue=mTangent_p.getAngle().getValue();
   phaseUnit= mTangent_p.getAngle().getUnit();
   outRec.define("phasevalue", phaseValue);
   outRec.define("phaseunit", phaseUnit);
   
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   dirValue=mLocation_p.get("m").getValue();
   dirUnit=mLocation_p.get("m").getUnit();
   outRec.define("dirvalue", dirValue);
@@ -1338,14 +1340,14 @@ Bool MosaicFT::toRecord(String& error, RecordInterface& outRec,
   if(withImage && image){ 
     ImageInterface<Complex>& tempimage(*image);
     Record imageContainer;
-    String error;
+    std::string error;
     retval = (retval || tempimage.toRecord(error, imageContainer));
     outRec.defineRecord("image", imageContainer);
   }
   return retval;
 }
 
-Bool MosaicFT::fromRecord(String& error, const RecordInterface& inRec)
+Bool MosaicFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   Bool retval = True;
   imageCache=0; lattice=0; arrayLattice=0;
@@ -1356,7 +1358,7 @@ Bool MosaicFT::fromRecord(String& error, const RecordInterface& inRec)
   
   Vector<Double> phaseValue(2);
   inRec.get("phasevalue",phaseValue);
-  String phaseUnit;
+  std::string phaseUnit;
   inRec.get("phaseunit",phaseUnit);
   Quantity val1(phaseValue(0), phaseUnit);
   Quantity val2(phaseValue(1), phaseUnit); 
@@ -1367,7 +1369,7 @@ Bool MosaicFT::fromRecord(String& error, const RecordInterface& inRec)
   // expected to be specified in all meaningful cases.
   tangentSpecified_p=True;  
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   inRec.get("dirvalue", dirValue);
   inRec.get("dirunit", dirUnit);
   MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -1390,14 +1392,14 @@ Bool MosaicFT::fromRecord(String& error, const RecordInterface& inRec)
     if(!image) { 
       image= new TempImage<Complex>(); 
     };
-    String error;
+    std::string error;
     retval = (retval || image->fromRecord(error, imageAsRec));    
     
     // Might be changing the shape of sumWeight
     init(); 
     
     if(isTiled) {
-      lattice=CountedPtr<Lattice<Complex> > (image, False);
+      lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice
@@ -1413,7 +1415,7 @@ Bool MosaicFT::fromRecord(String& error, const RecordInterface& inRec)
       griddedData(blc, trc) = image->getSlice(start, image->shape());
       
       //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
       lattice=arrayLattice;
     }
     
@@ -1626,7 +1628,7 @@ void MosaicFT::addBeamCoverage(ImageInterface<Complex>& pbImage){
 
 }
 
-String MosaicFT::name(){
+std::string MosaicFT::name(){
   return machineName_p;
 }
 

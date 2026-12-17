@@ -30,6 +30,7 @@
 #define SYNTHESIS_SDGRID_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SkyJones.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -131,13 +132,13 @@ public:
   // use the default  i.e 1 for BOX and 3 for others
   // <group>
   SDGrid(SkyJones& sj, Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
+	 std::string convType="BOX", Int userSupport=-1);
   SDGrid(MPosition& ml, SkyJones& sj, Int cachesize,
-	 Int tilesize, String convType="BOX", Int userSupport=-1);
+	 Int tilesize, std::string convType="BOX", Int userSupport=-1);
   SDGrid(Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
+	 std::string convType="BOX", Int userSupport=-1);
   SDGrid(MPosition& ml, Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
+	 std::string convType="BOX", Int userSupport=-1);
   // </group>
 
   // Copy constructor
@@ -228,7 +229,7 @@ private:
   Lattice<Complex>* lattice;
   Lattice<Float>* wLattice;
 
-  String convType;
+  std::string convType;
 
   // Useful IPositions
   IPosition centerLoc, offsetLoc;

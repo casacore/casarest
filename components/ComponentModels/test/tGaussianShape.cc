@@ -26,6 +26,7 @@
 //# $Id: tGaussianShape.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/TwoSidedShape.h>
@@ -278,7 +279,7 @@ int main() {
   	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-  	if(!x.getMesg().contains("newParms.nelements() == nParameters()")) {
+        if(!(x.getMesg().find("newParms.nelements() == nParameters()") != std::string::npos)) {
   	  throw;
   	}
       }
@@ -287,7 +288,7 @@ int main() {
   	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-  	if(!x.getMesg().contains("compParms.nelements() == nParameters()")) {
+        if(!(x.getMesg().find("compParms.nelements() == nParameters()") != std::string::npos)) {
   	  throw;
   	}
       }
@@ -295,7 +296,7 @@ int main() {
       cout << "Passed the parameter interface test" << endl;
     }
     {
-      String errorMsg;
+      std::string errorMsg;
       Record rec;
       AlwaysAssert(shapePtr->toRecord(errorMsg, rec), AipsError);
       AlwaysAssert(errorMsg.length() == 0, AipsError);
@@ -316,7 +317,7 @@ int main() {
       AlwaysAssert(rec.isDefined("minoraxiserror"), AipsError);
       AlwaysAssert(rec.isDefined("positionangle"), AipsError);
       AlwaysAssert(rec.isDefined("positionangleerror"), AipsError);
-      String type;
+      std::string type;
       rec.get(RecordFieldId("type"), type);
       AlwaysAssert(type == "Gaussian", AipsError);
       {
@@ -491,9 +492,9 @@ void pixelWorldConversion ()
     cout << "bbb3" << endl;
 // Now shape
          
-      Quantum<Double> majorAxis(72.0, String("arcsec"));
-      Quantum<Double> minorAxis(60.0, String("arcsec"));
-      Quantum<Double> pa(111.0, String("deg"));
+      Quantum<Double> majorAxis(72.0, std::string("arcsec"));
+      Quantum<Double> minorAxis(60.0, std::string("arcsec"));
+      Quantum<Double> pa(111.0, std::string("deg"));
     cout << "bbb4" << endl;
        
 // Try reflection test for a few directions

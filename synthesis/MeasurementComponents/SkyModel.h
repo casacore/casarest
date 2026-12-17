@@ -30,6 +30,7 @@
 #define SYNTHESIS_SKYMODEL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementEquations/Iterate.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -210,16 +211,16 @@ public:
   virtual Bool isEmpty(Int model=0) = 0;
 
   //set Algorithm (e.g clean, mem, nnls)
-  void setAlgorithm(const String& alg) {itsAlgorithm = alg;}
+  void setAlgorithm(const std::string& alg) {itsAlgorithm = alg;}
     
   // get  Algorithm
-  const String getAlgorithm() { return itsAlgorithm; }
+  const std::string getAlgorithm() { return itsAlgorithm; }
 
   // set Sub Algorithm
-  void setSubAlgorithm(const String& alg) { itsSubAlgorithm = alg; }
+  void setSubAlgorithm(const std::string& alg) { itsSubAlgorithm = alg; }
 
   // get Sub Algorithm
-  const String getSubAlgorithm() { return itsSubAlgorithm; }
+  const std::string getSubAlgorithm() { return itsSubAlgorithm; }
 
   // Set the imageregion that will be used for the next XFR generation
   // <group>
@@ -229,8 +230,8 @@ public:
   // </group>
   
 protected:
-  String itsAlgorithm;
-  String itsSubAlgorithm;
+  std::string itsAlgorithm;
+  std::string itsSubAlgorithm;
   // this ImageRegion is used to suggest the shape for the
   // XFR.  If null, then just use the shape of image(model)
   ImageRegion *imageRegion_p;

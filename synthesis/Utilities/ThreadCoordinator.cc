@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/Utilities/ThreadCoordinator.h>
+#include <string>
 #include <msvis/MSVis/AsynchronousTools.h>
 #include <cassert>
 #include <boost/thread/barrier.hpp>
@@ -85,7 +86,7 @@ ThreadCoordinatorBase::getToWork ()
 }
 
 void
-ThreadCoordinatorBase::logState (const String & tag) const
+ThreadCoordinatorBase::logState (const std::string & tag) const
 {
     if (logStates_p){
         Log (1, "%s:\tready=%s\tworkToBeDone=%s\tworkCompleted=%s\n",

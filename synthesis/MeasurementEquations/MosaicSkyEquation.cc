@@ -27,6 +27,7 @@
 
 
 #include <casacore/casa/BasicSL/Complex.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/measures/Measures/MeasConvert.h>
 

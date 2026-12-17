@@ -30,6 +30,8 @@
 #define SYNTHESIS_EVLACONVFUNC_H
 
 #include <casacore/images/Images/ImageInterface.h>
+#include <string>
+#include <memory>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
 #include <synthesis/MeasurementComponents/CFStore.h>
@@ -53,14 +55,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //: public PixelatedConvFunc<Complex>
   {
   public:
-    //    EVLAConvFunc(const CountedPtr<IlluminationConvFunc> ATerm):
+    //    EVLAConvFunc(const std::shared_ptr<IlluminationConvFunc> ATerm):
     //      ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p(), ATerm_p(ATerm)
     EVLAConvFunc():     
       ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p()
     {};
     ~EVLAConvFunc() {};
     EVLAConvFunc& operator=(const EVLAConvFunc& other);
-    Int getVLABandID(Double& freq,String&telescopeName);
+    Int getVLABandID(Double& freq,std::string&telescopeName);
     Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
     void makeConvFunction(const ImageInterface<Complex>& image,
 			  const VisBuffer& vb,
@@ -90,7 +92,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     LogIO logIO_p;
     Vector<Int> polMap_p;
     Vector<Int> feedStokes_p;
-    CountedPtr<IlluminationConvFunc> ATerm_p;
+    std::shared_ptr<IlluminationConvFunc> ATerm_p;
   };
 };
 #endif

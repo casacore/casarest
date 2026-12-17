@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Logging/LogIO.h>
 #include <synthesis/MeasurementComponents/BeamSquint.h>
 
@@ -128,7 +129,7 @@ BeamSquint::getPointingDirection (const MDirection& pointDir,
     Double sx = fScale*(squint_p.getAngle().getValue()(0));
     Double sy = fScale*(squint_p.getAngle().getValue()(1));  
 
-    String RRorLL = "RR";
+    std::string RRorLL = "RR";
 
     if (doSquint == LL) {
       RRorLL = "LL";

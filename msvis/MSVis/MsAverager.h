@@ -32,6 +32,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/tables/Tables/SetupNewTab.h>
 //#include <casacore/tables/Tables/Table.h>
@@ -131,22 +132,22 @@ public:
               const Matrix<Int>& chanList,
               const Matrix<Int>& baselines,
               Double aveTime, Int aveChan,
-              const String& column = "DATA",
-              const String& aveMode = "VECTOR",
+              const std::string& column = "DATA",
+              const std::string& aveMode = "VECTOR",
               const Bool& aveFlag = False,
               const Bool& aveScan = False,
               const Bool& aveBline = False,
               const Bool& aveArray = False,
               const Bool& aveVelo = False,
-              const String& restfreq = "",
-              const String& frame = "",
-              const String& doppler = "");
+              const std::string& restfreq = "",
+              const std::string& frame = "",
+              const std::string& doppler = "");
    Bool ok() {return aveOK;}
    Int outputFormat() {return outputMode;}
 
    void showColumnNames();
-   Bool isDataColumn(const String& colNmae);
-   Bool hasColumn(const String& colName);
+   Bool isDataColumn(const std::string& colNmae);
+   Bool hasColumn(const std::string& colName);
    static Int baselineRow(const Int& nAnt, const Int& a, const Int& b); 
    Int baselineRow(const Int& a = -1, const Int& b = -1); 
 
@@ -160,7 +161,7 @@ public:
    void showMsRow(MSMainColumns* msc, Int row);
    void showAveMap(Matrix<Int>& rmap, Matrix<Int>& cmap);
 
-   const static String DataColumn[4];
+   const static std::string DataColumn[4];
    Int npol() {return nAvePol;}
    Int nchan() {return nAveChan;}
    Int nAnt() {return nAntenna;}
@@ -170,7 +171,7 @@ private:
    void cleanup();
    MS* pMS;
    VisSet* vs;
-   String msName;
+   std::string msName;
    //MSDerivedValues *msdv;
 
    //averaged, store as MS
@@ -184,7 +185,7 @@ private:
    std::list<VisBuffer*> aveList;
 
    //averaging inputs, ideally, calculate only needed column
-   String column;
+   std::string column;
 
    //selected channels for each piece for spw expression
    //each row contains [spwid, start, end, stride]
@@ -199,7 +200,7 @@ private:
    Matrix<Int> aveRowMap;
 
    //averaging requirements
-   String aveMode;
+   std::string aveMode;
    Double aveTime;
    Int aveChan;
    Bool aveFlag;
@@ -218,14 +219,14 @@ private:
    Int nAvePol;
    Int nAntenna;
 
-   String restfreq;
-   String frame;
-   String doppler;
+   std::string restfreq;
+   std::string frame;
+   std::string doppler;
 
    Bool aveOK;
 
    //utility
-   static const String clname;
+   static const std::string clname;
    //SLog *log;
 
    int outputMode;

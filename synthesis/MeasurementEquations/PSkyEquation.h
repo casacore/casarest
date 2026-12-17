@@ -29,6 +29,7 @@
 #define SYNTHESIS_PSKYEQUATION_H
 
 #include <synthesis/MeasurementEquations/SkyEquation.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -101,7 +102,7 @@ public:
    void unlock();
 
    // Return the name of the underlying MS
-   String associatedMSName();
+   std::string associatedMSName();
 
 private:
 };

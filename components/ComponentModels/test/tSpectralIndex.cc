@@ -26,6 +26,7 @@
 //# $Id: tSpectralIndex.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SpectralIndex.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -125,14 +126,14 @@ int main() {
       AlwaysAssert(near(results(2), 2.0), AipsError);
       cout << "Passed the multi-sample test" << endl;
       Record rec;
-      String errMsg;
+      std::string errMsg;
       AlwaysAssert(siModel.toRecord(errMsg, rec), AipsError); 
       AlwaysAssert(errMsg == "", AipsError); 
       AlwaysAssert(rec.isDefined("type"), AipsError);
       AlwaysAssert(rec.isDefined("frequency"), AipsError);
       AlwaysAssert(rec.isDefined("index"), AipsError);
       AlwaysAssert(rec.isDefined("error"), AipsError);
-      String type;
+      std::string type;
       rec.get(RecordFieldId("type"), type);
       AlwaysAssert(type == "Spectral Index", AipsError);
       Double index;

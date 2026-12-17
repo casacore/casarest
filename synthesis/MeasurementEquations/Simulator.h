@@ -30,6 +30,7 @@
 #define SYNTHESIS_SIMULATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/measures/Measures/MPosition.h>
 #include <synthesis/MeasurementComponents/BeamSquint.h>
@@ -99,13 +100,13 @@ public:
  
   Simulator();
   // Construct from string
-  Simulator(String& msname);
+  Simulator(std::string& msname);
 
   // "newsimulator" ctor
   Simulator(MeasurementSet &thems);
   
   // Return the name of the MeasurementSet
-  String name() const;
+  std::string name() const;
   
   Simulator(const Simulator &other);
 
@@ -119,7 +120,7 @@ public:
   // Select the data to be predicted or corrupted
   Bool setdata(const Vector<Int>& spectralwindowids,
 	       const Vector<Int>& fieldids,
-	       const String& msSelect);
+	       const std::string& msSelect);
   
   Bool settimes(const Quantity& integrationTime, 
 		const Bool      useHourAngle,
@@ -128,52 +129,52 @@ public:
   // set the configuration; NOTE: the telname used
   // here will determine the Voltage Pattern to be used in the
   // simulation
-  Bool setconfig(const String& telname,
+  Bool setconfig(const std::string& telname,
 		 const Vector<Double>& x, 
 		 const Vector<Double>& y, 
 		 const Vector<Double>& z,
 		 const Vector<Double>& dishDiameter,
 		 const Vector<Double>& offset,
-		 const Vector<String>& mount,
-		 const Vector<String>& antName,
-		 const Vector<String>& padName,
-		 const String& coordsystem,
+		 const Vector<std::string>& mount,
+		 const Vector<std::string>& antName,
+		 const Vector<std::string>& padName,
+		 const std::string& coordsystem,
 		 const MPosition& referenceLocation);
   // get info back from e.g. loaded ms in newmssimulator
   Bool getconfig();
 
   // set the observed fields for the simulation
-  Bool setfield(const String& sourceName,           
+  Bool setfield(const std::string& sourceName,
 		const MDirection& sourceDirection,  
-		const String& calCode,
+		const std::string& calCode,
 		const Quantity& distance);
 
 
   // set automatic fields for a mosaic
-  Bool setmosaicfield(const String& sourcename, const String& calcode, 
+  Bool setmosaicfield(const std::string& sourcename, const std::string& calcode,
 		      const MDirection& fieldcenter, 
 		      const Int xmosp, const Int ymosp, 
 		      const Quantity& mosspacing, const Quantity& distance);
 
 
   // set one or more spectral windows and their characteristics
-  Bool setspwindow(const String& spwName,
+  Bool setspwindow(const std::string& spwName,
 		   const Quantity& freq,
 		   const Quantity& deltafreq,
 		   const Quantity& freqresolution,
 		   const Int nchannels,
-		   const String& stokes);
+		   const std::string& stokes);
 
   // Set the simulated feed characteristics
-  Bool setfeed(const String& mode,
+  Bool setfeed(const std::string& mode,
 	       const Vector<Double>& x,
 	       const Vector<Double>& y,
-	       const Vector<String>& pol);		
+	       const Vector<std::string>& pol);
 
   // Set the voltage pattern
   Bool setvp(const Bool dovp,
              const Bool defaultVP,
-             const String& vpTable,
+             const std::string& vpTable,
              const Bool doSquint,
              const Quantity &parAngleInc,
 	     const Quantity &skyPosThreshold,
@@ -184,52 +185,52 @@ public:
 
   // Arrange to corrupt with existing calibration
   //   (cf Calibrater setapply)
-  Bool setapply (const String& type,
+  Bool setapply (const std::string& type,
                  const Double& t,
-                 const String& table,
-                 const String& spw,
-                 const String& field,
-                 const String& interp,
+                 const std::string& table,
+                 const std::string& spw,
+                 const std::string& field,
+                 const std::string& interp,
                  const Bool& calwt,
                  const Vector<Int>& spwmap,
                  const Float& opacity);
 
   // Apply antenna-based gain errors
-  Bool setgain(const String& mode, 
-	       const String& table,
+  Bool setgain(const std::string& mode,
+	       const std::string& table,
 	       const Quantity& interval,
 	       const Vector<Double>& amplitude);
 
-  Bool settrop(const String& mode, 
-	       const String& table,
+  Bool settrop(const std::string& mode,
+	       const std::string& table,
 	       const Float pwv,
 	       const Float deltapwv,
 	       const Float beta,
 	       const Float windspeed);
 
   // Apply antenna pointing and squint errors
-  Bool setpointingerror(const String& epJTableName,
+  Bool setpointingerror(const std::string& epJTableName,
 			const Bool applyPointingOffsets,
 			const Bool doPBCorrection);
 
   // Apply polarization leakage errors
-  Bool setleakage(const String& mode, const String& table,
+  Bool setleakage(const std::string& mode, const std::string& table,
 		  //const Quantity& interval, 
 		  const Vector<Double>& amplitude,
 		  const Vector<Double>& offset);
 
   // Apply bandpass errors
-  Bool setbandpass(const String& mode, const String& table,
+  Bool setbandpass(const std::string& mode, const std::string& table,
 		   const Quantity& interval, const Vector<Double>& amplitude);
 
   // Simulate the parallactic angle phase effect
-  Bool setpa(const String& mode, const String& table,
+  Bool setpa(const std::string& mode, const std::string& table,
 	     const Quantity& interval);
 
   // Simulate quasi-realistic thermal noise, which can depend upon
   // elevation, bandwidth, antenna diameter, as expected
-  Bool oldsetnoise(const String& mode, 
-		   const String& table,
+  Bool oldsetnoise(const std::string& mode,
+		   const std::string& table,
 		   const Quantity& simplenoise,
 		   const Float antefficiency,
 		   const Float correfficiency,
@@ -239,8 +240,8 @@ public:
 		   const Float tatmos, 
 		   const Float tcmb);
 
-  Bool setnoise(const String& mode, 
-		const String& caltable,			 
+  Bool setnoise(const std::string& mode,
+		const std::string& caltable,
 		const Quantity& simplenoise,
 		// if blank, not stored
 		// or ATM calculation
@@ -274,7 +275,7 @@ public:
 
   // add new visibilities as described by the set methods to an existing
   // or just created measurement set
-  Bool observe(const String& sourcename, const String& spwname,
+  Bool observe(const std::string& sourcename, const std::string& spwname,
 	       const Quantity& startTime, 
 	       const Quantity& stopTime,
 	       const Bool add_observation,
@@ -283,12 +284,12 @@ public:
 	       const double& state_cal,
 	       const double& state_load,
 	       const unsigned int state_sub_scan,
-	       const String& state_obs_mode,
-	       const String& observername,
-	       const String& projectname);
+	       const std::string& state_obs_mode,
+	       const std::string& observername,
+	       const std::string& projectname);
 
 
-  Bool observemany(const Vector<String>& sourcenames, const String& spwname,
+  Bool observemany(const Vector<std::string>& sourcenames, const std::string& spwname,
 		   const Vector<Quantity>& startTimes, 
 		   const Vector<Quantity>& stopTimes,
 		   const Vector<MDirection>& directions,
@@ -298,18 +299,18 @@ public:
 		   const double& state_cal,
 		   const double& state_load,
 		   const unsigned int state_sub_scan,
-		   const String& state_obs_mode,
-		   const String& observername,
-		   const String& projectname);
+		   const std::string& state_obs_mode,
+		   const std::string& observername,
+		   const std::string& projectname);
     
 
   // Given a model image, predict the visibilities onto the (u,v) coordinates
   // of our MS
-  Bool predict(const Vector<String>& modelImage, 
-	       const String& compList, 
+  Bool predict(const Vector<std::string>& modelImage,
+	       const std::string& compList,
 	       const Bool incremental);
 
-  String state();
+  std::string state();
 
   Bool summary();
 
@@ -318,8 +319,8 @@ public:
   Bool reset();
 
   // Set the processing options
-  Bool setoptions(const String& ftmachine, const Int cache, const Int tile,
-		  const String& gridfunction, const MPosition& mLocation,
+  Bool setoptions(const std::string& ftmachine, const Int cache, const Int tile,
+		  const std::string& gridfunction, const MPosition& mLocation,
 		  const Float padding, const Int facets,
 		  const Double maxData,const Int wprojPlanes);
 
@@ -348,10 +349,10 @@ private:
 
   // print out some help about create()
   // Format direction nicely
-  String formatDirection(const MDirection& direction);
+  std::string formatDirection(const MDirection& direction);
 
   // Format time nicely
-  String formatTime(const Double time);
+  std::string formatTime(const Double time);
   
   // individual summary() functions
   // <group>
@@ -373,11 +374,11 @@ private:
 
   // SkyEquation management
   // <group>
-  Bool createSkyEquation( const Vector<String>& image, const String complist);
+  Bool createSkyEquation( const Vector<std::string>& image, const std::string complist);
   void destroySkyEquation();
   // </group>
 
-  String msname_p;
+  std::string msname_p;
   MeasurementSet* ms_p;
   MeasurementSet* mssel_p;
   VisSet* vs_p;
@@ -395,7 +396,7 @@ private:
   PtrBlock<PagedImage<Float>* > images_p;
   ComponentList *componentList_p;
 
-  String ftmachine_p, gridfunction_p;
+  std::string ftmachine_p, gridfunction_p;
   Int cache_p, tile_p;
   MPosition mLocation_p;
   Float padding_p;
@@ -408,16 +409,16 @@ private:
   // info for coordinates and station locations
   // <group>
   Bool           areStationCoordsSet_p;
-  String         telescope_p;
+  std::string         telescope_p;
   Vector<Double> x_p;
   Vector<Double> y_p;
   Vector<Double> z_p;
   Vector<Double>  diam_p;
   Vector<Double>  offset_p;
-  Vector<String> mount_p;
-  Vector<String> antName_p;
-  Vector<String> padName_p;
-  String         coordsystem_p;
+  Vector<std::string> mount_p;
+  Vector<std::string> antName_p;
+  Vector<std::string> padName_p;
+  std::string         coordsystem_p;
   MPosition      mRefLocation_p;
   // </group>
 
@@ -425,8 +426,8 @@ private:
   // <group>
 
   Int nField;
-  Vector<String> 	sourceName_p;
-  Vector<String>        calCode_p;
+  Vector<std::string> 	sourceName_p;
+  Vector<std::string>        calCode_p;
   Vector<MDirection>	sourceDirection_p;
   Vector<Quantity>      distance_p;
 
@@ -446,19 +447,19 @@ private:
   // combinations of pols etc that won't properly report here. 
   // better than now, when it doesn't even report more than one spw.
   Int nSpw;
-  Vector<String> 	spWindowName_p; 
+  Vector<std::string> 	spWindowName_p;
   Vector<Int>		nChan_p;
   Vector<Quantity>     	startFreq_p;
   Vector<Quantity>     	freqInc_p;
   Vector<Quantity>     	freqRes_p;
-  Vector<String>     	stokesString_p;   
+  Vector<std::string>     	stokesString_p;
   // </group>
   // </group>
 
 
   // Feed information (there will be much more coming,
   // but we are brain dead at this moment).
-  String feedMode_p;
+  std::string feedMode_p;
   Int nFeeds_p;
   Bool feedsHaveBeenSet;
   Bool feedsInitialized;
@@ -475,7 +476,7 @@ private:
   // <group>
   Bool doVP_p;			// Do we apply VP or not?
   Bool doDefaultVP_p;		// Do we use the default VP for this telescope?
-  String vpTableStr_p;		// Otherwise, use the VP specified in this Table
+  std::string vpTableStr_p;		// Otherwise, use the VP specified in this Table
   Quantity  parAngleInc_p;	// Parallactic Angle increment
   Quantity  skyPosThreshold_p;  // a tolerance in the pointing center position
   Float pbLimit_p;              // The PB level (in percentage) after which the PB is assumed to be zero
@@ -486,7 +487,7 @@ private:
 
   // Saving some information about the various corrupting terms
   // <group>
-  String noisemode_p;
+  std::string noisemode_p;
   // </group>
 
   // Cache the newsimulator
@@ -499,7 +500,7 @@ private:
   // primary beam before being used to predict the visibilities.
   // <group>
   //  EPJones *epJ_p;
-  String epJTableName_p;
+  std::string epJTableName_p;
   Bool applyPointingOffsets_p;
   Bool doPBCorrection_p;
   // </group>

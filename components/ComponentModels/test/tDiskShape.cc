@@ -26,6 +26,7 @@
 //# $Id: tDiskShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/DiskShape.h>
 #include <components/ComponentModels/TwoSidedShape.h>

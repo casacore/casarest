@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/BJonesMBuf.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/tables/Tables/RefRows.h>
 
@@ -221,14 +222,14 @@ Int BJonesPolyMBuf::nRow()
 //----------------------------------------------------------------------------
 
 Bool BJonesPolyMBuf::putAntGain (const Int& antennaId, 
-				 const String& sFreqGrpName,
-				 const String& sPolyType, 
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
 				 const Complex& sScaleFactor,
 				 const Vector<Double>& sValidDomain,
 				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
 				 const Vector<Double>& sPolyCoeffAmp,
 				 const Vector<Double>& sPolyCoeffPhase,
-				 const String& sPhaseUnits,
+				 const std::string& sPhaseUnits,
 				 const Complex& sSideBandRef, 
 				 const MFrequency& sRefFreq,
 				 const Int& sRefAnt)
@@ -322,7 +323,7 @@ Bool BJonesPolyMBuf::putAntGain (const Int& antennaId,
 
 //----------------------------------------------------------------------------
 
-Vector<String>& BJonesPolyMBuf::polyType()
+Vector<std::string>& BJonesPolyMBuf::polyType()
 {
 // POLY_TYPE data field accessor
 // Input from private data:
@@ -341,7 +342,7 @@ Vector<String>& BJonesPolyMBuf::polyType()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& BJonesPolyMBuf::polyMode()
+Vector<std::string>& BJonesPolyMBuf::polyMode()
 {
 // POLY_MODE data field accessor
 // Input from private data:
@@ -474,7 +475,7 @@ Array<Double>& BJonesPolyMBuf::polyCoeffPhase()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& BJonesPolyMBuf::phaseUnits()
+Vector<std::string>& BJonesPolyMBuf::phaseUnits()
 {
 // PHASE_UNITS data field accessor
 // Input from private data:

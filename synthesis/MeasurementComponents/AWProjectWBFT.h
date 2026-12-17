@@ -32,6 +32,9 @@
 #define MAGICPAVALUE -999.0
 
 #include <synthesis/MeasurementComponents/AWProjectFT.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
@@ -48,9 +51,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // <group>
     //
     AWProjectWBFT(Int nFacets, Long cachesize,
-		  CountedPtr<CFCache>& cfcache,
-		  CountedPtr<ConvolutionFunction>& cf,
-		  CountedPtr<VisibilityResamplerBase>& visResampler,
+		  std::shared_ptr<CFCache>& cfcache,
+		  std::shared_ptr<ConvolutionFunction>& cf,
+		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		  Bool applyPointingOffset=True,
 		  Bool doPBCorr=True,
 		  Int tilesize=16, 
@@ -70,7 +73,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     ~AWProjectWBFT() {};
 
-    virtual String name() {return "AWProjectWBFT";};
+    virtual std::string name() {return "AWProjectWBFT";};
 
 
     Int findPointingOffsets(const VisBuffer& vb, Array<Float> &l_off, Array<Float> &m_off,
@@ -154,7 +157,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     // virtual void setMiscInfo(const Int qualifier)
     // {sensitivityPatternQualifier_p=qualifier;}
-    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+String::toString(qualifier_p)+"_";};
+    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::ValueToString(qualifier_p)+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
   protected:

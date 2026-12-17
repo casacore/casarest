@@ -24,6 +24,8 @@
 //#
 //# $Id$
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/MeasurementEquations/ImageMSCleaner.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -209,13 +211,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     matClean_p.speedup(Ndouble);
   }
 
-  Bool ImageMSCleaner::setupMatCleaner(const String& alg, const Int niter,
+  Bool ImageMSCleaner::setupMatCleaner(const std::string& alg, const Int niter,
 				       const Float gain, const Quantity& threshold, const Quantity& fthresh){
 
     LogIO os(LogOrigin("ImageMSCleaner", "setupclean()", WHERE));
     
-    String algorithm=alg;
-    algorithm.downcase();
+    std::string algorithm=alg;
+    casacore::ToLowerCaseInPlace(algorithm);
     if((algorithm=="msclean")||(algorithm=="fullmsclean" )|| (algorithm=="multiscale") 
        || (algorithm=="fullmultiscale")) {
       //os << "Cleaning image using multi-scale algorithm" << LogIO::POST;
@@ -241,7 +243,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     return True;
   }
 
-  Int ImageMSCleaner::clean(ImageInterface<Float> & modelimage, const String& algorithm, 
+  Int ImageMSCleaner::clean(ImageInterface<Float> & modelimage, const std::string& algorithm,
 			    const Int niter,
 			    const Float gain, const Quantity& threshold, const Quantity& fthresh, Bool doPlotProgress){
 

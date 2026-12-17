@@ -30,6 +30,7 @@
 #define SYNTHESIS_MFCEMEMIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CEMemImageSkyModel.h>
+#include <string>
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //forward
@@ -87,8 +88,8 @@ public:
   MFCEMemImageSkyModel(Float sigma, 
 		       Float targetFlux,
 		       Bool constrainFlux,
-		       const Vector<String>& priors,
-		       const String& entropy);
+		       const Vector<std::string>& priors,
+		       const std::string& entropy);
 
 
   // Solve for this SkyModel

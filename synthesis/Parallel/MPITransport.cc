@@ -29,6 +29,7 @@
 
 //# Includes
 #include <synthesis/Parallel/PTransport.h>
+#include <string>
 #include <synthesis/Parallel/MPIError.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <casacore/casa/Containers/Record.h>
@@ -205,13 +206,13 @@ Int MPITransport::put(const Record &r){
    return(0);
 }
 
-Int MPITransport::put(const String &s){
+Int MPITransport::put(const std::string &s){
    uInt ndim(s.length());
    setDestAndTag(sendTo, myOp);
       // Send the length of the string
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the characters
-   MPI_Send((void *)s.chars(), ndim,  MPI_CHAR, sendTo, myOp,
+   MPI_Send((void *)s.c_str(), ndim,  MPI_CHAR, sendTo, myOp,
             MPI_COMM_WORLD);
    return(0);
 }
@@ -427,7 +428,7 @@ Int MPITransport::get(Record &r){
    return(0);
 }
 
-Int MPITransport::get(String &s){
+Int MPITransport::get(std::string &s){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
       // Get the length of the string

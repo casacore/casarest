@@ -30,6 +30,7 @@
 #define SYNTHESIS_IMAGESKYMODEL_H
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -276,7 +277,7 @@ protected:
   ComponentList* componentList_p;
 
   // Images
-  Vector<String> imageNames_p;
+  Vector<std::string> imageNames_p;
   // Everything here can be just interface
   PtrBlock<ImageInterface<Float> * > image_p;
   PtrBlock<ImageInterface<Float> * > residual_p;

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <msvis/MSVis/VisBuffAccumulator.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -416,7 +417,7 @@ Int VisBuffAccumulator::hashFunction (const Int& ant1, const Int& ant2)
 
 //----------------------------------------------------------------------------
 
-void VisBuffAccumulator::throw_err(const String& origin, const String &msg)
+void VisBuffAccumulator::throw_err(const std::string& origin, const std::string &msg)
 {
   LogOrigin("VisBuffAccumulator", origin);
   throw(AipsError(msg));

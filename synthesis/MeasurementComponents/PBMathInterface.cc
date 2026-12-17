@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/PBMathInterface.h>
 
@@ -73,7 +74,7 @@ useSymmetricBeam_p(useSymmetricBeam)
 
 
 void
-PBMathInterface::namePBClass(String & str)
+PBMathInterface::namePBClass(std::string & str)
 {
   PBMathInterface::PBClass iPB = whichPBClass();
   switch (iPB) {
@@ -111,7 +112,7 @@ PBMathInterface::namePBClass(String & str)
 };
 
 void 
-PBMathInterface::namePBClass(const PBMathInterface::PBClass iPB,  String & str)
+PBMathInterface::namePBClass(const PBMathInterface::PBClass iPB,  std::string & str)
 {
   switch (iPB) {
   case PBMathInterface::NONE:

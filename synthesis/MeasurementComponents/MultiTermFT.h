@@ -30,6 +30,8 @@
 #define SYNTHESIS_MULTITERMFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -53,7 +55,7 @@ class MultiTermFT : public FTMachine {
 public:
 
   // Construct using an existing FT-Machine 
-  MultiTermFT(FTMachine *subftm, String subFTMname, Int nterms=1, Double reffreq=0.0);
+  MultiTermFT(FTMachine *subftm, std::string subFTMname, Int nterms=1, Double reffreq=0.0);
 
   // Construct from a Record containing the MultiTermFT state
   MultiTermFT(const RecordInterface& stateRec);
@@ -120,13 +122,13 @@ public:
   void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
 
   // Save and restore the MultiTermFT to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRec, Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRec);
+  virtual Bool toRecord(std::string& error, RecordInterface& outRec, Bool withImage=False);
+  virtual Bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Various small inline functions
   virtual Bool isFourier() {return True;}
   virtual void setNoPadding(Bool nopad){subftm_p->setNoPadding(nopad);};
-  virtual String name(){return machineName_p;};
+  virtual std::string name(){return machineName_p;};
   virtual void setMiscInfo(const Int qualifier){thisterm_p=qualifier;};
 
 protected:
@@ -136,14 +138,14 @@ protected:
   // Multiply model visibilities by Taylor-function weights - during "get"
   Bool modifyModelVis(VisBuffer &vb);
 
-  String machineName_p;
+  std::string machineName_p;
 
   //// New MTFT specific internal parameters and functions
-  String  subFTMname_p;
+  std::string  subFTMname_p;
   Int nterms_p;
   Int thisterm_p;
   Double reffreq_p;
-  CountedPtr<FTMachine> subftm_p;
+  std::shared_ptr<FTMachine> subftm_p;
 
   Bool dbg_p,dotime_p;
   Timer tmr_p;

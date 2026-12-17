@@ -25,6 +25,7 @@
 //#
 
 #include <calibration/CalTables/CalSet.h>
+#include <string>
 
 #include <casacore/casa/Arrays.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -40,7 +41,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 void smooth(CalSet<Complex>& cs,
-	    const String& smtype,
+	    const std::string& smtype,
 	    const Double& smtime,
 	    Vector<Int> selfields) {
 

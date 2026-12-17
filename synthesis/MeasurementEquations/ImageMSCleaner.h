@@ -31,6 +31,7 @@
 
 //# Includes
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -135,7 +136,7 @@ class ImageMSCleaner
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging 
   // -3 = clean is diverging rather than converging 
-  Int clean(ImageInterface<Float> & model, const String& algorithm, 
+  Int clean(ImageInterface<Float> & model, const std::string& algorithm,
 	    const Int niter, const Float gain, const Quantity& threshold, 
 	    const Quantity& fthresh=Quantity(0.0, "%"),
 	    Bool doPlotProgress=False);
@@ -187,7 +188,7 @@ class ImageMSCleaner
 
  private:
   //Helper function to setup some param
-  Bool setupMatCleaner(const String& alg, const Int niter, const Float gain, 
+  Bool setupMatCleaner(const std::string& alg, const Int niter, const Float gain,
 		       const Quantity& threshold, const Quantity& fthresh=Quantity(0.0, "%"));
   MatrixCleaner matClean_p;
   ImageInterface<Float>* psf_p;

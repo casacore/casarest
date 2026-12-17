@@ -228,7 +228,7 @@ void  ClarkCleanProgress::basicSetUp(Bool doPlot)
     oos << "MaxRes ";
     itsPgplotter->text(0.85*xMax,
                        (logMaxRes - 0.1*deltaY),
-                       oos);
+                       oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(iterationNumber, posResiduals, 2);
@@ -246,7 +246,7 @@ void  ClarkCleanProgress::basicSetUp(Bool doPlot)
     oos << "-MaxNegRes ";
     itsPgplotter->text(0.85*xMax,
                        (logMaxRes - 0.1*deltaY),
-                       oos);
+                       oos.str());
   }
   if (doPlot) {
     itsPgplotter->pt(iterationNumber, negResiduals, 2);

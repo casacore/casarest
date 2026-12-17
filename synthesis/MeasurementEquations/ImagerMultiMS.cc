@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <synthesis/MeasurementEquations/ImagerMultiMS.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Logging.h>
@@ -85,20 +87,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
   }
 
-  Bool ImagerMultiMS::setDataToMemory(const String& msname, const String& mode, 
+  Bool ImagerMultiMS::setDataToMemory(const std::string& msname, const std::string& mode,
 				   const Vector<Int>& nchan, 
 				   const Vector<Int>& start,
 				   const Vector<Int>& step,
 				   const Vector<Int>& spectralwindowids,
 				   const Vector<Int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<Int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-				      const String& scan){
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+				      const std::string& scan){
     useModelCol_p=False;
     LogIO os(LogOrigin("imager", "setDataPerMS()"), logSink_p);
     if(!Table::isReadable(msname)){
@@ -117,26 +119,26 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     MS::PredefinedColumns whichCol=MS::DATA;
     if(thisms.tableDesc().isColumn("CORRECTED_DATA"))
       whichCol=MS::CORRECTED_DATA;
-    CountedPtr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol), True);
+    std::shared_ptr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol));
     return setDataOnThisMS(*subMS);
 
   }
 
 
-  Bool ImagerMultiMS::setDataPerMS(const String& msname, const String& mode, 
+  Bool ImagerMultiMS::setDataPerMS(const std::string& msname, const std::string& mode,
 				   const Vector<Int>& nchan, 
 				   const Vector<Int>& start,
 				   const Vector<Int>& step,
 				   const Vector<Int>& spectralwindowids,
 				   const Vector<Int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<Int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-                                   const String& scan, const Bool useModel){
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+                                   const std::string& scan, const Bool useModel){
     useModelCol_p=useModel;
     LogIO os(LogOrigin("imager", "setDataPerMS()"), logSink_p);
     if(!Table::isReadable(msname)){
@@ -165,20 +167,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 
-  Bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const String& mode, 
+  Bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const std::string& mode,
 				   const Vector<Int>& nchan, 
 				   const Vector<Int>& start,
 				   const Vector<Int>& step,
 				   const Vector<Int>& spectralwindowids,
 				   const Vector<Int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<Int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-                                   const String& scan) {
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+                                   const std::string& scan) {
     LogIO os(LogOrigin("imager", "setDataOnThisMS()"), logSink_p);  
 
 
@@ -209,8 +211,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //Will need to rethink this when in parallel mode with multi-cpu access
     blockMSSel_p[numMS_p-1]=thisms;
     //breaking reference
-    if(ms_p.null())
-      ms_p=new MeasurementSet();
+    if(ms_p == nullptr)
+      ms_p = std::make_shared<MeasurementSet>();
     else
       (*ms_p)=MeasurementSet();
     (*ms_p)=thisms;
@@ -274,7 +276,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	os << "Selecting on antenna ids" << LogIO::POST;	
       }
       if(antnames != ""){
-	Vector<String> antNames(1, antnames);
+	Vector<std::string> antNames(1, antnames);
 	// thisSelection.setAntennaExpr(MSSelection::nameExprStr( antNames));
 	thisSelection.setAntennaExpr(antnames);
 	os << "Selecting on antenna names" << LogIO::POST;
@@ -450,13 +452,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
       // Now remake the selected ms
       if(!(exprNode.isNull())){
-	mssel_p = new MeasurementSet(thisms(exprNode));
+	mssel_p = std::make_shared<MeasurementSet>(thisms(exprNode));
       }
       else{
 	// Null take all the ms ...setdata() blank means that
-	mssel_p = new MeasurementSet(thisms);
+	mssel_p = std::make_shared<MeasurementSet>(thisms);
       } 
-      AlwaysAssert(!mssel_p.null(), AipsError);
+      AlwaysAssert(mssel_p != nullptr, AipsError);
       if(mssel_p->nrow()==0) {
 	//delete mssel_p; 
 	mssel_p=0;
@@ -467,7 +469,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	blockStart_p.resize(numMS_p, True);
 	blockStep_p.resize(numMS_p, True);
 	blockSpw_p.resize(numMS_p, True);
-	mssel_p=new MeasurementSet(thisms);	
+	mssel_p = std::make_shared<MeasurementSet>(thisms);
 	os << "Selection is empty: you may want to review this MSs selection"
 	   << LogIO::EXCEPTION;
       }
@@ -519,11 +521,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 			     const Quantity& cellx, const Quantity& celly,
-			     const String& stokes,
+			     const std::string& stokes,
 			     Bool doShift,
 			     const MDirection& phaseCenter, 
 			     const Quantity& shiftx, const Quantity& shifty,
-			     const String& mode, const Int nchan,
+			     const std::string& mode, const Int nchan,
 			     const Int start, const Int step,
 			     const MRadialVelocity& mStart, 
 			     const MRadialVelocity& mStep,
@@ -755,7 +757,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 			 TableLock());
     
       if(ms_p->isWritable()){
-	hist_p= new MSHistoryHandler(*ms_p, "imager");
+	hist_p = std::make_shared<MSHistoryHandler>(*ms_p, "imager");
       }
     }
     

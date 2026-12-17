@@ -27,6 +27,7 @@
 
 
 #include <casacore/casa/Containers/Record.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/iostream.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
@@ -60,23 +61,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     vplist_p=Record();
   }
 
-  Bool VPManager::saveastable(const String& tablename){
+  Bool VPManager::saveastable(const std::string& tablename){
     
     if (vplist_p.nfields() == 0)
       return False;
     TableDesc td("vptable", "1", TableDesc::New);
-    td.addColumn(ScalarColumnDesc<String>("telescope"));
+    td.addColumn(ScalarColumnDesc<std::string>("telescope"));
     td.addColumn(ScalarColumnDesc<Int>("antenna"));
     td.addColumn(ScalarRecordColumnDesc("pbdescription"));
     SetupNewTable aTab(tablename, td, Table::New);
 
     Table tb(aTab, Table::Plain, vplist_p.nfields());
-    ScalarColumn<String> telcol(tb, "telescope");
+    ScalarColumn<std::string> telcol(tb, "telescope");
     ScalarColumn<Int> antcol(tb, "antenna");
     ScalarColumn<TableRecord> pbcol(tb, "pbdescription");
     for (uInt k=0; k < vplist_p.nfields(); ++k){
       TableRecord antRec(vplist_p.asRecord(k));
-      String tel=antRec.asString("telescope");
+      std::string tel=antRec.asString("telescope");
       telcol.put(k, tel);
       antcol.put(k,k);
       pbcol.put(k,antRec);      
@@ -92,7 +93,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     os << LogIO::NORMAL << "Voltage patterns in the main CASA repository:"
        << LogIO::POST;
-    String telName;
+    std::string telName;
     for(Int pbtype = static_cast<Int>(PBMath::DEFAULT) + 1;
         pbtype < static_cast<Int>(PBMath::NONE); ++pbtype){
       PBMath::nameCommonPB(static_cast<PBMath::CommonPB>(pbtype), telName);
@@ -119,10 +120,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     return True;
   }
 
-  Bool VPManager::setcannedpb(const String& tel, 
-			      const String& other, 
+  Bool VPManager::setcannedpb(const std::string& tel,
+			      const std::string& other,
 			      const Bool dopb,
-			      const String& commonpb,
+			      const std::string& commonpb,
 			      const Bool dosquint, 
 			      const Quantity& paincrement, 
 			      const Bool usesymmetricbeam,
@@ -138,7 +139,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("dopb", dopb);
     rec.define("commonpb", commonpb);
     rec.define("dosquint", dosquint);
-    String error;
+    std::string error;
     Record tempholder;
     QuantumHolder(paincrement).toRecord(error, tempholder);
     rec.defineRecord("paincrement", tempholder);
@@ -148,8 +149,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     return True;
   }
 
-  Bool VPManager::setpbairy(const String& tel, 
-			    const String& other, 
+  Bool VPManager::setpbairy(const std::string& tel,
+			    const std::string& other,
 			    const Bool dopb, const Quantity& dishdiam, 
 			    const Quantity& blockagediam, 
 			    const Quantity& maxrad, 
@@ -170,7 +171,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       rec.define("telescope", tel);
     }
     rec.define("dopb", dopb);
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(dishdiam).toRecord(error, tempholder);
     rec.defineRecord("dishdiam", tempholder);
@@ -194,13 +195,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Bool VPManager::setpbcospoly(const String& telescope,
-			       const String& othertelescope,
+  Bool VPManager::setpbcospoly(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const Bool dopb, const Vector<Double>& coeff,
 			       const Vector<Double>& scale,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const Bool dosquint,
@@ -220,7 +221,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
     rec.define("scale", scale);
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(maxrad).toRecord(error, tempholder);
     rec.defineRecord("maxrad", tempholder);
@@ -246,11 +247,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Bool VPManager::setpbgauss(const String& tel, const String& other, 
+  Bool VPManager::setpbgauss(const std::string& tel, const std::string& other,
 			     const Bool dopb,
 			     const Quantity& halfwidth, const Quantity maxrad, 
 			     const Quantity& reffreq, 
-			     const String& isthispb, 
+			     const std::string& isthispb,
 			     MDirection& squintdir, 
 			     const Quantity& squintreffreq,
 			     const Bool dosquint, 
@@ -271,7 +272,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if(isthispb=="PB" || isthispb=="pb"){
       hpw.setValue(hpw.getValue()/2.0);
     }
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(hpw).toRecord(error, tempholder);
     rec.defineRecord("halfwidth", tempholder);
@@ -300,12 +301,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Bool VPManager::setpbinvpoly(const String& telescope,
-			       const String& othertelescope,
+  Bool VPManager::setpbinvpoly(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const Bool dopb, const Vector<Double>& coeff,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const Bool dosquint,
@@ -324,7 +325,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(maxrad).toRecord(error, tempholder);
     rec.defineRecord("maxrad", tempholder);
@@ -351,12 +352,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Bool VPManager::setpbnumeric(const String& telescope,
-			       const String& othertelescope,
+  Bool VPManager::setpbnumeric(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const Bool dopb, const Vector<Double>& vect,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const Bool dosquint,
@@ -375,7 +376,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("vect", vect);
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(maxrad).toRecord(error, tempholder);
     rec.defineRecord("maxrad", tempholder);
@@ -401,10 +402,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Bool VPManager::setpbimage(const String& tel, 
-			     const String& other, 
-			     const Bool dopb, const String& realimage, 
-			     const String& imagimage,
+  Bool VPManager::setpbimage(const std::string& tel,
+			     const std::string& other,
+			     const Bool dopb, const std::string& realimage,
+			     const std::string& imagimage,
 			     Record& rec){
     rec=Record();
     rec.define("name", "IMAGE");
@@ -425,12 +426,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
   }
 
-  Bool VPManager::setpbpoly(const String& telescope,
-			    const String& othertelescope,
+  Bool VPManager::setpbpoly(const std::string& telescope,
+			    const std::string& othertelescope,
 			    const Bool dopb, const Vector<Double>& coeff,
 			    const Quantity& maxrad,
 			    const Quantity& reffreq,
-			    const String& isthispb,
+			    const std::string& isthispb,
 			    MDirection& squintdir,
 			    const Quantity& squintreffreq, const Bool dosquint,
 			    const Quantity& paincrement,
@@ -448,7 +449,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
-    String error;
+    std::string error;
     Record tempholder; 
     QuantumHolder(maxrad).toRecord(error, tempholder);
     rec.defineRecord("maxrad", tempholder);

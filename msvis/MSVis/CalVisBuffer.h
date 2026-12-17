@@ -29,6 +29,7 @@
 #define MSVIS_CALVISBUFFER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -91,7 +92,7 @@ public:
   void updateCoordInfo();
 
   // Apply amp-only or phase-only to data
-  void enforceAPonData(const String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Set the focus channel
   //  (forms references to focus-channel flag/data/model)

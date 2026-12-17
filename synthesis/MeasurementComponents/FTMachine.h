@@ -30,6 +30,8 @@
 #define SYNTHESIS_FTMACHINE_H
 
 #include <casacore/measures/Measures/MDirection.h>
+#include <string>
+#include <memory>
 #include <casacore/measures/Measures/MPosition.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -123,7 +125,7 @@ public:
 
   FTMachine();
 
-  FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cfctor);
+  FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cfctor);
 
   FTMachine(const FTMachine& other);
 
@@ -203,9 +205,9 @@ public:
 	       Vector<Double>& dphase, const VisBuffer& vb);
 
   // Save and restore the FTMachine to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRecord, 
+  virtual Bool toRecord(std::string& error, RecordInterface& outRecord,
 			Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRecord);
+  virtual Bool fromRecord(std::string& error, const RecordInterface& inRecord);
 
   // Has this operator changed since the last application?
   virtual Bool changed(const VisBuffer& vb);
@@ -224,7 +226,7 @@ public:
   
   // Return the name of the machine
 
-  virtual String name(){ return "None";};
+  virtual std::string name(){ return "None";};
  
   // set and get the location used for frame 
   void setLocation(const MPosition& loc);
@@ -232,20 +234,20 @@ public:
 
   // set a moving source aka planets or comets =>  adjust phase center
   // on the fly for gridding 
-  virtual void setMovingSource(const String& sourcename);
+  virtual void setMovingSource(const std::string& sourcename);
   virtual void setMovingSource(const MDirection& mdir);
 
   //reset stuff in an FTMachine
   virtual void reset(){};
 
   //set frequency interpolation type
-  virtual void setFreqInterpolation(const String& method);
+  virtual void setFreqInterpolation(const std::string& method);
 
   //tell ftmachine which Pointing table column to use for Direction
   //Mosaic or Single dish ft use this for example
-  virtual void setPointingDirColumn(const String& column="DIRECTION");
+  virtual void setPointingDirColumn(const std::string& column="DIRECTION");
 
-  virtual String getPointingDirColumnInUse();
+  virtual std::string getPointingDirColumnInUse();
 
   virtual void setSpwChanSelection(const Cube<Int>& spwchansels);
 
@@ -363,13 +365,13 @@ protected:
   Vector<Double> lsrFreq_p;
   Vector<Double> interpVisFreq_p;
   InterpolateArray1D<Double,Complex>::InterpolationMethod freqInterpMethod_p;
-  String pointingDirCol_p;
+  std::string pointingDirCol_p;
   Cube<Int> spwChanSelFlag_p;
   Vector<Int> cfStokes_p;
   Int polInUse_p;
-  CountedPtr<CFCache> cfCache_p;
+  std::shared_ptr<CFCache> cfCache_p;
   CFStore cfs_p, cfwts_p;
-  CountedPtr<ConvolutionFunction> convFuncCtor_p;
+  std::shared_ptr<ConvolutionFunction> convFuncCtor_p;
   Bool canComputeResiduals_p;
  private:
   //Some temporary wasteful function for swapping axes because we don't 

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <components/ComponentModels/FluxCalcVQS.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -78,7 +79,7 @@ Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
                             Vector<Flux<Double> >& errors,
                             const Vector<MFrequency>& mfreqs,
                             const MEpoch& mtime,
-                            const String& interpmethod)
+                            const std::string& interpmethod)
 
 {
   uInt nfreqs = mfreqs.nelements();
@@ -133,7 +134,7 @@ Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
   return success;
 }
 
-Bool FluxCalcVQS::setSource(const String& sourceName, const MDirection& sourceDir)
+Bool FluxCalcVQS::setSource(const std::string& sourceName, const MDirection& sourceDir)
 {
   srcEnum_p = srcNameToEnum(sourceName,sourceDir);
   //return srcEnum_p != FCQS::UNKNOWN_SOURCE;
@@ -149,7 +150,7 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
 {
   //table containing the coefficents has
   //epoch, vector of coefficients
-  const String& fullName = fileName.absoluteName();
+  const std::string& fullName = fileName.absoluteName();
   LogIO os(LogOrigin("FluxCalcVQS", "readQSCoeffsTable", WHERE));
    os << LogIO::NORMAL1
       << "Reading the coefficient data from a table, "<<  fullName
@@ -158,9 +159,9 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
   AlwaysAssert(Table::isReadable(fullName), AipsError);
   Table_p = Table(fullName, Table::Old);
   //String srcName(names_p[srcEnum_p](0));
-  String srcName(EnumToSrcName(srcEnum_p));
-  String srcCoeffColName=srcName+"_coeffs";
-  String srcCoeffErrorColName=srcName+"_coefferrs";
+  std::string srcName(EnumToSrcName(srcEnum_p));
+  std::string srcCoeffColName=srcName+"_coeffs";
+  std::string srcCoeffErrorColName=srcName+"_coefferrs";
 
   //check the source data exist in the table
   const ColumnDescSet& cds=Table_p.tableDesc().columnDescSet();
@@ -181,7 +182,7 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
      << LogIO::POST;
 }
 
-void FluxCalcVQS::interpolate(const String& interpmethod)
+void FluxCalcVQS::interpolate(const std::string& interpmethod)
 {
   ScalarSampledFunctional<Double> dts(epochvec_p);
   ScalarSampledFunctional<Float> flxs(fluxes_p);
@@ -189,15 +190,15 @@ void FluxCalcVQS::interpolate(const String& interpmethod)
   interpolateFlux.setMethod(getInterpMethod_p(interpmethod));
 }
 
-Interpolate1D<Double,Float>::Method FluxCalcVQS::getInterpMethod_p(const String& interpmethod)
+Interpolate1D<Double,Float>::Method FluxCalcVQS::getInterpMethod_p(const std::string& interpmethod)
 {
-  if (interpmethod.contains("nearest"))
+  if ((interpmethod.find("nearest") != std::string::npos))
     return Interpolate1D<Double,Float>::nearestNeighbour;
-  if (interpmethod.contains("linear"))
+  if ((interpmethod.find("linear") != std::string::npos))
     return Interpolate1D<Double,Float>::linear;
-  if (interpmethod.contains("cubic")) 
+  if ((interpmethod.find("cubic") != std::string::npos))
     return Interpolate1D<Double,Float>::cubic;
-  if (interpmethod.contains("spline"))
+  if ((interpmethod.find("spline") != std::string::npos))
     return Interpolate1D<Double,Float>::spline;
   throw(AipsError("Unknown interpolation method: "+interpmethod));
 }

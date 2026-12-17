@@ -27,6 +27,8 @@
 
 
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/aips.h>
 
 
@@ -80,7 +82,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
         return itsShape[polarizationAxisNumber()];
     }
 
-    Int ImageMetaData::stokesPixelNumber(const String& stokesString) const {
+    Int ImageMetaData::stokesPixelNumber(const std::string& stokesString) const {
     	Int pixNum = itsCoordinates.stokesPixelNumber(stokesString);
     	if (pixNum >= (Int)nStokes()) {
     		pixNum = -1;
@@ -88,14 +90,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     	return pixNum;
     }
 
-    String ImageMetaData::stokesAtPixel(const uInt pixel) const {
+    std::string ImageMetaData::stokesAtPixel(const uInt pixel) const {
         if (! hasPolarizationAxis() || pixel >= nStokes()) {
              return "";
         }
         return itsCoordinates.stokesAtPixel(pixel);
     }
 
-    Bool ImageMetaData::isStokesValid(const String& stokesString) const {
+    Bool ImageMetaData::isStokesValid(const std::string& stokesString) const {
         if (! hasPolarizationAxis()) {
             return False;
         }
@@ -127,7 +129,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
 
     Bool ImageMetaData::areChannelAndStokesValid(
-        String& message, const uInt chan, const String& stokesString
+        std::string& message, const uInt chan, const std::string& stokesString
     ) const {
         ostringstream os;
         Bool areValid = True;
@@ -157,10 +159,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     	}
     	//TODO merge ImageInfo into ImageMetaData
     	Vector<Quantum<Double> > beam = itsInfo.restoringBeam();
-    	String imageUnits = itsUnits.getName();
-    	imageUnits.upcase();
+        std::string imageUnits = itsUnits.getName();
+        casacore::ToUpperCaseInPlace(imageUnits);
 
-    	if (beam.nelements()==3 && imageUnits.contains("/BEAM")) {
+        if (beam.nelements()==3 && (imageUnits.find("/BEAM") != std::string::npos)) {
             beam[0].convert("rad");
     		beam[1].convert("rad");
     		beamArea = (C::pi/(4*log(2.0))) * beam[0].getValue() * beam[1].getValue();
@@ -178,7 +180,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     	}
     	DirectionCoordinate dCoord = itsCoordinates.directionCoordinate(directionCoordinateNumber());
     	Vector<Double> increment = dCoord.increment();
-    	pixelArea  = Quantity(fabs(increment[0]*increment[1]), String("sr"));
+        pixelArea  = Quantity(fabs(increment[0]*increment[1]), std::string("sr"));
     	return True;
     }
 

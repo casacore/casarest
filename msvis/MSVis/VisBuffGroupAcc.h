@@ -29,6 +29,7 @@
 #define MSVIS_VISBUFFGROUPACC_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <msvis/MSVis/VisBuffAccumulator.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -93,7 +94,7 @@ public:
   void finalizeAverage();
 
   // Make data amp- or phase-only
-  void enforceAPonData(const String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Optionally set cross-hands weights to zero, so they are 
   //   not used (e.g., for solving) subsequently, but remain

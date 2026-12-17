@@ -29,6 +29,7 @@
 #define SYNTHESIS_STANDARDVISCAL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
@@ -59,8 +60,8 @@ public:
   virtual Type type() { return VisCal::P; };
 
   // Return type name as string
-  virtual String typeName()     { return "P Jones"; };
-  virtual String longTypeName() { return "P Jones (parallactic angle phase)"; };
+  virtual std::string typeName()     { return "P Jones"; };
+  virtual std::string longTypeName() { return "P Jones (parallactic angle phase)"; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return pjonestype_; };
@@ -121,8 +122,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual String typeName()     { return "T Jones"; };
-  virtual String longTypeName() { return "T Jones (polarization-independent troposphere"; };
+  virtual std::string typeName()     { return "T Jones"; };
+  virtual std::string longTypeName() { return "T Jones (polarization-independent troposphere"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -187,8 +188,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual String typeName()     { return "Tf Jones"; };
-  virtual String longTypeName() { return "Tf Jones (frequency-dependent atmospheric complex gain"; };
+  virtual std::string typeName()     { return "Tf Jones"; };
+  virtual std::string longTypeName() { return "Tf Jones (frequency-dependent atmospheric complex gain"; };
 
   // This is the freq-dep version of T
   //   (this is the ONLY fundamental difference from T)
@@ -225,8 +226,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string
-  virtual String typeName()     { return "G Jones"; };
-  virtual String longTypeName() { return "G Jones (electronic Gain)"; };
+  virtual std::string typeName()     { return "G Jones"; };
+  virtual std::string longTypeName() { return "G Jones (electronic Gain)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -284,8 +285,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string
-  virtual String typeName()     { return "B Jones"; };
-  virtual String longTypeName() { return "B Jones (bandpass)"; };
+  virtual std::string typeName()     { return "B Jones"; };
+  virtual std::string longTypeName() { return "B Jones (bandpass)"; };
 
   // Local setSolve
   using GJones::setSolve;
@@ -343,8 +344,8 @@ public:
   virtual Type type() { return VisCal::D; };
 
   // Return type name as string
-  virtual String typeName()     { return "Dgen Jones"; };
-  virtual String longTypeName() { return "Dgen Jones (instrumental polarization"; };
+  virtual std::string typeName()     { return "Dgen Jones"; };
+  virtual std::string longTypeName() { return "Dgen Jones (instrumental polarization"; };
 
   // Type of Jones matrix according to nPar()
   //   Do GENERAL matrix algebra
@@ -420,8 +421,8 @@ public:
   virtual ~DfJones();
 
   // Return type name as string
-  virtual String typeName()     { return "Dfgen Jones"; };
-  virtual String longTypeName() { return "Dfgen Jones (frequency-dependent instrumental polarization"; };
+  virtual std::string typeName()     { return "Dfgen Jones"; };
+  virtual std::string longTypeName() { return "Dfgen Jones (frequency-dependent instrumental polarization"; };
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
@@ -445,8 +446,8 @@ public:
   virtual ~DlinJones();
 
   // Return type name as string
-  virtual String typeName()     { return "D Jones"; };
-  virtual String longTypeName() { return "D Jones (instrumental polarization"; };
+  virtual std::string typeName()     { return "D Jones"; };
+  virtual std::string longTypeName() { return "D Jones (instrumental polarization"; };
 
   // Type of Jones matrix according to nPar()
   //  Do linearized matrix algebra
@@ -468,8 +469,8 @@ public:
   virtual ~DflinJones();
 
   // Return type name as string
-  virtual String typeName()     { return "Df Jones"; };
-  virtual String longTypeName() { return "Df Jones (frequency-dependent instrumental polarization"; };
+  virtual std::string typeName()     { return "Df Jones"; };
+  virtual std::string longTypeName() { return "Df Jones (frequency-dependent instrumental polarization"; };
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
@@ -499,8 +500,8 @@ public:
   virtual Type type() { return VisCal::J; };
 
   // Return type name as string
-  virtual String typeName()     { return "J Jones"; };
-  virtual String longTypeName() { return "J Jones (generic polarized gain)"; };
+  virtual std::string typeName()     { return "J Jones"; };
+  virtual std::string longTypeName() { return "J Jones (generic polarized gain)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::General; };
@@ -551,8 +552,8 @@ public:
   virtual Type type() { return VisCal::M; };
 
   // Return type name as string
-  virtual String typeName()     { return "M Mueller"; };
-  virtual String longTypeName() { return "M Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "M Mueller"; };
+  virtual std::string longTypeName() { return "M Mueller (baseline-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Mueller::MuellerType muellerType() { return Mueller::Diag2; };
@@ -613,8 +614,8 @@ public:
   virtual Type type() { return VisCal::M; };
 
   // Return type name as string
-  virtual String typeName()     { return "Mf Mueller"; };
-  virtual String longTypeName() { return "Mf Mueller (closure bandpass)"; };
+  virtual std::string typeName()     { return "Mf Mueller"; };
+  virtual std::string longTypeName() { return "Mf Mueller (closure bandpass)"; };
 
   // This is the freq-dep version of M
   //   (this is the ONLY fundamental difference from M)
@@ -653,8 +654,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual String typeName()     { return "TOpac"; };
-  virtual String longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
+  virtual std::string typeName()     { return "TOpac"; };
+  virtual std::string longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -663,7 +664,7 @@ public:
   void setApply(const Record& applypar);
 
   // Report apply-related info
-  String applyinfo();
+  std::string applyinfo();
 
 protected:
 
@@ -711,8 +712,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual String typeName()     { return "TfOpac"; };
-  virtual String longTypeName() { return "TfOpac (frequency-dependent opacity"; };
+  virtual std::string typeName()     { return "TfOpac"; };
+  virtual std::string longTypeName() { return "TfOpac (frequency-dependent opacity"; };
 
   // This is the freq-dep version of TOpac
   //   (this is the ONLY fundamental difference from TOpac)
@@ -750,8 +751,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual String typeName()     { return "X Mueller"; };
-  virtual String longTypeName() { return "X Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "X Mueller"; };
+  virtual std::string longTypeName() { return "X Mueller (baseline-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Mueller::MuellerType muellerType() { return Mueller::Diagonal; };
@@ -815,8 +816,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual String typeName()     { return "X Jones"; };
-  virtual String longTypeName() { return "X Jones (antenna-based)"; };
+  virtual std::string typeName()     { return "X Jones"; };
+  virtual std::string longTypeName() { return "X Jones (antenna-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -878,8 +879,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual String typeName()     { return "Xf Jones"; };
-  virtual String longTypeName() { return "Xf Jones (antenna-based)"; };
+  virtual std::string typeName()     { return "Xf Jones"; };
+  virtual std::string longTypeName() { return "Xf Jones (antenna-based)"; };
 
   // This is the freq-dep version of X 
   //   (this is the ONLY fundamental difference from X)
@@ -907,8 +908,8 @@ public:
   virtual ~GlinXphJones();
 
   // Return type name as string
-  virtual String typeName()     { return "GlinXph Jones"; };
-  virtual String longTypeName() { return "GlinXph Jones (X-Y phase)"; };
+  virtual std::string typeName()     { return "GlinXph Jones"; };
+  virtual std::string longTypeName() { return "GlinXph Jones (X-Y phase)"; };
 
   // Though derived from GJones, this type actually uses the cross-hands
   virtual Bool phandonly() { return False; };

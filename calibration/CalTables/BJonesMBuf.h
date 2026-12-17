@@ -30,6 +30,7 @@
 #define CALIBRATION_BJONESMBUF_H
 
 #include <casacore/measures/Measures/MFrequency.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJMBuf.h>
 #include <calibration/CalTables/BJonesMCol.h>
 #include <calibration/CalTables/BJonesTable.h>
@@ -156,27 +157,27 @@ class BJonesPolyMBuf : public BJonesMBuf
   virtual Int nRow();
 
   // Update the parametrized solution for a given antenna id.
-  virtual Bool putAntGain (const Int& antennaId, const String& sFreqGrpName,
-			   const String& sPolyType, 
+  virtual Bool putAntGain (const Int& antennaId, const std::string& sFreqGrpName,
+			   const std::string& sPolyType,
 			   const Complex& sScaleFactor, 
 			   const Vector<Double>& sValidDomain,
 			   const Int& sNPolyAmp, const Int& sNPolyPhase, 
 			   const Vector<Double>& sPolyCoeffAmp,
 			   const Vector<Double>& sPolyCoeffPhase,
-			   const String& sPhaseUnits, 
+			   const std::string& sPhaseUnits,
 			   const Complex& sSideBandRef, 
 			   const MFrequency& sRefFreq, const Int& sRefAnt);
 
   // Data field accessors
-  Vector<String>& polyType();
-  Vector<String>& polyMode();
+  Vector<std::string>& polyType();
+  Vector<std::string>& polyMode();
   Vector<Complex>& scaleFactor();
   Array<Double>& validDomain();
   Vector<Int>& nPolyAmp();
   Vector<Int>& nPolyPhase();
   Array<Double>& polyCoeffAmp();
   Array<Double>& polyCoeffPhase();
-  Vector<String>& phaseUnits();
+  Vector<std::string>& phaseUnits();
   Vector<Complex>& sideBandRef();
 
  protected:
@@ -208,15 +209,15 @@ class BJonesPolyMBuf : public BJonesMBuf
 
  private:
   // Buffer fields
-  Vector<String> polyType_p;
-  Vector<String> polyMode_p;
+  Vector<std::string> polyType_p;
+  Vector<std::string> polyMode_p;
   Vector<Complex> scaleFactor_p;
   Array<Double> validDomain_p;
   Vector<Int> nPolyAmp_p;
   Vector<Int> nPolyPhase_p;
   Array<Double> polyCoeffAmp_p;
   Array<Double> polyCoeffPhase_p;
-  Vector<String> phaseUnits_p;
+  Vector<std::string> phaseUnits_p;
   Vector<Complex> sideBandRef_p;
 
   // Buffer field status flags

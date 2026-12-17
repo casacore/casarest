@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <tableplot/TablePlot/TablePlot.h>
 
 
@@ -77,7 +78,7 @@ class PlotCal
     virtual ~PlotCal();
 
     //open a calibration table
-    Bool open(String tabName);
+    Bool open(std::string tabName);
 
     //close...detach from tables but keep tablePlot alive
     void close();
@@ -88,34 +89,34 @@ class PlotCal
     // Setting the plot look and feel
     Bool setPlotParam(Int subplot=111,
 		      const Bool overplot=False,
-		      const String& iteration="",
+		      const std::string& iteration="",
 		      const Vector<Double>& plotrange=Vector<Double>(0),
 		      const Bool& showflags=False,
-		      const String& plotsymbol="ro",
-		      const String& plotcolor="green",
+		      const std::string& plotsymbol="ro",
+		      const std::string& plotcolor="green",
 		      const Double& markersize=5.0,
 		      const Double& fontsize=10.0);
     
     // Select on caltable using MSSelection helpers
-    Bool selectCal(const String& antenna="",
-		   const String& field="",
-		   const String& spw="",
-		   const String& time="",
-		   const String& poln="");
+    Bool selectCal(const std::string& antenna="",
+		   const std::string& field="",
+		   const std::string& spw="",
+		   const std::string& time="",
+		   const std::string& poln="");
 
     //Plot the selection and table
-    Bool oldplot(String plottype=String("PHASE"),
-		 String poltype=String(""));
+    Bool oldplot(std::string plottype=std::string("PHASE"),
+		 std::string poltype=std::string(""));
 
-    Bool plot(String xaxis="",String yaxis="");
+    Bool plot(std::string xaxis="",std::string yaxis="");
 
     // Save the plot to an image file.
-    Bool saveFigure( const String& filename, 
+    Bool saveFigure( const std::string& filename,
 		     const Int dpi, 
-		     const String& orientation,
-		     const String& papertype,
-		     const String& facecolor,
-		     const String& edgecolor );
+		     const std::string& orientation,
+		     const std::string& papertype,
+		     const std::string& facecolor,
+		     const std::string& edgecolor );
     
     // Trigger next iteration
     Bool iterPlotNext();
@@ -135,23 +136,23 @@ class PlotCal
       
   private:
 
-    void createCalTab(String& tabName);
+    void createCalTab(std::string& tabName);
 
-    void getAxisTaQL(const String& axis,
-		     String& taql,
-		     String& label);
+    void getAxisTaQL(const std::string& axis,
+		     std::string& taql,
+		     std::string& label);
     Bool doPlot();
 
     Int multiTables(const Table& tablein,
 		    Vector<Table>& tablesout,
-		    Vector<String>& tablesoutnames,
+		    Vector<std::string>& tablesoutnames,
 		    Vector<Int>& cdlist,
-		    Block<String> colNames);
+		    Block<std::string> colNames);
 
     void subplotToPanel(const Int& subplot, Int& nrows, Int& ncols,
 			Int& panel);
     //One more function which is very matplotlib specific
-    void setPlotSymbols(const String& plotsymbol);
+    void setPlotSymbols(const std::string& plotsymbol);
 
     //Fill the option record into plotoption 
     void fillPlotOptions();
@@ -159,11 +160,11 @@ class PlotCal
     // Get MS Meta data for labels and locating
     void getMetaRecord();
 
-    Vector<Int> getAntIdx(const String& antenna);
-    Vector<Int> getFieldIdx(const String& field);
-    Vector<Int> getSpwIdx(const String& spw,Matrix<Int>& chanId);
+    Vector<Int> getAntIdx(const std::string& antenna);
+    Vector<Int> getFieldIdx(const std::string& field);
+    Vector<Int> getSpwIdx(const std::string& spw,Matrix<Int>& chanId);
     Vector<Int> getCalDescIds(const Vector<Int> selspws);
-    Matrix<Double> getTimeRange(const String& time);
+    Matrix<Double> getTimeRange(const std::string& time);
 
     // get channel freq info for frequency labelling
     void getFreqInfo();
@@ -188,13 +189,13 @@ class PlotCal
     // Private data
     TablePlot *tp_p;
 
-    String tabName_p;
-    String msName_p;
+    std::string tabName_p;
+    std::string msName_p;
 
     Table tab_p;
     Table tabSel_p;
 
-    String calType_p;
+    std::string calType_p;
 
 
     Int nxPanels_p, nyPanels_p; 
@@ -206,20 +207,20 @@ class PlotCal
     Record plotopts_p;
     PlotOptions itsPlotOptions;
 
-    String plotType_p, polType_p;
-    String xAxis_p,yAxis_p;
+    std::string plotType_p, polType_p;
+    std::string xAxis_p,yAxis_p;
 
     // This is the one that will have a flag column
     Table virtualTab_p;
     PtrBlock<Table *> overlayTabs_p;
-    Vector<String> plotTaQL_p;
-    Vector<String> label_p;
+    Vector<std::string> plotTaQL_p;
+    Vector<std::string> label_p;
 
-    Vector<String> iterAxes_p;
+    Vector<std::string> iterAxes_p;
     Bool iterating_p;
 
-    String title_p;
-    String titleMain_p, titlePoln_p, titleSpw_p, titleFld_p, titleAnt_p;
+    std::string title_p;
+    std::string titleMain_p, titlePoln_p, titleSpw_p, titleFld_p, titleAnt_p;
     // whichPol_p determines which pol to plot
     // 0 = "R" or "X"
     // 1 = "L" or "Y"

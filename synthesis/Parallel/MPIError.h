@@ -30,6 +30,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -55,7 +56,7 @@ public:
     // The default constructor generates the message "MPI error".
     MPIError (Category c=GENERAL);
     // Construct with given message.
-    MPIError (const String& message,Category c=GENERAL);
+    MPIError (const std::string& message,Category c=GENERAL);
     ~MPIError () throw();
 };
 

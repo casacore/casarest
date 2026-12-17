@@ -26,10 +26,11 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -98,7 +99,7 @@ WProjectFT::WProjectFT( Int nWPlanes, Long icachesize, Int itilesize,
   tangentSpecified_p=False;
   lastIndex_p=0;
   useDoubleGrid_p=useDoublePrec;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
 
 }
 WProjectFT::WProjectFT(Int nWPlanes, 
@@ -117,7 +118,7 @@ WProjectFT::WProjectFT(Int nWPlanes,
   tangentSpecified_p=False;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
   useDoubleGrid_p=useDoublePrec;
 }
 WProjectFT::WProjectFT(
@@ -138,7 +139,7 @@ WProjectFT::WProjectFT(
   tangentSpecified_p=True;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
   useDoubleGrid_p=useDoublePrec;
 }
 
@@ -146,7 +147,7 @@ WProjectFT::WProjectFT(const RecordInterface& stateRec)
   : FTMachine(),machineName_p("WProjectFT")
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create WProjectFT: " + error));
   };
@@ -297,11 +298,11 @@ WProjectFT::~WProjectFT() {
 }
 
 
-void WProjectFT::setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc){
+void WProjectFT::setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc){
 
   wpConvFunc_p=pbconvFunc;
 }
-CountedPtr<WPConvFunc>& WProjectFT::getConvFunc(){
+std::shared_ptr<WPConvFunc>& WProjectFT::getConvFunc(){
 
   return wpConvFunc_p;
 }
@@ -358,7 +359,7 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> > (image, False);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -374,7 +375,7 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
     griddedData(blc, trc) = image->getSlice(start, image->shape());
     
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   
@@ -478,7 +479,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> > (image, False);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -489,7 +490,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
       griddedData2=DComplex(0.0);
     }
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   //AlwaysAssert(lattice, AipsError);
@@ -1045,7 +1046,7 @@ void WProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
   }
 }
 
-Bool WProjectFT::toRecord(String& error, RecordInterface& outRec, 
+Bool WProjectFT::toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage) {
   
   // Save the current WProjectFT object to an output state record
@@ -1055,14 +1056,14 @@ Bool WProjectFT::toRecord(String& error, RecordInterface& outRec,
   outRec.define("tile", tilesize);
   
   Vector<Double> phaseValue(2);
-  String phaseUnit;
+  std::string phaseUnit;
   phaseValue=mTangent_p.getAngle().getValue();
   phaseUnit= mTangent_p.getAngle().getUnit();
   outRec.define("phasevalue", phaseValue);
   outRec.define("phaseunit", phaseUnit);
   
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   dirValue=mLocation_p.get("m").getValue();
   dirUnit=mLocation_p.get("m").getUnit();
   outRec.define("dirvalue", dirValue);
@@ -1082,14 +1083,14 @@ Bool WProjectFT::toRecord(String& error, RecordInterface& outRec,
   if(withImage && image){ 
     ImageInterface<Complex>& tempimage(*image);
     Record imageContainer;
-    String error;
+    std::string error;
     retval = (retval || tempimage.toRecord(error, imageContainer));
     outRec.defineRecord("image", imageContainer);
   }
   return retval;
 }
 
-Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
+Bool WProjectFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   Bool retval = True;
   imageCache=0; lattice=0; arrayLattice=0;
@@ -1100,7 +1101,7 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
   
   Vector<Double> phaseValue(2);
   inRec.get("phasevalue",phaseValue);
-  String phaseUnit;
+  std::string phaseUnit;
   inRec.get("phaseunit",phaseUnit);
   Quantity val1(phaseValue(0), phaseUnit);
   Quantity val2(phaseValue(1), phaseUnit); 
@@ -1111,7 +1112,7 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
   // expected to be specified in all meaningful cases.
   tangentSpecified_p=True;  
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   inRec.get("dirvalue", dirValue);
   inRec.get("dirunit", dirUnit);
   MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -1135,14 +1136,14 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
     if(!image) { 
       image= new TempImage<Complex>(); 
     };
-    String error;
+    std::string error;
     retval = (retval || image->fromRecord(error, imageAsRec));    
     
     // Might be changing the shape of sumWeight
     init(); 
     
     if(isTiled) {
-      lattice=CountedPtr<Lattice<Complex> > (image, False);
+      lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice
@@ -1158,7 +1159,7 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
       griddedData(blc, trc) = image->getSlice(start, image->shape());
       
       //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
       lattice=arrayLattice;
     }
     
@@ -1243,7 +1244,7 @@ void WProjectFT::makeImage(FTMachine::Type type,
 }
 
 
-String WProjectFT::name(){
+std::string WProjectFT::name(){
 
   return machineName_p;
 

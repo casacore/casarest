@@ -30,6 +30,8 @@
 #define SYNTHESIS_WONLYPROJECTFT_H
 
 #include <synthesis/MeasurementComponents/VLACalcIlluminationConvFunc.h>
+#include <string>
+#include <memory>
 #include <synthesis/MeasurementComponents/VLAIlluminationConvFunc.h>
 //#include <synthesis/MeasurementComponents/ConvolutionFunction.h>
 #include <synthesis/MeasurementComponents/EVLAConvFunc.h>
@@ -145,9 +147,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     WOnlyProjectFT(Int nFacets, Long cachesize, 
-		   CountedPtr<CFCache>& cfcache,
-		   CountedPtr<ConvolutionFunction>& cf,
-		   CountedPtr<VisibilityResampler>& reSampler,
+		   std::shared_ptr<CFCache>& cfcache,
+		   std::shared_ptr<ConvolutionFunction>& cf,
+		   std::shared_ptr<VisibilityResampler>& reSampler,
 		   Int tilesize=16, 
 		   Float pbLimit=5e-2,
 		   Bool usezero=False);
@@ -261,7 +263,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual Matrix<Double>& getSumOfWeights() {return sumWeight;};
 
     Vector<Int>& getPolMap() {return polMap;};
-    virtual String name(){ return "WOnlyProjectFT";};
+    virtual std::string name(){ return "WOnlyProjectFT";};
     virtual Bool verifyShapes(IPosition shape0, IPosition shape1);
     virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
 
@@ -304,11 +306,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Bool isTiled;
     
     // Array lattice
-    CountedPtr<Lattice<Complex> > arrayLattice;
+    std::shared_ptr<Lattice<Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
-    CountedPtr<Lattice<Complex> > lattice;
+    std::shared_ptr<Lattice<Complex> > lattice;
     
     Float maxAbsData;
     
@@ -327,10 +329,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Grid/degrid zero spacing points?
     Bool usezero_p;
     
-    //    CountedPtr<ConvolutionFunction> telescopeConvFunc_p;
+    //    std::shared_ptr<ConvolutionFunction> telescopeConvFunc_p;
     //    CFStore cfs_p, cfwts_p;
     Array<Complex> convFunc_p, convWeights_p;
-    CountedPtr<VisibilityResampler> reSampler_p;
+    std::shared_ptr<VisibilityResampler> reSampler_p;
     //
     // Vector to hold the support size info. for the convolution
     // functions pointed to by the elements of convFunctions_p.  The

@@ -29,6 +29,7 @@
 #define SYN_FIXVIS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <msvis/MSVis/MSUVWGenerator.h>
@@ -102,7 +103,7 @@ class FixVis : public FTMachine
 {
 public:
 // Constructor
-  FixVis (MeasurementSet& ms, const String& dataColName=String("all"));
+  FixVis (MeasurementSet& ms, const std::string& dataColName=std::string("all"));
 
 // Assignment (only copies reference to MS, need to reset selection etc)
   FixVis& operator=(FixVis& other);
@@ -111,7 +112,7 @@ public:
   ~FixVis();
 
 // Set the required field Ids and return the # of selected fields.
-  uInt setField(const String& field);
+  uInt setField(const std::string& field);
   uInt setFields(const Vector<Int>& fieldIds);
 
   // Specifies new phase tracking centers for fields listed in fieldIds.
@@ -126,7 +127,7 @@ public:
   void setDistances(const Vector<Double>& distances);
 
   // Calculate the (u, v, w)s and store them in ms_p.
-  Bool calc_uvw(const String& refcode, const Bool reuse=true);
+  Bool calc_uvw(const std::string& refcode, const Bool reuse=true);
 
   // Convert the UVW column to a new reference frame by rotating the old
   // baselines instead of calculating fresh ones.
@@ -135,13 +136,13 @@ public:
   // For things like rotation, differential aberration correction, etc., when
   // there already is a UVW column, using FTMachine.  Returns true if _any_
   // fields are modified.
-  Bool fixvis(const String& refcode, const String& dataColName);
+  Bool fixvis(const std::string& refcode, const std::string& dataColName);
   virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
 
 private:
   // Interpret field indices (MSSelection)
-  Vector<Int> getFieldIdx(const String& fields);
+  Vector<Int> getFieldIdx(const std::string& fields);
   
   // Returns the number of selected fields, or -1 if a nonnegative entry in
   // FieldIds_p does not match its spot.
@@ -237,7 +238,7 @@ private:
                                         // conversions can be done (or not)
   Vector<Int>      antennaId_p;         // MSSelection::indexExprStr() doesn't
                                         // work with Vector<uInt>.
-  Vector<String>   antennaSelStr_p;
+  Vector<std::string>   antennaSelStr_p;
   Vector<Double>   distances_p;	        // new distances (m) for each selected
                                         // field
   Vector<MS::PredefinedColumns> dataCols_p;

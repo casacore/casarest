@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisSet.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -72,7 +73,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Int nSpw=ms_p.spectralWindow().nrow();
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
     if(nSpw==0)
-      throw(AipsError(String("There is no valid spectral windows in "+ms_p.tableName())));
+      throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
     selection_p.resize(2,nSpw);
     // fill in default selection
     selection_p.row(0)=0; //start
@@ -134,7 +135,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Int nSpw=ms_p.spectralWindow().nrow();
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
     if(nSpw==0)
-      throw(AipsError(String("There is no valid spectral windows in "+ms_p.tableName())));
+      throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
     selection_p.resize(2,nSpw);
     // fill in default selection
     selection_p.row(0)=0; //start
@@ -213,7 +214,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // sort out the channel selection
       Int nSpw=mss[k].spectralWindow().nrow();
       if(nSpw==0)
-      throw(AipsError(String("There is no valid spectral windows in "+mss[k].tableName())));
+      throw(AipsError(std::string("There is no valid spectral windows in "+mss[k].tableName())));
       blockNGroup[k]=Vector<Int> (nSpw,1);
       blockIncr[k]=Vector<Int> (nSpw,1);
       // At this stage select all spw
@@ -294,7 +295,7 @@ VisSet::VisSet(MeasurementSet& ms, const Matrix<Int>& chanSelection,
     // sort out the channel selection
     Int nSpw=ms_p.spectralWindow().nrow();
     if(nSpw==0)
-      throw(AipsError(String("There is no valid spectral windows in "+ms_p.tableName())));
+      throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
     selection_p.resize(2,nSpw);
     // fill in default selection
@@ -493,7 +494,7 @@ void VisSet::selectChannel(const Matrix<Int>& chansel) {
     ostringstream os;
     os << ".  Spw " << spw << ":" << start << "~" << end 
        << " (" << nchan << " channels, step by " << step << ")";
-    message.message(os);
+    message.message(os.str());
     logSink.post(message);
     
     this->selectChannel(1,start,nchan,step,spw,False);
@@ -507,13 +508,13 @@ void VisSet::selectAllChans() {
   LogMessage message(LogOrigin("VisSet","selectAllChans"));
   ostringstream os;
   os << ".  Selecting all channels in selected spws.";
-  message.message(os);
+  message.message(os.str());
   logSink.post(message);
 
   ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
   Int nSpw=msSpW.nrow();
   if(nSpw==0)
-    throw(AipsError(String("There is no valid spectral windows in "+ms_p.tableName())));
+    throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
   selection_p.resize(2,nSpw);
   // fill in default selection
   selection_p.row(0)=0; //start
@@ -593,11 +594,11 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         // smallest tile shape used.
         TableDesc td = ms.actualTableDesc();
         const ColumnDesc& cdesc = td[data->columnDesc().name()];
-        String dataManType = cdesc.dataManagerType();
-        String dataManGroup = cdesc.dataManagerGroup();
+        std::string dataManType = cdesc.dataManagerType();
+        std::string dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = (dataManType.contains("Tiled"));
+        Bool tiled = ((dataManType.find("Tiled") != std::string::npos));
         Bool simpleTiling = False;
   
 
@@ -643,7 +644,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         // Add the MODEL_DATA column
         TableDesc tdModel, tdModelComp, tdModelScale;
         CompressComplex* ccModel=NULL;
-        String colModel=MS::columnName(MS::MODEL_DATA);
+        std::string colModel=MS::columnName(MS::MODEL_DATA);
 
         tdModel.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
         td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
@@ -681,7 +682,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         // Add the CORRECTED_DATA column
         TableDesc tdCorr, tdCorrComp, tdCorrScale;
         CompressComplex* ccCorr=NULL;
-        String colCorr=MS::columnName(MS::CORRECTED_DATA);
+        std::string colCorr=MS::columnName(MS::CORRECTED_DATA);
 
         tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
         IPosition corrTileShape = dataTileShape;
@@ -840,11 +841,11 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       // smallest tile shape used.
       TableDesc td = ms.actualTableDesc();
       const ColumnDesc& cdesc = td[data->columnDesc().name()];
-      String dataManType = cdesc.dataManagerType();
-      String dataManGroup = cdesc.dataManagerGroup();
+      std::string dataManType = cdesc.dataManagerType();
+      std::string dataManGroup = cdesc.dataManagerGroup();
       
       IPosition dataTileShape;
-      Bool tiled = (dataManType.contains("Tiled"));
+      Bool tiled = ((dataManType.find("Tiled") != std::string::npos));
       Bool simpleTiling = False;
       
       
@@ -893,7 +894,7 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       // Add the MODEL_DATA column
       TableDesc tdModel, tdModelComp, tdModelScale;
       CompressComplex* ccModel=NULL;
-      String colModel=MS::columnName(MS::MODEL_DATA);
+      std::string colModel=MS::columnName(MS::MODEL_DATA);
       
       tdModel.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
       td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
@@ -929,7 +930,7 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       // Add the CORRECTED_DATA column
       TableDesc tdCorr, tdCorrComp, tdCorrScale;
       CompressComplex* ccCorr=NULL;
-      String colCorr=MS::columnName(MS::CORRECTED_DATA);
+      std::string colCorr=MS::columnName(MS::CORRECTED_DATA);
       
       tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
       IPosition corrTileShape = dataTileShape;
@@ -970,7 +971,7 @@ void VisSet::removeCalSet(MeasurementSet& ms) {
   // Remove an existing calibration set (comprising a set of CORRECTED_DATA 
   // and MODEL_DATA columns) from the MeasurementSet.
 
-  Vector<String> colNames(2);
+  Vector<std::string> colNames(2);
   colNames(0)=MS::columnName(MS::MODEL_DATA);
   colNames(1)=MS::columnName(MS::CORRECTED_DATA);
 
@@ -1033,10 +1034,10 @@ void VisSet::addScratchCols(MeasurementSet& ms, Bool compress){
   }
 }
 
-String VisSet::msName(){
+std::string VisSet::msName(){
 
-  String a=ms_p.antenna().tableName();
-  return a.before("/ANTENNA");
+  std::string a=ms_p.antenna().tableName();
+  return a.substr(0, a.find("/ANTENNA"));
 }
 
 

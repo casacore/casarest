@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/scimath/Mathematics/InterpolateArray1D.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -613,7 +614,7 @@ void ROVisibilityIterator::setTileCache(){
     // Get the first row number for this DDID.
     uInt startrow = msIter_p.table().rowNumbers()(0);
 
-    Vector<String> columns(8);
+    Vector<std::string> columns(8);
     // complex
     columns(0)=MS::columnName(MS::DATA);
     columns(1)=MS::columnName(MS::CORRECTED_DATA);
@@ -629,7 +630,7 @@ void ROVisibilityIterator::setTileCache(){
     //
 for (uInt k=0; k< columns.nelements(); ++k){
       if (cds.isDefined(columns(k))) {
-	String dataManType="";
+	std::string dataManType="";
 	dataManType=RODataManAccessor(thems, columns[k], True).dataManagerType();
 	//have to do something special about weight_spectrum as it tend to exist but 
 	//has no valid data
@@ -658,7 +659,7 @@ for (uInt k=0; k< columns.nelements(); ++k){
 	
    
 	
-	if(dataManType.contains("Tiled") ){
+	if((dataManType.find("Tiled") != std::string::npos) ){
 	  try {
 	    
 	    ROTiledStManAccessor tacc(thems, columns[k], True);
@@ -696,7 +697,7 @@ for (uInt k=0; k< columns.nelements(); ++k){
 	    }
 	    
 	  } catch (AipsError x) {
-	    //  cerr << "Data man type " << dataManType << "  " << dataManType.contains("Tiled") << "  && " << (!String(cdesc.dataManagerGroup()).empty()) << endl;
+	    //  cerr << "Data man type " << dataManType << "  " << (dataManType.find("Tiled") != std::string::npos) << "  && " << (!String(cdesc.dataManagerGroup()).empty()) << endl;
 	    //  cerr << "Failed to set settilecache due to " << x.getMesg() << " column " << columns[k]  <<endl;
 	    //It failed so leave the caching as is
 	    continue;
@@ -734,7 +735,7 @@ void ROVisibilityIterator::setTileCache(){
 	String dataManType;
 	dataManType = colVis.columnDesc().dataManagerType();
 	//cout << "dataManType " << dataManType << endl;
-	if(dataManType.contains("Tiled")){
+	if((dataManType.find("Tiled") != std::string::npos)){
        
 	  ROTiledStManAccessor tacc(thems, 
 				    colVis.columnDesc().dataManagerGroup());
@@ -2473,12 +2474,12 @@ void ROVisibilityIterator::slurp() const
               sub.type(sub.fieldNumber("TYPE")) == TpString &&
               sub.type(sub.fieldNumber("COLUMNS")) == TpArrayString) {
               
-              Array<String> columns;
+              Array<std::string> columns;
               dmInfo.subRecord(i).get("COLUMNS", columns);
               
               bool match = false;
               for (unsigned j = 0; j < columns.nelements(); j++) {
-                  String column = columns(IPosition(1, j));
+                  std::string column = columns(IPosition(1, j));
                   match |= (column == MS::columnName(MS::ANTENNA1) ||
                             column == MS::columnName(MS::ANTENNA2) ||
                             column == MS::columnName(MS::FEED1) ||
@@ -2493,11 +2494,11 @@ void ROVisibilityIterator::slurp() const
               
               if (match) {
                   
-                  String dm_name;
+                  std::string dm_name;
                   dmInfo.subRecord(i).get("NAME", dm_name);
                   // cout << "dm_name = " << dm_name << endl;
 
-                  String dm_type;
+                  std::string dm_type;
                   dmInfo.subRecord(i).get("TYPE", dm_type);
                   // cout << "dm_type = " << dm_type << endl;
 
@@ -2518,7 +2519,7 @@ void ROVisibilityIterator::slurp() const
                    */
               }
               else {
-                  String dm_name;
+                  std::string dm_name;
                   dmInfo.subRecord(i).get("NAME", dm_name);
                   //cout << "IGNORING...." << dm_name << endl;
               }

@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/EJones.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -72,15 +73,17 @@ EGainCurve::EGainCurve(VisSet& vs) :
   // Observation info
   const ROMSObservationColumns& obscol(mscol.observation());
 
-  String telescope(obscol.telescopeName()(0));
-  if (telescope.contains("VLA")) {
+  std::string telescope(obscol.telescopeName()(0));
+  if ((telescope.find("VLA") != std::string::npos)) {
     calTableName()=Aipsrc::aipsRoot() + "/data/nrao/VLA/GainCurves";
     // Strip any ea/va baloney from the MS antenna names so 
     //  they match the integers (as strings) in the GainCurves table
     for (uInt iant=0;iant<antnames_.nelements();++iant) {
-      antnames_(iant)=antnames_(iant).from(RXint);
+      const auto firstDigit = casacore::RegexIndex(antnames_(iant), RXint);
+      antnames_(iant) = firstDigit == std::string::npos
+        ? std::string() : antnames_(iant).substr(firstDigit);
       if (antnames_(iant).find('0')==0)
-	antnames_(iant)=antnames_(iant).after('0');
+	antnames_(iant).erase(0, 1);
     }
   }
 
@@ -100,7 +103,7 @@ void EGainCurve::setApply(const Record& applypar) {
 
   // Extract user's table name
   if (applypar.isDefined("table")) {
-    String usertab=applypar.asString("table");
+    std::string usertab=applypar.asString("table");
     if (Table::isReadable(usertab) )
       calTableName()=usertab;
   }

@@ -27,6 +27,7 @@
 
 //# Includes
 #include <components/SpectralComponents/SpectralList.h>
+#include <string>
 
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -174,7 +175,7 @@ void SpectralList::set(const uInt nmax) {
   nmax_p = nmax;
 }
 
-Bool SpectralList::fromRecord (String& errMsg, const RecordInterface& container)
+Bool SpectralList::fromRecord (std::string& errMsg, const RecordInterface& container)
 {
    clear();
    for (uInt i=0; i<container.nfields(); i++) {
@@ -183,7 +184,7 @@ Bool SpectralList::fromRecord (String& errMsg, const RecordInterface& container)
          std::unique_ptr<SpectralElement> specEl(SpectralElementFactory::fromRecord(rec));
          add(*specEl);
       } else {
-         errMsg = String("Illegal record structure");
+         errMsg = std::string("Illegal record structure");
          return False;
       }
    }
@@ -191,7 +192,7 @@ Bool SpectralList::fromRecord (String& errMsg, const RecordInterface& container)
 }
 
 Bool SpectralList::toRecord(RecordInterface& container) const {
-   String errMsg;
+   std::string errMsg;
    for (uInt i=0; i<list_p.nelements(); i++) {
       Record elRec;
       list_p[i]->toRecord(elRec);

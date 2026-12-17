@@ -29,6 +29,7 @@
 //#include <stdio.h>
 //#include <complex.h>
 #include <casacore/casa/math.h>
+#include <string>
 //#include <stdlib.h>
 //#include <string.h>
 #include <synthesis/MeasurementComponents/BeamCalcConstants.h>
@@ -61,14 +62,14 @@ namespace casacore{
     if (aipsPath == NULL)
       throw(SynthesisError("CASAPATH not found."));
 
-    String fullFileName(aipsPath);
+    std::string fullFileName(aipsPath);
     fullFileName = fullFileName + "/data/nrao/VLA/" + geomfile;
 
     in = fopen(fullFileName.c_str(), "r");
 
     if(!in)
       {
-	String msg = "File " + fullFileName 
+	std::string msg = "File " + fullFileName
 	  + " not found.\n   Did you forget to install package data repository?\n";
 	throw(SynthesisError(msg));
       }

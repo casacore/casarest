@@ -30,6 +30,7 @@
 #define SYNTHESIS_CEMEMIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
+#include <string>
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //forward
@@ -83,8 +84,8 @@ public:
   CEMemImageSkyModel(Float sigma, 
 		     Float targetFlux,
 		     Bool constrainFlux,
-		     const Vector<String>& priors,
-		     const String& entropy);
+		     const Vector<std::string>& priors,
+		     const std::string& entropy);
 
   // destructor
   ~CEMemImageSkyModel();
@@ -97,8 +98,8 @@ public:
   void setSigma(const Float targetSigma) {itsSigma = targetSigma; }
   void setTargetFlux(const Float targetFlux) {itsTargetFlux = targetFlux; }
   void setConstrainTargetFlux(const Bool constrainFlux) { itsConstrainFlux = constrainFlux; }
-  void setPrior(const Vector<String>& prior) { itsPrior = prior; }
-  void setEntropy(const String& ent) { itsEntropy = ent; }
+  void setPrior(const Vector<std::string>& prior) { itsPrior = prior; }
+  void setEntropy(const std::string& ent) { itsEntropy = ent; }
   //</group>
 
   // Get the various control parameters which are different from Clean:
@@ -106,8 +107,8 @@ public:
   Float sigma() { return itsSigma; }
   Float targetFlux() { return itsTargetFlux; }
   Bool constrainFlux() { return itsConstrainFlux; }
-  Vector<String> prior() { return itsPrior; }
-  String entropy() { return itsEntropy; }
+  Vector<std::string> prior() { return itsPrior; }
+  std::string entropy() { return itsEntropy; }
   //</group>
 
 protected:
@@ -117,8 +118,8 @@ protected:
   Float itsSigma;
   Float itsTargetFlux;
   Bool itsConstrainFlux;
-  Vector<String> itsPrior;
-  String itsEntropy;
+  Vector<std::string> itsPrior;
+  std::string itsEntropy;
   Bool itsInitializeModel;
 
   CEMemProgress *itsProgress;

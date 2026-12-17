@@ -27,6 +27,7 @@
 
 
 #include <synthesis/MeasurementEquations/VisEquation.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/BasicSL/String.h>

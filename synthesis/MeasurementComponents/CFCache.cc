@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CFCache.h>
 #include <synthesis/MeasurementComponents/Utils.h>
 #if defined(casacore)
@@ -50,7 +51,7 @@ namespace casacore{
     LogIO log_l(logOrigin);
 
     ostringstream name;
-    String line;
+    std::string line;
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -62,15 +63,15 @@ namespace casacore{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isWritable()) || (!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable/unwriteable")));
       }
 
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
+	File file(name.str());
 	Int Npa=0,Nw=0;
 	ifstream aux;
 	Bool readFromFile=False;
@@ -80,8 +81,8 @@ namespace casacore{
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
-	      throw(SynthesisFTMachineError(String("Error while reading convolution "
-						   "function cache file ")+String(name)));
+	      throw(SynthesisFTMachineError(std::string("Error while reading convolution "
+						   "function cache file ")+name.str()));
 	  }
 
 	if (Npa > 0)
@@ -114,7 +115,7 @@ namespace casacore{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
@@ -262,7 +263,7 @@ namespace casacore{
 				 Vector<Int> &xConvSupport, 
 				 Vector<Int> &yConvSupport, 
 				 Float convSampling, 
-				 String nameQualifier,
+				 std::string nameQualifier,
 				 Bool savePA)
   {
     LogIO log_l(LogOrigin("CFCache","cacheConvFunction"));
@@ -307,7 +308,7 @@ namespace casacore{
 	    miscinfo.define("Ysupport",yConvSupport);
 	    miscinfo.define("sampling", convSampling);
 	    miscinfo.define("ParallacticAngle",pa);
-	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	    PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	    thisScreen.setMiscInfo(miscinfo);
 	    Array<Complex> buf;
 	    buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -330,9 +331,9 @@ namespace casacore{
   //-------------------------------------------------------------------------
   //  
   void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
-				  String nameQualifier,Bool savePA)
+				  std::string nameQualifier,Bool savePA)
   {
-    if (cfs.data.null())
+    if (cfs.data == nullptr)
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
@@ -415,15 +416,15 @@ namespace casacore{
 	}
       catch(AipsError &x)
 	{
-	  throw(SynthesisFTMachineError(String("Error while writing ")
-					+ String(name) + x.getMesg()));
+	  throw(SynthesisFTMachineError(std::string("Error while writing ")
+					+ name.str() + x.getMesg()));
 	}
   }
   //
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void CFCache::flush(ImageInterface<Float>& avgPB, String qualifier)
+  void CFCache::flush(ImageInterface<Float>& avgPB, std::string qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "flush"));
 
@@ -433,21 +434,21 @@ namespace casacore{
     Name << Dir <<"/avgPB" << qualifier;
     try
       {
-	storeImg(Name, avgPB);
+	storeImg(Name.str(), avgPB);
 	avgPBReady_p=True;
 	avgPBReadyQualifier_p = qualifier;
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(String("Error while writing ")
-				      + String(Name) + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + Name.str() + x.getMesg()));
       }
   }
   //
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  Int CFCache::loadAvgPB(ImageInterface<Float>& avgPB, String qualifier)
+  Int CFCache::loadAvgPB(ImageInterface<Float>& avgPB, std::string qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadAvgPB"));
 
@@ -489,7 +490,7 @@ namespace casacore{
   //
   Int CFCache::loadFromDisk(Int where, Float pa, Float dPA,
 			    Int Nw, CFStoreCacheType &convFuncCache,
-			    CFStore& cfs, String nameQualifier)
+			    CFStore& cfs, std::string nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadFromDisk"));
 
@@ -501,7 +502,7 @@ namespace casacore{
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (!convFuncCache[where].data.null())) 
+    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
       return MEMCACHE;
 
     Int wConvSize, polInUse=2;
@@ -549,7 +550,7 @@ namespace casacore{
 	    polInUse = tmp.shape()(2);
 	    IPosition ts=tmp.shape(),ndx(4,0,0,0,0),ts2(4,0,0,0,0);
 	    Array<Complex> imBuf=tmp.get();
-	    if (convFuncCache[where].data.null())
+	    if (convFuncCache[where].data == nullptr)
 	      cfBuf.resize(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	    //	      cfBuf = new CFType(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	
@@ -567,8 +568,8 @@ namespace casacore{
 	  }
 	catch(AipsError &x)
 	  {
-	    throw(SynthesisFTMachineError(String("Error while loading \"")+
-					  String(name) + String("\": ") + x.getMesg()));
+	    throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+					  name.str() + std::string("\": ") + x.getMesg()));
 	  }
       }
     // xconvSupport.resize(wConvSize,True);
@@ -619,7 +620,7 @@ namespace casacore{
   //
   Int CFCache::locateConvFunction(CFStore& cfs, 
 				  const Int Nw, const Float pa, const Float dPA,
-				  const String& nameQualifier,
+				  const std::string& nameQualifier,
 				  const Int mosXPos, const Int mosYPos)
   {
     LogIO log_l(LogOrigin("CFCache", "locatedConvFunction"));
@@ -659,7 +660,7 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------
   //
-  CFCache::CFStoreCacheType& CFCache::getMEMCacheObj(const String& nameQualifier)
+  CFCache::CFStoreCacheType& CFCache::getMEMCacheObj(const std::string& nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache::getMEMCacheObj"));
     if (nameQualifier == "")           return memCache_p;

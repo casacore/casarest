@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/GridBoth.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SimpCompGridMachine.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -59,8 +60,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 GridBoth::GridBoth(SkyJones& sj, Long icachesize,
 		   Int itilesize, 
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   Float padding,
 		   Float sdScale,
 		   Float sdWeight)
@@ -76,8 +77,8 @@ GridBoth::GridBoth(SkyJones& sj, Long icachesize,
 GridBoth::GridBoth(SkyJones& sj, Long icachesize,
 		   Int itilesize, 
 		   MPosition mLocation,
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   Float padding,
 		   Float sdScale,
 		   Float sdWeight)
@@ -94,8 +95,8 @@ GridBoth::GridBoth(SkyJones& sj, Long icachesize,
 		   Int itilesize, 
 		   MPosition mLocation,
 		   MDirection mDirection,
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   Float padding,
 		   Float sdScale,
 		   Float sdWeight)
@@ -114,7 +115,7 @@ GridBoth::GridBoth(const RecordInterface& stateRec)
   : FTMachine()
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -313,14 +314,14 @@ void GridBoth::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>&
 }
 
 // Both these need filling out!
-Bool GridBoth::toRecord(String& error, RecordInterface& outRec, 
+Bool GridBoth::toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage) {
   ok();
   return synMachine_p->toRecord(error, outRec, withImage) && 
     sdMachine_p->toRecord(error, outRec, withImage);
 }
 
-Bool GridBoth::fromRecord(String& error, const RecordInterface& inRec)
+Bool GridBoth::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   ok();
   return synMachine_p->fromRecord(error, inRec) && 

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <synthesis/MeasurementComponents/MFCEMemImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -67,8 +68,8 @@ MFCEMemImageSkyModel::
 MFCEMemImageSkyModel(Float sigma, 
 		     Float targetFlux,
 		     Bool constrainFlux,
-		     const Vector<String>& priors,
-		     const String& entropy) :
+		     const Vector<std::string>& priors,
+		     const std::string& entropy) :
   CEMemImageSkyModel(sigma, targetFlux, constrainFlux, priors, entropy)
 {
 
@@ -289,7 +290,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 		  
 		  // Make entropy
 		  IncEntropy * myEnt_p = 0;
-		  String entString = entropy();
+		  std::string entString = entropy();
 		  if (entString=="mfemptiness") {
 		    if (cycle == 1) {
 		      os << "Deconvolving with incremental maximum emptiness algorithm" << LogIO::POST;
@@ -393,11 +394,11 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 	 stop=True;
       //===
       if(maxIterations<numberIterations()&&ask) {
-	Vector<String> choices(3);
+	Vector<std::string> choices(3);
 	choices(0)="Continue";
 	choices(1)="Stop Now";
 	choices(2)="Don't ask again";
-	String choice =
+	std::string choice =
 	  Choice::choice("MEM iteration: do you want to continue or stop?",
 					 choices);
 	if (choice==choices(1)) {

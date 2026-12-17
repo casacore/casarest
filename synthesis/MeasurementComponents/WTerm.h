@@ -31,6 +31,7 @@
 
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -71,7 +72,7 @@ namespace casacore{
     virtual void normalizeImage(Lattice<Complex>& skyImage,
 				const Matrix<Float>& weights) 
     {(void)skyImage;(void)weights;};
-    virtual String name() {return String("W Term");};
+    virtual std::string name() {return std::string("W Term");};
     //
     // The following functions are not required for W-Term but need to
     // be implemented here since they are pure virtuals in CFTerms

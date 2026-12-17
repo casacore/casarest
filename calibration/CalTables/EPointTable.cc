@@ -27,10 +27,11 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/EPointTable.h>
+#include <string>
 #include <calibration/CalTables/EPointDesc.h>
 //----------------------------------------------------------------------------
 namespace casacore {
-EPointTable::EPointTable (const String& tableName, 
+EPointTable::EPointTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsEPointDesc()
 {
@@ -57,8 +58,8 @@ EPointTable::EPointTable (const String& tableName,
     }
 };
 
-EPointTable::EPointTable (const String& tableName, 
-					      const String& type,
+EPointTable::EPointTable (const std::string& tableName,
+					      const std::string& type,
 					      Table::TableOption access) :
   itsEPointDesc(type)
 {

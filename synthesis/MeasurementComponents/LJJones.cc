@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/LJJones.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -138,7 +139,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::setModel(const String& modelImageName)
+  void LJJones::setModel(const std::string& modelImageName)
   {
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
@@ -160,7 +161,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //    Int nFacets=1; 
     Long cachesize=200000000;
     Float paInc=1.0; // 1 deg.
-    String cfCacheDirName("tmpCFCache.dir");
+    std::string cfCacheDirName("tmpCFCache.dir");
     Bool doPBCorr=False;// applyPointingOffsets=True;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
@@ -209,7 +210,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       solint()=solve.asString("solint");
     
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -642,7 +643,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::store(const String& table,const Bool& append) 
+  void LJJones::store(const std::string& table,const Bool& append)
   {
     if (prtlev()>3) cout << " LJJ::store(table,append)" << endl;
     

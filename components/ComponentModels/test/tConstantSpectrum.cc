@@ -26,6 +26,7 @@
 //# $Id: tConstantSpectrum.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ConstantSpectrum.h>
 // #include <components/ComponentModels/Flux.h>
 // #include <components/ComponentModels/SpectralModel.h>

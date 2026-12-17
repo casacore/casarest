@@ -27,6 +27,7 @@
 //#
 //#include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/QuantumHolder.h>
+#include <string>
 #include <casacore/casa/Containers/RecordFieldId.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -94,7 +95,7 @@ MSContinuumSubtractor::~MSContinuumSubtractor()
 {}
 
 // Set the required field Ids
-void MSContinuumSubtractor::setField(const String& field)
+void MSContinuumSubtractor::setField(const std::string& field)
 {
 
   MSSelection mssel;
@@ -113,7 +114,7 @@ void MSContinuumSubtractor::setFields(const Vector<Int>& fieldIds)
 
 
 // Set the channels to use in the fit
-void MSContinuumSubtractor::setFitSpw(const String& fitspw)
+void MSContinuumSubtractor::setFitSpw(const std::string& fitspw)
 {
   // NB: this method assumes spwids == ddids!
 
@@ -135,7 +136,7 @@ void MSContinuumSubtractor::setFitSpw(const String& fitspw)
 }
 
 // Set the channels from which the fit should be subtracted
-void MSContinuumSubtractor::setSubSpw(const String& subspw)
+void MSContinuumSubtractor::setSubSpw(const std::string& subspw)
 {
   // Using MSSelection  
   MSSelection mssel;
@@ -156,20 +157,20 @@ void MSContinuumSubtractor::setSolutionInterval(Float solInt)
 }
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-void MSContinuumSubtractor::setSolutionInterval(String solInt)
+void MSContinuumSubtractor::setSolutionInterval(std::string solInt)
 {
 
   LogIO os(LogOrigin("MSContinuumSubtractor","setSolutionInterval"));
 
   os << LogIO::NORMAL << "Fitting continuum on ";
 
-  if (upcase(solInt).contains("INF")) {
+  if ((upcase(solInt).find("INF") != std::string::npos)) {
     // ~Infinite (this actually means per-scan in UV contsub)
     solInt="inf";
     itsSolInt=0.0;  
     os <<"per-scan ";
   }
-  else if (upcase(solInt).contains("INT")) {
+  else if ((upcase(solInt).find("INT") != std::string::npos)) {
     // Per integration
     itsSolInt=-1.0;
     os << "per-integration ";
@@ -177,7 +178,7 @@ void MSContinuumSubtractor::setSolutionInterval(String solInt)
   else {
     // User-selected timescale
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solInt);
     if (error.length()!=0)
@@ -208,7 +209,7 @@ void MSContinuumSubtractor::setOrder(Int order)
 }
 
 // Set the processing mode: subtract, model or replace
-void MSContinuumSubtractor::setMode(const String& mode)
+void MSContinuumSubtractor::setMode(const std::string& mode)
 {
   itsMode = mode;
 }
@@ -245,7 +246,7 @@ void MSContinuumSubtractor::subtract()
   }
   //os <<"Selection string: "<<select.str()<<LogIO::POST;
   //os <<" nrow="<<ms_p->nrow()<<LogIO::POST;
-  MeasurementSet selectedMS(tableCommand(select,*ms_p).table());
+  MeasurementSet selectedMS(tableCommand(select.str(), *ms_p).table());
   MSSelector msSel(selectedMS);
   //os <<" nrow="<<msSel.nrow()<<LogIO::POST;
   MSColumns msc(selectedMS);
@@ -313,7 +314,7 @@ void MSContinuumSubtractor::subtract()
     }
 
     // select parallel hand polarizations
-    Vector<String> polSel(corrTypes.nelements()); 
+    Vector<std::string> polSel(corrTypes.nelements());
     Int nPol = 0;
     for (uInt j=0; j<corrTypes.nelements(); j++) {
       if (corrTypes(j)==Stokes::XX||corrTypes(j)==Stokes::YY||

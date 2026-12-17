@@ -30,6 +30,7 @@
 #define SYNTHESIS_BPOLY_H
 
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -83,8 +84,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string
-  virtual String typeName()     { return "BPOLY"; };
-  virtual String longTypeName() { return "B Jones Poly (bandpass)"; };
+  virtual std::string typeName()     { return "BPOLY"; };
+  virtual std::string longTypeName() { return "B Jones Poly (bandpass)"; };
 
   // BPOLY gathers generically...
   virtual Bool useGenericGatherForSolve() { return True; };
@@ -147,14 +148,14 @@ private:
 
   // Update the output calibration table to include the
   // current solution parameters
-  void updateCalTable (const String& freqGrpName, 
+  void updateCalTable (const std::string& freqGrpName,
 		       const Vector<Int>& antennaId,
-		       const Vector<String>& polyType, 
+		       const Vector<std::string>& polyType,
 		       const Vector<Complex>& scaleFactor,
 		       const Matrix<Double>& validDomain,
 		       const Matrix<Double>& polyCoeffAmp,
 		       const Matrix<Double>& polyCoeffPhase,
-		       const Vector<String>& phaseUnits,
+		       const Vector<std::string>& phaseUnits,
 		       const Vector<Complex>& sideBandRef,
 		       const Vector<MFrequency>& refFreq, 
 		       const Vector<Int>& refAnt);
@@ -165,17 +166,17 @@ private:
 
   // Load bandpass parameters from a calibration table and
   // pre-compute the corrections (and their inverse)
-  void load (const String& applyTable);
+  void load (const std::string& applyTable);
 
   // Utility function to return the bandwidth-weighted average 
   // frequency for a set of spectral window id.'s
   Double meanFrequency (const Vector<Int>& spwids);
 
   // Utility function to return the frequency group name for a given spw. id.
-  String freqGrpName (const Int& spwId);
+  std::string freqGrpName (const Int& spwId);
 
   // Utility function to return the spw id.'s in a given freq. group
-  Vector<Int> spwIdsInGroup (const String& freqGrpName);
+  Vector<Int> spwIdsInGroup (const std::string& freqGrpName);
 
   // Utility function to return the frequency axis for a given spw. id.
   Vector<Double> freqAxis (const Int& spwId);

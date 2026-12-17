@@ -29,6 +29,7 @@
 #define SYNTHESIS_LJJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
@@ -67,8 +68,8 @@ public:
   virtual Type type() { return VisCal::E; };
 
   // Return type name as string
-  virtual String typeName()     { return "LJ Jones"; };
-  virtual String longTypeName() { return "LeakyJ Jones"; };
+  virtual std::string typeName()     { return "LJ Jones"; };
+  virtual std::string longTypeName() { return "LeakyJ Jones"; };
   // Frequency-dependent Parameters?  Nominally not.
   virtual Bool freqDepPar() { return False; };
 
@@ -80,7 +81,7 @@ public:
   // Specialized access to pointing parameters (no chan axis)
   Cube<Complex>& loadPar();
 
-  virtual void setModel(const String& modelImage);
+  virtual void setModel(const std::string& modelImage);
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const Record& solve);
@@ -141,7 +142,7 @@ public:
   void initSolve(VisSet& vs);
   void initSolvePar();
   void store();
-  void store(const String& table,const Bool& append);
+  void store(const std::string& table,const Bool& append);
   Bool verifyForSolve(VisBuffer& vb);
   virtual void postSolveMassage(const VisBuffer&);
   virtual void selfGatherAndSolve(VisSet& vs,VisEquation& ve);
@@ -189,7 +190,7 @@ private:
   Vector<Int> polMap_p;
   Float tolerance_p, gain_p;
   Int niter_p,byPass_p;
-  String modelImageName_p;
+  std::string modelImageName_p;
 };
 
 

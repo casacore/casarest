@@ -26,6 +26,8 @@
 //#
 
 #include <synthesis/MeasurementComponents/VisCalGlobals.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/GSpline.h>
 #include <synthesis/MeasurementComponents/BPoly.h>
@@ -39,10 +41,10 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 // Create a specialized VisCal from VisSet
-VisCal* createVisCal(const String& type, VisSet& vs) {
+VisCal* createVisCal(const std::string& type, VisSet& vs) {
 
-  String uptype=type;
-  uptype.upcase();
+  std::string uptype=type;
+  casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
     return new PJones(vs);
@@ -62,7 +64,7 @@ VisCal* createVisCal(const String& type, VisSet& vs) {
 };
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const String& type, const Int& nAnt) {
+VisCal* createVisCal(const std::string& type, const Int& nAnt) {
 
   // TBD: handle P w/out an MS?
   //  if (type=="P") 
@@ -73,10 +75,10 @@ VisCal* createVisCal(const String& type, const Int& nAnt) {
 };
 
 // Create a specialized SolvableVisCal from VisSet
-SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
+SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs) {
 
-  String uptype=type;
-  uptype.upcase();
+  std::string uptype=type;
+  casacore::ToUpperCaseInPlace(uptype);
 
   if      (uptype=="B" || uptype=="B JONES") 
     return new BJones(vs);
@@ -96,23 +98,23 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="T" || uptype=="T JONES" || uptype=="T NOISE") 
     return new TJones(vs);
 
-  else if (uptype.before('+')=="DLIN" ||
-	   uptype.before('+')=="D" || 
+  else if (uptype.substr(0, uptype.find('+'))=="DLIN" ||
+	   uptype.substr(0, uptype.find('+'))=="D" ||
 	   uptype=="D JONES") 
     return new DlinJones(vs);
 
-  else if (uptype.before('+')=="DFLIN" || 
-	   uptype.before('+')=="DF" || 
+  else if (uptype.substr(0, uptype.find('+'))=="DFLIN" ||
+	   uptype.substr(0, uptype.find('+'))=="DF" ||
 	   uptype=="DF JONES") 
     return new DflinJones(vs);
 
-  else if (uptype.before('+')=="DGEN" ||
-	   uptype.before('+')=="DGENERAL" || 
+  else if (uptype.substr(0, uptype.find('+'))=="DGEN" ||
+	   uptype.substr(0, uptype.find('+'))=="DGENERAL" ||
 	   uptype=="DGEN JONES") 
     return new DJones(vs);
 
-  else if (uptype.before('+')=="DFGEN" || 
-	   uptype.before('+')=="DFGENERAL" || 
+  else if (uptype.substr(0, uptype.find('+'))=="DFGEN" ||
+	   uptype.substr(0, uptype.find('+'))=="DFGENERAL" ||
 	   uptype=="DFGEN JONES") 
     return new DfJones(vs);
 
@@ -159,13 +161,13 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="KMBD" || uptype=="KMBD JONES")
     return new KMBDJones(vs);
 
-  else if (uptype.contains("KANTPOS") || uptype.contains("KANTPOS JONES"))
+  else if ((uptype.find("KANTPOS") != std::string::npos) || (uptype.find("KANTPOS JONES") != std::string::npos))
     return new KAntPosJones(vs);
 
-  else if (uptype.contains("TSYS"))
+  else if ((uptype.find("TSYS") != std::string::npos))
     return new StandardTsys(vs);
 
-  else if (uptype.contains("EVLAGAIN"))
+  else if ((uptype.find("EVLAGAIN") != std::string::npos))
     return new EVLAGainTsys(vs);
 
   else {
@@ -175,7 +177,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 };
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const String& type, const Int& nAnt) {
+SolvableVisCal* createSolvableVisCal(const std::string& type, const Int& nAnt) {
 
   if      (type=="B") 
     return new BJones(nAnt);

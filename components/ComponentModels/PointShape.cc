@@ -26,6 +26,7 @@
 //# $Id: PointShape.cc 21451 2014-06-10 07:48:08Z gervandiepen $
 
 #include <components/ComponentModels/PointShape.h>
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordFieldId.h>
@@ -208,19 +209,19 @@ void PointShape::setOptParameters(const Vector<Double>& newOptParms) {
   if (&newOptParms == 0 ) {};
 }
 
-Bool PointShape::fromRecord(String& errorMessage,
+Bool PointShape::fromRecord(std::string& errorMessage,
 			    const RecordInterface& record) {
   DebugAssert(ok(), AipsError);
   return ComponentShape::fromRecord(errorMessage, record);
 }
 
-Bool PointShape::toRecord(String& errorMessage,
+Bool PointShape::toRecord(std::string& errorMessage,
 			  RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   return ComponentShape::toRecord(errorMessage, record);
 }
 
-Bool PointShape::convertUnit(String&, const RecordInterface&) {
+Bool PointShape::convertUnit(std::string&, const RecordInterface&) {
   DebugAssert(ok(), AipsError);
   return True;
 }
@@ -252,7 +253,7 @@ Double PointShape::dirIsInPixel (Double longSize, Double latSize, Double nearSiz
   return retVal;
 }
 
-String PointShape::sizeToString() const {
+std::string PointShape::sizeToString() const {
 	return "Point";
 }
 

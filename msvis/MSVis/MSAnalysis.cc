@@ -25,6 +25,8 @@
 
 // include
 #include <msvis/MSVis/MSAnalysis.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <msvis/MSVis/MSMoments.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
@@ -94,7 +96,7 @@ void MSAnalysis::setMS( MeasurementSet *inMS )
   }
 }
 
-void MSAnalysis::setMS( const String name ) 
+void MSAnalysis::setMS( const std::string name )
 {
   if ( name == tableName_ ) {
     return ;
@@ -123,20 +125,20 @@ void MSAnalysis::cleanup()
 // moment calculation
 MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
                                      //const String &mask,
-                                     const String &antenna,
-                                     const String &field,
-                                     const String &spw,
-                                     const Vector<String> &method,
+                                     const std::string &antenna,
+                                     const std::string &field,
+                                     const std::string &spw,
+                                     const Vector<std::string> &method,
                                      const Vector<Int> &smoothAxes,
-                                     const Vector<String> &kernels,
+                                     const Vector<std::string> &kernels,
                                      const Vector<Quantity> &kernelWidths,
                                      const Vector<Float> &includepix,
                                      const Vector<Float> &excludepix,
                                      const Double peaksnr,
                                      const Double stddev,
-                                     const String &velocityType,
-                                     const String &out,
-                                     const String &smoothOut,
+                                     const std::string &velocityType,
+                                     const std::string &out,
+                                     const std::string &smoothOut,
                                      //const String &pgdevice,
                                      //const Int nx,
                                      //const Int ny,
@@ -175,7 +177,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     // check that we can write to smoothout if specified
     if (!smoothOut.empty() and !overwrite) {
       NewFile validfile;
-      String errmsg;
+      std::string errmsg;
       if (!validfile.valueOK(smoothOut, errmsg)) {
         *itsLog << errmsg << LogIO::EXCEPTION;
       }
@@ -194,7 +196,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     Block<Int> sortCol( 1 ) ;
     sortCol[0] = MeasurementSet::DATA_DESC_ID ;
     MSIter iter( *ms_p, sortCol, 0.0, False ) ;
-    vector<String> selList ;
+    vector<std::string> selList ;
 //     *itsLog << LogIO::NORMAL 
 //             << "Split MS by FIELD_ID, DATA_DESC_ID, and ANTENNA1"  
 //             << LogIO::POST ;
@@ -236,7 +238,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       
       // Set moment methods
       if (method.nelements() > 0 && method(0) != "") {
-        String tmp;
+        std::string tmp;
         for (uInt i = 0; i < method.nelements(); i++) {
           tmp += method(i) + " ";
         }
@@ -249,7 +251,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       // Set smoothing
       if (kernels.nelements() >= 1 && kernels(0) != "" && smoothAxes.size() >= 1
           && kernelWidths.nelements() >= 1 && doSmooth ) {
-        String tmp;
+        std::string tmp;
         for (uInt i = 0; i < kernels.nelements(); i++) {
           tmp += kernels(i) + " ";
         }
@@ -327,9 +329,9 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
           throw AipsError( "Failed to generate moments." ) ;
           return 0 ;
         }
-        String msName = msMoments[idx]->tableName() ;
-        String suffix = msName.substr( msName.rfind( '.', msName.size()-1 ), msName.size()-1 ) ;
-        String outTable = "" ;
+        std::string msName = msMoments[idx]->tableName() ;
+        std::string suffix = msName.substr( msName.rfind( '.', msName.size()-1 ), msName.size()-1 ) ;
+        std::string outTable = "" ;
         if ( out == "" ) {
           outTable = tableIn_ + suffix ;
         }
@@ -361,9 +363,9 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
           return 0 ;
         }
         // output MS
-        String msName = msMoments[i]->tableName() ;
-        String suffix = msName.substr(  msName.rfind( '.', msName.size()-1 ), msName.size()-1 ) ;
-        String outTable = "" ;
+        std::string msName = msMoments[i]->tableName() ;
+        std::string suffix = msName.substr(  msName.rfind( '.', msName.size()-1 ), msName.size()-1 ) ;
+        std::string outTable = "" ;
         if ( out == "" ) {
           outTable = tableIn_ + suffix ;
         }
@@ -403,7 +405,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
   // clean up
   for ( uInt i = 0 ; i < msMoments.size() ; i++ ) {
     if ( msMoments[i] != 0 ) {
-      String tabName = msMoments[i]->tableName() ;
+      std::string tabName = msMoments[i]->tableName() ;
       delete msMoments[i] ;
       msMoments[i] = 0 ;
       if ( Table::canDeleteTable( tabName ) ) {
@@ -415,7 +417,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
   return moments[0] ;
 }
   
-void MSAnalysis::selectMS( const String antenna, const String field, const String spw )
+void MSAnalysis::selectMS( const std::string antenna, const std::string field, const std::string spw )
 {
   // Parse antenna, field, spw
   MSSelection sel ;
@@ -446,7 +448,7 @@ void MSAnalysis::selectMS( const String antenna, const String field, const Strin
   ostringstream sstr ;
   sstr << tableIn_ 
        << ".select" ;
-  String tableSel( sstr ) ;
+  std::string tableSel( sstr ) ;
 
   try {
     TableExprNode node = sel.toTableExprNode( ms_p ) ;
@@ -465,14 +467,14 @@ void MSAnalysis::selectMS( const String antenna, const String field, const Strin
   }
 }
 
-void MSAnalysis::addHistory( String tableName, String suffix )
+void MSAnalysis::addHistory( std::string tableName, std::string suffix )
 {
-  suffix.upcase() ;
+  casacore::ToUpperCaseInPlace(suffix) ;
   Table hisTable( tableName+"/HISTORY", Table::Update ) ;
   //MSHistory history = ms.history() ;
   hisTable.addRow( 1, True ) ;
-  ScalarColumn<String> commentCol( hisTable, "MESSAGE" ) ;
-  String message = "FLOAT_DATA contains moment of type " + suffix ;
+  ScalarColumn<std::string> commentCol( hisTable, "MESSAGE" ) ;
+  std::string message = "FLOAT_DATA contains moment of type " + suffix ;
   commentCol.put( commentCol.nrow()-1, message ) ;
   hisTable.unlock() ;
 }

@@ -26,6 +26,7 @@
 //# $Id: Flux.tcc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/Flux.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -45,7 +46,7 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-template<class T> Vector<String> FluxRep<T>::_allowedUnits(0);
+template<class T> Vector<std::string> FluxRep<T>::_allowedUnits(0);
 
 template<class T> FluxRep<T>::
 FluxRep()
@@ -313,7 +314,7 @@ value (Stokes::StokesTypes stokes, Bool toJy)
          stokes==Stokes::U || stokes==Stokes::V)  &&
          cPol==ComponentType::STOKES) {
 //
-      String error("Failed to extract Flux from SkyComponent because not enough Stokes values");
+      std::string error("Failed to extract Flux from SkyComponent because not enough Stokes values");
       if (stokes==Stokes::I) {
          if (values.nelements()<1) os << error << LogIO::EXCEPTION;
          value.setValue(values(0));
@@ -396,11 +397,11 @@ template<class T> void FluxRep<T>::setValue(
 ) {
 	LogIO os(LogOrigin("FluxRep", "setValue(const Quantum<Double>&, Stokes::StokesTypes)"));
 	Vector<T> tmp(4, 0.0);
-	String conversionUnit = "Jy";
+	std::string conversionUnit = "Jy";
 	if (! value.isConform("Jy")) {
 		Bool found = False;
 		for (
-			Vector<String>::const_iterator iter=_allowedUnits.begin();
+			Vector<std::string>::const_iterator iter=_allowedUnits.begin();
 			iter != _allowedUnits.end(); iter++
 		) {
 			if (value.isConform(*iter)) {
@@ -488,10 +489,10 @@ Vector<typename NumericTraits<T>::ConjugateType>& FluxRep<T>::errors() const {
 }
 
 template<class T> Bool FluxRep<T>::
-fromRecord(String& errorMessage, const RecordInterface& record) {
+fromRecord(std::string& errorMessage, const RecordInterface& record) {
   ComponentType::Polarisation newPol = ComponentType::UNKNOWN_POLARISATION;
   {
-    const String polarisationString("polarisation");
+    const std::string polarisationString("polarisation");
     if (!record.isDefined(polarisationString)) {
       LogIO logErr(LogOrigin("FluxRep", "fromRecord()"));
       logErr << LogIO::WARN 
@@ -511,11 +512,11 @@ fromRecord(String& errorMessage, const RecordInterface& record) {
 	errorMessage += "The 'polarisation' field must have only 1 element\n";
 	return False;
       } 
-      const String polVal = record.asString(polarisation);
+      const std::string polVal = record.asString(polarisation);
       newPol = ComponentType::polarisation(polVal);
       if (newPol == ComponentType::UNKNOWN_POLARISATION) {
-	errorMessage += String("The polarisation type is not known.\n") +
-	  String("Allowed values are 'Stokes', 'Linear' & 'Circular'\n");
+	errorMessage += std::string("The polarisation type is not known.\n") +
+	  std::string("Allowed values are 'Stokes', 'Linear' & 'Circular'\n");
 	return False;
       }
     }
@@ -548,8 +549,8 @@ fromRecord(String& errorMessage, const RecordInterface& record) {
 	     << LogIO::POST;
     } else {
       if (qh.nelements() != 4u) {
-	errorMessage += String("Must specify all 4 flux values\n")
-	  + String("if the polarisation representation is not Stokes\n");
+	errorMessage += std::string("Must specify all 4 flux values\n")
+	  + std::string("if the polarisation representation is not Stokes\n");
 	return False;
       }
       if (qh.isQuantumVectorDouble()) {
@@ -589,7 +590,7 @@ fromRecord(String& errorMessage, const RecordInterface& record) {
     }
   }
   {
-    const String errorString("error");
+    const std::string errorString("error");
     if (record.isDefined(errorString)) {
       const RecordFieldId error(errorString);
       Vector<DComplex> err(4, DComplex(0.0, 0.0));
@@ -623,7 +624,7 @@ fromRecord(String& errorMessage, const RecordInterface& record) {
 }
 
 template<class T> Bool FluxRep<T>::
-toRecord(String& errorMessage, RecordInterface& record) const {
+toRecord(std::string& errorMessage, RecordInterface& record) const {
   if (!ok()) {
     errorMessage += "Inconsistancies in the FluxRep object\n";
     return False;
@@ -669,7 +670,7 @@ template<class T> Bool FluxRep<T>::ok() const {
 	if (itsUnit == Unit("Jy") || itsUnit == Unit("K.rad.rad")) {
 		return True;
 	}
-	for (Vector<String>::const_iterator iter=_allowedUnits.begin(); iter!=_allowedUnits.end(); iter++) {
+	for (Vector<std::string>::const_iterator iter=_allowedUnits.begin(); iter!=_allowedUnits.end(); iter++) {
 		if (itsUnit == Unit(*iter)) {
 			return True;
 		}
@@ -681,7 +682,7 @@ template<class T> Bool FluxRep<T>::ok() const {
 		return False;
 }
 
-template<class T> void FluxRep<T>::setAllowedUnits(const Vector<String>& allowedUnits) {
+template<class T> void FluxRep<T>::setAllowedUnits(const Vector<std::string>& allowedUnits) {
 	_allowedUnits = allowedUnits;
 }
 
@@ -918,18 +919,18 @@ Vector<typename NumericTraits<T>::ConjugateType>& Flux<T>::errors() const {
 }
 
 template<class T> Bool Flux<T>::
-fromRecord(String& errorMessage, const RecordInterface& record) {
+fromRecord(std::string& errorMessage, const RecordInterface& record) {
   return itsFluxPtr->fromRecord(errorMessage, record);
 }
 
 template<class T> Bool Flux<T>::
-toRecord(String& errorMessage, RecordInterface& record) const {
+toRecord(std::string& errorMessage, RecordInterface& record) const {
   return itsFluxPtr->toRecord(errorMessage, record);
 }
 
 template<class T> Bool Flux<T>::
 ok() const {
-  if (itsFluxPtr.null() == True) {
+  if (itsFluxPtr == nullptr) {
     LogIO logErr(LogOrigin("Flux", "ok()"));
     logErr << LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << LogIO::POST;

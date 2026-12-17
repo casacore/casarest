@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/MaskedArray.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -121,7 +123,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      
 	      //VLA ratio of blockage to dish
 	      Quantity blockDiam(dishDiam(k)/25.0*2.0, "m");	      
-	      antMath_p[diamIndex]=new PBMath1DAiry(qdiam, blockDiam,  
+	      antMath_p[diamIndex] = std::make_shared<PBMath1DAiry>(qdiam, blockDiam,
 						    Quantity(150,"arcsec"), 
 						    Quantity(100.0,"GHz"));
 	      
@@ -343,13 +345,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     convFunctions_p.resize(actualConvIndex_p+1);
     convWeights_p.resize(actualConvIndex_p+1);
-    convFunctions_p[actualConvIndex_p]= new Cube<Complex>();
-    convWeights_p[actualConvIndex_p]= new Cube<Complex>();
+    convFunctions_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
+    convWeights_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
     convSupportBlock_p.resize(actualConvIndex_p+1);
     convSizes_p.resize(actualConvIndex_p+1);
-    convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(ndishpair);
+    convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(ndishpair);
     (*convSupportBlock_p[actualConvIndex_p])=convSupport_p;
-    convSizes_p[actualConvIndex_p]=new Vector<Int> (ndishpair);
+    convSizes_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(ndishpair);
     
     convFunctions_p[actualConvIndex_p]->resize(convSize_p, convSize_p, ndishpair);
     *(convFunctions_p[actualConvIndex_p])=convSave_p; 
@@ -489,7 +491,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       //cout << "in pix de point off " << pixdepoint << endl;
       return 2;
     }
-    String pointingid=String::toString(pixdepoint(0))+"_"+String::toString(pixdepoint(1));
+    std::string pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
     //Int fieldid=vb.fieldId();
     Int msid=vb.msId();
     //If channel or pol length has changed underneath...then its time to 
@@ -508,7 +510,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	nDefined_p=0;
       }
     }
-    String mapid=String::toString(msid)+String("_")+pointingid;
+    std::string mapid=casacore::ValueToString(msid)+std::string("_")+pointingid;
     /*
     if(convFunctionMap_p.ndefined() == 0){
       convFunctionMap_p.define(mapid, 0);    

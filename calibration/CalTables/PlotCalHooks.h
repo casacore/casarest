@@ -31,6 +31,8 @@
 
 //# System Includes
 #include <stdio.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <iostream>
 #include <iomanip>
 
@@ -96,20 +98,20 @@ public:
     cout << "PlotCalCallBacks dtor" << endl;
   };
 
-  casacore::Bool flagdata(String tablename) {
+  casacore::Bool flagdata(std::string tablename) {
     //    cout << "PlotCalCallBacks :: Completed flagging on : "
     //         << tablename << endl;
     return True;
   }
-  casacore::Bool releasetable(Int nrows, Int ncols, Int panel, String tablename) {
+  casacore::Bool releasetable(Int nrows, Int ncols, Int panel, std::string tablename) {
     //    cout << "PlotCalCallBacks :: releasing "
     //         << tablename << " from panel "
     //         << nrows << "," <<ncols << "," << panel << endl;
     return True;
   }
-  casacore::Bool createiterplotlabels( Vector<String> iteraxes,
+  casacore::Bool createiterplotlabels( Vector<std::string> iteraxes,
 				   Vector<Double> values,
-				   String &titleString ) {
+				   std::string &titleString ) {
     //    cout << "iteraxes    = " << iteraxes << endl;
     //    cout << "values      = " << values << endl;
 
@@ -120,19 +122,19 @@ public:
 	if (antNames_p.nelements()>0 && values(i)<antNames_p.nelements())
 	  titleString = titleString + "  Antenna=\\'" + antNames_p((Int)values(i)) + "\\'";
 	else
-	  titleString = titleString + "  AntId=" + String::toString((Int)values(i));
+	  titleString = titleString + "  AntId=" + casacore::ValueToString((Int)values(i));
       }
       if (iteraxes(i)=="FIELD_ID") {
 	if (fieldNames_p.nelements()>0 && values(i)<fieldNames_p.nelements())
 	  titleString = titleString + "  Field=\\'" + fieldNames_p((Int)values(i)) + "\\'";
 	else
-	  titleString = titleString + "  FldId=" + String::toString((Int)values(i));
+	  titleString = titleString + "  FldId=" + casacore::ValueToString((Int)values(i));
       }
       if (iteraxes(i)=="CAL_DESC_ID") {
 	if (spwIds_p.nelements()>0 && values(i)<spwIds_p.nelements())
-	  titleString = titleString + "  Spw=\\'" + String::toString(spwIds_p((Int)values(i))) + "\\'";
+	  titleString = titleString + "  Spw=\\'" + casacore::ValueToString(spwIds_p((Int)values(i))) + "\\'";
 	else
-	  titleString = titleString + "  CalId=" + String::toString((Int)values(i));
+	  titleString = titleString + "  CalId=" + casacore::ValueToString((Int)values(i));
       }
       if (iteraxes(i)=="TIME") {
 	titleString = titleString + "  Time=\\'" + MVTime(values(i)/C::day).string( MVTime::TIME,7) + "\\'";
@@ -145,9 +147,9 @@ public:
 
   }
 
-  casacore::Bool printlocateinfo(Vector<String> collist,
+  casacore::Bool printlocateinfo(Vector<std::string> collist,
                              Matrix<Double> infomat,
-                             Vector<String> cpol) {
+                             Vector<std::string> cpol) {
 
     LogIO log;
 
@@ -187,8 +189,8 @@ public:
   }
 
 private:
-  Vector<String> fieldNames_p;
-  Vector<String> antNames_p;
+  Vector<std::string> fieldNames_p;
+  Vector<std::string> antNames_p;
   Vector<Int> spwIds_p;
 
 

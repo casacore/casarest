@@ -30,6 +30,7 @@
 #define SYNTHESIS_RESAMPLERWORKLET_H
 
 #include <synthesis/MeasurementComponents/VisibilityResamplerBase.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/VBStore.h>
 #include <synthesis/Utilities/ThreadCoordinator.h>
 #include <msvis/MSVis/AsynchronousTools.h>
@@ -54,19 +55,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     ResamplerWorklet& operator=(const ResamplerWorklet& other);
 
     void setID(const Int& id) {myID_p=id;}
-    void initThread(Int& id, CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+    void initThread(Int& id, std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 		    VisibilityResamplerBase* resampler);
     void initToVis(VBStore* vbs, const Array<Complex>* skyFTGrid) ;
     void initToSky(VBStore* vbs,Array<DComplex>* griddedData, Matrix<Double>* sumwt) ;
     void initToSky(VBStore* vbs,Array<Complex>* griddedData, Matrix<Double>* sumwt) ;
 
     void init(Int& id, 
-	      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+	      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
 	      Array<DComplex>* griddedData, Matrix<Double>* sumwt,
 	      Array<Complex>* skyFTGrid=NULL);
     void init(Int& id, 
-	      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+	      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 	      VisibilityResamplerBase* resampler, VBStore* vbs,
 	      Array<Complex>* griddedData, Matrix<Double>* sumwt,
 	      Array<Complex>* skyFTGrid=NULL);
@@ -83,7 +84,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
   private:
     Int myID_p;
-    CountedPtr<ThreadCoordinator<Int> > myThreadClerk_p;
+    std::shared_ptr<ThreadCoordinator<Int> > myThreadClerk_p;
     VisibilityResamplerBase *myResampler_p;
     VBStore* myVBStore_p;
     Array<DComplex>* myGriddedDataDouble_p;

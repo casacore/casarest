@@ -32,13 +32,14 @@
 
 //# Includes
 #include <synthesis/Parallel/Applicator.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //# Forward Declarations
 
 class PTransport;
-class String;
+
 extern Applicator applicator;
 
 // <summary>
@@ -102,7 +103,7 @@ class Algorithm {
   virtual void put() = 0;
 
   // Return the name of the algorithm
-  virtual String &name() = 0;
+  virtual std::string &name() = 0;
 
  protected:
   // Do the work assigned as a parallel task

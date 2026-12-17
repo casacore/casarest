@@ -30,6 +30,7 @@
 #define CALIBRATION_GJONESMCOL_H
 
 #include <calibration/CalTables/SolvableVJMCol.h>
+#include <string>
 #include <calibration/CalTables/GJonesTable.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -81,15 +82,15 @@ class ROGJonesPolyMCol : public ROGJonesMCol
   virtual ~ROGJonesPolyMCol() {};
 
   // Read-only column accessors
-  const ScalarColumn<String>& polyType() const {return polyType_p;};
-  const ScalarColumn<String>& polyMode() const {return polyMode_p;};
+  const ScalarColumn<std::string>& polyType() const {return polyType_p;};
+  const ScalarColumn<std::string>& polyMode() const {return polyMode_p;};
   const ScalarColumn<Complex>& scaleFactor() const {return scaleFactor_p;};
   const ScalarColumn<Int>& nPolyAmp() const {return nPolyAmp_p;};
   const ScalarColumn<Int>& nPolyPhase() const {return nPolyPhase_p;};
   const ArrayColumn<Double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
   const ArrayColumn<Double>& polyCoeffPhase() const 
     {return polyCoeffPhase_p;};
-  const ScalarColumn<String>& phaseUnits() const {return phaseUnits_p;};
+  const ScalarColumn<std::string>& phaseUnits() const {return phaseUnits_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -102,14 +103,14 @@ class ROGJonesPolyMCol : public ROGJonesMCol
   ROGJonesPolyMCol& operator= (const ROGJonesPolyMCol&);
 
   // Private column accessors
-  ScalarColumn<String> polyType_p;
-  ScalarColumn<String> polyMode_p;
+  ScalarColumn<std::string> polyType_p;
+  ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
   ScalarColumn<Int> nPolyAmp_p;
   ScalarColumn<Int> nPolyPhase_p;
   ArrayColumn<Double> polyCoeffAmp_p;
   ArrayColumn<Double> polyCoeffPhase_p;
-  ScalarColumn<String> phaseUnits_p;
+  ScalarColumn<std::string> phaseUnits_p;
 };
 
 // <summary> 
@@ -158,14 +159,14 @@ class GJonesPolyMCol : public GJonesMCol
   virtual ~GJonesPolyMCol() {};
 
   // Read-write column accessors
-  ScalarColumn<String>& polyType() {return polyType_p;};
-  ScalarColumn<String>& polyMode() {return polyMode_p;};
+  ScalarColumn<std::string>& polyType() {return polyType_p;};
+  ScalarColumn<std::string>& polyMode() {return polyMode_p;};
   ScalarColumn<Complex>& scaleFactor() {return scaleFactor_p;};
   ScalarColumn<Int>& nPolyAmp() {return nPolyAmp_p;};
   ScalarColumn<Int>& nPolyPhase() {return nPolyPhase_p;};
   ArrayColumn<Double>& polyCoeffAmp() {return polyCoeffAmp_p;};
   ArrayColumn<Double>& polyCoeffPhase() {return polyCoeffPhase_p;};
-  ScalarColumn<String>& phaseUnits() {return phaseUnits_p;};
+  ScalarColumn<std::string>& phaseUnits() {return phaseUnits_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -178,14 +179,14 @@ class GJonesPolyMCol : public GJonesMCol
   GJonesPolyMCol& operator= (const GJonesPolyMCol&);
 
   // Private column accessors
-  ScalarColumn<String> polyType_p;
-  ScalarColumn<String> polyMode_p;
+  ScalarColumn<std::string> polyType_p;
+  ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
   ScalarColumn<Int> nPolyAmp_p;
   ScalarColumn<Int> nPolyPhase_p;
   ArrayColumn<Double> polyCoeffAmp_p;
   ArrayColumn<Double> polyCoeffPhase_p;
-  ScalarColumn<String> phaseUnits_p;
+  ScalarColumn<std::string> phaseUnits_p;
 };
 
 // <summary> 

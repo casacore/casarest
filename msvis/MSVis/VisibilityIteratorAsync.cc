@@ -6,6 +6,8 @@
  */
 
 #include "VisibilityIteratorAsync.h"
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include "VisBufferAsync.h"
 #include "VisBufferAsyncWrapper.h"
 #include "VLAT.h"
@@ -537,7 +539,7 @@ ROVisibilityIteratorAsync::getDefaultNBuffers ()
 //}
 
 
-String
+std::string
 ROVisibilityIteratorAsync::getAipsRcBase ()
 {
     // Get the top-level name(s) for the async i/o related AipsRc variables
@@ -697,12 +699,12 @@ ROVisibilityIteratorAsync::prefetchAllColumnsExcept (Int firstColumn, ...)
 
 }
 
-String
+std::string
 ROVisibilityIteratorAsync::prefetchColumnName (Int id)
 {
     assert (id >= 0 && id < N_PrefetchColumnIds);
 
-    static String names [] =
+    static std::string names [] =
     {"Ant1",
      "Ant2",
      "ArrayId",
@@ -1008,7 +1010,7 @@ RoviaModifiers::apply (ROVisibilityIterator * rovi)
     // Free the objects owned by the vector
 
     for (Data::iterator i = data_p.begin(); i != data_p.end(); i++){
-        Log (1, "Applying vi modifier: %s\n", lexical_cast<String> (** i).c_str());
+        Log (1, "Applying vi modifier: %s\n", lexical_cast<std::string> (** i).c_str());
         (* i) -> apply (rovi);
     }
 
@@ -1100,10 +1102,10 @@ SelectChannelModifier::print (ostream & os) const
     os << "}";
 }
 
-String
+std::string
 SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
 {
-    String result = "{";
+    std::string result = "{";
 
     for (Block<Vector<Int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
         if (result.size() != 1)
@@ -1119,14 +1121,14 @@ SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
 
 }
 
-String
+std::string
 SelectChannelModifier::toCsv (const Vector<Int> & v) const
 {
-    String result = "";
+    std::string result = "";
     for (Vector<Int>::const_iterator i = v.begin(); i != v.end(); ++ i){
         if (! result.empty())
             result += ",";
-        result +=  String::toString (* i);
+        result +=  casacore::ValueToString(* i);
     }
 
     return result;

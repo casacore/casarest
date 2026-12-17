@@ -30,6 +30,7 @@
 #define COMPONENTS_COMPILEDSPECTRALELEMENT_H
 
 #include <components/SpectralComponents/SpectralElement.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -68,7 +69,7 @@ public:
 
 	// Construct a compiled string
 	explicit CompiledSpectralElement(
-		const String& function, const Vector<Double>& param
+		const std::string& function, const Vector<Double>& param
 	);
 
 	CompiledSpectralElement(const CompiledSpectralElement& other);
@@ -92,7 +93,7 @@ public:
 */
 
 	// Get the string of a compiled functional
-	const String& getFunction() const;
+	const std::string& getFunction() const;
 	// </group>
 
 	// Save to a record.
@@ -111,7 +112,7 @@ protected:
 		SpectralElement::Types type, uInt nParam
 	);
 
-	virtual void _setFunction(const String& function);
+	virtual void _setFunction(const std::string& function);
 
 	/*
 private:

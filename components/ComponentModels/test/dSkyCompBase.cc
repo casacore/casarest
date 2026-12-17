@@ -27,6 +27,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/IO/ArrayIO.h>
 #include <casacore/casa/Exceptions/Error.h>

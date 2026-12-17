@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/MeasurementComponents/ImageSkyModel.h>
 #include <components/ComponentModels/SkyComponent.h>
@@ -107,7 +109,7 @@ Bool ImageSkyModel::updatemodel(ComponentList& compList)
 
 Bool ImageSkyModel::updatemodel(const Int thismodel, ImageInterface<Float>& image){
   if(nmodels_p < thismodel)
-    throw(AipsError("Programming error " + String::toString(thismodel) + " is larger than the number of models"));
+    throw(AipsError("Programming error " + casacore::ValueToString(thismodel) + " is larger than the number of models"));
   image_p[thismodel]=&image;
   AlwaysAssert(image_p[thismodel], AipsError);
   image_p[thismodel]->setUnits(Unit("Jy/pixel"));

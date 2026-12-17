@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementEquations/IncCEMemModel.h>
+#include <string>
 #include <synthesis/MeasurementEquations/CEMemProgress.h>
 #include <synthesis/MeasurementEquations/LatConvEquation.h>
 #include <casacore/casa/Arrays/IPosition.h>
@@ -279,7 +280,7 @@ Bool IncCEMemModel::initStuff()
 
   formFlux();
 
-  String entType;
+  std::string entType;
   itsEntropy_ptr->entropyName(entType);
 
   Float clipVal = 1.0e-7;
@@ -717,7 +718,7 @@ void IncCEMemModel::takeStep(Float wt1, Float wt2)
   Lattice<Float> &delta = *itsDeltaModel_ptr;
   Lattice<Float> &step  = *itsStep_ptr;
   LatticeExprNode  node;
-  String entType;
+  std::string entType;
   itsEntropy_ptr->entropyName(entType);
   if (entType == "ENTROPY") {
 

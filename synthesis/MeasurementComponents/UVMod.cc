@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/UVMod.h>
+#include <string>
 
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisSet.h>
@@ -231,7 +232,7 @@ void UVMod::setModel(const ComponentType::Shape type,
     }
 }
 
-Bool UVMod::modelfit(const Int& maxiter, const String file) {
+Bool UVMod::modelfit(const Int& maxiter, const std::string file) {
 
   //  cout << "UVMod::modelfit" << endl;
 
@@ -252,7 +253,7 @@ Bool UVMod::modelfit(const Int& maxiter, const String file) {
     LogMessage message(LogOrigin("UVMod", "solve"));
     ostringstream o; o<<"Solving for single-component "
 		      << skycomp(0).shape().ident();
-    message.message(o);
+    message.message(o.str());
     logsink.post(message);
   }
 

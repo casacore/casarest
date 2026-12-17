@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <components/ComponentModels/FluxCalcQS.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -56,7 +57,7 @@ FluxCalcQS::FluxCalcQS() :
                                   "J0521+1638").vector();          // Jhhmm+ddmm, CAS-2020
   directions_p[FCQS::THREEC138] = MDirection(MVDirection(1.401346673041897, 0.2904130912582342),
 					     MDirection::J2000);
-  names_p[FCQS::NINETEEN34M638] = RigidVector<String, 2>("1934-638","J1939-6342").vector();
+  names_p[FCQS::NINETEEN34M638] = RigidVector<std::string, 2>("1934-638","J1939-6342").vector();
   directions_p[FCQS::NINETEEN34M638] = MDirection(MVDirection(5.146176021557448, -1.1119977478136984),
 						  MDirection::J2000);
   names_p[FCQS::THREEC295] = RVS4("3C295", "1409+524", "1411+522",
@@ -93,14 +94,14 @@ Bool FluxCalcQS::operator()(Vector<Flux<Double> >& values,
   return success;
 }
 
-FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const String& srcName) const
+FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const std::string& srcName) const
 {
   FCQS::Source srcEnum = FCQS::UNKNOWN_SOURCE;  
 
-  for(std::map<FCQS::Source, Vector<String> >::const_iterator it = names_p.begin();
+  for(std::map<FCQS::Source, Vector<std::string> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
     for(Int i = it->second.nelements(); i--;){
-      if(srcName.contains(it->second[i])){
+      if((srcName.find(it->second[i]) != std::string::npos)){
         srcEnum = it->first;
         break;
       }
@@ -111,7 +112,7 @@ FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const String& srcName) const
   return srcEnum;
 }
 
-Bool FluxCalcQS::setSource(const String& sourceName)
+Bool FluxCalcQS::setSource(const std::string& sourceName)
 {
   srcEnum_p = srcNameToEnum(sourceName);
   return srcEnum_p != FCQS::UNKNOWN_SOURCE;

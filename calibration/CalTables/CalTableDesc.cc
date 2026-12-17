@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalTableDesc.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ScaColDesc.h>
 #include <casacore/tables/Tables/ArrColDesc.h>
@@ -60,7 +61,7 @@ CalTableDesc::CalTableDesc() : itsCalMainDesc(defaultCalMain("")),
 
 //----------------------------------------------------------------------------
 
-CalTableDesc::CalTableDesc (const String& type) : 
+CalTableDesc::CalTableDesc (const std::string& type) :
   itsCalMainDesc(defaultCalMain(type)), 
   itsCalHistoryDesc(defaultCalHistory()), itsCalDescDesc(defaultCalDesc())
 {
@@ -84,13 +85,13 @@ TableDesc CalTableDesc::defaultCalHistory()
 //
   TableDesc td ("Cal History", "2.0", TableDesc::Scratch);
   td.comment() = "Calibration history sub-table";
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::CAL_PARMS),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::CAL_PARMS),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::CAL_TABLES),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::CAL_TABLES),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::CAL_SELECT),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::CAL_SELECT),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::CAL_NOTES),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::CAL_NOTES),
 					   ColumnDesc::Direct));
   return td;
 };
@@ -119,11 +120,11 @@ TableDesc CalTableDesc::defaultCalDesc()
 					ColumnDesc::Direct));
   td.addColumn (ArrayColumnDesc <Double> (MSC::fieldName (MSC::CHAN_WIDTH)));
   td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::CHAN_RANGE)));
-  td.addColumn (ArrayColumnDesc <String> 
+  td.addColumn (ArrayColumnDesc <std::string>
 		(MSC::fieldName (MSC::POLARIZATION_TYPE)));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::JONES_TYPE),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::JONES_TYPE),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::MS_NAME),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::MS_NAME),
 					   ColumnDesc::Direct));
 
   // Add TableMeasures information for Measures/Quanta columns
@@ -144,7 +145,7 @@ TableDesc CalTableDesc::defaultCalDesc()
 
 //----------------------------------------------------------------------------
 
-TableDesc CalTableDesc::defaultCalMain (const String& type)
+TableDesc CalTableDesc::defaultCalMain (const std::string& type)
 {
 // Generate the default table descriptor for the Cal Main sub-table
 // Input:
@@ -198,15 +199,15 @@ TableDesc CalTableDesc::defaultCalMain (const String& type)
   // Secondary MS indices (from MS sub-tables)
   td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::FREQ_GROUP),
 					ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc<String> (MSC::fieldName(MSC::FREQ_GROUP_NAME),
+  td.addColumn (ScalarColumnDesc<std::string> (MSC::fieldName(MSC::FREQ_GROUP_NAME),
 					  ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::FIELD_NAME),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::FIELD_NAME),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::FIELD_CODE),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::FIELD_CODE),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::SOURCE_NAME),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::SOURCE_NAME),
 					   ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <String> (MSC::fieldName (MSC::SOURCE_CODE),
+  td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::SOURCE_CODE),
 					   ColumnDesc::Direct));
   td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName(MSC::CALIBRATION_GROUP),
 					ColumnDesc::Direct));
@@ -347,15 +348,15 @@ TableDesc CalTableDesc::defaultPolyDesc()
   // POLY_COEFF_PHASE       - polynomial coefficients for phase
   // PHASE_UNITS            - units for the phase polynomial
   //
-  td.addColumn(ScalarColumnDesc<String>(MSC::fieldName(MSC::POLY_TYPE)));
-  td.addColumn(ScalarColumnDesc<String>(MSC::fieldName(MSC::POLY_MODE)));
+  td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::POLY_TYPE)));
+  td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::POLY_MODE)));
   td.addColumn(ScalarColumnDesc<Complex>(MSC::fieldName(MSC::SCALE_FACTOR)));
   td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::VALID_DOMAIN)));
   td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_POLY_AMP)));
   td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_POLY_PHASE)));
   td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::POLY_COEFF_AMP)));
   td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::POLY_COEFF_PHASE)));
-  td.addColumn(ScalarColumnDesc<String>(MSC::fieldName(MSC::PHASE_UNITS)));
+  td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::PHASE_UNITS)));
   
   return td;
 };
@@ -389,7 +390,7 @@ TableDesc CalTableDesc::defaultSplineDesc()
 
 TableDesc CalTableDesc::insertDesc (const TableDesc& tableDesc, 
 				    const TableDesc& insert, 
-				    const String& insertAfter)
+				    const std::string& insertAfter)
 {
 // Insert one table descriptor into another after a specified
 // column name.

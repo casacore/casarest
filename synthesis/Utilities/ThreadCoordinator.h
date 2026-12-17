@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/aipstype.h>
 #include <cstddef>
 
@@ -75,7 +76,6 @@ namespace async {
   class Thread;
 }
 
-class String;
 class VisBuffer;
 
 class ThreadCoordinatorBase {
@@ -112,7 +112,7 @@ private:
   volatile bool workCompleted_p;
   volatile bool workToBeDone_p;
 
-  void logState (const String & tag) const;
+  void logState (const std::string & tag) const;
 
 };
 

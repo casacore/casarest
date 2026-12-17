@@ -25,6 +25,8 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/MatrixMath.h>
@@ -904,7 +906,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
       CoordinateSystem csys;
       csys.addCoordinate(tab1);
       csys.addCoordinate(tab2);
-      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+String::toString(scale));
+      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+casacore::ValueToString(scale));
       limage.put(itsPsfConvScales[scale]);
     }
     */

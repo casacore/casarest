@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/MatrixMath.h>
@@ -1330,7 +1331,7 @@ CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vect
   // Polarization: If the specified whichStokes are ok, we use them
   // otherwise we guess
   if(Int(whichStokes.nelements())!=npol) {
-    Vector<String> polType=msc.feed().polarizationType()(feedID);
+    Vector<std::string> polType=msc.feed().polarizationType()(feedID);
     whichStokes.resize(npol);
     // Polarization
     if(doCStokes) {

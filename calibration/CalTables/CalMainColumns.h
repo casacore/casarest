@@ -30,6 +30,7 @@
 #define CALIBRATION_CALMAINCOLUMNS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -111,11 +112,11 @@ class ROCalMainColumns
   const ScalarColumn<Int>& pulsarBin() const {return pulsarBin_p;};
   const ScalarColumn<Int>& pulsarGateId() const {return pulsarGateId_p;};
   const ScalarColumn<Int>& freqGrp() const {return freqGrp_p;};
-  const ScalarColumn<String>& freqGrpName() const {return freqGrpName_p;};
-  const ScalarColumn<String>& fieldName() const {return fieldName_p;};
-  const ScalarColumn<String>& fieldCode() const {return fieldCode_p;};
-  const ScalarColumn<String>& sourceName() const {return sourceName_p;};
-  const ScalarColumn<String>& sourceCode() const {return sourceCode_p;};
+  const ScalarColumn<std::string>& freqGrpName() const {return freqGrpName_p;};
+  const ScalarColumn<std::string>& fieldName() const {return fieldName_p;};
+  const ScalarColumn<std::string>& fieldCode() const {return fieldCode_p;};
+  const ScalarColumn<std::string>& sourceName() const {return sourceName_p;};
+  const ScalarColumn<std::string>& sourceCode() const {return sourceCode_p;};
   const ScalarColumn<Int>& calGrp() const {return calGrp_p;};
   const ArrayColumn<Complex>& gain() const {return gain_p;};
   const ArrayColumn<Int>& refAnt() const {return refAnt_p;};
@@ -183,11 +184,11 @@ class ROCalMainColumns
   ScalarColumn<Int> pulsarBin_p;
   ScalarColumn<Int> pulsarGateId_p;
   ScalarColumn<Int> freqGrp_p;
-  ScalarColumn<String> freqGrpName_p;
-  ScalarColumn<String> fieldName_p;
-  ScalarColumn<String> fieldCode_p;
-  ScalarColumn<String> sourceName_p;
-  ScalarColumn<String> sourceCode_p;
+  ScalarColumn<std::string> freqGrpName_p;
+  ScalarColumn<std::string> fieldName_p;
+  ScalarColumn<std::string> fieldCode_p;
+  ScalarColumn<std::string> sourceName_p;
+  ScalarColumn<std::string> sourceCode_p;
   ScalarColumn<Int> calGrp_p;
   ArrayColumn<Complex> gain_p;
   ArrayColumn<Int> refAnt_p;
@@ -267,11 +268,11 @@ class CalMainColumns
   ScalarColumn<Int>& pulsarBin() {return pulsarBin_p;};
   ScalarColumn<Int>& pulsarGateId() {return pulsarGateId_p;};
   ScalarColumn<Int>& freqGrp() {return freqGrp_p;};
-  ScalarColumn<String>& freqGrpName() {return freqGrpName_p;};
-  ScalarColumn<String>& fieldName() {return fieldName_p;};
-  ScalarColumn<String>& fieldCode() {return fieldCode_p;};
-  ScalarColumn<String>& sourceName() {return sourceName_p;};
-  ScalarColumn<String>& sourceCode() {return sourceCode_p;};
+  ScalarColumn<std::string>& freqGrpName() {return freqGrpName_p;};
+  ScalarColumn<std::string>& fieldName() {return fieldName_p;};
+  ScalarColumn<std::string>& fieldCode() {return fieldCode_p;};
+  ScalarColumn<std::string>& sourceName() {return sourceName_p;};
+  ScalarColumn<std::string>& sourceCode() {return sourceCode_p;};
   ScalarColumn<Int>& calGrp() {return calGrp_p;};
   ArrayColumn<Complex>& gain() {return gain_p;};
   ArrayColumn<Int>& refAnt() {return refAnt_p;};
@@ -333,11 +334,11 @@ class CalMainColumns
   ScalarColumn<Int> pulsarBin_p;
   ScalarColumn<Int> pulsarGateId_p;
   ScalarColumn<Int> freqGrp_p;
-  ScalarColumn<String> freqGrpName_p;
-  ScalarColumn<String> fieldName_p;
-  ScalarColumn<String> fieldCode_p;
-  ScalarColumn<String> sourceName_p;
-  ScalarColumn<String> sourceCode_p;
+  ScalarColumn<std::string> freqGrpName_p;
+  ScalarColumn<std::string> fieldName_p;
+  ScalarColumn<std::string> fieldCode_p;
+  ScalarColumn<std::string> sourceName_p;
+  ScalarColumn<std::string> sourceCode_p;
   ScalarColumn<Int> calGrp_p;
   ArrayColumn<Complex> gain_p;
   ArrayColumn<Int> refAnt_p;

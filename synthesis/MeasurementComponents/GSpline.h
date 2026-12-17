@@ -30,6 +30,7 @@
 #define SYNTHESIS_GSPLINE_H
 
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <calibration/CalTables/GJonesMBuf.h>
 #include <map>
@@ -85,8 +86,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as a string
-  virtual String typeName()     { return "GSPLINE"; };
-  virtual String longTypeName() { return "G Jones SPLINE (elec. gain)"; };
+  virtual std::string typeName()     { return "GSPLINE"; };
+  virtual std::string longTypeName() { return "G Jones SPLINE (elec. gain)"; };
 
 
   // GSpline gathers/solves for itself
@@ -144,7 +145,7 @@ public:
   // Parameters for raw phase removal from another spw
   VisSet* rawvs_p;
   Bool rawPhaseRemoval_p;
-  std::map<String, Int> timeValueMap_p;
+  std::map<std::string, Int> timeValueMap_p;
   Matrix<Double> rawPhase_p;
 
   // Solution timestamp
@@ -161,13 +162,13 @@ public:
   // Update the output calibration table
   virtual void updateCalTable (const Vector<Int>& fieldIdKeys,
 			       const Vector<Int>& antennaId,
-			       const Vector<String>& freqGrpName,
-			       const Vector<String>& polyType,
-			       const Vector<String>& polyMode,
+			       const Vector<std::string>& freqGrpName,
+			       const Vector<std::string>& polyType,
+			       const Vector<std::string>& polyMode,
 			       const Vector<Complex>& scaleFactor,
 			       const Matrix<Double>& polyCoeffAmp,
 			       const Matrix<Double>& polyCoeffPhase,
-			       const Vector<String>& phaseUnits,
+			       const Vector<std::string>& phaseUnits,
 			       const Vector<Double>& splineKnotsAmp,
 			       const Vector<Double>& splineKnotsPhase,
 			       const Vector<MFrequency>& refFreq,
@@ -198,7 +199,7 @@ public:
   Vector<Int> fieldIdRange();
 
   //Logging solution and rms
-  void writeAsciiLog(const String& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln);
+  void writeAsciiLog(const std::string& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln);
 
   Int numpoint_p;
   Double phaseWrap_p;

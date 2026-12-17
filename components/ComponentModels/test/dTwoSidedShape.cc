@@ -26,6 +26,7 @@
 //# $Id: dTwoSidedShape.cc 19933 2007-02-27 05:04:51Z Malte.Marquarding $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/DiskShape.h>

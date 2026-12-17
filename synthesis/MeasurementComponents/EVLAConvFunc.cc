@@ -27,6 +27,7 @@
 //# $Id$
 //
 #include <synthesis/MeasurementComponents/EVLAConvFunc.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SynthesisError.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
 #include <synthesis/MeasurementComponents/WTerm.h>
@@ -60,7 +61,7 @@ namespace casacore{
       }
     return *this;
   }
-  Int EVLAConvFunc::getVLABandID(Double& freq,String&telescopeName)
+  Int EVLAConvFunc::getVLABandID(Double& freq,std::string&telescopeName)
   {
     if (telescopeName=="VLA")
       {
@@ -113,19 +114,19 @@ namespace casacore{
   {
     Double Freq;
 
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(uInt nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
-	    String mesg="We can handle only (E)VLA antennas for now.\n";
+	    std::string mesg="We can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	    SynthesisError err(mesg);
 	    throw(err);
 	  }
 	if (telescopeNames(nt) != telescopeNames(0))
 	  {
-	    String mesg="We do not (yet) handle inhomogeneous arrays for A-Projection!\n";
+	    std::string mesg="We do not (yet) handle inhomogeneous arrays for A-Projection!\n";
 	    mesg += "Not yet a \"priority\"!!";
 	    SynthesisError err(mesg);
 	    throw(err);
@@ -406,9 +407,9 @@ namespace casacore{
     // // 							  wConvSize,polInUse));
     // // convWeightsCache[PAIndex] = new Array<Complex>(IPosition(4,convSize,convSize,
     // //    							     wConvSize,polInUse));
-    cfs.data = new Array<Complex>(IPosition(4,convSize,convSize,
+    cfs.data = std::make_shared<Array<Complex>>(IPosition(4,convSize,convSize,
 					    wConvSize,polInUse));
-    cfwts.data = new Array<Complex>(IPosition(4,convSize,convSize,
+    cfwts.data = std::make_shared<Array<Complex>>(IPosition(4,convSize,convSize,
 					 wConvSize,polInUse));
     convFunc_l.reference(*cfs.data);
     convWeights_l.reference(*cfwts.data);

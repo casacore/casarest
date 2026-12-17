@@ -29,6 +29,8 @@
 #define SYNTHESIS_CFCACHE_H
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <string>
+#include <memory>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>
@@ -145,18 +147,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Top level method interfacing with the CFStore object
     //-------------------------------------------------------------------
     void cacheConvFunction(CFStore& cfs, 
-			   String nameQualifier="",Bool savePA=True)
+			   std::string nameQualifier="",Bool savePA=True)
     {cacheConvFunction(cfs.pa, cfs,nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // One level lower - the Parallactic angle can be separately
     // provided.
     void cacheConvFunction(const Quantity pa, CFStore& cfs,
-			   String nameQualifier="",Bool savePA=True)
+			   std::string nameQualifier="",Bool savePA=True)
     {cacheConvFunction(pa.getValue("rad"), cfs, nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // The Parallactic angle as a floating point number in radians.
     void cacheConvFunction(const Float pa, CFStore& cfs, 
-			   String nameQualifier="",Bool savePA=True);
+			   std::string nameQualifier="",Bool savePA=True);
     //-------------------------------------------------------------------
     // Lowest level - all information about CFStore is explicitly
     // provided as basic types
@@ -164,7 +166,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			  CoordinateSystem& coords, CoordinateSystem& ftcoords, 
 			  Int& convSize, 
 			  Vector<Int>& xConvSupport, Vector<Int>& yConvSupport, 
-			  Float convSampling, String nameQualifier="",Bool savePA=True);
+			  Float convSampling, std::string nameQualifier="",Bool savePA=True);
     //-------------------------------------------------------------------
     // Methods to sarch for a convolution function in the caches (disk
     // or memory) for the give Parallactic Angle value.
@@ -178,7 +180,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     Int loadFromDisk(Int where, Float pa, Float dPA,
 		     Int Nx, CFStoreCacheType & convFuncCache,
-		     CFStore& cfs, String nameQualifier="");
+		     CFStore& cfs, std::string nameQualifier="");
     //
     // Method to locate a convolution function for the given w-term
     // index and PA value.  This is the top level function that must
@@ -197,7 +199,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     Int locateConvFunction(CFStore& cfs, const Int Nw, 
 			   const Quantity pa, const Quantity dPA, 
-			   const String& nameQualifier="",
+			   const std::string& nameQualifier="",
 			   const Int mosXPos=0, const Int mosYPos=0)
     {return locateConvFunction(cfs, Nw,pa.getValue("rad"), dPA.getValue("rad"),nameQualifier, mosXPos,mosYPos);};
 
@@ -206,7 +208,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			   const Int mosXPos=0, const Int mosYPos=0);
 
     Int locateConvFunction(CFStore& cfs, const Int Nw, const Float pa, const Float dPA, 
-			   const String& nameQualifier="",
+			   const std::string& nameQualifier="",
 			   const Int mosXPos=0, const Int mosYPos=0);
     //
     // Methods to write the auxillary information from the memory
@@ -215,12 +217,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // anytime during the life of this object.
     //
     void flush();
-    void flush(ImageInterface<Float>& avgPB, String qualifier=String(""));
-    Int loadAvgPB(ImageInterface<Float>& avgPB, String qualifier=String(""));
-    Int loadAvgPB(CountedPtr<ImageInterface<Float> > & avgPB, String qualifier=String(""))
-    {if (avgPB.null()) avgPB = new TempImage<Float>(); return loadAvgPB(*avgPB,qualifier);};
+    void flush(ImageInterface<Float>& avgPB, std::string qualifier=std::string(""));
+    Int loadAvgPB(ImageInterface<Float>& avgPB, std::string qualifier=std::string(""));
+    Int loadAvgPB(std::shared_ptr<ImageInterface<Float> > & avgPB, std::string qualifier=std::string(""))
+    {if (avgPB == nullptr) avgPB = std::make_shared<TempImage<Float>>(); return loadAvgPB(*avgPB,qualifier);};
 
-    Bool avgPBReady(const String& qualifier=String("")) 
+    Bool avgPBReady(const std::string& qualifier=std::string(""))
     {return (avgPBReady_p && (avgPBReadyQualifier_p == qualifier));};
 
   private:
@@ -228,7 +230,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Matrix<Int> XSup, YSup;
     Vector<Float> paList, Sampling;
     Matrix<Float> key2IndexMap; // Nx2 [PAVal, Freq]
-    String Dir, cfPrefix, aux;
+    std::string Dir, cfPrefix, aux;
     ParAngleChangeDetector paCD_p;
     //
     // Internal method to convert the direction co-ordinates of the
@@ -247,10 +249,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 		      Vector<Int>& xConvSupport,
 		      Vector<Int>& yConvSupport,
 		      Float convSampling);
-    CFStoreCacheType& getMEMCacheObj(const String& nameQualifier);
+    CFStoreCacheType& getMEMCacheObj(const std::string& nameQualifier);
 
     Bool avgPBReady_p;
-    String avgPBReadyQualifier_p;
+    std::string avgPBReadyQualifier_p;
   };
 }
 

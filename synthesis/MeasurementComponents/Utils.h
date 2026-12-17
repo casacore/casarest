@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -49,21 +50,21 @@ namespace casacore
 			 Float& maxAbs,IPosition& posMaxAbs, 
 			 Bool flip=False);
   Double getCurrentTimeStamp(const VisBuffer& vb);
-  void makeStokesAxis(Int npol_p, Vector<String>& polType, Vector<Int>& whichStokes);
+  void makeStokesAxis(Int npol_p, Vector<std::string>& polType, Vector<Int>& whichStokes);
   Double getPA(const VisBuffer& vb);
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, Bool writeReIm=False);
-  void storeImg(String fileName,ImageInterface<Float>& theImg);
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coords, const Array<Complex>& cf);
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coords, const Array<Float>& cf);
+  void storeImg(std::string fileName,ImageInterface<Complex>& theImg, Bool writeReIm=False);
+  void storeImg(std::string fileName,ImageInterface<Float>& theImg);
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coords, const Array<Complex>& cf);
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coords, const Array<Float>& cf);
 			 
-  Bool isVBNaN(const VisBuffer& vb, String& mesg);
+  Bool isVBNaN(const VisBuffer& vb, std::string& mesg);
   namespace SynthesisUtils
   {
     void rotateComplexArray(LogIO& logIO, Array<Complex>& inArray, 
 			    CoordinateSystem& inCS,
 			    Array<Complex>& outArray, 
 			    Double dAngleRad, 
-			    String interpMathod=String("CUBIC"),
+			    std::string interpMathod=std::string("CUBIC"),
 			    Bool modifyInCS=True);
     void findLatticeMax(const Array<Complex>& lattice,
 			Vector<Float>& maxAbs,

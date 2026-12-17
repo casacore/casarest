@@ -30,8 +30,9 @@
 #define COMPONENTS_SKYCOMPONENT_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SkyCompBase.h>
@@ -48,7 +49,7 @@ class MVFrequency;
 class RecordInterface;
 class SkyCompRep;
 class SpectralModel;
-class String;
+
 class Unit;
 class GaussianBeam;
 template<class Ms> class MeasRef;
@@ -187,8 +188,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual String & label();
-  virtual const String & label() const;
+  virtual std::string & label();
+  virtual const std::string & label() const;
   // </group>
 
   // See the corresponding functions in the
@@ -241,9 +242,9 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Bool fromRecord(String & errorMessage, 
+  virtual Bool fromRecord(std::string & errorMessage,
 			  const RecordInterface & record);
-  virtual Bool toRecord(String & errorMessage, 
+  virtual Bool toRecord(std::string & errorMessage,
 			RecordInterface & record) const;
   // </group>
 
@@ -278,7 +279,7 @@ public:
   // circle of constant longitude. In this case, the longitude error presented as a time has
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
-  virtual String summarize(
+  virtual std::string summarize(
 		 const DirectionCoordinate *const &dc = 0, Bool longErrOnGreatCircle=False
   ) const;
 
@@ -288,14 +289,14 @@ public:
   // circle of constant longitude. In this case, the longitude error presented as a time has
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
-  String positionToString(
+  std::string positionToString(
 		  const DirectionCoordinate *const &dc = 0, Bool longErrOnGreatCircle=False
   ) const;
 
 private:
-  CountedPtr<SkyCompRep> itsCompPtr;
+  std::shared_ptr<SkyCompRep> itsCompPtr;
 
-  static std::pair<String, String> _axisLabels(
+  static std::pair<std::string, std::string> _axisLabels(
 		const DirectionCoordinate *const &dc
   );
 

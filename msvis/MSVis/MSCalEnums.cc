@@ -27,13 +27,14 @@
 //----------------------------------------------------------------------------
 
 #include <msvis/MSVis/MSCalEnums.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
 // Static data initialization
-std::map <Int, String> MSCalEnums::theirFieldMap;
+std::map <Int, std::string> MSCalEnums::theirFieldMap;
 std::map <Int, DataType> MSCalEnums::theirTypeMap;
 
 //----------------------------------------------------------------------------
@@ -238,7 +239,7 @@ void MSCalEnums::initMaps ()
 
 //----------------------------------------------------------------------------
 
-String MSCalEnums::fieldName (Int enumField)
+std::string MSCalEnums::fieldName (Int enumField)
 {
 // Static function to look up the field name:
 // Inputs:
@@ -257,7 +258,7 @@ String MSCalEnums::fieldName (Int enumField)
 
 //----------------------------------------------------------------------------
 
-Block<String> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
+Block<std::string> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 {
 // Static function to look up a set of field names:
 // Inputs:
@@ -269,7 +270,7 @@ Block<String> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 //
   // Return the column names
   uInt nFields = enumFields.nelements();
-  Block<String> names(nFields);
+  Block<std::string> names(nFields);
   for (uInt i=0; i < nFields; i++) {
     names[i] = fieldName (enumFields(i));
   };

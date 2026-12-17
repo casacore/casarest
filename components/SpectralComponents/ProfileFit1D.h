@@ -30,6 +30,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 
 #include <components/SpectralComponents/SpectralList.h>
@@ -210,7 +211,7 @@ public:
     //</group>
 
     // Recover the error message
-    String errorMessage () const {return itsError;};
+    std::string errorMessage () const {return itsError;};
 
 private:
    Vector<Double> itsX;                    // Abcissa (really should not be type T)
@@ -222,7 +223,7 @@ private:
    SpectralList itsList;                   // List of elements to fit for
 //
    SpectralFit itsFitter;                  // Fitter
-   mutable String itsError;                // Error message
+   mutable std::string itsError;                // Error message
 
 // Functions
    Vector<Bool> makeTotalMask() const;

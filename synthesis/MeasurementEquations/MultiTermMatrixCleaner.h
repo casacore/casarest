@@ -29,6 +29,7 @@
 #define SYNTHESIS_MULTITERMLATTICECLEANER_H
 
 #include <casacore/scimath/Mathematics/FFTServer.h>
+#include <string>
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -194,7 +195,7 @@ private:
   Int checkConvergence(Int updatetype, Float &fluxlimit, Float &loopgain); 
 
   // Helper functions
-  void writeMatrixToDisk(String imagename, Matrix<Float> &themat);
+  void writeMatrixToDisk(std::string imagename, Matrix<Float> &themat);
   Int IND2(Int taylor,Int scale);
   Int IND4(Int taylor1, Int taylor2, Int scale1, Int scale2);
   

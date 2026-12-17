@@ -26,6 +26,7 @@
 //# $Id: ConstantSpectrum.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/ConstantSpectrum.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -127,20 +128,20 @@ Vector<Double> ConstantSpectrum::errors() const {
   return tmp;
 }
 
-Bool ConstantSpectrum::fromRecord(String& errorMessage, 
+Bool ConstantSpectrum::fromRecord(std::string& errorMessage,
 				  const RecordInterface& record) {
   const Bool retVal = SpectralModel::fromRecord(errorMessage, record);
   DebugAssert(ok(), AipsError);
   return retVal;
 }
 
-Bool ConstantSpectrum::toRecord(String& errorMessage,
+Bool ConstantSpectrum::toRecord(std::string& errorMessage,
 				RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   return SpectralModel::toRecord(errorMessage, record);
 }
 
-Bool ConstantSpectrum::convertUnit(String&,
+Bool ConstantSpectrum::convertUnit(std::string&,
 				   const RecordInterface&) {
   DebugAssert(ok(), AipsError);
   return True;

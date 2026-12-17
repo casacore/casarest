@@ -29,6 +29,7 @@
 #define SYNTHESIS_READMSALGORITHM_H
 
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/lattices/Lattices/PagedArray.h>
 #include <synthesis/Parallel/Algorithm.h>
@@ -51,14 +52,14 @@ class ReadMSAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
   PagedArray<Float> *model_sl_p;
   Int          msid;
-  String       myName;
-  String       msName;
+  std::string       myName;
+  std::string       msName;
   Int         status;
   Int cache_p;
 

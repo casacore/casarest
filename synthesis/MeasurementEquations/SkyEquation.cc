@@ -25,6 +25,7 @@
 //#
 //# $Id$
 #include <casacore/casa/BasicSL/Complex.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/measures/Measures/MeasConvert.h>
 #include <synthesis/MeasurementEquations/SkyEquation.h>
@@ -351,7 +352,7 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : predicting coherences";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", True);
+		       modelName.str(), "", "", "", True);
       // Loop over all visibilities
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
@@ -485,7 +486,7 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming residuals";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", True);
+		       modelName.str(), "", "", "", True);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -609,7 +610,7 @@ void SkyEquation::makeComplexXFRs()
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming to PSF";
       ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName, "", "", "", True);
+		       modelName.str(), "", "", "", True);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -1623,8 +1624,8 @@ void SkyEquation::checkVisIterNumRows(ROVisibilityIterator& vi){
   }
 }
 
-String SkyEquation::associatedMSName(){
-  return String("");
+std::string SkyEquation::associatedMSName(){
+  return std::string("");
 };
 
 void SkyEquation::lock(){

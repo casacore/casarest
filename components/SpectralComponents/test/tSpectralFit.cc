@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/MaskArrLogi.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/IO/ArrayIO.h>
@@ -58,7 +59,7 @@ int main() {
 		list.toRecord(rec);
 		cout << "fromRecord" << endl;
 		SpectralList list2;
-		String errMsg;
+		std::string errMsg;
 		if (!list2.fromRecord(errMsg, rec)) {
 			throw(AipsError(errMsg));
 		}

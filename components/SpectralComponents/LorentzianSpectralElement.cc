@@ -27,6 +27,7 @@
 
 //# Includes
 #include <components/SpectralComponents/LorentzianSpectralElement.h>
+#include <memory>
 
 #include <casacore/casa/BasicSL/Constants.h>
 
@@ -39,7 +40,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 LorentzianSpectralElement::LorentzianSpectralElement()
 : PCFSpectralElement(SpectralElement::LORENTZIAN, Vector<Double>(3)) {
 	_setFunction(
-		CountedPtr<Lorentzian1D<Double> >(
+		std::shared_ptr<Lorentzian1D<Double> >(
 			new Lorentzian1D<Double>(1)
 		)
 	);
@@ -56,7 +57,7 @@ LorentzianSpectralElement::LorentzianSpectralElement(
 		throw AipsError("Lorentzian fwhm cannot equal 0");
 	}
 	_setFunction(
-		CountedPtr<Lorentzian1D<Double> >(
+		std::shared_ptr<Lorentzian1D<Double> >(
 			new Lorentzian1D<Double>(ampl, center, fwhm)
 		)
 	);
@@ -69,7 +70,7 @@ LorentzianSpectralElement::LorentzianSpectralElement(
 		throw AipsError("Lorentzian fwhm cannot equal 0");
 	}
 	_setFunction(
-		CountedPtr<Lorentzian1D<Double> >(
+		std::shared_ptr<Lorentzian1D<Double> >(
 			new Lorentzian1D<Double>(param[AMP], param[CENTER], param[WIDTH])
 		)
 	);

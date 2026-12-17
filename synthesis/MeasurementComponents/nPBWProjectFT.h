@@ -30,6 +30,8 @@
 #define SYNTHESIS_PBWPROJECTFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -142,7 +144,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // size of the tile used in gridding (cannot be less than
     // 12, 16 works in most cases). 
     // <group>
-    nPBWProjectFT(Int nFacets, Long cachesize, String& cfCacheDirName,
+    nPBWProjectFT(Int nFacets, Long cachesize, std::string& cfCacheDirName,
 		  Bool applyPointingOffset=True,
 		  Bool doPBCorr=True,
 		  Int tilesize=16, 
@@ -261,9 +263,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
     
     // Save and restore the nPBWProjectFT to and from a record
-    Bool toRecord(String& error, RecordInterface& outRec, 
+    Bool toRecord(std::string& error, RecordInterface& outRec,
 		  Bool withImage=False);
-    Bool fromRecord(String& error, const RecordInterface& inRec);
+    Bool fromRecord(std::string& error, const RecordInterface& inRec);
     
     // Can this FTMachine be represented by Fourier convolutions?
     Bool isFourier() {return True;}
@@ -329,7 +331,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     void setPAIncrement(const Quantity &paIncrement);
 
     Vector<Int>& getPolMap() {return polMap;};
-    virtual String name(){ return "PBWProjectFT";};
+    virtual std::string name(){ return "PBWProjectFT";};
     virtual Bool verifyAvgPB(ImageInterface<Float>& pb, ImageInterface<Float>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
     virtual Bool verifyAvgPB(ImageInterface<Float>& pb, ImageInterface<Complex>& sky)
@@ -400,12 +402,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Array lattice
     //Lattice<Complex> * arrayLattice;
-    CountedPtr<Lattice<Complex> > arrayLattice;
+    std::shared_ptr<Lattice<Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
     //Lattice<Complex>* lattice;
-    CountedPtr<Lattice<Complex> > lattice;
+    std::shared_ptr<Lattice<Complex> > lattice;
     
     Float maxAbsData;
     

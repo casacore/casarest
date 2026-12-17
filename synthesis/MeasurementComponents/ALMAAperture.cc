@@ -27,6 +27,7 @@
 //# $Id$
 //
 #include <synthesis/MeasurementComponents/Utils.h>
+#include <string>
 #include <synthesis/MeasurementComponents/ALMAAperture.h>
 #include <synthesis/MeasurementComponents/SynthesisError.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
@@ -60,7 +61,7 @@ namespace casacore{
 
       cout << "Initialising antenna responses ..." << endl;
 
-      String antRespPath;
+      std::string antRespPath;
       if(!MeasTable::AntennaResponsesPath(antRespPath, "ALMA")) {
 	// unknown observatory
 	logIO() << LogOrigin("ALMAAperture", "ctor")
@@ -72,7 +73,7 @@ namespace casacore{
       }
       else if(!aR_p->init(antRespPath)){
 	// init failed
-	String mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
+	std::string mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
 	SynthesisError err(mesg);
 	throw(err);
       }
@@ -108,12 +109,12 @@ namespace casacore{
 
   Int ALMAAperture::getVisParams(const VisBuffer& vb, const CoordinateSystem& skyCoord)
   {
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(uInt nt=0;nt<telescopeNames.nelements();nt++){
       if ((telescopeNames(nt) != "ALMA") && 
 	  (telescopeNames(nt) != "ACA") && 
 	  (telescopeNames(nt) != "OSF")){
-	String mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
+	std::string mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
 	mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	SynthesisError err(mesg);
 	throw(err);
@@ -125,7 +126,7 @@ namespace casacore{
 
     Int bandID = -1;
     if(haveCannedResponses_p){
-      String bandName;
+      std::string bandName;
       if(aR_p->getBandName(bandName, "ALMA", FreqQ)){
 	bandID = atoi(bandName.substr(bandName.find("and")+3).c_str()); // band names start with "band" 
       }
@@ -165,7 +166,7 @@ namespace casacore{
       uInt nAntTypes = aTypes.nelements();
       Int spwId = vb.spectralWindow();
 
-      Vector<String> respImageName(nAntTypes);
+      Vector<std::string> respImageName(nAntTypes);
       Vector<uInt> respImageChannel(nAntTypes);
       Vector<MFrequency> respImageNomFreq(nAntTypes);
       Vector<AntennaResponses::FuncTypes> respImageFType(nAntTypes);
@@ -204,7 +205,7 @@ namespace casacore{
       // load all necessary images (max. two)
       for(uInt i=0; i<nAntTypes; i++){
 	if(respImageFType(i)!=AntennaResponses::EFP){
-	  throw(SynthesisError(String("Can only process antenna responses of type EFP.")));
+	  throw(SynthesisError(std::string("Can only process antenna responses of type EFP.")));
 	}
       }
       respImage_p.resize(nAntTypes);
@@ -426,7 +427,7 @@ namespace casacore{
       Vector<Double> pCenterOut(2);
       pCenterOut(0) = outImage.shape()(whichOutPixelAxes(0))/2.-0.5;
       pCenterOut(1) = outImage.shape()(whichOutPixelAxes(1))/2.-0.5;
-      Vector<String> wAU = outCS.directionCoordinate(0).worldAxisUnits();
+      Vector<std::string> wAU = outCS.directionCoordinate(0).worldAxisUnits();
       outCS.directionCoordinate(0).toWorld(wCenterOut, pCenterOut);
       //cout << "pixel center " << pCenterOut << " world center " << wCenterOut << " " << wAU(0) << endl;
 
@@ -446,7 +447,7 @@ namespace casacore{
       dCoordFinalDir.setIncrement(newIncr * fScale);
 
       // and set the reference Value of inImage to the world center of the outImage
-      Vector<String> wAUI = dCoordFinalDir.worldAxisUnits();
+      Vector<std::string> wAUI = dCoordFinalDir.worldAxisUnits();
       if(!(wAU(0)==wAUI(0))){
 	Unit uIn(wAU(0));
 	Unit uOut(wAUI(0));
@@ -628,9 +629,9 @@ namespace casacore{
     return map;
   }
 
-  ALMAAntennaType ALMAAperture::antTypeFromName(const String& name){
+  ALMAAntennaType ALMAAperture::antTypeFromName(const std::string& name){
     ALMAAntennaType rval = ALMA_INVALID;
-    String typeN = name.substr(0,2);
+    std::string typeN = name.substr(0,2);
     if(typeN=="DV") rval=ALMA_DV;
     else if(typeN=="DA") rval=ALMA_DA;
     else if(typeN=="PM") rval=ALMA_PM;
@@ -638,8 +639,8 @@ namespace casacore{
     return rval;
   }
 
-  String ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
-    String tS;
+  std::string ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
+    std::string tS;
     switch(aType){
     case ALMA_DV:
       tS = "DV";

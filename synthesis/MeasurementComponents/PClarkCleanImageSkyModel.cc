@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PClarkCleanImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/casa/OS/File.h>

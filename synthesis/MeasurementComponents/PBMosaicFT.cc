@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -111,7 +113,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #define FUNC(a)  (sqrt((a)))
   PBMosaicFT::PBMosaicFT(MeasurementSet& ms, 
 			 Int nWPlanes, Long icachesize, 
-			 String& cfCacheDirName,
+			 std::string& cfCacheDirName,
 			 Bool applyPointingOffset,
 			 Bool doPBCorr,
 			 Int itilesize, 
@@ -171,7 +173,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     : nPBWProjectFT(stateRec)
   {
     // Construct from the input state record
-    String error;
+    std::string error;
     
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create PBMosaicFT: " + error));
@@ -1220,7 +1222,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	imageCache->flush();
 	image->set(Complex(0.0));
 	//lattice=image;
-	lattice=CountedPtr<Lattice<Complex> > (image, False);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
@@ -1228,7 +1230,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
 //	if(arrayLattice) delete arrayLattice; arrayLattice=0;
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
       }
     //AlwaysAssert(lattice, AipsError);

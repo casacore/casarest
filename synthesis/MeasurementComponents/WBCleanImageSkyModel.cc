@@ -27,6 +27,8 @@
 
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/MeasurementComponents/WBCleanImageSkyModel.h>
 #include <synthesis/MeasurementEquations/CubeSkyEquation.h>
 #include <casacore/casa/OS/File.h>
@@ -470,16 +472,16 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
   for(Int model=0;model<nfields_p;model++)
   {
 
-    String alphaname,betaname;
-    if(  ( (imageNames[0]).substr( (imageNames[0]).length()-3 , 3 ) ).matches("tt0") )
+    std::string alphaname,betaname;
+    if(  imageNames[0].ends_with("tt0") )
     {
 	    alphaname = (imageNames[0]).substr(0,(imageNames[0]).length()-3) + "alpha";
 	    betaname = (imageNames[0]).substr(0,(imageNames[0]).length()-3) + "beta";
     }
     else
     {
-            alphaname = (imageNames[0]) +  String(".alpha");
-            betaname = (imageNames[0]) +  String(".beta");
+            alphaname = (imageNames[0]) +  std::string(".alpha");
+            betaname = (imageNames[0]) +  std::string(".beta");
     }
   
     StokesImageUtil::FitGaussianPSF(PSF(model), bmaj, bmin, bpa);
@@ -629,7 +631,7 @@ Bool WBCleanImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool increment
       LatticeExpr<Float> le(iif(ggS(thismodel)>(0.0), -gS(index)/ggS(thismodel), 0.0));
       residual(index).copyData(le);
       
-      //storeAsImg(String("TstRes.")+String::toString(thismodel)+String(".")+String::toString(taylor),residual(index));
+      //storeAsImg(String("TstRes.")+casacore::ValueToString(thismodel)+String(".")+casacore::ValueToString(taylor),residual(index));
     }
   }
   modified_p=False;
@@ -681,7 +683,7 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se)
         Float maxpsf=maxPSF2.getFloat();
 	if(adbg) os << "Psf for Model " << thismodel << " and Taylor " << taylor << " has peak " << maxpsf << LogIO::POST;
 
-	//storeAsImg(String("TstPsf.")+String::toString(thismodel)+String(".")+String::toString(taylor),PSF(index));
+	//storeAsImg(String("TstPsf.")+casacore::ValueToString(thismodel)+String(".")+casacore::ValueToString(taylor),PSF(index));
      }
      
      index = getModelIndex(thismodel,0);

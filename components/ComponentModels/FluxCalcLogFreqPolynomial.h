@@ -28,6 +28,7 @@
 #define COMPONENTS_FLUXCALCLOGFREQPOLYNOMIAL_H
 
 #include <components/ComponentModels/FluxStandard.h>
+#include <string>
 //#include <components/ComponentModels/FluxCalcQS.h>
 #include <components/ComponentModels/FluxCalcVQS.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -99,8 +100,8 @@ public:
   virtual Bool operator()(Flux<Double>& value, Flux<Double>& error,
                           const MFrequency& mfreq, const Bool updatecoeffs=False);
 
-  virtual Bool setSource(const String& sourceName, const MDirection& sourceDir);
-  void setFreqUnit(const String& freqUnit);
+  virtual Bool setSource(const std::string& sourceName, const MDirection& sourceDir);
+  void setFreqUnit(const std::string& freqUnit);
 
   // Functions for setting up coeffs_p by taking a bunch of numbers
   // (packaged in RigidVectors) and formatting them into coeffs_p.
@@ -130,7 +131,7 @@ private:
   RigidVector<Vector<Float>, 2> coeffs_p;
 
   // The frequency unit (e.g. "MHz" or "GHz") assumed by coeffs_p.
-  String freqUnit_p;
+  std::string freqUnit_p;
 
 };
 
@@ -232,9 +233,9 @@ public:
   virtual Bool operator()(Flux<Double>& value, Flux<Double>& error,
                           const MFrequency& mfreq, const Bool /* updatecoeffs */);
 
-  virtual Bool setSource(const String& sourceName, const MDirection& sourceDir);
+  virtual Bool setSource(const std::string& sourceName, const MDirection& sourceDir);
 
-  void setFreqUnit(const String& freqUnit);
+  void setFreqUnit(const std::string& freqUnit);
 
   template<Int lford, Int errord>
   void fill_coeffs(const RigidVector<Float, lford>& lfrv,
@@ -243,7 +244,7 @@ public:
 private:
   virtual Bool setSourceCoeffs() = 0;
   RigidVector<Vector<Float>, 2> coeffs_p;
-  String freqUnit_p;
+  std::string freqUnit_p;
 };
 
 

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Utilities/Assert.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <synthesis/IDL/IDL.h>
@@ -41,7 +42,7 @@ void idl_free_cb(unsigned char* loc) {
 void idl_output(int flags, char* buf, int n) {
   LogIO os(LogOrigin("IDLrunCommand(s)", "IDL::runCommmand(s)", WHERE));
 #ifdef HAVE_IDL_LIB
-  String message(buf, n);
+  std::string message(buf, n);
   if(flags==IDL_TOUT_F_STDERR) {
     os << LogIO::WARN << message << LogIO::POST;
   }
@@ -86,7 +87,7 @@ IDL::IDL(const IDL& other)
   operator=(other);
 }
 
-Bool IDL::sendArray(const Array<Float>& a, String aname) {
+Bool IDL::sendArray(const Array<Float>& a, std::string aname) {
 
   LogIO os(LogOrigin("sendArray", "", WHERE));
 
@@ -122,7 +123,7 @@ Bool IDL::sendArray(const Array<Float>& a, String aname) {
 #endif
 }
 
-char* IDL::getIDLName(String aname) {
+char* IDL::getIDLName(std::string aname) {
 
   LogIO os(LogOrigin("getIDLname", "getIDLname", WHERE));
 
@@ -133,7 +134,7 @@ char* IDL::getIDLName(String aname) {
   return name;
 }
 
-Array<Float> IDL::getArray(String aname) {
+Array<Float> IDL::getArray(std::string aname) {
 
   LogIO os(LogOrigin("getArray", "getArray", WHERE));
 
@@ -160,7 +161,7 @@ Array<Float> IDL::getArray(String aname) {
 }
 
 #ifdef HAVE_IDL_LIB
-IDL_VPTR IDL::getPointer(String aname) {
+IDL_VPTR IDL::getPointer(std::string aname) {
 
   LogIO os(LogOrigin("getPointer", "getPointer", WHERE));
 
@@ -175,7 +176,7 @@ IDL_VPTR IDL::getPointer(String aname) {
 }
 #endif
 
-Int IDL::getInt(String aname) {
+Int IDL::getInt(std::string aname) {
 
   LogIO os(LogOrigin("getInt", "getInt", WHERE));
 
@@ -186,7 +187,7 @@ Int IDL::getInt(String aname) {
 #endif
 }
 
-Float IDL::getFloat(String aname) {
+Float IDL::getFloat(std::string aname) {
 
   LogIO os(LogOrigin("getFloat", "getFloat", WHERE));
 
@@ -204,7 +205,7 @@ IDL::~IDL() {
 #endif
 }
 
-Bool IDL::runCommands(const Vector<String>& commands, Bool log) {
+Bool IDL::runCommands(const Vector<std::string>& commands, Bool log) {
 
   LogIO os(LogOrigin("runCommand", "runCommand(const Vector<String>& commands)", WHERE));
 
@@ -227,7 +228,7 @@ Bool IDL::runCommands(const Vector<String>& commands, Bool log) {
   return False;
 }
 
-Bool IDL::runCommand(const String& command, Bool log) {
+Bool IDL::runCommand(const std::string& command, Bool log) {
 
   LogIO os(LogOrigin("runCommand", "runCommand(const String command)", WHERE));
 #ifdef HAVE_IDL_LIB
@@ -246,8 +247,8 @@ Bool IDL::runCommand(const String& command, Bool log) {
   return False;
 }
 
-Bool IDL::setPath(const Vector<String>& paths) {
-  String IDLCommand="!path=";
+Bool IDL::setPath(const Vector<std::string>& paths) {
+  std::string IDLCommand="!path=";
   for (uInt i=0;i < paths.nelements(); i++) {
     IDLCommand += "expand_path('+" + paths(i) + "')+':'+";
   }

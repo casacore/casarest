@@ -30,6 +30,7 @@
 #define COMPONENTS_GAUSSIANSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/scimath/Functionals/Gaussian2D.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -253,7 +254,7 @@ public:
   // Units of the returned Quantity are steradians.
   virtual Quantity getArea() const;
 
-  virtual String sizeToString() const;
+  virtual std::string sizeToString() const;
 
 private:
   //# Updates the parameters of the itsFT object

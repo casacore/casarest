@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalMainColumns2.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -150,7 +151,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -180,7 +181,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -210,7 +211,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -240,7 +241,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -270,7 +271,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -299,7 +300,7 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {

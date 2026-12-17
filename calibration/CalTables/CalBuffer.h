@@ -30,6 +30,7 @@
 #define CALIBRATION_CALBUFFER_H
 
 #include <calibration/CalTables/CalIterBase.h>
+#include <string>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalMainColumns.h>
 
@@ -111,11 +112,11 @@ class CalBuffer
   Vector<Int>& pulsarBin();
   Vector<Int>& pulsarGateId();
   Vector<Int>& freqGrp();
-  Vector<String>& freqGrpName();
-  Vector<String>& fieldName();
-  Vector<String>& fieldCode();
-  Vector<String>& sourceName();
-  Vector<String>& sourceCode();
+  Vector<std::string>& freqGrpName();
+  Vector<std::string>& fieldName();
+  Vector<std::string>& fieldCode();
+  Vector<std::string>& sourceName();
+  Vector<std::string>& sourceCode();
   Vector<Int>& calGrp();
   Array<Complex>& gain();
   Array<Int>& refAnt();
@@ -154,11 +155,11 @@ class CalBuffer
   Vector<Int> pulsarBin_p;
   Vector<Int> pulsarGateId_p;
   Vector<Int> freqGrp_p;
-  Vector<String> freqGrpName_p;
-  Vector<String> fieldName_p;
-  Vector<String> fieldCode_p;
-  Vector<String> sourceName_p;
-  Vector<String> sourceCode_p;
+  Vector<std::string> freqGrpName_p;
+  Vector<std::string> fieldName_p;
+  Vector<std::string> fieldCode_p;
+  Vector<std::string> sourceName_p;
+  Vector<std::string> sourceCode_p;
   Vector<Int> calGrp_p;
   Array<Complex> gain_p;
   Array<Int> refAnt_p;

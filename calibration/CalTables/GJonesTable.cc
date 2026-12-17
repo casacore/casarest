@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/GJonesTable.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -50,7 +51,7 @@ GJonesPolyTable::~GJonesPolyTable()
 
 //----------------------------------------------------------------------------
 
-GJonesPolyTable::GJonesPolyTable (const String& tableName, 
+GJonesPolyTable::GJonesPolyTable (const std::string& tableName,
 				  Table::TableOption access) :
   itsGJonesPolyDesc()
 {
@@ -93,7 +94,7 @@ GJonesSplineTable::~GJonesSplineTable()
 
 //----------------------------------------------------------------------------
 
-GJonesSplineTable::GJonesSplineTable (const String& tableName, 
+GJonesSplineTable::GJonesSplineTable (const std::string& tableName,
 				      Table::TableOption access) :
   itsGJonesSplineDesc()
 {

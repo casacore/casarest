@@ -29,6 +29,7 @@
 #define MSVIS_VISITERATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Slicer.h>

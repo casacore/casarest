@@ -28,6 +28,7 @@
 #define SYNTHESIS_CUBESKYEQUATION_H
 
 #include <synthesis/MeasurementEquations/SkyEquation.h>
+#include <memory>
 //#include <synthesis/Utilities/ThreadTimers.h>
 
 
@@ -80,15 +81,15 @@ class CubeSkyEquation : public SkyEquation {
   void makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs);
   void makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs);
   virtual void fixImageScale();
-  Block<CountedPtr<ImageInterface<Complex> > >imGetSlice_p;
-  Block<CountedPtr<ImageInterface<Complex> > >imPutSlice_p;
+  Block<std::shared_ptr<ImageInterface<Complex> > >imGetSlice_p;
+  Block<std::shared_ptr<ImageInterface<Complex> > >imPutSlice_p;
   Block<Matrix<Float> >weightSlice_p;
   Slicer sl_p;
   Int nchanPerSlice_p;
   // Type of copy 
   // 0 => a independent image just with coordinates gotten from cImage
   // 1 => a subImage referencing cImage ...no image copy
-  void sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, Int nCubeSlice, Int typeOfCopy=0); 
+  void sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, Int nCubeSlice, Int typeOfCopy=0);
   void sliceCube(SubImage<Float>*& slice,ImageInterface<Float>& image, Int cubeSlice, Int nCubeSlice);
   //frequency range from image
   Bool getFreqRange(ROVisibilityIterator& vi, const CoordinateSystem& coords,
@@ -109,8 +110,8 @@ class CubeSkyEquation : public SkyEquation {
   Block< Vector<Int> >blockNumChanGroup_p, blockChanStart_p;
   Block< Vector<Int> > blockChanWidth_p, blockChanInc_p;
   Block<Vector<Int> > blockSpw_p;
-  Block<CountedPtr<FTMachine> > ftm_p;
-  Block<CountedPtr<FTMachine> > iftm_p;
+  Block<std::shared_ptr<FTMachine> > ftm_p;
+  Block<std::shared_ptr<FTMachine> > iftm_p;
 
   // DT aInitGrad, aGetChanSel, aCheckVisRows, aGetFreq, aOrigChunks, aVBInValid, aInitGetSlice, aInitPutSlice, aPutSlice, aFinalizeGetSlice, aFinalizePutSlice, aChangeStokes, aInitModel, aGetSlice, aSetModel, aGetRes, aExtra;
 

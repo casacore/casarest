@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/lattices/Lattices/PagedArray.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -99,7 +100,7 @@ void ClarkCleanAlgorithm::put()
   applicator.put(model_sl_p->get());
 }
 
-String& ClarkCleanAlgorithm::name()
+std::string& ClarkCleanAlgorithm::name()
 {
 // Return the algorithm name
 //

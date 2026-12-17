@@ -29,6 +29,7 @@
 #define MSVIS_VISIBILITYITERATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -278,7 +279,7 @@ public:
   virtual const Cube<Double>& receptorAngles() const;
 
   // return a string mount identifier for each antenna
-  virtual const Vector<String>& antennaMounts() const;
+  virtual const Vector<std::string>& antennaMounts() const;
 
   // Return a cube containing pairs of coordinate offsets for each
   // receptor of each feed (values are in radians, coordinate system is fixed
@@ -329,11 +330,11 @@ public:
     { return msIter_p.arrayId(); }
 
   // Return the current Field Name
-  virtual String fieldName() const
+  virtual std::string fieldName() const
     { return msIter_p.fieldName(); }
 
   // Return the current Source Name
-  virtual String sourceName() const
+  virtual std::string sourceName() const
     { return msIter_p.sourceName(); }
 
   // Return flag for each polarization, channel and row
@@ -515,7 +516,7 @@ public:
   // At present the choice is limited to : nearest and linear, linear
   // is the default. 
   // TODO: add cubic, spline and possibly FFT
-  virtual ROVisibilityIterator& velInterpolation(const String& type);
+  virtual ROVisibilityIterator& velInterpolation(const std::string& type);
 
   // Channel selection - only the selected channels will be returned by the
   // access functions. The default spectralWindow is the current one (or 0)
@@ -791,7 +792,7 @@ protected:
   MDoppler::Types vDef_p;
   Vector<Double> selFreq_p;
   Vector<Double> lsrFreq_p;
-  String vInterpolation_p;
+  std::string vInterpolation_p;
 
   mutable Vector<rownr_t> rowIds_p;
 
@@ -832,7 +833,7 @@ ROVisibilityIterator::CJones(Vector<SquareMatrix<Complex,2> >& cjones) const
 inline const Cube<Double>& ROVisibilityIterator::receptorAngles() const
 {return msIter_p.receptorAngles();}
 
-inline const Vector<String>& ROVisibilityIterator::antennaMounts() const
+inline const Vector<std::string>& ROVisibilityIterator::antennaMounts() const
 {return msIter_p.antennaMounts();}
 
 inline const Cube<RigidVector<Double, 2> >& 
@@ -851,7 +852,7 @@ inline Int ROVisibilityIterator::nRow() const
 inline Int ROVisibilityIterator::nRowChunk() const
 { return msIter_p.table().nrow();}                                            
 inline ROVisibilityIterator& 
-ROVisibilityIterator::velInterpolation(const String& type)
+ROVisibilityIterator::velInterpolation(const std::string& type)
 { vInterpolation_p=type; return *this;}
 inline IPosition ROVisibilityIterator::visibilityShape() const
 {return IPosition(3,nPol_p,channelGroupSize(),curNumRow_p);}

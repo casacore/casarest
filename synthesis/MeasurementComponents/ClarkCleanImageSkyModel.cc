@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <synthesis/MeasurementComponents/ClarkCleanImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/casa/OS/File.h>
@@ -119,7 +120,7 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
     Int npol=image.shape()(2);
     Int nchan=image.shape()(3);
     Int polloop=1;
-    Vector<String> stokesID(npol, "");
+    Vector<std::string> stokesID(npol, "");
     if (!doPolJoint) {
       polloop=npol;
       CoordinateSystem cs=image.coordinates();

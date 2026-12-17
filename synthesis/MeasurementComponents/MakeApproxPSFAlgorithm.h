@@ -29,6 +29,7 @@
 #define SYNTHESIS_MAKEAPPROXPSFALGORITHM_H
 
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <msvis/MSVis/VisSet.h>
@@ -89,13 +90,13 @@ public:
   void put();
 
   // Return the name of the algorithm
-  String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
   TempImage<Complex> *cImage_p;
-  String myName_p;
-  String msFileName_p;
+  std::string myName_p;
+  std::string msFileName_p;
 
   TempImage<Float> *psf_p;
   Matrix<Float> weight_p;

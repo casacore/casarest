@@ -30,6 +30,7 @@
 #define CALIBRATION_TIMEVARVJTABLE_H
 
 #include <calibration/CalTables/VisJonesTable.h>
+#include <string>
 #include <calibration/CalTables/TimeVarVJDesc.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -79,7 +80,7 @@ class TimeVarVisJonesTable : public VisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   TimeVarVisJonesTable (const String& tableName, 
+   TimeVarVisJonesTable (const std::string& tableName,
 			 Table::TableOption access = Table::Old);
 
  private:
@@ -132,7 +133,7 @@ class PJonesTable : public TimeVarVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   PJonesTable (const String& tableName, 
+   PJonesTable (const std::string& tableName,
 		Table::TableOption access = Table::Old);
 
  private:
@@ -185,7 +186,7 @@ class CJonesTable : public TimeVarVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   CJonesTable (const String& tableName, 
+   CJonesTable (const std::string& tableName,
 		Table::TableOption access = Table::Old);
 
  private:

@@ -29,6 +29,7 @@
 
 #define USETABLES 1
 #include <synthesis/MeasurementComponents/VLAIlluminationConvFunc.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/coordinates/Coordinates/LinearCoordinate.h>
@@ -59,11 +60,11 @@ namespace casacore{
   //
   //------------------------------------------------------------------------
   //
-  VLAIlluminationConvFunc::VLAIlluminationConvFunc(String fileName):
+  VLAIlluminationConvFunc::VLAIlluminationConvFunc(std::string fileName):
     IlluminationConvFunc(),convFunc_p(),resolution()
   {
     pbRead_p=False;
-    String parts="Re"+fileName;
+    std::string parts="Re"+fileName;
     PagedImage<Float> reApp(parts);
     parts="Im"+fileName;
     PagedImage<Float> imApp(parts);
@@ -71,7 +72,7 @@ namespace casacore{
   //
   //------------------------------------------------------------------------
   //
-  void VLAIlluminationConvFunc::load(String& fileName,
+  void VLAIlluminationConvFunc::load(std::string& fileName,
 				     Vector<Int>& whichStokes,
 				     Float overSampling,
 				     Bool putCoords)
@@ -195,7 +196,7 @@ namespace casacore{
     // axis.
     //
     Int nAxis = 2;
-    Vector<String> axisNames(nAxis), axisUnits(nAxis);
+    Vector<std::string> axisNames(nAxis), axisUnits(nAxis);
     Vector<Double> refPixel(nAxis), increment(nAxis);
     Vector<Double> refValue(nAxis);
     axisNames(0)="UU"; axisNames(1)="VV";
@@ -493,7 +494,7 @@ namespace casacore{
 	}
   }
   
-  void VLAIlluminationConvFunc::ftAperture(String& fileName, 
+  void VLAIlluminationConvFunc::ftAperture(std::string& fileName,
 					   Vector<Int>& whichStokes,
 					   Float& overSampling,
 					   const CoordinateSystem& coordSys)
@@ -543,41 +544,41 @@ namespace casacore{
     
   }
   
-  void VLAIlluminationConvFunc::store(String& fileName){storeImg(fileName,convFunc_p);}
+  void VLAIlluminationConvFunc::store(std::string& fileName){storeImg(fileName,convFunc_p);}
   
-  void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<Complex>& theImg)
+  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<Complex>& theImg)
   {
     ostringstream reName,imName;
     reName << "re" << fileName;
     imName << "im" << fileName;
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
       LatticeExpr<Float> le(abs(theImg));
       tmp.copyData(le);
     }
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
       LatticeExpr<Float> le(arg(theImg));
       tmp.copyData(le);
     }
   }
   
-  void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<Float>& theImg)
+  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<Float>& theImg)
   {
     PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Float> le(theImg);
     tmp.copyData(le);
   }
   
-  void VLAIlluminationConvFunc::storePB(String& fileName)
+  void VLAIlluminationConvFunc::storePB(std::string& fileName)
   {
     {
       ostringstream Name;
       Name << "re" << fileName;
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
-      //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
+      //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name.str());
       LatticeExpr<Float> le(real(convFunc_p));
       tmp.copyData(le);
     }
@@ -587,13 +588,13 @@ namespace casacore{
       
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name);
-      //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name);
+      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
+      //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name.str());
       LatticeExpr<Float> le(imag(convFunc_p));
       tmp.copyData(le);
     }
   }
-  void VLAIlluminationConvFunc::loadFromImage(String& fileName)
+  void VLAIlluminationConvFunc::loadFromImage(std::string& fileName)
   {
   };
 };

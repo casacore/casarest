@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/KJones.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -182,7 +183,7 @@ void KJones::specify(const Record& specify) {
   }
   if (specify.isDefined("pol")) {
     // TBD: the pols (in order) identifying the solutions
-    String polstr=specify.asString("pol");
+    std::string polstr=specify.asString("pol");
     cout << "pol = " << polstr << endl;
     if (polstr=="R" || polstr=="X") 
       // Fill in only first pol
@@ -868,8 +869,8 @@ void KAntPosJones::specify(const Record& specify) {
   Bool doVLARot(False);
   Matrix<Double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
-    String caltype=upcase(specify.asString("caltype"));
-    if (upcase(caltype).contains("VLA")) {
+    std::string caltype=upcase(specify.asString("caltype"));
+    if ((upcase(caltype).find("VLA") != std::string::npos)) {
       doVLARot=True;
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);

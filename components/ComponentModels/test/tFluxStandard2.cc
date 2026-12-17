@@ -25,6 +25,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
@@ -52,7 +53,7 @@ int main(int argc, char* argv[])
   // Parse argument(s), if any.
   Bool require_ephems = true;
   if(argc > 1){
-    const String arg(argv[1]);
+    const std::string arg(argv[1]);
 
     if(arg == "y"){
       require_ephems = true;
@@ -80,7 +81,7 @@ int main(int argc, char* argv[])
   Double reltol = 1.0e-5;
   
   try {
-    String fluxScaleName;
+    std::string fluxScaleName;
     Bool matchedScale=False;
     Vector<Double> fluxUsed(4);
 
@@ -103,10 +104,10 @@ int main(int argc, char* argv[])
     returnFluxes[1].resize(1);
     returnFluxErrs[0].resize(1);
     returnFluxErrs[1].resize(1);
-    Vector<String> tempCLs(nspws);
+    Vector<std::string> tempCLs(nspws);
     
     const uInt nSSobjs = 11;
-    Vector<String> objnames(nSSobjs);
+    Vector<std::string> objnames(nSSobjs);
 
     // Expected flux densities (Jy)  They will be used in a relative
     // comparison, so they cannot be 0.0.
@@ -192,7 +193,7 @@ int main(int argc, char* argv[])
     const Unit hertz("Hz");
 
     cout << "AIPSROOT: " << Aipsrc::aipsRoot() << endl;
-    String horpath;
+    std::string horpath;
     Bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
     if(foundStd){
       cout << "Aipsrc found an ephemeris directory: " << horpath << endl;

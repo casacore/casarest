@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/GJonesMBuf.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/tables/Tables/RefRows.h>
 
@@ -214,15 +215,15 @@ Int GJonesPolyMBuf::nRow()
 //----------------------------------------------------------------------------
 
 Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
-				       const String& sFreqGrpName,
-				       const String& sPolyType, 
-				       const String& sPolyMode,
+				       const std::string& sFreqGrpName,
+				       const std::string& sPolyType,
+				       const std::string& sPolyMode,
 				       const Complex& sScaleFactor,
 				       const Int& sNPolyAmp, 
 				       const Int& sNPolyPhase, 
 				       const Vector<Double>& sPolyCoeffAmp,
 				       const Vector<Double>& sPolyCoeffPhase,
-				       const String& sPhaseUnits,
+				       const std::string& sPhaseUnits,
 				       const MFrequency& sRefFreq,
 				       const Int& sRefAnt)
 {
@@ -250,12 +251,12 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
     // Resize the coefficient arrays
     IPosition ampCoeffShape = polyCoeffAmp().shape();
-    if (sPolyMode.contains("AMP")  && ampCoeffShape(3) != 2*sNPolyAmp) {
+    if ((sPolyMode.find("AMP") != std::string::npos)  && ampCoeffShape(3) != 2*sNPolyAmp) {
       ampCoeffShape(3) = 2*sNPolyAmp;
       polyCoeffAmp().resize(ampCoeffShape);
     };
     IPosition phaseCoeffShape = polyCoeffPhase().shape();
-    if (sPolyMode.contains("PHAS") && phaseCoeffShape(3) != 2*sNPolyPhase) {
+    if ((sPolyMode.find("PHAS") != std::string::npos) && phaseCoeffShape(3) != 2*sNPolyPhase) {
       IPosition phaseCoeffShape = polyCoeffPhase().shape();
       phaseCoeffShape(3) = 2*sNPolyPhase;
       polyCoeffPhase().resize(phaseCoeffShape);
@@ -269,15 +270,15 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
       polyType()(row) = sPolyType;
       
       // Check if the polynomial mode needs to be updated
-      String currMode = polyMode()(row);
-      if ((currMode.contains("AMP") && sPolyMode.contains("PHAS")) ||
-	  (currMode.contains("PHAS") && sPolyMode.contains("AMP"))) {
+      std::string currMode = polyMode()(row);
+      if (((currMode.find("AMP") != std::string::npos) && (sPolyMode.find("PHAS") != std::string::npos)) ||
+	  ((currMode.find("PHAS") != std::string::npos) && (sPolyMode.find("AMP") != std::string::npos))) {
 	polyMode()(row) = "A&P";
       } else {
 	polyMode()(row) = sPolyMode;
       };
       
-      if (sPolyMode.contains("PHAS")) {
+      if ((sPolyMode.find("PHAS") != std::string::npos)) {
 	Complex currFactor = scaleFactor()(row);
 	scaleFactor()(row) = 
 	  abs(currFactor) > 0 ? currFactor*sScaleFactor : sScaleFactor;
@@ -287,7 +288,7 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	phaseUnits()(row) = sPhaseUnits;
       };
 
-      if (sPolyMode.contains("AMP")) {
+      if ((sPolyMode.find("AMP") != std::string::npos)) {
 	nPolyAmp()(row) = sNPolyAmp;
       };
 
@@ -298,7 +299,7 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	    IPosition ipos4(4, recep, spw, chan, row);
 
 
-	    if (sPolyMode.contains("PHAS")) {
+	    if ((sPolyMode.find("PHAS") != std::string::npos)) {
 	      // Compute a phase scale factor if the reference
 	      // frequency has changed 
 	      Double phaseScaleFactor = 0;
@@ -320,7 +321,7 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	      };
 	    }
 
-	    if (sPolyMode.contains("AMP")) {
+	    if ((sPolyMode.find("AMP") != std::string::npos)) {
 	      // Amplitude polynomial coefficients
 	      for (Int coeff=0; coeff < 2*sNPolyAmp; coeff++) {
 		IPosition ipos5(5, recep, spw, chan, coeff, row);
@@ -339,7 +340,7 @@ Bool GJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::polyType()
+Vector<std::string>& GJonesPolyMBuf::polyType()
 {
 // POLY_TYPE data field accessor
 // Input from private data:
@@ -358,7 +359,7 @@ Vector<String>& GJonesPolyMBuf::polyType()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::polyMode()
+Vector<std::string>& GJonesPolyMBuf::polyMode()
 {
 // POLY_MODE data field accessor
 // Input from private data:
@@ -472,7 +473,7 @@ Array<Double>& GJonesPolyMBuf::polyCoeffPhase()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::phaseUnits()
+Vector<std::string>& GJonesPolyMBuf::phaseUnits()
 {
 // PHASE_UNITS data field accessor
 // Input from private data:
@@ -697,15 +698,15 @@ Int GJonesSplineMBuf::nRow()
 //----------------------------------------------------------------------------
 
 Bool GJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
-					 const String& sFreqGrpName,
-					 const String& sPolyType, 
-					 const String& sPolyMode,
+					 const std::string& sFreqGrpName,
+					 const std::string& sPolyType,
+					 const std::string& sPolyMode,
 					 const Complex& sScaleFactor,
 					 const Int& sNPolyAmp, 
 					 const Int& sNPolyPhase, 
 					 const Vector<Double>& sPolyCoeffAmp,
 					 const Vector<Double>& sPolyCoeffPhase,
-					 const String& sPhaseUnits,
+					 const std::string& sPhaseUnits,
 					 const Int& sNKnotsAmp,
 					 const Int& sNKnotsPhase,
 					 const Vector<Double>& sSplineKnotsAmp,
@@ -753,12 +754,12 @@ Bool GJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
     // Resize the spline knot arrays in ampltidue and phase
     IPosition splineKnotsAmpShape = splineKnotsAmp().shape();
-    if (sPolyMode.contains("AMP") && splineKnotsAmpShape(3) != sNKnotsAmp) {
+    if ((sPolyMode.find("AMP") != std::string::npos) && splineKnotsAmpShape(3) != sNKnotsAmp) {
       splineKnotsAmpShape(3) = sNKnotsAmp;
       splineKnotsAmp().resize(splineKnotsAmpShape);
     };
     IPosition splineKnotsPhaseShape = splineKnotsPhase().shape();
-    if (sPolyMode.contains("PHAS") && splineKnotsPhaseShape(3) != sNKnotsPhase) {
+    if ((sPolyMode.find("PHAS") != std::string::npos) && splineKnotsPhaseShape(3) != sNKnotsPhase) {
       splineKnotsPhaseShape(3) = sNKnotsPhase;
       splineKnotsPhase().resize(splineKnotsPhaseShape);
     };
@@ -768,8 +769,8 @@ Bool GJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
       uInt row = matchingRows(i);
 
       // No of knots in amplitude and phase splines
-      if (sPolyMode.contains("AMP"))  nKnotsAmp()(row)   = sNKnotsAmp;
-      if (sPolyMode.contains("PHAS")) nKnotsPhase()(row) = sNKnotsPhase;
+      if ((sPolyMode.find("AMP") != std::string::npos))  nKnotsAmp()(row)   = sNKnotsAmp;
+      if ((sPolyMode.find("PHAS") != std::string::npos)) nKnotsPhase()(row) = sNKnotsPhase;
     
       // Update all array elements
       for (Int recep=0; recep < splineKnotsAmpShape(0); recep++) {
@@ -777,7 +778,7 @@ Bool GJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	  for (Int chan=0; chan < splineKnotsAmpShape(2); chan++) {
 
 	    // Amplitude spline knot positions
-	    if (sPolyMode.contains("AMP")) {
+	    if ((sPolyMode.find("AMP") != std::string::npos)) {
 	      for (Int coeff=0; coeff < sNKnotsAmp; coeff++) {
 		IPosition ipos5(5, recep, spw, chan, coeff, row);
 		splineKnotsAmp()(ipos5) = sSplineKnotsAmp(coeff);
@@ -785,7 +786,7 @@ Bool GJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	    };
 
 	    // Phase spline knot positions
-	    if (sPolyMode.contains("PHAS")) {
+	    if ((sPolyMode.find("PHAS") != std::string::npos)) {
 	      for (Int coeff=0; coeff < sNKnotsPhase; coeff++) {
 		IPosition ipos5(5, recep, spw, chan, coeff, row);
 		splineKnotsPhase()(ipos5) = sSplineKnotsPhase(coeff);

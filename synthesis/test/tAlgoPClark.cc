@@ -26,6 +26,7 @@
 //# $Id: tAlgoPClark.cc,v 19.6 2004/12/09 03:14:01 wyoung Exp $
 
 #include <casacore/casa/Arrays/Array.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <synthesis/MeasurementComponents/PClarkCleanImageSkyModel.h>
@@ -93,9 +94,9 @@ void master(Int argc, Char *argv[]) {
    inputs.create("Gain", "0.2", "Clean Gain", "Float");
    inputs.readArguments(argc, argv);
 
-   String ImageTable = inputs.getString("ImageTable");
-   String PSFTable = inputs.getString("PSFTable");
-   String ModelTable = inputs.getString("ModelTable");
+   std::string ImageTable = inputs.getString("ImageTable");
+   std::string PSFTable = inputs.getString("PSFTable");
+   std::string ModelTable = inputs.getString("ModelTable");
 //
    Int numberIterations  = inputs.getInt("Iters");
    Float threshold  = inputs.getDouble("Threshold");

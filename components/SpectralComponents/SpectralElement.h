@@ -30,10 +30,10 @@
 #define COMPONENTS_SPECTRALELEMENT_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordInterface.h>
-///#include <casacore/casa/Utilities/CountedPtr.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -116,13 +116,13 @@ public:
 	virtual Double operator[](const uInt n) const;
 
 	// Get all the types available as String and codes, and number available
-	static const String* allTypes(Int &nall,
+	static const std::string* allTypes(Int &nall,
 			const SpectralElement::Types *&typ);
 	// Get a string from the type
-	static const String &fromType(SpectralElement::Types tp);
+	static const std::string &fromType(SpectralElement::Types tp);
 	// Get a type from a (non-case sensitive; minimum match) String
 	static Bool toType(SpectralElement::Types &tp,
-			const String &typName);
+			const std::string &typName);
 
 	// Get type of this element
 	SpectralElement::Types getType() const { return _type; }
@@ -173,9 +173,9 @@ protected:
 
 	void _setType(const Types type);
 
-	void _setFunction(const CountedPtr<Function<Double, Double> >& f);
+	void _setFunction(const std::shared_ptr<Function<Double, Double> >& f);
 
-	virtual CountedPtr<Function<Double, Double> > _getFunction() const {
+	virtual std::shared_ptr<Function<Double, Double> > _getFunction() const {
 		return _function;
 	}
 
@@ -193,7 +193,7 @@ private:
 	// Solved is the default.
 	Vector<Bool> _fixed;
 
-	CountedPtr<Function<Double, Double> > _function;
+	std::shared_ptr<Function<Double, Double> > _function;
 
 };
 

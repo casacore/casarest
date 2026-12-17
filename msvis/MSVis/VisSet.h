@@ -30,6 +30,7 @@
 #define MSVIS_VISSET_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <msvis/MSVis/StokesVector.h>
@@ -211,7 +212,7 @@ public:
   void unlock() {ms_p.unlock();};
 
   // Return the associated MS name
-  String msName();
+  std::string msName();
   
 private:
 

@@ -26,6 +26,8 @@
 //# $Id: Calibrater.cc,v 19.37 2006/03/16 01:28:09 gmoellen Exp $
 
 #include <casacore/tables/Tables/Table.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/tables/Tables/TableUtil.h>
 #include <casacore/tables/Tables/TableRecord.h>
 #include <casacore/tables/Tables/TableDesc.h>
@@ -106,13 +108,13 @@ Calibrater::~Calibrater()
 
 LogIO& Calibrater::logSink() {return sink_p;};
 
-String Calibrater::timerString() {
+std::string Calibrater::timerString() {
   ostringstream o;
   o <<" [user:   " << timer_p.user () << 
     "  system: " << timer_p.system () <<
     "  real:   " << timer_p.real () << "]"; 
   timer_p.mark();
-  return o;
+  return o.str();
 };
 
 Bool Calibrater::initialize(MeasurementSet& inputMS, 
@@ -234,20 +236,20 @@ Bool Calibrater::initCalSet(const Int& calSet)
 
 
 // Select data (using MSSelection syntax)
-void Calibrater::selectvis(const String& time,
-			   const String& spw,
-			   const String& scan,
-			   const String& field,
-			   const String& intent,
-			   const String& baseline,
-			   const String& uvrange,
-			   const String& chanmode,
+void Calibrater::selectvis(const std::string& time,
+			   const std::string& spw,
+			   const std::string& scan,
+			   const std::string& field,
+			   const std::string& intent,
+			   const std::string& baseline,
+			   const std::string& uvrange,
+			   const std::string& chanmode,
 			   const Int& nchan,
 			   const Int& start, 
 			   const Int& step,
 			   const MRadialVelocity& mStart,
 			   const MRadialVelocity& mStep,
-			   const String& msSelect)
+			   const std::string& msSelect)
 {
 // Define primary measurement set selection criteria
 // Inputs:
@@ -407,11 +409,11 @@ void Calibrater::selectvis(const String& time,
 
 
 
-Bool Calibrater::setapply(const String& type, 
+Bool Calibrater::setapply(const std::string& type,
 			  const Double& t,
-			  const String& table,
-			  const String& interp,
-			  const String& select,
+			  const std::string& table,
+			  const std::string& interp,
+			  const std::string& select,
 			  const Bool& calwt,
 			  const Vector<Int>& spwmap,
 			  const Float& opacity) 
@@ -442,8 +444,8 @@ Bool Calibrater::setapply(const String& type,
   applypar.define ("spwmap",spwmap);
   applypar.define ("opacity", opacity);
   
-  String upType=type;
-  upType.upcase();
+  std::string upType=type;
+  casacore::ToUpperCaseInPlace(upType);
   if (upType=="")
     // Get type from table
     upType = calTableType(table);
@@ -452,12 +454,12 @@ Bool Calibrater::setapply(const String& type,
 
 }
 
-Bool Calibrater::setapply(const String& type, 
+Bool Calibrater::setapply(const std::string& type,
 			  const Double& t,
-			  const String& table,
-			  const String& spw,
-			  const String& field,
-			  const String& interp,
+			  const std::string& table,
+			  const std::string& spw,
+			  const std::string& field,
+			  const std::string& interp,
 			  const Bool& calwt,
 			  const Vector<Int>& spwmap,
 			  const Float& opacity) 
@@ -492,8 +494,8 @@ Bool Calibrater::setapply(const String& type,
   applypar.define ("spwmap",spwmap);
   applypar.define ("opacity", opacity);
   
-  String upType=type;
-  upType.upcase();
+  std::string upType=type;
+  casacore::ToUpperCaseInPlace(upType);
   if (upType=="")
     // Get type from table
     upType = calTableType(table);
@@ -502,7 +504,7 @@ Bool Calibrater::setapply(const String& type,
 
 }
 
-Bool Calibrater::setapply (const String& type, 
+Bool Calibrater::setapply (const std::string& type,
 			   const Record& applypar)
 {
   logSink() << LogOrigin("Calibrater", "setapply(type, applypar)");
@@ -515,8 +517,8 @@ Bool Calibrater::setapply (const String& type,
     if(!ok()) 
       throw(AipsError("Calibrater not prepared for setapply."));
 
-    String upType=type;
-    upType.upcase();
+    std::string upType=type;
+    casacore::ToUpperCaseInPlace(upType);
 
     logSink() << LogIO::NORMAL 
 	      << "Arranging to APPLY:"
@@ -564,7 +566,7 @@ Bool Calibrater::setapply (const String& type,
   return False;
 }
 
-Bool Calibrater::setmodel(const String& modelImage)
+Bool Calibrater::setmodel(const std::string& modelImage)
 {
   if (!svc_p)
     throw(AipsError("Calibrater::setmodel() called before Calibrater::setsolve()"));
@@ -587,14 +589,14 @@ Bool Calibrater::setModel(const Vector<Double>& stokes) {
 }
 
 
-Bool Calibrater::setsolve (const String& type, 
+Bool Calibrater::setsolve (const std::string& type,
 			   const Double& t,
                            const Double& preavg, 
 			   const Bool& phaseonly,
                            const Int& refant, 
-			   const String& table,
+			   const std::string& table,
                            const Bool& append,
-			   const String& cfCache,
+			   const std::string& cfCache,
 			   const Float& paInc)
 {
   
@@ -627,19 +629,19 @@ Bool Calibrater::setsolve (const String& type,
 
 }
 
-Bool Calibrater::setsolve (const String& type, 
-			   const String& solint,
-			   const String& table,
+Bool Calibrater::setsolve (const std::string& type,
+			   const std::string& solint,
+			   const std::string& table,
                            const Bool append,
                            const Double preavg, 
-			   const String& apmode,
+			   const std::string& apmode,
 			   const Int minblperant,
-                           const String& refant,
+                           const std::string& refant,
 			   const Bool solnorm,
 			   const Float minsnr,
-			   const String& combine,
+			   const std::string& combine,
 			   const Int fillgaps,
-			   const String& cfcache,
+			   const std::string& cfcache,
 			   const Double painc,
                            const Int fitorder)
 {
@@ -668,8 +670,8 @@ Bool Calibrater::setsolve (const String& type,
   Record solvepar(solveparDesc);
   solvepar.define ("solint", solint);
   solvepar.define ("preavg", preavg);
-  String upmode=apmode;
-  upmode.upcase();
+  std::string upmode=apmode;
+  casacore::ToUpperCaseInPlace(upmode);
   solvepar.define ("apmode", upmode);
   solvepar.define ("refant", getRefantIdx(refant));
   solvepar.define ("minblperant", minblperant);
@@ -677,12 +679,12 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("append", append);
   solvepar.define ("solnorm", solnorm);
   solvepar.define ("minsnr", minsnr);
-  String uptype=type;
-  uptype.upcase();
+  std::string uptype=type;
+  casacore::ToUpperCaseInPlace(uptype);
   solvepar.define ("type", uptype);
   
-  String upcomb=combine;
-  upcomb.upcase();
+  std::string upcomb=combine;
+  casacore::ToUpperCaseInPlace(upcomb);
   solvepar.define("combine",upcomb);
   solvepar.define("maxgap",fillgaps);
   solvepar.define ("cfcache", cfcache);
@@ -692,7 +694,7 @@ Bool Calibrater::setsolve (const String& type,
   return setsolve(type,solvepar);
 }
 
-Bool Calibrater::setsolvebandpoly(const String& table,
+Bool Calibrater::setsolvebandpoly(const std::string& table,
 				  const Bool& append,
 				  const Vector<Int>& degree,
 				  const Bool& visnorm,
@@ -742,16 +744,16 @@ Bool Calibrater::setsolvebandpoly(const String& table,
 
 }
 
-Bool Calibrater::setsolvebandpoly(const String& table,
+Bool Calibrater::setsolvebandpoly(const std::string& table,
 				  const Bool& append,
-				  const String& solint,
-				  const String& combine,
+				  const std::string& solint,
+				  const std::string& combine,
 				  const Vector<Int>& degree,
 				  const Bool& visnorm,
 				  const Bool& solnorm,
 				  const Int& maskcenter,
 				  const Float& maskedge,
-				  const String& refant) {
+				  const std::string& refant) {
 
   logSink() << LogOrigin("Calibrater","setsolvebandpoly") << LogIO::NORMAL3;
 
@@ -778,8 +780,8 @@ Bool Calibrater::setsolvebandpoly(const String& table,
     solvepar.define ("table", table);
     solvepar.define ("append", append);
     solvepar.define ("solint",solint);
-    String upcomb=combine;
-    upcomb.upcase();
+    std::string upcomb=combine;
+    casacore::ToUpperCaseInPlace(upcomb);
     solvepar.define ("combine",combine);
     solvepar.define ("degree", degree);
     solvepar.define ("visnorm", visnorm);
@@ -798,9 +800,9 @@ Bool Calibrater::setsolvebandpoly(const String& table,
 
 }
 
-Bool Calibrater::setsolvegainspline(const String& table,
+Bool Calibrater::setsolvegainspline(const std::string& table,
 				    const Bool& append,
-				    const String& mode,
+				    const std::string& mode,
 				    const Double& splinetime,
 				    const Double& preavg,
 				    const Int& refant,
@@ -824,8 +826,8 @@ Bool Calibrater::setsolvegainspline(const String& table,
   Record solvepar(solveparDesc);
   solvepar.define ("table", table);
   solvepar.define ("append", append);
-  String upMode=mode;
-  upMode.upcase();
+  std::string upMode=mode;
+  casacore::ToUpperCaseInPlace(upMode);
   solvepar.define ("mode", upMode);
   solvepar.define ("splinetime",splinetime);
   solvepar.define ("preavg", preavg);
@@ -837,14 +839,14 @@ Bool Calibrater::setsolvegainspline(const String& table,
   
 }
 
-Bool Calibrater::setsolvegainspline(const String& table,
+Bool Calibrater::setsolvegainspline(const std::string& table,
 				    const Bool&   append,
-				    const String& apmode,
+				    const std::string& apmode,
 				    const Double& splinetime,
 				    const Double& preavg,
 				    const Int&    numpoint,
 				    const Double& phasewrap,
-				    const String& refant) {
+				    const std::string& refant) {
   
   logSink() << LogOrigin("Calibrater","setsolvegainspline") << LogIO::NORMAL3;
 
@@ -863,8 +865,8 @@ Bool Calibrater::setsolvegainspline(const String& table,
   Record solvepar(solveparDesc);
   solvepar.define ("table", table);
   solvepar.define ("append", append);
-  String upMode=apmode;
-  upMode.upcase();
+  std::string upMode=apmode;
+  casacore::ToUpperCaseInPlace(upMode);
   solvepar.define ("apmode", upMode);
   solvepar.define ("splinetime",splinetime);
   solvepar.define ("preavg", preavg);
@@ -876,7 +878,7 @@ Bool Calibrater::setsolvegainspline(const String& table,
   
 }
 
-Bool Calibrater::setsolve (const String& type, 
+Bool Calibrater::setsolve (const std::string& type,
 			   const Record& solvepar) {
 
   // Attempt to create the solvable object
@@ -886,8 +888,8 @@ Bool Calibrater::setsolve (const String& type,
     if(!ok()) 
       throw(AipsError("Calibrater not prepared for setsolve."));
 
-    String upType = type;
-    upType.upcase();
+    std::string upType = type;
+    casacore::ToUpperCaseInPlace(upType);
 
     // Clean out any old solve that was lying around
     unsetsolve();
@@ -1232,7 +1234,7 @@ Bool Calibrater::corrupt() {
 }
 
 Bool Calibrater::summarize_uncalspws(const Vector<Bool>& uncalspw,
-				     const String& origin)
+				     const std::string& origin)
 {
   Bool hadprob = false;
   uInt totNspw = uncalspw.nelements();
@@ -1849,10 +1851,10 @@ Bool Calibrater::standardSolve() {
 
 
 Vector<Double> Calibrater::modelfit(const Int& niter,
-				    const String& stype,
+				    const std::string& stype,
 				    const Vector<Double>& par,
 				    const Vector<Bool>& vary,
-			            const String& file) {
+			            const std::string& file) {
 
  /*
   cout << "Calibrater::modelfit" << endl;
@@ -1894,11 +1896,11 @@ Vector<Double> Calibrater::modelfit(const Int& niter,
 
 }
 
-void Calibrater::fluxscale(const String& infile, 
-			   const String& outfile,
-			   const Vector<String>& refFields, 
+void Calibrater::fluxscale(const std::string& infile,
+			   const std::string& outfile,
+			   const Vector<std::string>& refFields,
 			   const Vector<Int>& refSpwMap, 
-			   const Vector<String>& tranFields,
+			   const Vector<std::string>& tranFields,
 			   const Bool& append,
 			   Matrix<Double>& fluxScaleFactor) {
 
@@ -1949,11 +1951,11 @@ void Calibrater::fluxscale(const String& infile,
 
 }
 
-void Calibrater::fluxscale(const String& infile, 
-			   const String& outfile,
-			   const String& refFields, 
+void Calibrater::fluxscale(const std::string& infile,
+			   const std::string& outfile,
+			   const std::string& refFields,
 			   const Vector<Int>& refSpwMap, 
-			   const String& tranFields,
+			   const std::string& tranFields,
 			   const Bool& append,
 			   Matrix<Double>& fluxScaleFactor) {
 
@@ -1979,8 +1981,8 @@ void Calibrater::fluxscale(const String& infile,
 
 }
 
-void Calibrater::fluxscale(const String& infile, 
-			   const String& outfile,
+void Calibrater::fluxscale(const std::string& infile,
+			   const std::string& outfile,
 			   const Vector<Int>& refField, 
 			   const Vector<Int>& refSpwMap, 
 			   const Vector<Int>& tranField,
@@ -1998,16 +2000,16 @@ void Calibrater::fluxscale(const String& infile,
 	TableUtil::tableInfo(infile).type()=="Calibration") {
 
       // get calibration type
-      String caltype;
+      std::string caltype;
       caltype = TableUtil::tableInfo(infile).subType();
       logSink() << "Table " << infile 
 		<< " is of type: "<< caltype 
 		<< LogIO::POST;
-      String message="Table "+infile+" is of type: "+caltype;
+      std::string message="Table "+infile+" is of type: "+caltype;
       MSHistoryHandler::addMessage(*ms_p, message, "calibrater", "", "calibrater::fluxscale()");
       
       // form selection
-      String select="";
+      std::string select="";
       // Selection is empty for case of no tran specification
       if (tranField.nelements()>0) {
 	
@@ -2050,22 +2052,22 @@ void Calibrater::fluxscale(const String& infile,
       fsvj_->setApply(applypar);
 
       // Make fluxscale calculation
-      Vector<String> fldnames(ROMSFieldColumns(ms_p->field()).name().getColumn());
+      Vector<std::string> fldnames(ROMSFieldColumns(ms_p->field()).name().getColumn());
       fsvj_->fluxscale(refField,tranField,refSpwMap,fldnames,fluxScaleFactor);
      
       // If no outfile specified, use infile (overwrite!)
-      String out(outfile);
+      std::string out(outfile);
       if (out.length()==0)
 	out = infile;
 
       // Store result
       if (append) {
 	logSink() << "Appending result to " << out << LogIO::POST;
-	String message="Appending result to "+out;
+	std::string message="Appending result to "+out;
 	MSHistoryHandler::addMessage(*ms_p, message, "calibrater", "", "calibrater::fluxscale()");
       } else {
 	logSink() << "Storing result in " << out << LogIO::POST;
-	String message="Storing result in "+out;
+	std::string message="Storing result in "+out;
 	MSHistoryHandler::addMessage(*ms_p, message, "calibrater", "", "calibrater::fluxscale()");
       }
       fsvj_->store(out,append);
@@ -2103,12 +2105,12 @@ void Calibrater::fluxscale(const String& infile,
 
 }
 
-void Calibrater::accumulate(const String& intab,
-			    const String& incrtab,
-			    const String& outtab,
-			    const Vector<String>& fields,
-			    const Vector<String>& calFields,
-			    const String& interp,
+void Calibrater::accumulate(const std::string& intab,
+			    const std::string& incrtab,
+			    const std::string& outtab,
+			    const Vector<std::string>& fields,
+			    const Vector<std::string>& calFields,
+			    const std::string& interp,
 			    const Double& t,
 			    const Vector<Int>& spwmap) {
 
@@ -2155,12 +2157,12 @@ void Calibrater::accumulate(const String& intab,
 
 }
 
-void Calibrater::accumulate(const String& intab,
-			    const String& incrtab,
-			    const String& outtab,
-			    const String& fields,
-			    const String& calFields,
-			    const String& interp,
+void Calibrater::accumulate(const std::string& intab,
+			    const std::string& incrtab,
+			    const std::string& outtab,
+			    const std::string& fields,
+			    const std::string& calFields,
+			    const std::string& interp,
 			    const Double& t,
 			    const Vector<Int>& spwmap) {
 
@@ -2182,12 +2184,12 @@ void Calibrater::accumulate(const String& intab,
 
 }
 
-void Calibrater::accumulate(const String& intab,
-			    const String& incrtab,
-			    const String& outtab,
+void Calibrater::accumulate(const std::string& intab,
+			    const std::string& incrtab,
+			    const std::string& outtab,
 			    const Vector<Int>& fields,
 			    const Vector<Int>& calFields,
-			    const String& interp,
+			    const std::string& interp,
 			    const Double& t,
 			    const Vector<Int>& spwmap) {
 
@@ -2213,13 +2215,13 @@ void Calibrater::accumulate(const String& intab,
   */
 
     // Incremental table's type sets the type we are dealing with
-    String caltype=calTableType(incrtab);
+    std::string caltype=calTableType(incrtab);
 
     // If no input cumulative timescale specified, then
     //   a valid input cumulative table must be specified
     if (t < 0.0) {
 
-      String intype=calTableType(intab);
+      std::string intype=calTableType(intab);
 
       if (intype!=caltype) {
       
@@ -2270,7 +2272,7 @@ void Calibrater::accumulate(const String& intab,
     incal_->setAccumulate(*vs_p,intab,"",t,-1);
     
     // form selection on incr table
-    String incrSel="";
+    std::string incrSel="";
     if (calFields.shape()>0) {
       
       // Assemble TaQL
@@ -2342,12 +2344,12 @@ void Calibrater::accumulate(const String& intab,
 
 }
 
-void Calibrater::specifycal(const String& type,
-			    const String& caltable,
-			    const String& time,
-			    const String& spw,
-			    const String& antenna,
-			    const String& pol,
+void Calibrater::specifycal(const std::string& type,
+			    const std::string& caltable,
+			    const std::string& time,
+			    const std::string& spw,
+			    const std::string& antenna,
+			    const std::string& pol,
 			    const Vector<Double>& parameter) {
 
   logSink() << LogOrigin("Calibrater","specifycal") << LogIO::NORMAL;
@@ -2384,18 +2386,18 @@ void Calibrater::specifycal(const String& type,
     specify.define ("caltype",type);
 
     // Now do it
-    String utype=upcase(type);
-    if (utype=="G" || utype.contains("AMP") || utype.contains("PH"))
+    std::string utype=upcase(type);
+    if (utype=="G" || (utype.find("AMP") != std::string::npos) || (utype.find("PH") != std::string::npos))
       cal_ = createSolvableVisCal("G",*vs_p);
-    else if (utype=='K' || utype.contains("SBD") || utype.contains("DELAY"))
+    else if (utype=="K" || (utype.find("SBD") != std::string::npos) || (utype.find("DELAY") != std::string::npos))
       cal_ = createSolvableVisCal("K",*vs_p);
-    else if (utype.contains("MBD"))
+    else if ((utype.find("MBD") != std::string::npos))
       cal_ = createSolvableVisCal("KMBD",*vs_p);
-    else if (utype.contains("ANTPOS"))
+    else if ((utype.find("ANTPOS") != std::string::npos))
       cal_ = createSolvableVisCal("KANTPOS",*vs_p);
-    else if (utype.contains("TSYS"))
+    else if ((utype.find("TSYS") != std::string::npos))
       cal_ = createSolvableVisCal("TSYS",*vs_p);
-    else if (utype.contains("EVLAGAIN"))
+    else if ((utype.find("EVLAGAIN") != std::string::npos))
       cal_ = createSolvableVisCal("EVLAGAIN",*vs_p);
     else
       throw(AipsError("Unrecognized caltype."));
@@ -2427,11 +2429,11 @@ void Calibrater::specifycal(const String& type,
 }
 
 
-Bool Calibrater::smooth(const String& infile, 
-			String& outfile,  // const Bool& append,
-                        const String& smoothtype,
+Bool Calibrater::smooth(const std::string& infile,
+			std::string& outfile,  // const Bool& append,
+                        const std::string& smoothtype,
 			const Double& smoothtime,
-                        const Vector<String>& fields)
+                        const Vector<std::string>& fields)
 {
 
   //  throw(AipsError("Method 'smooth' is temporarily disabled."));
@@ -2542,11 +2544,11 @@ Bool Calibrater::smooth(const String& infile,
   return False;
 }
 
-Bool Calibrater::smooth(const String& infile, 
-			String& outfile,  // const Bool& append,
-                        const String& smoothtype,
+Bool Calibrater::smooth(const std::string& infile,
+			std::string& outfile,  // const Bool& append,
+                        const std::string& smoothtype,
 			const Double& smoothtime,
-                        const String& fields)
+                        const std::string& fields)
 {
 
   //  throw(AipsError("Method 'smooth' is temporarily disabled."));
@@ -2643,11 +2645,11 @@ Bool Calibrater::smooth(const String& infile,
 
 
   // List a calibration table
-Bool Calibrater::listCal(const String& infile,
-			 const String& field,
-			 const String& antenna,
-			 const String& spw,
-			 const String& listfile,
+Bool Calibrater::listCal(const std::string& infile,
+			 const std::string& field,
+			 const std::string& antenna,
+			 const std::string& spw,
+			 const std::string& listfile,
              const Int& pagerows) {
     
     SolvableVisCal *svc(NULL);
@@ -2664,7 +2666,7 @@ Bool Calibrater::listCal(const String& infile,
         Vector<Int> ufldids=getFieldIdx(field);
         Vector<Int> uantids=getAntIdx(antenna);
         
-        String newSpw = spw;
+        std::string newSpw = spw;
         Bool defaultSelect = False;
         if (spw.empty()) { // list all channels (default)
             defaultSelect = True;
@@ -2727,7 +2729,7 @@ Bool Calibrater::listCal(const String& infile,
     
 }
 
-void Calibrater::selectChannel(const String& spw) {
+void Calibrater::selectChannel(const std::string& spw) {
 
   // Initialize the chanmask_
   initChanMask();
@@ -2844,7 +2846,7 @@ void Calibrater::initChanMask() {
 }
 
 // Select on channel in the VisSet
-void Calibrater::selectChannel(const String& mode, 
+void Calibrater::selectChannel(const std::string& mode,
 			       const Int& nchan, 
 			       const Int& start, const Int& step,
 			       const MRadialVelocity& mStart,
@@ -2945,7 +2947,7 @@ void Calibrater::selectChannel(const String& mode,
 
 
 // Interpret refant *index*
-Int Calibrater::getRefantIdx(const String& refant) {
+Int Calibrater::getRefantIdx(const std::string& refant) {
   Int irefant(-1);
   if (refant.length()!=0) {
     MSSelection msselect;
@@ -2957,7 +2959,7 @@ Int Calibrater::getRefantIdx(const String& refant) {
 }
 
 // Interpret refant *index*
-Vector<Int> Calibrater::getAntIdx(const String& antenna) {
+Vector<Int> Calibrater::getAntIdx(const std::string& antenna) {
 
     MSSelection msselect;
     msselect.setAntennaExpr(antenna);
@@ -2966,7 +2968,7 @@ Vector<Int> Calibrater::getAntIdx(const String& antenna) {
 }
 
 // Interpret field indices (MSSelection)
-Vector<Int> Calibrater::getFieldIdx(const String& fields) {
+Vector<Int> Calibrater::getFieldIdx(const std::string& fields) {
 
   MSSelection mssel;
   mssel.setFieldExpr(fields);
@@ -2975,7 +2977,7 @@ Vector<Int> Calibrater::getFieldIdx(const String& fields) {
 }
 
 // Interpret spw indices (MSSelection)
-Vector<Int> Calibrater::getSpwIdx(const String& spws) {
+Vector<Int> Calibrater::getSpwIdx(const std::string& spws) {
 
   MSSelection mssel;
   mssel.setSpwExpr(spws);
@@ -2983,7 +2985,7 @@ Vector<Int> Calibrater::getSpwIdx(const String& spws) {
 
 }
 
-Matrix<Int> Calibrater::getChanIdx(const String& spw) {
+Matrix<Int> Calibrater::getChanIdx(const std::string& spw) {
 
   MSSelection mssel;
   mssel.setSpwExpr(spw);

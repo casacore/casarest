@@ -28,6 +28,8 @@
 //# Includes
 
 #include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <components/SpectralComponents/CompiledSpectralElement.h>
 #include <components/SpectralComponents/GaussianSpectralElement.h>
 #include <components/SpectralComponents/GaussianMultipletSpectralElement.h>
@@ -45,14 +47,14 @@ SpectralElement* SpectralElementFactory::fromRecord(
 	const RecordInterface &in
 ) {
 	std::unique_ptr<SpectralElement> specEl;
-	String origin = "SpectralElementFactory::fromRecord: ";
+	std::string origin = "SpectralElementFactory::fromRecord: ";
 	if (
 		! in.isDefined("type")
 		|| in.type(in.idToNumber(RecordFieldId("type"))) != TpString
 	) {
 		throw AipsError("Record does not represent a SpectralElement");
 	}
-	String stp;
+	std::string stp;
 	SpectralElement::Types tp;
 	in.get(RecordFieldId("type"), stp);
 	if (!SpectralElement::toType(tp, stp)) {
@@ -175,7 +177,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 				in.isDefined("compiled")
 				&& in.type(in.idToNumber(RecordFieldId("compiled"))) == TpString
 		) {
-			String function;
+			std::string function;
 			in.get(RecordFieldId("compiled"), function);
 			specEl.reset(new CompiledSpectralElement(function, param));
 			specEl->setError(errs);
@@ -199,7 +201,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		uInt i = 0;
 		std::vector<GaussianSpectralElement> comps(0);
 		while(True) {
-			String id = "*" + String::toString(i);
+			std::string id = "*" + casacore::ValueToString(i);
 			if (gaussians.isDefined(id)) {
                             // MV: I found this code rather untidy w.r.t. pointer management, but leave it as is for now
 				std::unique_ptr<SpectralElement> gauss(fromRecord(gaussians.asRecord(id)));

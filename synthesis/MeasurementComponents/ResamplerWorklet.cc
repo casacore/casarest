@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <synthesis/MeasurementComponents/VisibilityResampler.h>
 #include <synthesis/MeasurementComponents/ResamplerWorklet.h>
@@ -53,7 +54,7 @@ namespace casacore{
   }
   
   void ResamplerWorklet::initThread(Int& id, 
-				    CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+				    std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 				    VisibilityResamplerBase* resampler)
   {
     //      LogIO log_p(LogOrigin("ResamplerWorklet","initThread"));
@@ -82,7 +83,7 @@ namespace casacore{
     mySumWt_p = sumwt;
   }
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<DComplex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)
@@ -99,7 +100,7 @@ namespace casacore{
       //      log_p << "Gridder worklet # " << id << " ready." << LogIO::POST;
     };
   void ResamplerWorklet::init(Int& id, 
-			      CountedPtr<ThreadCoordinator<Int> >& threadClerk,
+			      std::shared_ptr<ThreadCoordinator<Int> >& threadClerk,
 			      VisibilityResamplerBase* resampler, VBStore* vbs,
 			      Array<Complex>* griddedData, Matrix<Double>* sumwt,
 			      Array<Complex>* skyFTGrid)

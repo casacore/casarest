@@ -30,6 +30,7 @@
 #define CALIBRATION_CALMAINCOLUMNS2_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -73,11 +74,11 @@ class CalMainColumns2 {
     ScalarColumn<Int>& pulsarBin() {return pulsarBin_p;};
     ScalarColumn<Int>& pulsarGateId() {return pulsarGateId_p;};
     ScalarColumn<Int>& freqGrp() {return freqGrp_p;};
-    ScalarColumn<String>& freqGrpName() {return freqGrpName_p;};
-    ScalarColumn<String>& fieldName() {return fieldName_p;};
-    ScalarColumn<String>& fieldCode() {return fieldCode_p;};
-    ScalarColumn<String>& sourceName() {return sourceName_p;};
-    ScalarColumn<String>& sourceCode() {return sourceCode_p;};
+    ScalarColumn<std::string>& freqGrpName() {return freqGrpName_p;};
+    ScalarColumn<std::string>& fieldName() {return fieldName_p;};
+    ScalarColumn<std::string>& fieldCode() {return fieldCode_p;};
+    ScalarColumn<std::string>& sourceName() {return sourceName_p;};
+    ScalarColumn<std::string>& sourceCode() {return sourceCode_p;};
     ScalarColumn<Int>& calGrp() {return calGrp_p;};
     //ArrayColumn<Complex>& gain() {return gain_p;};
     ArrayColumn<T>& gain() {return gain_p;};
@@ -141,11 +142,11 @@ class CalMainColumns2 {
     ScalarColumn<Int> pulsarBin_p;
     ScalarColumn<Int> pulsarGateId_p;
     ScalarColumn<Int> freqGrp_p;
-    ScalarColumn<String> freqGrpName_p;
-    ScalarColumn<String> fieldName_p;
-    ScalarColumn<String> fieldCode_p;
-    ScalarColumn<String> sourceName_p;
-    ScalarColumn<String> sourceCode_p;
+    ScalarColumn<std::string> freqGrpName_p;
+    ScalarColumn<std::string> fieldName_p;
+    ScalarColumn<std::string> fieldCode_p;
+    ScalarColumn<std::string> sourceName_p;
+    ScalarColumn<std::string> sourceCode_p;
     ScalarColumn<Int> calGrp_p;
     //ArrayColumn<Complex> gain_p;
     ArrayColumn<T> gain_p;

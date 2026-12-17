@@ -27,6 +27,7 @@
 
 
 #include <synthesis/Images/ImageFFT.h>
+#include <string>
 
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -691,7 +692,7 @@ Bool ImageFFT::findSky(LogIO& os, Int& dC, Vector<Int>& pixelAxes,
                        Vector<Int>& worldAxes, const CoordinateSystem& cSys,
                        Bool throwIt)
 {
-   String error;
+   std::string error;
    Bool ok = CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);
    if (!ok) {
       if (throwIt) {

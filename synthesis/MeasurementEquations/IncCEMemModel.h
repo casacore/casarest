@@ -30,6 +30,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -312,7 +313,7 @@ protected:
 
   void formGDS() { itsGradDotStep1=itsEntropy_ptr->formGDS(); }
 
-  void entropyType(String &str) { itsEntropy_ptr->entropyType(str); }
+  void entropyType(std::string &str) { itsEntropy_ptr->entropyType(str); }
 
   void relaxMin() { itsRequiredModelMin = itsEntropy_ptr->relaxMin(); }
 

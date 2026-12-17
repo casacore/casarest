@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Quanta/Euler.h>
 #include <casacore/casa/Quanta/RotMatrix.h>

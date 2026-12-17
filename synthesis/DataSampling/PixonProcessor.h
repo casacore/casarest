@@ -30,6 +30,7 @@
 #define SYNTHESIS_PIXONPROCESSOR_H
 
 #include <synthesis/IDL/IDL.h>
+#include <string>
 #include <synthesis/DataSampling/DataSampling.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -81,15 +82,15 @@ public:
 
   Bool calculate(const DataSampling& dsm, Array<Float>& a);
   
-  Bool save(const DataSampling& ds, const String& saveName);
+  Bool save(const DataSampling& ds, const std::string& saveName);
   
   Bool standardTest();
 
 protected:
 
-  String IDLPixonHome;
+  std::string IDLPixonHome;
 
-  String IDLPublicHome;
+  std::string IDLPublicHome;
 
   IDL idl;
 

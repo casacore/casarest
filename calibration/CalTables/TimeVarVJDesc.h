@@ -30,6 +30,7 @@
 #define CALIBRATION_TIMEVARVJDESC_H
 
 #include <calibration/CalTables/VisJonesDesc.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -80,7 +81,7 @@ class TimeVarVisJonesDesc : public VisJonesDesc
    virtual ~TimeVarVisJonesDesc() {};
 
    // Construct from the Jones table type
-   TimeVarVisJonesDesc (const String& type);
+   TimeVarVisJonesDesc (const std::string& type);
 
 };
 

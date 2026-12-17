@@ -29,6 +29,7 @@
 #define SYNTHESIS_KJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -57,8 +58,8 @@ public:
   virtual Type type() { return VisCal::K; };
 
   // Return type name as string
-  virtual String typeName()     { return "K Jones"; };
-  virtual String longTypeName() { return "K Jones (single-band delay)"; };
+  virtual std::string typeName()     { return "K Jones"; };
+  virtual std::string longTypeName() { return "K Jones (single-band delay)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -140,8 +141,8 @@ public:
   virtual ~KcrossJones();
 
   // Return type name as string
-  virtual String typeName()     { return "Kcross Jones"; };
-  virtual String longTypeName() { return "Kcross Jones (single-band cross delay)"; };
+  virtual std::string typeName()     { return "Kcross Jones"; };
+  virtual std::string longTypeName() { return "Kcross Jones (single-band cross delay)"; };
 
   // By definition, we consider cross-hands
   virtual Bool phandonly() { return False; };
@@ -168,8 +169,8 @@ public:
   virtual Type type() { return VisCal::K; };
 
   // Return type name as string
-  virtual String typeName()     { return "KMBD Jones"; };
-  virtual String longTypeName() { return "KMBD Jones (multi-band delay)"; };
+  virtual std::string typeName()     { return "KMBD Jones"; };
+  virtual std::string longTypeName() { return "KMBD Jones (multi-band delay)"; };
 
  
 };
@@ -189,8 +190,8 @@ public:
   virtual Type type() { return VisCal::KAntPos; };
 
   // Return type name as string
-  virtual String typeName()     { return "KAntPos Jones"; };
-  virtual String longTypeName() { return "KAntPos Jones (antenna position errors)"; };
+  virtual std::string typeName()     { return "KAntPos Jones"; };
+  virtual std::string longTypeName() { return "KAntPos Jones (antenna position errors)"; };
 
   // This is a scalar Jones matrix
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -225,7 +226,7 @@ private:
   
   // Some info from the MS we need for Measures work
   ArrayMeasColumn<MDirection> dirmeas_p;
-  String epochref_p;
+  std::string epochref_p;
 
 };
 

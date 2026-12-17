@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/PBMath.h>
 #include <synthesis/MeasurementComponents/VPSkyJones.h>
@@ -69,7 +70,7 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
 
   const uInt nrow = tab.nrow();
 
-  ScalarColumn<String> telCol(tab, "telescope");
+  ScalarColumn<std::string> telCol(tab, "telescope");
   ScalarColumn<Int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
@@ -78,8 +79,8 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
     // if-operator condition checks that the names are not redundant
     if (indexTelescope(telCol(i))<0) {
      
-      String name;
-      String commonpb;
+      std::string name;
+      std::string commonpb;
 
       const Int nameFieldNumber=recCol(i).fieldNumber("name");
       if (nameFieldNumber!=-1)
@@ -92,13 +93,13 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
       }      
       
       if (commonpb == "DEFAULT") {
-	String band;
+	std::string band;
 	PBMath::CommonPB whichPB;
-	String commonPBName;
+	std::string commonPBName;
 	ROMSColumns msc(ms);
-	ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
+	ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
 	Quantity freq( msc.spectralWindow().refFrequency()(0), "Hz");	
-	String tele =  telCol(i);
+	std::string tele =  telCol(i);
 	if(tele=="") {
 	  os  << "Telescope name for row " << i << " of " << tab.tableName()
 	      << " is blank : cannot find correct primary beam model" << LogIO::EXCEPTION;
@@ -130,18 +131,18 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms,
 
   if (makePBs) {
     ROMSColumns msc(ms);
-    ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
+    ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
     
 
     for (uInt i=0; i < telescopesCol.nrow(); ++i) {
-      String telescope_p = telescopesCol(i); 
+      std::string telescope_p = telescopesCol(i);
       // if-operator condition checks that the names are not redundant
       if (indexTelescope(telescope_p)<0) {
 	// Ultimately, we need to get the Beam parameters from the MS.beamSubTable,
 	// but until then we will use this: figure it out from Telescope and Freq
-	String band;
+	std::string band;
 	PBMath::CommonPB whichPB;
-	String commonPBName;
+	std::string commonPBName;
 	// This frequency is ONLY required to determine which PB model to use:
 	// The VLA, the ATNF, and WSRT have frequency - dependent PB models
 	Quantity freq( msc.spectralWindow().refFrequency()(0), "Hz");
@@ -185,10 +186,10 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms,
   LogIO os(LogOrigin("VPSkyJones", "VPSkyJones"));
    
   ROMSColumns msc(ms);
-  ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
+  ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
 
   // we need a way to do this for multiple telescope cases
-  String telescope_p = telescopesCol(0);
+  std::string telescope_p = telescopesCol(0);
   PBMath  myPBMath(commonPBType);
   setPBMath (telescope_p, myPBMath);
 
@@ -207,10 +208,10 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms,
   LogIO os(LogOrigin("VPSkyJones", "VPSkyJones"));
    
   ROMSColumns msc(ms);
-  ScalarColumn<String> telescopesCol(msc.observation().telescopeName());
+  ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
 
   // we need a way to do this for multiple telescope cases
-  String telescope_p = telescopesCol(0);
+  std::string telescope_p = telescopesCol(0);
   setPBMath (telescope_p, myPBMath);
 
 };

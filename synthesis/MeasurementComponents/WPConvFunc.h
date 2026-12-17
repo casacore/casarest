@@ -31,9 +31,10 @@
 
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PixelatedConvFunc.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -89,9 +90,9 @@ namespace casacore{
 
     private:
       Bool checkCenterPix(const ImageInterface<Complex>& image);
-      Block <CountedPtr<Cube<Complex> > > convFunctions_p;
-      Block <CountedPtr<Vector<Int> > > convSupportBlock_p;
-      std::map<String, Int> convFunctionMap_p;
+      Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
+      Block <std::shared_ptr<Vector<Int> > > convSupportBlock_p;
+      std::map<std::string, Int> convFunctionMap_p;
       Vector<Int> convSizes_p;
 
       Int actualConvIndex_p;

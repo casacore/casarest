@@ -30,6 +30,7 @@
 #define COMPONENTS_TWOSIDEDSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -43,7 +44,7 @@ class DirectionCoordinate;
 class MDirection;
 class MVAngle;
 class RecordInterface;
-class String;
+
 
 // <summary>Base class for component shapes with two sides</summary>
 
@@ -283,9 +284,9 @@ public:
   // is malformed and append an error message to the supplied string giving the
   // reason.
   // <group>
-  virtual Bool fromRecord(String& errorMessage,
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(String& errorMessage,
+  virtual Bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const;
   // </group>
 
@@ -297,7 +298,7 @@ public:
   // will affect the format of the record returned by the toRecord function,
   // and the units used in the the Quanta returned by the majoraxis, minoraxis
   // & positionangle functions.
-  virtual Bool convertUnit(String& errorMessage,
+  virtual Bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record);
 
   // Function which checks the internal data of this class for correct
@@ -317,10 +318,10 @@ public:
                           const DirectionCoordinate& dirCoord);
 
   // Get the string containing the various size quantities of a component.
-  virtual String sizeToString() const = 0;
+  virtual std::string sizeToString() const = 0;
 
   // Format the string containing the various size quantities of a component.
-  static String sizeToString(
+  static std::string sizeToString(
     	Quantity major, Quantity minor, Quantity posangle,
     	Bool includeUncertainties = True, Quantity majorErr = 0,
     	Quantity minorErr = 0, Quantity posanErr = 0);

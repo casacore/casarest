@@ -31,6 +31,7 @@
 
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <memory>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -74,7 +75,7 @@ namespace casacore{
 
   private:
     // spheroidal function
-    CountedPtr<ConvolveGridder<Double, Complex> > psCtor_p;
+    std::shared_ptr<ConvolveGridder<Double, Complex> > psCtor_p;
     Vector<Double>  support_p;
     Vector<Int> sampling_p;
   };

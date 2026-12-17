@@ -29,6 +29,7 @@
 #define SYNTHESIS_INCENTROPY_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -128,9 +129,9 @@ class IncEntropy
   virtual Double formGDS() = 0;
   
   // report the entropy type for a logging message
-  virtual void  entropyType(String &) = 0;
+  virtual void  entropyType(std::string &) = 0;
   // report the entropy name
-  virtual void  entropyName(String &) = 0;
+  virtual void  entropyName(std::string &) = 0;
   
   // set the MemModel
   void setMemModel(IncCEMemModel& mmm) { cemem_ptr = &mmm; }
@@ -189,10 +190,10 @@ public:
   Double formGDS();
   
   // report the entropy type for a logging message
-  void entropyType(String & str) 
+  void entropyType(std::string & str)
     { str = "entropy type I (information/thermodynamic)"; }
   // report the entropy name
-  void entropyName(String & str) 
+  void entropyName(std::string & str)
     { str = "ENTROPY"; }
   
   // infoBanner
@@ -241,10 +242,10 @@ public:
   Double formGDS();
   
   // report the entropy type for a logging message
-  void entropyType(String & str) 
+  void entropyType(std::string & str)
     { str = "entropy type U (emptiness)"; }
   // report the entropy Name
-  void entropyName(String & str) 
+  void entropyName(std::string & str)
     { str = "EMPTINESS"; }
   
   // infoBanner

@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -79,7 +80,7 @@ int main()
 				    0, 0);  
       // reference position is in lower left corner; easier for beam inspection!
       
-      Vector<String> units(2); units = "deg";                       
+      Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
       
 
@@ -118,7 +119,7 @@ int main()
       coordsys3.addCoordinate(spectralCoords3);      
     }
     
-    String name("tab1");
+    std::string name("tab1");
     TiledShape ts(IPosition(4,128,128,1,1));
 
     PagedImage<Float> im1(ts, coordsys, name);
@@ -373,7 +374,7 @@ int main()
 
 
     // static functions
-    String pbString;
+    std::string pbString;
     PBMath::nameCommonPB(PBMath::VLA_L, pbString);
     cout << "PBString should be VLA_L, and it is: " << pbString << endl;
 

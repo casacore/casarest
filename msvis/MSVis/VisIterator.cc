@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisIterator.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/scimath/Mathematics/InterpolateArray1D.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -908,7 +909,7 @@ void ROVisIterator::setTileCache()
   rowIds(rownums);
   rownr_t startrow = rownums[0];
   
-  Vector<String> columns(8);
+  Vector<std::string> columns(8);
   // complex
   columns(0)=MS::columnName(MS::DATA);
   columns(1)=MS::columnName(MS::CORRECTED_DATA);
@@ -925,7 +926,7 @@ void ROVisIterator::setTileCache()
   for(uInt k = 0; k < columns.nelements(); ++k){
     if(cds.isDefined(columns(k))){
       const ColumnDesc& cdesc = cds[columns(k)];
-      String dataManType="";
+      std::string dataManType="";
       
       dataManType = cdesc.dataManagerType();
       // We have to check WEIGHT_SPECTRUM as it tends to exist but not have
@@ -952,8 +953,8 @@ void ROVisIterator::setTileCache()
         dataManType="";
       }
           
-      if(dataManType.contains("Tiled") &&
-         !String(cdesc.dataManagerGroup()).empty()){
+      if((dataManType.find("Tiled") != std::string::npos) &&
+         !std::string(cdesc.dataManagerGroup()).empty()){
         try {      
           ROTiledStManAccessor tacc=ROTiledStManAccessor(thems, 
                                                          cdesc.dataManagerGroup());

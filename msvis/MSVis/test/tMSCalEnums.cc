@@ -27,6 +27,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/iostream.h>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -41,7 +42,7 @@
 Bool foundError = False;
 
 
-void checkField (const Int& calEnum, const String& name, const DataType& type)
+void checkField (const Int& calEnum, const std::string& name, const DataType& type)
 {
   if (MSC::fieldName(calEnum) != name || MSC::basicType(calEnum) != type) {
     cout << "Mismatch for field name: " << name << endl;
@@ -74,7 +75,7 @@ void doTest()
   colEnums(2) = MSC::ROT_MEASURE;
   colEnums(3) = MSC::PHASE_OFFSET;
   colEnums(4) = MSC::POLY_COEFF_AMP;
-  Block<String> vecNames = MSC::fieldNames (colEnums);
+  Block<std::string> vecNames = MSC::fieldNames (colEnums);
   Bool vecError = (vecNames[0] != "N_JONES" || 
 		   vecNames[1] != "CAL_SELECT" || 
 		   vecNames[2] != "ROT_MEASURE" ||

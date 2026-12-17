@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -363,7 +364,7 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   if (simpar.isDefined("mode")) {    
     if (prtlev()>2) 
       cout << "initializing T:Corruptor with mode " << simpar.asString("mode") << endl;
-       String simMode=simpar.asString("mode");
+       std::string simMode=simpar.asString("mode");
     
     if (simMode == "test")
       tcorruptor_p->initialize();
@@ -948,12 +949,12 @@ void DJones::setSolve(const Record& solvepar) {
 
   // Determine if we are solving for source pol or not
   if (solvepar.isDefined("type")) {
-    String type = solvepar.asString("type");
-    if (type.contains("QU")) {
+    std::string type = solvepar.asString("type");
+    if ((type.find("QU") != std::string::npos)) {
       solvePol_=2;
       logSink() << "Will solve for source polarization (Q,U)" << LogIO::POST;
     }
-    else if (type.contains("X")) {
+    else if ((type.find("X") != std::string::npos)) {
       solvePol_=1;
       logSink() << "Will solve for source polarization position angle correction" << LogIO::POST;
     }
@@ -1118,7 +1119,7 @@ void DJones::applyRefAnt() {
     throw(AipsError("No refant specified."));
 
   // Get the refant name from the nMS
-  String refantName("none");
+  std::string refantName("none");
   MeasurementSet ms(msName());
   MSAntennaColumns msantcol(ms.antenna());
   refantName=msantcol.name()(refant());
@@ -1183,12 +1184,12 @@ void DJones::logResults() {
   // Don't bother, if the Ds are channelized
   if (freqDepPar()) return;
 
-  Vector<String> rl(2);
+  Vector<std::string> rl(2);
   rl(0)="R: ";
   rl(1)="L: ";
 
   const ROMSAntennaColumns ac(MeasurementSet(msName()).antenna());
-  Vector<String> antNames(ac.name().getColumn());
+  Vector<std::string> antNames(ac.name().getColumn());
 
   Vector<uInt> ord;
   genSort(ord,antNames);
@@ -2053,7 +2054,7 @@ void TOpac::setApply(const Record& applypar) {
 
 }
 
-String TOpac::applyinfo() {
+std::string TOpac::applyinfo() {
 
   ostringstream o;
   o << typeName()
@@ -2062,7 +2063,7 @@ String TOpac::applyinfo() {
     << " calWt=" << calWt();
     //    << " t="      << interval();
 
-  return String(o);
+  return o.str();
 
 }
 

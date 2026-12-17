@@ -30,6 +30,7 @@
 #define SYNTHESIS_WBCLEANIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
+#include <string>
 #include <casacore/lattices/Lattices/LatticeIterator.h>
 #if defined(casacore)
 #include <casacore/lattices/LatticeMath/LatticeCleanProgress.h>
@@ -137,7 +138,7 @@ public:
    //inline Int getTaylorIndex(uInt index){return index%ntaylor_p;};
    //inline Int getModelIndex(uInt index){return index/ntaylor_p;};
  
-   Vector<String> imageNames;
+   Vector<std::string> imageNames;
    
 private:
 

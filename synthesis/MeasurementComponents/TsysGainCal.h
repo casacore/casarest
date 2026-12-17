@@ -29,6 +29,7 @@
 #define SYNTHESIS_TSYSGAINCAL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
@@ -60,8 +61,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string (ditto)
-  virtual String typeName()     { return "B TSYS"; };
-  virtual String longTypeName() { return "B TSYS (freq-dep Tsys)"; };
+  virtual std::string typeName()     { return "B TSYS"; };
+  virtual std::string longTypeName() { return "B TSYS (freq-dep Tsys)"; };
 
   // Local setSpecify
   using BJones::setSpecify;
@@ -89,7 +90,7 @@ protected:
 private:
 
   // The name of the SYSCAL table
-  String sysCalTabName_;
+  std::string sysCalTabName_;
 
   // <nothing>
 
@@ -115,8 +116,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string (ditto)
-  virtual String typeName()     { return "G EVLAGAIN"; };
-  virtual String longTypeName() { return "G EVLAGAIN (Switched-power gain)"; };
+  virtual std::string typeName()     { return "G EVLAGAIN"; };
+  virtual std::string longTypeName() { return "G EVLAGAIN (Switched-power gain)"; };
 
   // Local setSpecify
   using GJones::setSpecify;
@@ -152,7 +153,7 @@ private:
   void fillTcals();
 
   // The name of the SYSCAL table
-  String sysPowTabName_,calDevTabName_;
+  std::string sysPowTabName_,calDevTabName_;
 
   // Tcal storage
   Cube<Float> tcals_;

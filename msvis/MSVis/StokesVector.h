@@ -30,6 +30,7 @@
 #define MSVIS_STOKESVECTOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/IO/AipsIO.h>
 //#include <casacore/tables/Tables/TableRecord.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -102,7 +103,7 @@ class StokesVector;
 
 class CStokesVector:public RigidVector<Complex,4> {
 public:
-  static String dataTypeId() {return "CStokesVector";};
+  static std::string dataTypeId() {return "CStokesVector";};
   //  CStokesVector(Int n):RigidVector<Complex,4>(n) {} 
   // The Complex data members are automatically initialized to 0.
   CStokesVector():RigidVector<Complex,4>() {} 
@@ -228,7 +229,7 @@ inline void defaultValue(CStokesVector& v) {
 class StokesVector:public RigidVector<Float,4> {
   
 public:
-  static String dataTypeId() {return "StokesVector";};
+  static std::string dataTypeId() {return "StokesVector";};
   //  StokesVector(Int n):RigidVector<Float,4>(n) {} 
   // Default constructor zeroes vector.
   StokesVector():RigidVector<Float,4>() {}

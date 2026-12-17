@@ -30,6 +30,7 @@
 #define CALIBRATION_CALDESCBUFFER_H
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <string>
 #include <calibration/CalTables/CalIterBase.h>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalDescColumns.h>
@@ -103,9 +104,9 @@ class CalDescBuffer
   Vector<Int>& measFreqRef();
   Array<Quantity>& chanWidthQuant();
   Array<Int>& chanRange();
-  Matrix<String>& polznType();
-  Vector<String>& jonesType();
-  Vector<String>& msName();
+  Matrix<std::string>& polznType();
+  Vector<std::string>& jonesType();
+  Vector<std::string>& msName();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -135,9 +136,9 @@ class CalDescBuffer
   Vector<Int> measFreqRef_p;
   Array<Quantity> chanWidthQuant_p;
   Array<Int> chanRange_p;
-  Matrix<String> polznType_p;
-  Vector<String> jonesType_p;
-  Vector<String> msName_p;
+  Matrix<std::string> polznType_p;
+  Vector<std::string> jonesType_p;
+  Vector<std::string> msName_p;
 
   // Buffer field status flags
   Bool numSpwOK_p;

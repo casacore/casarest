@@ -30,6 +30,7 @@
 
 // for simulation 
 #include <casacore/casa/BasicMath/Random.h>
+#include <string>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
@@ -63,7 +64,7 @@ namespace atm{
 class Angle
 {
 public:
-  double get(string) const {return 0.0;}
+  double get(std::string) const {return 0.0;}
 };
 class RefractiveIndexProfile
 {
@@ -105,7 +106,7 @@ class CalCorruptor {
     simpar_=simpar;   
   };
   inline Record& simpar() {return simpar_;}
-  inline String& mode() { return mode_; };
+  inline std::string& mode() { return mode_; };
 
   void setEvenSlots(const Double& dt);
   virtual Complex simPar(const VisIter& vi, VisCal::Type type,Int ipar);
@@ -148,7 +149,7 @@ class CalCorruptor {
    Float amp_;
    Vector<Double> slot_times_;   
    Record simpar_;
-   String mode_; // general parameter for different kinds of corruptions
+   std::string mode_; // general parameter for different kinds of corruptions
 
    uInt prtlev_;   
    uInt nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;

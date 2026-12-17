@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/MatrixMath.h>
@@ -129,12 +130,12 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Quantity& pointsourcesens,
   pointsourcesens=Quantity(sqrt(sumwtsq)/sumwt, "Jy");
   relativesens=sqrt(sumwtsq)/sumwt/naturalsens;
 }
-void VisSetUtil::HanningSmooth(VisSet &vs, const String& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisSet &vs, const std::string& dataCol, const Bool& doFlagAndWeight)
 {
   VisIter& vi(vs.iter());
   VisSetUtil::HanningSmooth(vi, dataCol, doFlagAndWeight);
 }
-void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bool& doFlagAndWeight)
 {
   LogIO os(LogOrigin("VisSetUtil", "HanningSmooth()"));
 

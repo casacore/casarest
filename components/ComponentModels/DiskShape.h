@@ -30,6 +30,7 @@
 #define COMPONENTS_DISKSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -238,7 +239,7 @@ public:
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
 
-  virtual String sizeToString() const;
+  virtual std::string sizeToString() const;
 
 private:
   Double calcSample(const MDirection::MVType& compDirValue, 

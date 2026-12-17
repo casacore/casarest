@@ -26,6 +26,7 @@
 //# $Id: tLimbDarkenedDiskShape.cc 23184 2013-03-11 22:00:47Z tak.tsutsumi $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
 #include <components/ComponentModels/TwoSidedShape.h>

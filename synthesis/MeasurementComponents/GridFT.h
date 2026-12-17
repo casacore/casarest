@@ -30,6 +30,8 @@
 #define SYNTHESIS_GRIDFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -133,15 +135,15 @@ public:
   // mTangent is specified then the uvw rotation is done for
   // that location iso the image center.
   // <group>
-  GridFT(Long cachesize, Int tilesize, String convType="SF",
+  GridFT(Long cachesize, Int tilesize, std::string convType="SF",
 	 Float padding=1.0, Bool usezero=True, Bool useDoublePrec=False);
-  GridFT(Long cachesize, Int tilesize, String convType,
+  GridFT(Long cachesize, Int tilesize, std::string convType,
 	 MPosition mLocation, Float padding=1.0, Bool usezero=True, 
 	 Bool useDoublePrec=False);
-  GridFT(Long cachesize, Int tilesize, String convType,
+  GridFT(Long cachesize, Int tilesize, std::string convType,
 	 MDirection mTangent, Float padding=1.0, Bool usezero=True,
 	 Bool useDoublePrec=False);
-  GridFT(Long cachesize, Int tilesize, String convType,
+  GridFT(Long cachesize, Int tilesize, std::string convType,
 	 MPosition mLocation, MDirection mTangent, Float passing=1.0,
 	 Bool usezero=True, Bool useDoublePrec=False);
   // </group>
@@ -204,16 +206,16 @@ public:
   void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRec, 
+  virtual Bool toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRec);
+  virtual Bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Can this FTMachine be represented by Fourier convolutions?
   virtual Bool isFourier() {return True;}
 
   virtual void setNoPadding(Bool nopad){noPadding_p=nopad;};
 
-  virtual String name();
+  virtual std::string name();
   virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
 
@@ -248,13 +250,13 @@ protected:
   Bool isTiled;
 
   // Array lattice
-  CountedPtr<Lattice<Complex> > arrayLattice;
+  std::shared_ptr<Lattice<Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  CountedPtr<Lattice<Complex> > lattice;
+  std::shared_ptr<Lattice<Complex> > lattice;
 
-  String convType;
+  std::string convType;
 
   Float maxAbsData;
 
@@ -281,7 +283,7 @@ protected:
   Bool usePut2_p;
 
   //machine name
-  String machineName_p;
+  std::string machineName_p;
 
   //  casacore::async::SynthesisAsyncPeek *peek;
 };

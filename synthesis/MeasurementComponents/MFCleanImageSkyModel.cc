@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <synthesis/MeasurementComponents/MFCleanImageSkyModel.h>
@@ -53,7 +54,7 @@
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 #include <casacore/casa/sstream.h>
 
@@ -174,7 +175,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
       Int ncent=4;
       {//locate peak size
 	CoordinateSystem cs=PSF(model).coordinates();
-	Vector<String> unitas=cs.worldAxisUnits();
+	Vector<std::string> unitas=cs.worldAxisUnits();
 	unitas(0)="arcsec";
 	unitas(1)="arcsec";
 	cs.setWorldAxisUnits(unitas);
@@ -226,7 +227,7 @@ Bool MFCleanImageSkyModel::solve(SkyEquation& se) {
   Int npol=image(0).shape()(2);
   Int nchan=image(0).shape()(3);
   Int polloop=1;
-  Vector<String> stokesID(npol, "");
+  Vector<std::string> stokesID(npol, "");
   if (!doPolJoint_p) {
     polloop=npol;
     CoordinateSystem cs=image(0).coordinates();

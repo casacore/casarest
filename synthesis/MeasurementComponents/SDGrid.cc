@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/UnitVal.h>
 #include <casacore/casa/Quanta/MVTime.h>
@@ -85,7 +86,7 @@
 namespace casacore {
 
 SDGrid::SDGrid(SkyJones& sj, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport)
+	       std::string iconvType, Int userSupport)
   : FTMachine(), sj_p(&sj), imageCache(0), wImageCache(0),
   cachesize(icachesize), tilesize(itilesize),
   isTiled(False), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -95,7 +96,7 @@ SDGrid::SDGrid(SkyJones& sj, Int icachesize, Int itilesize,
 }
 
 SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport)
+	       std::string iconvType, Int userSupport)
   : FTMachine(),  sj_p(&sj), imageCache(0), wImageCache(0),
   cachesize(icachesize), tilesize(itilesize),
   isTiled(False), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -106,7 +107,7 @@ SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, Int icachesize, Int itilesize
 }
 
 SDGrid::SDGrid(Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport)
+	       std::string iconvType, Int userSupport)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
   cachesize(icachesize), tilesize(itilesize),
   isTiled(False), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -116,7 +117,7 @@ SDGrid::SDGrid(Int icachesize, Int itilesize,
 }
 
 SDGrid::SDGrid(MPosition &mLocation, Int icachesize, Int itilesize,
-	       String iconvType, Int userSupport)
+	       std::string iconvType, Int userSupport)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
   cachesize(icachesize), tilesize(itilesize),
   isTiled(False), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -311,7 +312,7 @@ void SDGrid::findPBAsConvFunction(const ImageInterface<Complex>& image,
       ostringstream o;
       o << "Failed to find pointing information for time " <<
 	MVTime(vb.time()(row)/86400.0);
-      logIO_p << String(o) << LogIO::EXCEPTION;
+      logIO_p << o.str() << LogIO::EXCEPTION;
     }
     MEpoch epoch(Quantity(vb.time()(row), "s"));
     if(!pointingToImage) {
@@ -1051,7 +1052,7 @@ Bool SDGrid::getXYPos(const VisBuffer& vb, Int row) {
     ostringstream o;
     o << "Failed to find pointing information for time " <<
       MVTime(vb.time()(row)/86400.0) << ": Omitting this point";
-    logIO_p << LogIO::DEBUGGING << String(o) << LogIO::POST;
+    logIO_p << LogIO::DEBUGGING << o.str() << LogIO::POST;
     //    logIO_p << String(o) << LogIO::POST;
     return False;
   }

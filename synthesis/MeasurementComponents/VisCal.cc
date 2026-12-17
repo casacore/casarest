@@ -26,6 +26,7 @@
 //# $Id: VisCal.cc,v 1.15 2006/02/06 19:23:11 gmoellen Exp $
 
 #include <synthesis/MeasurementComponents/VisCal.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 
@@ -182,12 +183,12 @@ void VisCal::setApply(const Record& apply) {
 }
 
 
-String VisCal::applyinfo() {
+std::string VisCal::applyinfo() {
 
   ostringstream o;
   o << typeName() << " <pre-computed>";
 
-  return String(o);
+  return o.str();
 
 }
 

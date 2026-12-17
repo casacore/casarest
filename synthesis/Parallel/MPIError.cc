@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/Parallel/MPIError.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -34,7 +35,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 MPIError::MPIError ( Category c )
 : AipsError("MPI error",c)
 { ; }
-MPIError::MPIError (const String& str,Category c)
+MPIError::MPIError (const std::string& str,Category c)
 : AipsError("MPI error: " + str,c)
 { ; }
 MPIError::~MPIError () throw()

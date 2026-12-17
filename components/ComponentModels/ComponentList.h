@@ -31,6 +31,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <components/ComponentModels/SkyComponent.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -40,7 +41,6 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-class String;
 class Path;
 class MVDirection;
 class MVFrequency;
@@ -260,7 +260,7 @@ public:
   //                  elements in the list or less than zero
   // </thrown>
   void setLabel(const Vector<Int>& which,
-		const String& newLabel);
+		const std::string& newLabel);
 
   // get the the flux as a double
   // param: which - the component number (0 based)
@@ -270,7 +270,7 @@ public:
 
   // get the associated polarizations as a vector of strings for the
   // specified component. Returned vector always has 4 elements.
-  Vector<String> getStokes(const Int& which) const;
+  Vector<std::string> getStokes(const Int& which) const;
 
   // set the flux on the specified components to the specified flux
   // <thrown>
@@ -430,10 +430,10 @@ public:
   void sort(ComponentList::SortCriteria criteria); 
 
   // Convert the SortCriteria enumerator to a string
-  static String name(ComponentList::SortCriteria enumerator);
+  static std::string name(ComponentList::SortCriteria enumerator);
 
   // Convert a given String to a Type enumerator
-  static ComponentList::SortCriteria type(const String& criteria);
+  static ComponentList::SortCriteria type(const std::string& criteria);
 
   // Function which checks the internal data of this class for consistant
   // values. Returns True if everything is fine otherwise returns False.
@@ -441,11 +441,11 @@ public:
 
   // methods to store itself as a Record and recover from a Record its state
 
-  Bool fromRecord(String& error, const RecordInterface& inRec);
-  Bool toRecord(String& error, RecordInterface& outRec) const;
+  Bool fromRecord(std::string& error, const RecordInterface& inRec);
+  Bool toRecord(std::string& error, RecordInterface& outRec) const;
 
   // Summarize specified component as a formatted string.
-  String summarize(uInt index) const;
+  std::string summarize(uInt index) const;
 
 private:
   // Privarte function to create the Table which will hold the components

@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATHINTERFACE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementComponents/BeamSquint.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <components/ComponentModels/Flux.h>
@@ -45,7 +46,7 @@ class MDirection;
 class CoordinateSystem;
 class SkyComponent;
 class ImageRegion;
-class String;
+
 
 // <summary> Virtual base class defining the Primary Beam interface </summary>
 
@@ -211,10 +212,10 @@ public:
   virtual PBClass whichPBClass() = 0;
   
   // Convert PBClass enumeration into PBClass String
-  void namePBClass(String & name);
+  void namePBClass(std::string & name);
 
   // Convert enumeration into a string
-  static void namePBClass(const PBMathInterface::PBClass iPB,  String & str);
+  static void namePBClass(const PBMathInterface::PBClass iPB,  std::string & str);
 
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for Stokes I?

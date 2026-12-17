@@ -30,6 +30,7 @@
 #define COMPONENTS_COMPONENTTYPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 //# Forward Declaration
 namespace casac {
@@ -39,7 +40,7 @@ namespace casac {
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //# Forward Declaration
-class String;
+
 class SkyCompRep;
 class ComponentShape;
 class SpectralModel;
@@ -134,19 +135,19 @@ public:
     NUMBER_SPECTRAL_SHAPES
   };
   // Convert the Shape enumerator to a string
-  static String name(ComponentType::Shape shapeEnum);
+  static std::string name(ComponentType::Shape shapeEnum);
   // Convert a given String to a Shape enumerator (min match active)
-  static ComponentType::Shape shape(const String& shapeName);
+  static ComponentType::Shape shape(const std::string& shapeName);
 
   // Convert the Polarisation enumerator to a string
-  static String name(ComponentType::Polarisation fluxEnum);
+  static std::string name(ComponentType::Polarisation fluxEnum);
   // Convert a given String to a Polarisation enumerator
-  static ComponentType::Polarisation polarisation(const String& 
+  static ComponentType::Polarisation polarisation(const std::string&
 						  polarisationName);
   // Convert the SpectralShape enumerator to a string
-  static String name(ComponentType::SpectralShape spectralEnum);
+  static std::string name(ComponentType::SpectralShape spectralEnum);
   // Convert a given String to a SpectralShape enumerator
-  static ComponentType::SpectralShape spectralShape(const String&
+  static ComponentType::SpectralShape spectralShape(const std::string&
 						    spectralName);
 private:
 

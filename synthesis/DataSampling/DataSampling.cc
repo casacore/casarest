@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/DataSampling/DataSampling.h>
+#include <string>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/ArrayMath.h>

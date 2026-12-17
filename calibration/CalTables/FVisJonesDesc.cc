@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/FVisJonesDesc.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ScaColDesc.h>
 
@@ -40,7 +41,7 @@ FVisJonesDesc::FVisJonesDesc() : TimeVarVisJonesDesc()
 
 //----------------------------------------------------------------------------
 
-FVisJonesDesc::FVisJonesDesc (const String& type) : 
+FVisJonesDesc::FVisJonesDesc (const std::string& type) :
   TimeVarVisJonesDesc (type)
 {
 };
@@ -71,7 +72,7 @@ FVisJonesIonoDesc::FVisJonesIonoDesc() : FVisJonesDesc()
 
 //----------------------------------------------------------------------------
 
-FVisJonesIonoDesc::FVisJonesIonoDesc (const String& type) : 
+FVisJonesIonoDesc::FVisJonesIonoDesc (const std::string& type) :
   FVisJonesDesc (type)
 {
 };

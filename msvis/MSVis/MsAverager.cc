@@ -28,6 +28,8 @@
 
 
 #include <msvis/MSVis/SelectAverageSpw.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <msvis/MSVis/MsAverager.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -46,9 +48,9 @@
 
 namespace casacore { 
 
-const String MsAverager::clname = "MsAverager";
+const std::string MsAverager::clname = "MsAverager";
 
-const String MsAverager::DataColumn[] = {"DATA", "CORRECTEDDATA", 
+const std::string MsAverager::DataColumn[] = {"DATA", "CORRECTEDDATA",
                                          "MODELDATA", "RESIDUAL"};
 
 MsAverager::MsAverager(MS* ms, OutputMode mode) {
@@ -72,7 +74,7 @@ void MsAverager::reset(MS* ms, OutputMode mode) {
    }
 
    //SLog::slog()->out(String("Number of selected rows is ") + 
-    //             String::toString(ms->nrow()),
+    //             casacore::ValueToString(ms->nrow()),
      //           "MsAverager", clname, LogMessage::DEBUG1);    
 
    pMS = ms;
@@ -92,7 +94,7 @@ void MsAverager::reset(MS* ms, OutputMode mode) {
    //vs = new VisSet(*pMS, sort, allChannels, intrvl);
 
    TableDesc td = pMS->tableDesc();
-   String aveTable=String("casapy.scratch-0.table");
+   std::string aveTable=std::string("casapy.scratch-0.table");
    if (!Table::isOpened(aveTable)) {
       SetupNewTable aveSetup(aveTable, td, Table::Scratch);
       StManAipsIO stm;
@@ -144,17 +146,17 @@ void MsAverager::setAverager(
                    const Matrix<Int>& cList,
                    const Matrix<Int>& bls,
                    Double aveT, Int aveC, 
-                   const String& col,
-                   const String& aveM,
+                   const std::string& col,
+                   const std::string& aveM,
                    const Bool& aveF,
                    const Bool& crossscan,
                    const Bool& crossbline,
                    const Bool& crossarray,
                    const Bool& aveVelo,
-                   const String& restfre,
-                   const String& fram,
-                   const String& doppl) {
-    String fnname = "average";
+                   const std::string& restfre,
+                   const std::string& fram,
+                   const std::string& doppl) {
+    std::string fnname = "average";
     //static uInt loop = 0;
 
     for (Int i = aMS.nrow() - 1; i >= 0; i--) {
@@ -1221,8 +1223,8 @@ void MsAverager::showAveMap(Matrix<Int> &rMap, Matrix<Int> &cMap) {
    //cout << "aveChanMap=" << std::setprecision(12) << cMap;
 }
 
-Bool MsAverager::hasColumn(casacore::String const& col) {
-    Vector<String> cols = pMS->tableDesc().columnNames();
+Bool MsAverager::hasColumn(std::string const& col) {
+    Vector<std::string> cols = pMS->tableDesc().columnNames();
     for (uInt i = 0; i < cols.nelements(); i++) {
        if (cols(i) == col)
           return True;
@@ -1230,12 +1232,12 @@ Bool MsAverager::hasColumn(casacore::String const& col) {
     //SLog::slog()->out(String("No column '") + col + "' in the MS",
              //"hasColumn", clname, LogMessage::WARN);
    LogIO os(LogOrigin("MsAverager", "hasColumn"));
-   os << LogIO::WARN << String("No column '") + col + "' in the MS"
+   os << LogIO::WARN << std::string("No column '") + col + "' in the MS"
 		   << LogIO::POST;
     return False;
 }
 
-Bool MsAverager::isDataColumn(casacore::String const& col) {
+Bool MsAverager::isDataColumn(std::string const& col) {
     return col == "DATA" 
         || col == "CORRECTEDDATA"
         || col == "MODELDATA"
@@ -1256,7 +1258,7 @@ void MsAverager::getMS(MS& ms) {
        //SLog::slog()->out(String("MS is not available in 'ListBuffer' mode"),
              //"getMS", clname, LogMessage::WARN);
        LogIO os(LogOrigin("MsAverager", "getMS"));
-       os << LogIO::WARN << String("MS is not available in 'ListBuffer' mode")
+       os << LogIO::WARN << std::string("MS is not available in 'ListBuffer' mode")
 		   << LogIO::POST;
        return;
     }
@@ -1271,7 +1273,7 @@ void MsAverager::getXY(Vector<Double>& x, casacore::Vector<Double>& y,
      //SLog::slog()->out(String("MS is not available in 'TableMS' mode"),
              //"getXY", clname, LogMessage::WARN);
      LogIO os(LogOrigin("MsAverager", "getXY"));
-     os << LogIO::WARN << String("MS is not available in 'TableMS' mode")
+     os << LogIO::WARN << std::string("MS is not available in 'TableMS' mode")
 		   << LogIO::POST;
      return;
   }

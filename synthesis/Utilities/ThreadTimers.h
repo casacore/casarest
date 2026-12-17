@@ -1,5 +1,6 @@
 //-*-C++-*-
 #include <time.h>
+#include <string>
 #include <sys/syscall.h>
 #include <sys/time.h>
 #include <sys/resource.h>
@@ -71,20 +72,20 @@ namespace casacore {
     Double elapsed () const { return Timers::elapsed();}
     Int n() const { return n_p;}
     
-    String
-    formatAverage (const String & floatFormat = "%6.1f",
+    std::string
+    formatAverage (const std::string & floatFormat = "%6.1f",
                    Double scale=1000.0,
-                   const String & units = "ms")  // to convert to ms
+                   const std::string & units = "ms")  // to convert to ms
       const
     {
-      String realFormat = casacore::utilj::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
+      std::string realFormat = casacore::utilj::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
 					       floatFormat.c_str(), floatFormat.c_str(), units.c_str());
       Int n = n_p != 0 ? n_p : 1;
       Double c = cpu_p / n * scale;
       Double e = elapsed_p / n * scale;
       Double p = c / e * 100;
       
-      String result = casacore::utilj::format (realFormat.c_str(), e, c, p);
+      std::string result = casacore::utilj::format (realFormat.c_str(), e, c, p);
       
       return result;
     }

@@ -28,6 +28,7 @@
 #define SYNTHESIS_QIMAGER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
@@ -66,7 +67,7 @@ class Qimager
   // Utility function to do channel selection
 
   virtual Bool selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids, 
-				 String& dataMode, 
+				 std::string& dataMode,
 				 Vector<Int>& dataNchan, 
 				 Vector<Int>& dataStart, Vector<Int>& dataStep,
 				 MRadialVelocity& mDataStart, 

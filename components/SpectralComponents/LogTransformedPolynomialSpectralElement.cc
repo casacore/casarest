@@ -26,11 +26,13 @@
 //# $Id: SpectralElement.cc 21024 2011-03-01 11:46:18Z gervandiepen $
 
 #include <components/SpectralComponents/LogTransformedPolynomialSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 
 #include <casacore/casa/iostream.h>
 #include <casacore/casa/Utilities/Assert.h>
 
-#define _ORIGIN  String("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  std::string("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + casacore::ValueToString(__LINE__) + ": "
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -79,7 +81,7 @@ ostream &operator<<(
 	uInt degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: ln(y) = ln(c0) ";
-    ostringstream ss;
+    std::ostringstream ss;
     Vector<Double> c = elem.get();
     ss << "c0: " << exp(c[0]) << endl;
     for (uInt i=1; i<=degree; i++) {

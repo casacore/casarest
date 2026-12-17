@@ -30,6 +30,7 @@
 #define SYNTHESIS_AWCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/ConvolutionFunction.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/CFStore.h>
 #include <synthesis/MeasurementComponents/ATerm.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -48,7 +49,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   class AWConvFunc : public ConvolutionFunction
   {
   public:
-    AWConvFunc(const CountedPtr<ATerm> ATerm):
+    AWConvFunc(const std::shared_ptr<ATerm> ATerm):
       ConvolutionFunction(),ATerm_p(ATerm)
     {};
     ~AWConvFunc() {};
@@ -83,7 +84,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 				 Bool reset=True);
     void makePBSq(ImageInterface<Complex>& inImage);
   private:
-    CountedPtr<ATerm> ATerm_p;
+    std::shared_ptr<ATerm> ATerm_p;
   };
   //
   //-------------------------------------------------------------------------------------------

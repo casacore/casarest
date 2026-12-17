@@ -30,6 +30,7 @@
 #define CALIBRATION_CALDESCCOLUMNS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
@@ -100,9 +101,9 @@ class ROCalDescColumns
   const ArrayQuantColumn<Double>& chanWidthQuant() const {
     return chanWidthQuant_p;}
   const ArrayColumn<Int>& chanRange() const {return chanRange_p;}
-  const ArrayColumn<String>& polznType() const {return polznType_p;}
-  const ScalarColumn<String>& jonesType() const {return jonesType_p;};
-  const ScalarColumn<String>& msName() const {return msName_p;};
+  const ArrayColumn<std::string>& polznType() const {return polznType_p;}
+  const ScalarColumn<std::string>& jonesType() const {return jonesType_p;};
+  const ScalarColumn<std::string>& msName() const {return msName_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -139,9 +140,9 @@ class ROCalDescColumns
   ArrayColumn<Double> chanWidth_p;
   ArrayQuantColumn<Double> chanWidthQuant_p;
   ArrayColumn<Int> chanRange_p;
-  ArrayColumn<String> polznType_p;
-  ScalarColumn<String> jonesType_p;
-  ScalarColumn<String> msName_p;
+  ArrayColumn<std::string> polznType_p;
+  ScalarColumn<std::string> jonesType_p;
+  ScalarColumn<std::string> msName_p;
 };
 
 // <summary> 
@@ -199,9 +200,9 @@ class CalDescColumns
   ArrayColumn<Double>& chanWidth() {return chanWidth_p;}
   ArrayQuantColumn<Double>& chanWidthQuant() {return chanWidthQuant_p;}
   ArrayColumn<Int>& chanRange() {return chanRange_p;}
-  ArrayColumn<String>& polznType() {return polznType_p;}
-  ScalarColumn<String>& jonesType() {return jonesType_p;};
-  ScalarColumn<String>& msName() {return msName_p;};
+  ArrayColumn<std::string>& polznType() {return polznType_p;}
+  ScalarColumn<std::string>& jonesType() {return jonesType_p;};
+  ScalarColumn<std::string>& msName() {return msName_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -237,9 +238,9 @@ class CalDescColumns
   ArrayColumn<Double> chanWidth_p;
   ArrayQuantColumn<Double> chanWidthQuant_p;
   ArrayColumn<Int> chanRange_p;
-  ArrayColumn<String> polznType_p;
-  ScalarColumn<String> jonesType_p;
-  ScalarColumn<String> msName_p;
+  ArrayColumn<std::string> polznType_p;
+  ScalarColumn<std::string> jonesType_p;
+  ScalarColumn<std::string> msName_p;
 };
 
 

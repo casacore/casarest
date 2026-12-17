@@ -31,6 +31,7 @@
 #define SYNTHESIS_ALMACALCILLUMINATIONCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/IlluminationConvFunc.h>
+#include <string>
 #include <synthesis/MeasurementComponents/BeamCalcConstants.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
 #include <synthesis/MeasurementComponents/ALMABeamCalc.h>
@@ -56,11 +57,11 @@ namespace casacore{
 
     void setBandID(Int bandID) {ap.band=(ALMABeamCalcBandCode)bandID;}
 
-    void loadFromImage(String &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
-    void storePB(String& fileName);
+    void storePB(std::string& fileName);
 
     Bool pbReady() {return pbRead_p;}
 

@@ -28,6 +28,8 @@
 
 
 #include <msvis/MSVis/SelectAverageSpw.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Slice.h>
@@ -208,7 +210,7 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
       }
 
       for (Int i = 0; i < cCnt; i++) {
-         String nm("");
+         std::string nm("");
          Int j;
          Int start = spw(s).chans(i * aveChan);
          Int end = start;
@@ -225,9 +227,9 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
                   end = del;
                }
                else {
-                  nm += String("[") + String::toString(start) +
-                        String(":") + String::toString(end) +
-                        String(":") + String::toString(step) + String("]"); 
+                  nm += std::string("[") + casacore::ValueToString(start) +
+                        std::string(":") + casacore::ValueToString(end) +
+                        std::string(":") + casacore::ValueToString(step) + std::string("]");
                   start = del;
                   end = start;
                   step = 1;
@@ -236,9 +238,9 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
             }
          }
          if (k > 0) {
-            nm += String("[") + String::toString(start) +
-                  String(":") + String::toString(end) +
-                  String(":") + String::toString(step) + String("]"); 
+            nm += std::string("[") + casacore::ValueToString(start) +
+                  std::string(":") + casacore::ValueToString(end) +
+                  std::string(":") + casacore::ValueToString(step) + std::string("]");
          }
          spw(s).aveChanNames(i) = nm;
       }
@@ -329,8 +331,8 @@ void SelectAverageSpw::chanMap(Matrix<Int>& cmap, const Vector<SAS>& spw) {
 void SelectAverageSpw::averageVelocity(Bool &sorryVel,
             MS* pMS, Vector<SAS>& spw, 
             Vector<Double>& velo, const Int& spwidx, const Int& field,
-            const String& restfreq, const String& frame,
-            const String& doppler) {
+            const std::string& restfreq, const std::string& frame,
+            const std::string& doppler) {
 
    MSDerivedValues msdv;
    msdv.setMeasurementSet(*pMS);
@@ -346,9 +348,9 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
 
    Double cspeed = (QC::c()).getValue() / 1000.;
 
-   String itsRestFreq = restfreq;
-   String itsFrame = frame;
-   String itsDoppler = doppler;
+   std::string itsRestFreq = restfreq;
+   std::string itsFrame = frame;
+   std::string itsDoppler = doppler;
 
    //cout << "itsRestFreq=" << itsRestFreq
    //      << " itsFrame=" << itsFrame
@@ -372,42 +374,42 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
          qt = trans.get("GHz");
          msdv.setRestFrequency(qt);
 	     // LogIO os(LogOrigin("SelectAverageSpw","averageVelocity"));
-	     // os << LogIO::NORMAL << "setRestFrequency: "+ String::toString(qt.getValue()) + " " + qt.getUnit()
+	     // os << LogIO::NORMAL << "setRestFrequency: "+ casacore::ValueToString(qt.getValue()) + " " + qt.getUnit()
 		     // << LogIO::POST;
-         // SLog::slog()->out("setRestFrequency: " + String::toString(qt.getValue()) +
+         // SLog::slog()->out("setRestFrequency: " + casacore::ValueToString(qt.getValue()) +
                    //" " + qt.getUnit(),
                     //"", "SAS", LogMessage::NORMAL5);
       }
       else {
     
           Double fr = 1;
-          String unit = "";
-          String dc = downcase(itsRestFreq);
-          if (dc.contains("ghz")) {
-             dc = dc.before("ghz");
-             fr = atof(dc.chars());
+          std::string unit = "";
+          std::string dc = downcase(itsRestFreq);
+          if ((dc.find("ghz") != std::string::npos)) {
+             dc = dc.substr(0, dc.find("ghz"));
+             fr = atof(dc.c_str());
              unit = "GHz";
           }
-          else if (dc.contains("mhz")) {
-             dc = dc.before("mhz");
-             fr = atof(dc.chars());
+          else if ((dc.find("mhz") != std::string::npos)) {
+             dc = dc.substr(0, dc.find("mhz"));
+             fr = atof(dc.c_str());
              unit = "MHz";
           }
-          //else if (dc.contains("khz")) {
-          //   dc = dc.before("khz");
-          //   fr = atof(dc.chars());
+          //else if ((dc.find("khz") != std::string::npos)) {
+          //   dc = dc.substr(0, dc.find("khz"));
+          //   fr = atof(dc.c_str());
           //   unit = "KHz";
           //}
-          else if (dc.contains("hz")) {
-             dc = dc.before("hz");
-             fr = atof(dc.chars());
+          else if ((dc.find("hz") != std::string::npos)) {
+             dc = dc.substr(0, dc.find("hz"));
+             fr = atof(dc.c_str());
              unit = "Hz";
           }
 
           //cout << "itsRestFreq=" << fr << " " << unit << endl;
           qt =  Quantity(fr, unit);
           msdv.setRestFrequency(qt);
-          //SLog::slog()->out("setRestFrequency: " + String::toString(qt.getValue()) +
+          //SLog::slog()->out("setRestFrequency: " + casacore::ValueToString(qt.getValue()) +
            //          " " + qt.getUnit(),
             //        "", "SAS", LogMessage::NORMAL5);
        }

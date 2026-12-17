@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/AWProjectWBFT.h>
+#include <memory>
 #include <synthesis/MeasurementEquations/StokesImageUtil.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -58,9 +59,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
 
   AWProjectWBFT::AWProjectWBFT(Int nWPlanes, Long icachesize, 
-			       CountedPtr<CFCache>& cfcache,
-			       CountedPtr<ConvolutionFunction>& cf,
-			       CountedPtr<VisibilityResamplerBase>& visResampler,
+			       std::shared_ptr<CFCache>& cfcache,
+			       std::shared_ptr<ConvolutionFunction>& cf,
+			       std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			       Bool applyPointingOffset,
 			       Bool doPBCorr,
 			       Int itilesize, 
@@ -533,7 +534,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // null call the next time around.
     makeSensitivityImage(griddedWeights, *avgPB_p, weights, True);
 
-    //        if (avgPBSq_p.null()) avgPBSq_p = new TempImage<Complex>();
+    //        if (avgPBSq_p == nullptr) avgPBSq_p = new TempImage<Complex>();
     //    makeSensitivitySqImage(griddedWeights, *avgPBSq_p, weights, True);
 
     //
@@ -1246,7 +1247,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	imageCache->flush();
 	image->set(Complex(0.0));
 	//lattice=image;
-	lattice=CountedPtr<Lattice<Complex> > (image, False);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
@@ -1254,7 +1255,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
 //	if(arrayLattice) delete arrayLattice; arrayLattice=0;
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
 	visResampler_p->initializeToSky(griddedData, sumWeight);
       }
@@ -1312,7 +1313,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// Make a temporary CFStore object, set its internals
 	// (co-ordinate system, support size info., etc.) from the
 	// convolution weight function (cfwts_p).
-	CFStore rotatedCFWts_l; rotatedCFWts_l.data = new Array<Complex>();
+	CFStore rotatedCFWts_l; rotatedCFWts_l.data = std::make_shared<Array<Complex>>();
 	rotatedCFWts_l.set(cfwts_p);
 
 	// Now rotate and put the rotated convolution weight function

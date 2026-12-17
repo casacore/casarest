@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/VisCalSolver.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 

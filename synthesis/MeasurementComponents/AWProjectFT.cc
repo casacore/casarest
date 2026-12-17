@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <casacore/casa/Quanta/UnitMap.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
 #include <casacore/casa/Containers/Block.h>
@@ -132,7 +134,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Set up the Conv. Func. disk cache manager object.
     //
-    // if (!cfCache_p.null()) delete &cfCache_p;
+    // if (cfCache_p != nullptr) delete &cfCache_p;
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     convSize=CONVSIZE;
@@ -147,9 +149,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
-			   CountedPtr<CFCache>& cfcache,
-			   CountedPtr<ConvolutionFunction>& cf,
-			   CountedPtr<VisibilityResamplerBase>& visResampler,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
+			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			   Bool applyPointingOffset,
 			   Bool doPBCorr,
 			   Int itilesize, 
@@ -182,7 +184,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Set up the Conv. Func. disk cache manager object.
     //
-    // if (!cfCache_p.null()) delete &cfCache_p;
+    // if (cfCache_p != nullptr) delete &cfCache_p;
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     convSize=CONVSIZE;
@@ -203,7 +205,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Construct from the input state record
     //
-    String error;
+    std::string error;
     
     if (!fromRecord(stateRec)) {
       log_l << "Failed to create " << name() << " object." << LogIO::EXCEPTION;
@@ -434,7 +436,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // ...now make an object to hold the observatory position info...
     //
     MPosition pos;
-    String ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
+    std::string ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       log_l << "Observatory position for "+ ObsName + " not found"
@@ -469,7 +471,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     MEpoch LAST;
     Double thisTime = getCurrentTimeStamp(vb);
     //    Array<Float> pointingOffsets = epJ->nearest(thisTime);
-    if (epJ_p.null()) return 0;
+    if (epJ_p == nullptr) return 0;
     Array<Float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
     NAnt=pointingOffsets.shape()(2);
     l_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
@@ -1009,7 +1011,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// functions.
 	//
 	Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-	String unit(" KB");
+	std::string unit(" KB");
 	Float memoryKB=0;
 	memoryKB=(Float)cfCache_p->size();
 	
@@ -1074,7 +1076,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     isTiled=False;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, False);
+        lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else 
       {
@@ -1090,7 +1092,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
       }
 
@@ -1257,14 +1259,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, False);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
 	// if(useDoubleGrid_p) 
 	//   visResampler_p->initializeToSky(griddedData2, sumWeight);
@@ -1899,14 +1901,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     outRec.define("tile", tilesize);
     
     Vector<Double> phaseValue(2);
-    String phaseUnit;
+    std::string phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
     Vector<Double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
     outRec.define("dirvalue", dirValue);
@@ -1929,7 +1931,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       { 
 	ImageInterface<Complex>& tempimage(*image);
 	Record imageContainer;
-	String error;
+	std::string error;
 	retval = (retval || tempimage.toRecord(error, imageContainer));
 	outRec.defineRecord("image", imageContainer);
       }
@@ -1951,7 +1953,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     Vector<Double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
-    String phaseUnit;
+    std::string phaseUnit;
     inRec.get("phaseunit",phaseUnit);
     Quantity val1(phaseValue(0), phaseUnit);
     Quantity val2(phaseValue(1), phaseUnit); 
@@ -1962,7 +1964,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // expected to be specified in all meaningful cases.
     tangentSpecified_p=True;  
     Vector<Double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
     MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -1987,14 +1989,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	Record imageAsRec=inRec.asRecord("image");
 	if(!image) image= new TempImage<Complex>(); 
 	
-	String error;
+	std::string error;
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, False);
+          lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
 	else 
 	  {
 	    //
@@ -2012,7 +2014,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	    lattice=arrayLattice;
 	  }
 	
@@ -2192,7 +2194,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // cfs_pt.ySupport = gridder->cSupport();
       // cfs_pt.sampling.resize(2);
       // cfs_pt.sampling = gridder->cSampling();
-      // if (cfs_pt.rdata.null())
+      // if (cfs_pt.rdata == nullptr)
       // 	cfs_pt.rdata = new Array<Double>(gridder->cFunction());
       // cfs_pt.set(cfs_p);
       // visResampler_p->setConvFunc(cfs_pt);
@@ -2210,9 +2212,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Initialize the rotated CF.
     //
-    if (rotatedConvFunc_p.data.null()) 
+    if (rotatedConvFunc_p.data == nullptr)
       {
-	rotatedConvFunc_p.data=new Array<Complex>();
+	rotatedConvFunc_p.data = std::make_shared<Array<Complex>>();
 	// Copy everything else from cfs_p other than the data itself.
 	rotatedConvFunc_p.set(cfs_p);
 	(*rotatedConvFunc_p.data).assign(*cfs_p.data);

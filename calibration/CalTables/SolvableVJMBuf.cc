@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/SolvableVJMBuf.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/tables/Tables/RefRows.h>
 
@@ -449,7 +450,7 @@ GJonesMBuf::GJonesMBuf (CalIterBase& calIter)
 //----------------------------------------------------------------------------
 
 Bool GJonesMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
-				   const String& sFreqGrpName,
+				   const std::string& sFreqGrpName,
 				   const Complex& sGain,
 				   const MFrequency& sRefFreq,
 				   const Int& sRefAnt)

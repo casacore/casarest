@@ -27,6 +27,9 @@
 
 //# Includes
 #include <components/SpectralComponents/PCFSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/scimath/Functionals/Gaussian1D.h>
@@ -153,16 +156,16 @@ void PCFSpectralElement::fixWidth(const Bool isFixed) {
 	fix(myFixed);
 }
 
-void PCFSpectralElement::fixByString(const String& s) {
-	String fix(s);
-	fix.downcase();
-	if (fix.contains("p")) {
+void PCFSpectralElement::fixByString(const std::string& s) {
+	std::string fix(s);
+	casacore::ToLowerCaseInPlace(fix);
+	if ((fix.find("p") != std::string::npos)) {
 		fixAmpl(True);
 	}
-	if (fix.contains("c")) {
+	if ((fix.find("c") != std::string::npos)) {
 		fixCenter(True);
 	}
-	if (fix.contains("f")) {
+	if ((fix.find("f") != std::string::npos)) {
 		fixWidth(True);
 	}
 }
@@ -206,7 +209,7 @@ void PCFSpectralElement::_initFunction() {
 	// Just need something we can instantiate, subclasses should set their
 	// own functions in their constructors
 	_setFunction(
-		CountedPtr<Function<Double> >(
+		std::shared_ptr<Function<Double> >(
 			new Gaussian1D<Double>()
 		)
 	);

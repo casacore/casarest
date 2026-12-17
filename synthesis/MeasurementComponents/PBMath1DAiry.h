@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATH1DAIRY_H
 
 #include <casacore/casa/aips.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/PBMath1D.h>
 #include <casacore/measures/Measures.h>
 
@@ -117,7 +118,7 @@ public:
   PBMath1DAiry& operator=(const PBMath1DAiry& other);
 
   // Clone the object
-  //  CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   //destructor
   ~PBMath1DAiry();  

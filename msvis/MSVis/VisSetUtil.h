@@ -30,6 +30,7 @@
 #define MSVIS_VISSETUTIL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
@@ -75,9 +76,9 @@ public:
 			  Double& relativesens,
 			  Double& sumwt);
   // Hanning smoothing of spectral channels
-  static void HanningSmooth(VisSet &vs, const String& dataCol="corrected", 
+  static void HanningSmooth(VisSet &vs, const std::string& dataCol="corrected",
 			    const Bool& doFlagAndWeight=True);
-  static void HanningSmooth(VisibilityIterator &vi, const String& dataCol="corrected",
+  static void HanningSmooth(VisibilityIterator &vi, const std::string& dataCol="corrected",
 			    const Bool& doFlagAndWeight=True);
   // Subtract/add model from/to corrected visibility data
   static void UVSub(VisSet &vs, Bool reverse=False);

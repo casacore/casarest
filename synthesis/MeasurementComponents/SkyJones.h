@@ -30,6 +30,7 @@
 #define SYNTHESIS_SKYJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementEquations/Iterate.h>
 #include <msvis/MSVis/VisSet.h>
@@ -284,7 +285,7 @@ public:
 protected:
 
   // Could be over-ridden if necessary
-  virtual String typeName() {
+  virtual std::string typeName() {
     switch(type()) {
     case SkyJones::E:    // voltage pattern (ie, on-axis terms)
       return "E Jones";

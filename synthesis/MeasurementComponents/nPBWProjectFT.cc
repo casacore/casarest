@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -147,7 +149,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
 #define FUNC(a)  (((a)))
   nPBWProjectFT::nPBWProjectFT(Int nWPlanes, Long icachesize, 
-			       String& cfCacheDirName,
+			       std::string& cfCacheDirName,
 			       Bool applyPointingOffset,
 			       Bool doPBCorr,
 			       Int itilesize, 
@@ -200,7 +202,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Construct from the input state record
     //
-    String error;
+    std::string error;
     
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create nPBWProjectFT: " + error));
@@ -314,19 +316,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   int nPBWProjectFT::getVisParams(const VisBuffer& vb)
   {
     Double Freq;
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(uInt nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
-	    String mesg="pbwproject algorithm can handle only (E)VLA antennas for now.\n";
+	    std::string mesg="pbwproject algorithm can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	    SynthesisError err(mesg);
 	    throw(err);
 	  }
 	if (telescopeNames(nt) != telescopeNames(0))
 	  {
-	    String mesg="pbwproject algorithm does not (yet) handle inhomogeneous arrays!\n";
+	    std::string mesg="pbwproject algorithm does not (yet) handle inhomogeneous arrays!\n";
 	    mesg += "Not yet a \"priority\"!!";
 	    SynthesisError err(mesg);
 	    throw(err);
@@ -528,7 +530,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // ...now make an object to hold the observatory position info...
     //
     MPosition pos;
-    String ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
+    std::string ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       throw(AipsError("Observatory position for "+ ObsName + " not found"));
@@ -1292,7 +1294,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	//
 	Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
 	Float memoryKB=0;
-	String unit(" KB");
+	std::string unit(" KB");
 	for(uInt iPA=0;iPA<convFuncCache.nelements();iPA++)
 	  {
 	    Int volume=1;
@@ -1912,7 +1914,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     isTiled=False;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, False);
+        lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else 
       {
@@ -1928,7 +1930,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
       }
 
@@ -2111,14 +2113,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, False);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
       }
     PAIndex = -1;
@@ -3722,7 +3724,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  Bool nPBWProjectFT::toRecord(String& error, RecordInterface& outRec, 
+  Bool nPBWProjectFT::toRecord(std::string& error, RecordInterface& outRec,
 			      Bool withImage) 
   {
     
@@ -3733,14 +3735,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     outRec.define("tile", tilesize);
     
     Vector<Double> phaseValue(2);
-    String phaseUnit;
+    std::string phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
     Vector<Double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
     outRec.define("dirvalue", dirValue);
@@ -3762,7 +3764,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       { 
 	ImageInterface<Complex>& tempimage(*image);
 	Record imageContainer;
-	String error;
+	std::string error;
 	retval = (retval || tempimage.toRecord(error, imageContainer));
 	outRec.defineRecord("image", imageContainer);
       }
@@ -3771,7 +3773,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  Bool nPBWProjectFT::fromRecord(String& error, const RecordInterface& inRec)
+  Bool nPBWProjectFT::fromRecord(std::string& error, const RecordInterface& inRec)
   {
     Bool retval = True;
     imageCache=0; lattice=0; arrayLattice=0;
@@ -3782,7 +3784,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     Vector<Double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
-    String phaseUnit;
+    std::string phaseUnit;
     inRec.get("phaseunit",phaseUnit);
     Quantity val1(phaseValue(0), phaseUnit);
     Quantity val2(phaseValue(1), phaseUnit); 
@@ -3793,7 +3795,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // expected to be specified in all meaningful cases.
     tangentSpecified_p=True;  
     Vector<Double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
     MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -3817,14 +3819,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	Record imageAsRec=inRec.asRecord("image");
 	if(!image) image= new TempImage<Complex>(); 
 	
-	String error;
+	std::string error;
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, False);
+          lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
 	else 
 	  {
 	    //
@@ -3842,7 +3844,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	    lattice=arrayLattice;
 	  }
 	

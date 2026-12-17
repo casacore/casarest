@@ -30,6 +30,7 @@
 #define MSVIS_MSCALENUMS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -265,8 +266,8 @@ class MSCalEnums
   };
 
   // Access functions for column/keyword description data
-  static String fieldName (Int enumField);
-  static Block<String> fieldNames (const Vector<Int>& enumFields);
+  static std::string fieldName (Int enumField);
+  static Block<std::string> fieldNames (const Vector<Int>& enumFields);
   static DataType basicType (Int enumField);
  
  private:
@@ -275,7 +276,7 @@ class MSCalEnums
   
   // Static ordered maps containing field descriptions
   // Enum => Field Name
-  static std::map <Int, String> theirFieldMap;
+  static std::map <Int, std::string> theirFieldMap;
   // Enum => Basic data type
   static std::map <Int, DataType> theirTypeMap;
 };

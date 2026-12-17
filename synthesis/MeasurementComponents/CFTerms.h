@@ -31,6 +31,7 @@
 
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/images/Images/TempImage.h>
@@ -58,7 +59,7 @@ namespace casacore{
     CFTerms () {};
     virtual ~CFTerms () {};
 
-    virtual String name() = 0;
+    virtual std::string name() = 0;
 
     virtual void applySky(ImageInterface<Float>& outputImages,
 			  const VisBuffer& vb, 

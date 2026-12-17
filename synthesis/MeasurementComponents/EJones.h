@@ -29,6 +29,7 @@
 #define SYNTHESIS_EJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
@@ -55,8 +56,8 @@ public:
   virtual Type type() { return VisCal::E; };
 
   // Return type name as string
-  virtual String typeName()     { return "EGainCurve"; };
-  virtual String longTypeName() { return "EGainCurve (Gain(elev) corrections)"; };
+  virtual std::string typeName()     { return "EGainCurve"; };
+  virtual std::string longTypeName() { return "EGainCurve (Gain(elev) corrections)"; };
 
   // Type of Jones matrix (
   Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -93,7 +94,7 @@ private:
   Double obstime_;
 
   // The ant name list (for selecting gain curves)
-  Vector<String> antnames_;
+  Vector<std::string> antnames_;
 
   // The spw ref frequencies (for selecting gain curves)
   Vector<Double> spwfreqs_;

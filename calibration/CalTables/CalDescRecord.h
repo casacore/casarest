@@ -30,6 +30,7 @@
 #define CALIBRATION_CALDESCRECORD_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -92,9 +93,9 @@ class CalDescRecord
    void defineChanFreq (const Array <Double>& chanFreq);
    void defineChanWidth (const Array <Double>& chanWidth);
    void defineChanRange (const Array <Int>& chanRange);
-   void definePolznType (const Array <String>& polznType);
-   void defineJonesType (const String& jonesType);
-   void defineMSName (const String& msName);
+   void definePolznType (const Array <std::string>& polznType);
+   void defineJonesType (const std::string& jonesType);
+   void defineMSName (const std::string& msName);
      
    // b) get
    void getNumSpw (Int& numSpw);
@@ -105,9 +106,9 @@ class CalDescRecord
    void getChanFreq (Array <Double>& chanFreq);
    void getChanWidth (Array <Double>& chanWidth);
    void getChanRange (Array <Int>& chanRange);
-   void getPolznType (Array <String>& polznType);
-   void getJonesType (String& jonesType);
-   void getMSName (String& msName);
+   void getPolznType (Array <std::string>& polznType);
+   void getJonesType (std::string& jonesType);
+   void getMSName (std::string& msName);
 
  protected:
    // Add to itsRecord

@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/UnitVal.h>
 #include <casacore/measures/Measures/Stokes.h>
@@ -85,8 +87,8 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   rGridFT::rGridFT(Long icachesize, Int itilesize, 
-		   CountedPtr<VisibilityResamplerBase>& visResampler,
-		   String iconvType, Float padding,
+		   std::shared_ptr<VisibilityResamplerBase>& visResampler,
+		   std::string iconvType, Float padding,
 		 Bool usezero, Bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize), tilesize(itilesize),
   gridder(0), isTiled(False), convType(iconvType),
@@ -102,7 +104,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 }
 
   rGridFT::rGridFT(Long icachesize, Int itilesize, 
-		   CountedPtr<VisibilityResamplerBase>& visResampler,String iconvType,
+		   std::shared_ptr<VisibilityResamplerBase>& visResampler,std::string iconvType,
 		   MPosition mLocation, Float padding, Bool usezero, 
 		   Bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
@@ -119,8 +121,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 }
 
 rGridFT::rGridFT(Long icachesize, Int itilesize, 
-		 CountedPtr<VisibilityResamplerBase>& visResampler, 
-		 String iconvType,
+		 std::shared_ptr<VisibilityResamplerBase>& visResampler,
+		 std::string iconvType,
 		 MDirection mTangent, Float padding, Bool usezero, Bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(False), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
@@ -136,8 +138,8 @@ rGridFT::rGridFT(Long icachesize, Int itilesize,
 }
 
 rGridFT::rGridFT(Long icachesize, Int itilesize, 
-		 CountedPtr<VisibilityResamplerBase>& visResampler, 
-		 String iconvType, MPosition mLocation, MDirection mTangent, Float padding,
+		 std::shared_ptr<VisibilityResamplerBase>& visResampler,
+		 std::string iconvType, MPosition mLocation, MDirection mTangent, Float padding,
 		 Bool usezero, Bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(False), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
@@ -159,7 +161,7 @@ rGridFT::rGridFT(const RecordInterface& stateRec)
   // Construct from the input state record
   logIO() << LogOrigin("rGridFT", "rGridFT(RecordInterface)")  << LogIO::NORMAL;
   logIO() << "You are using a non-standard FTMachine" << LogIO::WARN << LogIO::POST;
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) 
     throw (AipsError("Failed to create gridder: " + error));
   visResampler_p->init(useDoubleGrid_p);
@@ -217,11 +219,11 @@ rGridFT& rGridFT::operator=(const rGridFT& other)
   }
 
 //----------------------------------------------------------------------
-//  CountedPtr<rGridFT> rGridFT::clone()
+//  std::shared_ptr<rGridFT> rGridFT::clone()
   rGridFT* rGridFT::clone()
   {
     rGridFT* newftm = new rGridFT(*this);
-     CountedPtr<VisibilityResamplerBase> newvisresampler = newftm->visResampler_p->clone();
+     std::shared_ptr<VisibilityResamplerBase> newvisresampler(newftm->visResampler_p->clone());
     newftm->visResampler_p = newvisresampler;
     return newftm;
   }
@@ -279,8 +281,8 @@ void rGridFT::init() {
   cfs_p.ySupport = gridder->cSupport();
   cfs_p.sampling.resize(2);
   cfs_p.sampling = gridder->cSampling();
-  if (cfs_p.rdata.null())
-      cfs_p.rdata = new Array<Double>(gridder->cFunction());
+  if (cfs_p.rdata == nullptr)
+      cfs_p.rdata = std::make_shared<Array<Double>>(gridder->cFunction());
   // else
   //   (*cfs_p.rdata) = gridder->cFunction();
     
@@ -348,7 +350,7 @@ void rGridFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> >(image, False);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, [](auto*) {});
   }
   else {
      IPosition gridShape(4, nx, ny, npol, nchan);
@@ -367,7 +369,7 @@ void rGridFT::initializeToVis(ImageInterface<Complex>& iimage,
      griddedData(blc, trc) = image->getSlice(start, image->shape());
 
      //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-     arrayLattice = new ArrayLattice<Complex>(griddedData);
+     arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
      lattice=arrayLattice;
   }
 
@@ -445,7 +447,7 @@ void rGridFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, False);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -457,7 +459,7 @@ void rGridFT::initializeToSky(ImageInterface<Complex>& iimage,
     }
     //iimage.get(griddedData, False);
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   // if(useDoubleGrid_p) visResampler_p->initializePutBuffers(griddedData2, sumWeight);
@@ -801,7 +803,7 @@ void rGridFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& 
   }
 }
 
-Bool rGridFT::toRecord(String& error, RecordInterface& outRec, 
+Bool rGridFT::toRecord(std::string& error, RecordInterface& outRec,
 			Bool withImage) {
 
   // Save the current rGridFT object to an output state record
@@ -813,14 +815,14 @@ Bool rGridFT::toRecord(String& error, RecordInterface& outRec,
   outRec.define("gridfunction", convType);
 
   Vector<Double> phaseValue(2);
-  String phaseUnit;
+  std::string phaseUnit;
   phaseValue=mTangent_p.getAngle().getValue();
   phaseUnit= mTangent_p.getAngle().getUnit();
   outRec.define("phasevalue", phaseValue);
   outRec.define("phaseunit", phaseUnit);
 
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   dirValue=mLocation_p.get("m").getValue();
   dirUnit=mLocation_p.get("m").getUnit();
   outRec.define("dirvalue", dirValue);
@@ -840,14 +842,14 @@ Bool rGridFT::toRecord(String& error, RecordInterface& outRec,
   if(withImage && image){ 
     ImageInterface<Complex>& tempimage(*image);
     Record imageContainer;
-    String error;
+    std::string error;
     retval = (retval || tempimage.toRecord(error, imageContainer));
     outRec.defineRecord("image", imageContainer);
   }
 return retval;
 }
 
-Bool rGridFT::fromRecord(String& error, const RecordInterface& inRec)
+Bool rGridFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   Bool retval = True;
   gridder=0; imageCache=0; lattice=0; arrayLattice=0;
@@ -859,7 +861,7 @@ Bool rGridFT::fromRecord(String& error, const RecordInterface& inRec)
 
   Vector<Double> phaseValue(2);
   inRec.get("phasevalue",phaseValue);
-  String phaseUnit;
+  std::string phaseUnit;
   inRec.get("phaseunit",phaseUnit);
   Quantity val1(phaseValue(0), phaseUnit);
   Quantity val2(phaseValue(1), phaseUnit); 
@@ -870,7 +872,7 @@ Bool rGridFT::fromRecord(String& error, const RecordInterface& inRec)
   // expected to be specified in all meaningful cases.
   tangentSpecified_p=True;  
   Vector<Double> dirValue(3);
-  String dirUnit;
+  std::string dirUnit;
   inRec.get("dirvalue", dirValue);
   inRec.get("dirunit", dirUnit);
   MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -894,14 +896,14 @@ Bool rGridFT::fromRecord(String& error, const RecordInterface& inRec)
     if(!image) { 
       image= new TempImage<Complex>(); 
     };
-    String error;
+    std::string error;
     retval = (retval || image->fromRecord(error, imageAsRec));    
  
     // Might be changing the shape of sumWeight
     init(); 
 
     if(isTiled) {
-      lattice=CountedPtr<Lattice<Complex> >(image, False);
+      lattice=std::shared_ptr<Lattice<Complex> >(image, [](auto*) {});
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice
@@ -916,7 +918,7 @@ Bool rGridFT::fromRecord(String& error, const RecordInterface& inRec)
       griddedData(blc, trc)=image->getSlice(start, image->shape());
       
       //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
       lattice=arrayLattice;
     }
 
@@ -1000,7 +1002,7 @@ void rGridFT::makeImage(FTMachine::Type type,
   getImage(weight, True);
 }
 
-String rGridFT::name(){
+std::string rGridFT::name(){
 
   return machineName_p;
 

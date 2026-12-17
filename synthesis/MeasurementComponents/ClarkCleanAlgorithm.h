@@ -30,6 +30,7 @@
 
 //# Includes
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/lattices/Lattices/PagedArray.h>
 #include <synthesis/Parallel/Algorithm.h>
@@ -49,7 +50,7 @@ class ClarkCleanAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
@@ -62,7 +63,7 @@ class ClarkCleanAlgorithm : public Algorithm {
   Int          numberIterations;
   Int          chan;
   Int          nchan;
-  String       myName;
+  std::string       myName;
   Int cache_p;
 
   // Do the Clark CLEAN on the assigned data

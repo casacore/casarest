@@ -30,6 +30,7 @@
 #define CALIBRATION_CALMAINBUFFER_H
 
 #include <calibration/CalTables/CalDescBuffer.h>
+#include <string>
 #include <calibration/CalTables/CalHistoryBuffer.h>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalMainColumns.h>
@@ -132,11 +133,11 @@ class CalMainBuffer
   virtual Vector<Int>& pulsarBin();
   virtual Vector<Int>& pulsarGateId();
   virtual Vector<Int>& freqGrp();
-  virtual Vector<String>& freqGrpName();
-  virtual Vector<String>& fieldName();
-  virtual Vector<String>& fieldCode();
-  virtual Vector<String>& sourceName();
-  virtual Vector<String>& sourceCode();
+  virtual Vector<std::string>& freqGrpName();
+  virtual Vector<std::string>& fieldName();
+  virtual Vector<std::string>& fieldCode();
+  virtual Vector<std::string>& sourceName();
+  virtual Vector<std::string>& sourceCode();
   virtual Vector<Int>& calGrp();
   virtual Array<Complex>& gain();
   virtual Array<Int>& refAnt();
@@ -155,7 +156,7 @@ class CalMainBuffer
 
   // Generic access to string columns by MSCalEnums enumeration. Throws
   // an exception if the column is not recognized or is not a string column.
-  virtual Vector<String>& asVecString (const MSCalEnums::colDef& calEnum);
+  virtual Vector<std::string>& asVecString (const MSCalEnums::colDef& calEnum);
 
   // Find the matching rows for a given antenna1 id.
   virtual Vector<Int> matchAntenna1 (const Int& antennaId);
@@ -166,7 +167,7 @@ class CalMainBuffer
 
   // Find the matching rows for a given antenna1 id. and freq. group name
   virtual Vector<Int> matchAntenna1AndFreqGrp (const Int& antennaId,
-					       const String& frqGrpName);
+					       const std::string& frqGrpName);
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -245,11 +246,11 @@ class CalMainBuffer
   Vector<Int> pulsarBin_p;
   Vector<Int> pulsarGateId_p;
   Vector<Int> freqGrp_p;
-  Vector<String> freqGrpName_p;
-  Vector<String> fieldName_p;
-  Vector<String> fieldCode_p;
-  Vector<String> sourceName_p;
-  Vector<String> sourceCode_p;
+  Vector<std::string> freqGrpName_p;
+  Vector<std::string> fieldName_p;
+  Vector<std::string> fieldCode_p;
+  Vector<std::string> sourceName_p;
+  Vector<std::string> sourceCode_p;
   Vector<Int> calGrp_p;
   Array<Complex> gain_p;
   Array<Int> refAnt_p;

@@ -27,6 +27,7 @@
 
 //# Includes
 #include <components/SpectralComponents/PolynomialSpectralElement.h>
+#include <memory>
 
 #include <casacore/scimath/Functionals/Polynomial.h>
 
@@ -37,7 +38,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 PolynomialSpectralElement::PolynomialSpectralElement()
 : SpectralElement(SpectralElement::POLYNOMIAL, Vector<Double>(0)) {
 	_setFunction(
-		CountedPtr<Polynomial<Double> >(
+		std::shared_ptr<Polynomial<Double> >(
 			new Polynomial<Double>()
 		)
 	);
@@ -46,7 +47,7 @@ PolynomialSpectralElement::PolynomialSpectralElement()
 PolynomialSpectralElement::PolynomialSpectralElement(const uInt n)
   : SpectralElement(SpectralElement::POLYNOMIAL, Vector<Double>(n+1, 0.)) {
 	_setFunction(
-		CountedPtr<Polynomial<Double> >(
+		std::shared_ptr<Polynomial<Double> >(
 			new Polynomial<Double>(n)
 		)
 	);
@@ -55,7 +56,7 @@ PolynomialSpectralElement::PolynomialSpectralElement(const uInt n)
 PolynomialSpectralElement::PolynomialSpectralElement(const Vector<Double>& param)
 : SpectralElement(SpectralElement::POLYNOMIAL, param) {
 	_setFunction(
-		CountedPtr<Polynomial<Double> >(
+		std::shared_ptr<Polynomial<Double> >(
 			new Polynomial<Double>(param.size())
 		)
 	);
@@ -97,7 +98,7 @@ ostream &operator<<(ostream &os, const PolynomialSpectralElement &elem) {
 	uInt degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: c0 ";
-    ostringstream ss;
+    std::ostringstream ss;
     Vector<Double> c = elem.get();
     ss << "c0: " << c[0] << endl;
     for (uInt i=1; i<=degree; i++) {

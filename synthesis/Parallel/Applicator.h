@@ -32,6 +32,7 @@
 //# Includes
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <casacore/casa/Containers/Record.h>
@@ -140,7 +141,7 @@ class Applicator {
   Int put(const Double &n) {return comm->put(n);};
   Int put(const Int &n) {return comm->put(n);};
   Int put(const Bool &b) {return comm->put(b);};
-  Int put(const String &s) {return comm->put(s);};
+  Int put(const std::string &s) {return comm->put(s);};
   Int put(const Record &r) {return comm->put(r);};
 
   Int get(Array<Float> &an) {return comm->get(an);};
@@ -154,7 +155,7 @@ class Applicator {
   Int get(DComplex &n) {return comm->get(n);};
   Int get(Int &n) {return comm->get(n);};
   Int get(Bool &b) {return comm->get(b);};
-  Int get(String &s) {return comm->get(s);};
+  Int get(std::string &s) {return comm->get(s);};
   Int get(Record &r) {return comm->get(r);};
 
  private:
@@ -162,7 +163,7 @@ class Applicator {
   PTransport *comm;
 
   // Map of known algorithm names and id.'s
-  std::map<String, Int> algorithmIds;
+  std::map<std::string, Int> algorithmIds;
   std::map<Int, Algorithm*> knownAlgorithms;
 
   // ID for the last Algorithm defined.

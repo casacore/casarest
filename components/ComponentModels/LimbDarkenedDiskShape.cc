@@ -23,6 +23,7 @@
 //# $Id: LimbDarkenedDiskShape.cc 23251 2013-03-15 23:57:28Z tak.tsutsumi $
 
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
+#include <string>
 //#include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -354,7 +355,7 @@ const ComponentShape* LimbDarkenedDiskShape::getPtr() const {
     return this;
 }
 
-String LimbDarkenedDiskShape::sizeToString() const {
+std::string LimbDarkenedDiskShape::sizeToString() const {
         return TwoSidedShape::sizeToString(
                 Quantity(itsMajValue, "rad"),
                 Quantity(itsMinValue, "rad"),

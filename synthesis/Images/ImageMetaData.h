@@ -29,6 +29,7 @@
 #define IMAGES_IMAGEMETADATA_H
 
 #include <casacore/images/Images/ImageInterface.h>
+#include <string>
 #include <casacore/casa/aips.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -127,18 +128,18 @@ class ImageMetaData {
         // inclusive. Return -1 if the specified stokes parameter is not present or
         // if this image does not have a polarization axis.
  
-        Int stokesPixelNumber(const String& stokesString) const;
+        Int stokesPixelNumber(const std::string& stokesString) const;
 
         // get the stokes parameter at the specified pixel value on the polarization axis.
         // returns "" if the specified pixel is out of range or if no polarization axis.
 
-        String stokesAtPixel(const uInt pixel) const;
+        std::string stokesAtPixel(const uInt pixel) const;
 
         // Get the number of stokes parameters in this image.
 	    uInt nStokes() const;
 
         // is the specified stokes parameter present in the image?
-        Bool isStokesValid(const String& stokesString) const;
+        Bool isStokesValid(const std::string& stokesString) const;
 
         // Get the zero based direction coordinate number.
         Int directionCoordinateNumber() const;
@@ -161,7 +162,7 @@ class ImageMetaData {
         // error notification is returned in the form of an in-out parameter
         //if one or both of these is invalid.
         Bool areChannelAndStokesValid(
-            String& message, const uInt chan, const String& stokesString
+            std::string& message, const uInt chan, const std::string& stokesString
         ) const;
 
         // Get beam volume if possible. Return true if beam area was determined.

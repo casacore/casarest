@@ -29,10 +29,11 @@
 #define SYNTHESIS_SIMPLEPBCONVFUNC_H
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PixelatedConvFunc.h>
 #include <synthesis/MeasurementComponents/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -94,7 +95,7 @@ namespace casacore{
       virtual void sliceFluxScale(Int npol);
       //This is a function to just store the final weight image
       //as FT machines will share this object ...they can get share this too
-      virtual void setWeightImage(CountedPtr<TempImage<Float> >& wgtimage);
+      virtual void setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage);
 
       virtual void setSkyJones(SkyJones* sj);
 
@@ -130,11 +131,11 @@ namespace casacore{
       virtual void storeImageParams(const ImageInterface<Complex>& iimage, const VisBuffer& vb);
       //return the direction pixel corresponding to a direction
       virtual void toPix(const VisBuffer& vb);
-      CountedPtr<TempImage<Float> > convWeightImage_p;
+      std::shared_ptr<TempImage<Float> > convWeightImage_p;
     private:
       Bool checkPBOfField(const VisBuffer& vb);
       void addPBToFlux(const VisBuffer& vb);
-      std::map<String, Int> convFunctionMap_p;
+      std::map<std::string, Int> convFunctionMap_p;
       Int actualConvIndex_p;
       PBMathInterface::PBClass pbClass_p;
 
@@ -146,10 +147,10 @@ namespace casacore{
       Int convSupport_p;
       //These are cubes for multiple PA
       //May need a per antenna one if each antenna has its own.
-      Block <CountedPtr<Cube<Complex> > > convFunctions_p;
-      Block <CountedPtr<Cube<Complex> > > convWeights_p;
-      Block<CountedPtr<Vector<Int> > > convSizes_p;
-      Block <CountedPtr<Vector<Int> > > convSupportBlock_p;
+      Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
+      Block <std::shared_ptr<Cube<Complex> > > convWeights_p;
+      Block<std::shared_ptr<Vector<Int> > > convSizes_p;
+      Block <std::shared_ptr<Vector<Int> > > convSupportBlock_p;
 
       
     };

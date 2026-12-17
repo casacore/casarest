@@ -26,6 +26,7 @@
 //#
 
 #include <components/ComponentModels/FluxStdsQS2.h>
+#include <string>
 #include <components/ComponentModels/FluxStdSrcs.h>
 #include <casacore/casa/OS/Path.h>
 #include <casacore/casa/System/Aipsrc.h>
@@ -190,15 +191,15 @@ Bool FluxStdPerleyButler2013::setSourceCoeffs()
   Bool timevar = true;
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
-  String stddatapath;
-  String stdTabName("PerleyButler2013Coeffs");
+  std::string stddatapath;
+  std::string stdTabName("PerleyButler2013Coeffs");
   
   if(!Aipsrc::findDir(stddatapath,"./"+stdTabName)) {
     if(!Aipsrc::findDir(stddatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+stdTabName)) {
       ostringstream oss;
       oss << "The coefficient data for Perley-Butler 2013, " <<  stdTabName
           << " is not found in ./ or in ~/data/nrao/VLA/standards/";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;
@@ -245,15 +246,15 @@ Bool FluxStdScaifeHeald2012::setSourceCoeffs()
   FSS::Source srcEnum = FCVQS::getSrcEnum();
   //FCQS::Source srcEnum = getSrcEnum();
 
-  String stddatapath;
-  String stdTabName("ScaifeHeald2012Coeffs");
+  std::string stddatapath;
+  std::string stdTabName("ScaifeHeald2012Coeffs");
 
   if(!Aipsrc::findDir(stddatapath,"./"+stdTabName)) {
     if(!Aipsrc::findDir(stddatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+stdTabName)) {
       ostringstream oss;
       oss << "The coefficient data for Scaife-Heald 2012, " <<  stdTabName
           << " is not found in ./ or in ~/data/nrao/VLA/standards/";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   //cerr<<"use stddatapath="<<stddatapath<<endl;

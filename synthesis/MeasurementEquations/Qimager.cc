@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/tables/Tables/Table.h>
+#include <string>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -204,7 +205,7 @@ Bool Qimager::unlock(){
 }
 
 Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids, 
-			       String& dataMode, 
+			       std::string& dataMode,
 			       Vector<Int>& dataNchan, 
 			       Vector<Int>& dataStart, Vector<Int>& dataStep,
 			       MRadialVelocity& mDataStart, 

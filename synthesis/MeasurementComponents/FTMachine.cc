@@ -26,6 +26,9 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -90,7 +93,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     polInUse_p=0;
   }
   
-  FTMachine::FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cf):
+  FTMachine::FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cf):
     image(0), uvwMachine_p(0), 
     tangentSpecified_p(False), fixMovingSource_p(False),
     distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
@@ -279,9 +282,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Set up the UVWMachine. 
     if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-    String observatory=vb.msColumns().observation().telescopeName()(0);
-    if(observatory.contains("ATCA") || observatory.contains("DRAO")
-       || observatory.contains("WSRT")){
+    std::string observatory=vb.msColumns().observation().telescopeName()(0);
+    if((observatory.find("ATCA") != std::string::npos) || (observatory.find("DRAO") != std::string::npos)
+       || (observatory.find("WSRT") != std::string::npos)){
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p, 
 				  True, False);
     }
@@ -754,10 +757,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // will reproject to that plane iso the image plane
       if((vb.fieldId()!=lastFieldId_p) || (vb.msId()!=lastMSId_p)) {
 	
-	String observatory=vb.msColumns().observation().telescopeName()(0);
+	std::string observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 	if(tangentSpecified_p) {
-	  if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	  if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 	    //Tangent specified is being wrongly used...it should be for a 
 	    //Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p,
@@ -769,7 +772,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	  }
 	}
 	else {
-	  if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	  if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p,
 					True, False);
 	  }
@@ -883,7 +886,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     AlwaysAssert(uvwMachine_p, AipsError);
   }
   
-  Bool FTMachine::toRecord(String& error, RecordInterface& outRecord, 
+  Bool FTMachine::toRecord(std::string& error, RecordInterface& outRecord,
 			   Bool withImage) {
     // Save the FTMachine to a Record; currently undefined for the base
     // FTMachine class.
@@ -967,7 +970,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     return False;
   };
   
-  Bool FTMachine::fromRecord(String& error, const RecordInterface& inRecord) {
+  Bool FTMachine::fromRecord(std::string& error, const RecordInterface& inRecord) {
     // Restore an FTMachine from a Record; currently undefined for the 
     // base FTMachine class
     //
@@ -1309,7 +1312,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
   
   
-  void FTMachine::setMovingSource(const String& sourcename){
+  void FTMachine::setMovingSource(const std::string& sourcename){
     
     fixMovingSource_p=True;
     movingDir_p=MDirection(Quantity(0.0,"deg"), Quantity(90.0, "deg"));
@@ -1324,17 +1327,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
   }
   
-  void FTMachine::setFreqInterpolation(const String& method){
+  void FTMachine::setFreqInterpolation(const std::string& method){
     
-    String meth=method;
-    meth.downcase();
-    if(meth.contains("linear")){
+    std::string meth=method;
+    casacore::ToLowerCaseInPlace(meth);
+    if((meth.find("linear") != std::string::npos)){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
     }
-    else if(meth.contains("splin")){
+    else if((meth.find("splin") != std::string::npos)){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;  
     }	    
-    else if(meth.contains("cub")){
+    else if((meth.find("cub") != std::string::npos)){
       freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
     }
     else{
@@ -1390,9 +1393,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     in.freeStorage(pin,deleteIn);
   }
   
-  void FTMachine::setPointingDirColumn(const String& column){
+  void FTMachine::setPointingDirColumn(const std::string& column){
     pointingDirCol_p=column;
-    pointingDirCol_p.upcase();
+    casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
       
       //basically at this stage you don't know what you're doing...so you get the default
@@ -1402,7 +1405,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }    
   }
   
-  String FTMachine::getPointingDirColumnInUse(){
+  std::string FTMachine::getPointingDirColumnInUse(){
     
     return pointingDirCol_p;
     

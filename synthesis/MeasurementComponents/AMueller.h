@@ -29,6 +29,7 @@
 #define SYNTHESIS_AMUELLER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
@@ -50,8 +51,8 @@ public:
   virtual Type type() { return VisCal::A; };
 
   // Return type name as string
-  virtual String typeName()     { return "A Mueller"; };
-  virtual String longTypeName() { return "A Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "A Mueller"; };
+  virtual std::string longTypeName() { return "A Mueller (baseline-based)"; };
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)
@@ -130,7 +131,7 @@ private:
   void init();  // Common code for the c'tors.
 
   // Logs and throws msg as an exception from origin.
-  void hurl(const String& origin, const String& msg);
+  void hurl(const std::string& origin, const std::string& msg);
 
   // Initialized to 0 in the initialization lists of the c'tors.
   Int fitorder_p;  // Stores the order of the fitted polynomials.
@@ -164,8 +165,8 @@ public:
   virtual Type type() { return VisCal::ANoise; };
 
   // Return type name as string
-  virtual String typeName()     { return "A Noise"; };
-  virtual String longTypeName() { return "A Noise (baseline-based)"; };
+  virtual std::string typeName()     { return "A Noise"; };
+  virtual std::string longTypeName() { return "A Noise (baseline-based)"; };
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)

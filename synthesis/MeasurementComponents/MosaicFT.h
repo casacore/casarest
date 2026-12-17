@@ -30,6 +30,7 @@
 #define SYNTHESIS_MOSAICFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SkyJones.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -39,7 +40,7 @@
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Vector.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <casacore/lattices/Lattices/LatticeCache.h>
 #include <casacore/lattices/Lattices/ArrayLattice.h>
@@ -135,7 +136,7 @@ public:
   // size of the tile used in gridding (cannot be less than
   // 12, 16 works in most cases). 
   // <group>
-  MosaicFT(SkyJones* sj, MPosition mloc, String stokes,
+  MosaicFT(SkyJones* sj, MPosition mloc, std::string stokes,
 	    Long cachesize, Int tilesize=16, 
 	   Bool usezero=True, Bool useDoublePrec=False);
   // </group>
@@ -201,24 +202,24 @@ public:
   virtual void getFluxImage(ImageInterface<Float>& image);
 
   // Save and restore the MosaicFT to and from a record
-  Bool toRecord(String& error, RecordInterface& outRec, 
+  Bool toRecord(std::string& error, RecordInterface& outRec,
 		Bool withImage=False);
-  Bool fromRecord(String& error, const RecordInterface& inRec);
+  Bool fromRecord(std::string& error, const RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
   Bool isFourier() {return True;}
 
   // Return name of this machine
 
-  String name();
+  std::string name();
 
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
 
-  void setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc);
-  CountedPtr<SimplePBConvFunc>& getConvFunc();
+  void setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc);
+  std::shared_ptr<SimplePBConvFunc>& getConvFunc();
 
-  CountedPtr<TempImage<Float> >& getConvWeightImage();
+  std::shared_ptr<TempImage<Float> >& getConvWeightImage();
 
   //reset weight image
   virtual void reset();
@@ -265,12 +266,12 @@ protected:
   Bool isTiled;
 
   // Array lattice
-  CountedPtr<Lattice<Complex> > arrayLattice;
+  std::shared_ptr<Lattice<Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  CountedPtr<Lattice<Complex> > lattice;
-  CountedPtr<Lattice<Complex> > weightLattice;
+  std::shared_ptr<Lattice<Complex> > lattice;
+  std::shared_ptr<Lattice<Complex> > weightLattice;
 
   Float maxAbsData;
 
@@ -322,14 +323,14 @@ protected:
 
   Bool getXYPos(const VisBuffer& vb, Int row);
 
-  CountedPtr<TempImage<Float> >skyCoverage_p;
+  std::shared_ptr<TempImage<Float> >skyCoverage_p;
   TempImage<Complex>* convWeightImage_p;
-  CountedPtr<SimplePBConvFunc> pbConvFunc_p;
+  std::shared_ptr<SimplePBConvFunc> pbConvFunc_p;
  //Later this 
-  String machineName_p;
+  std::string machineName_p;
   Bool doneWeightImage_p;
   MosaicFT *otherFT_p;
-  String stokes_p;
+  std::string stokes_p;
 
 
 };

@@ -29,6 +29,7 @@
 #define SYNTHESIS_SOLVABLEVISCAL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -71,24 +72,24 @@ public:
   virtual ~SolvableVisCal();
 
   // Access to user-supplied parameters
-  inline String&      calTableName()   { return calTableName_; };
-  inline String&      calTableSelect() { return calTableSelect_; };
+  inline std::string&      calTableName()   { return calTableName_; };
+  inline std::string&      calTableSelect() { return calTableSelect_; };
   inline Bool&        append()         { return append_; };
-  inline String&      tInterpType()    { return tInterpType_; };
-  inline String&      fInterpType()    { return fInterpType_; };
+  inline std::string&      tInterpType()    { return tInterpType_; };
+  inline std::string&      fInterpType()    { return fInterpType_; };
   inline Vector<Int>& spwMap()         { return spwMap_; };
   inline Int&         refant()         { return refant_; };
   inline Int&         minblperant()    { return minblperant_; };
-  inline String&      apmode()         { return apmode_; };
-  inline String&      solint()         { return solint_; };
+  inline std::string&      apmode()         { return apmode_; };
+  inline std::string&      solint()         { return solint_; };
   inline Double&      preavg()         { return preavg_; };
   inline Bool&        solnorm()        { return solnorm_;};
   inline Float&       minSNR()         { return minSNR_; };
 
-  inline String&      combine()        { return combine_; };
-  inline Bool         combspw()        { return upcase(combine_).contains("SPW"); };
-  inline Bool         combfld()        { return upcase(combine_).contains("FIELD"); };
-  inline Bool         combscan()       { return upcase(combine_).contains("SCAN"); };
+  inline std::string&      combine()        { return combine_; };
+  inline Bool         combspw()        { return (upcase(combine_).find("SPW") != std::string::npos); };
+  inline Bool         combfld()        { return (upcase(combine_).find("FIELD") != std::string::npos); };
+  inline Bool         combscan()       { return (upcase(combine_).find("SCAN") != std::string::npos); };
 
   // Total number of (complex) parameters per solve
   //  (specialize to jive with ant- or bln-basedness, etc.)
@@ -142,23 +143,23 @@ public:
   // Set the application parameters 
   virtual void setApply();
   virtual void setApply(const Record& apply);
-  virtual void setModel(const String& )
+  virtual void setModel(const std::string& )
   {throw(SynthesisError("Internal error: setModel() not yet supported for non EPJones type."));};
 
   // Report apply info/params, e.g. for logging
-  virtual String applyinfo();
+  virtual std::string applyinfo();
 
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const Record& solve);
 
   // Report solve info/params, e.g., for logging
-  virtual String solveinfo();
+  virtual std::string solveinfo();
 
   // Arrange for accumulation
   virtual void setAccumulate(VisSet& vs,
-			     const String& table,
-			     const String& select,
+			     const std::string& table,
+			     const std::string& select,
 			     const Double& t,
 			     const Int& refAnt=-1);
 
@@ -254,7 +255,7 @@ public:
 			  const Vector<Int>& fields)=0;
 
   virtual void smooth(Vector<Int>& fields,
-		      const String& smtype,
+		      const std::string& smtype,
 		      const Double& smtime);
 
   // Report solved-for QU
@@ -276,12 +277,12 @@ public:
   virtual void fluxscale(const Vector<Int>& refFieldIn,
 			 const Vector<Int>& tranFieldIn,
 			 const Vector<Int>& inRefSpwMap,
-			 const Vector<String>& fldNames,
+			 const Vector<std::string>& fldNames,
 			 Matrix<Double>& fluxScaleFactor)=0;
 
   // Tell the CalSet to write a CalTable
   virtual void store();
-  void store(const String& tableName,const Bool& append);
+  void store(const std::string& tableName,const Bool& append);
 
   // Report state:
   inline virtual void state() { stateSVC(True); };
@@ -298,7 +299,7 @@ public:
 
   virtual void listCal(const Vector<Int> ufldids, const Vector<Int> uantids,
 		       const Matrix<Int> uchanids,  //const Int& spw, const Int& chan,
-		       const String& listfile="",const Int& pagerows=50)=0;
+		       const std::string& listfile="",const Int& pagerows=50)=0;
 
   // Handle external channel mask
   inline void setChanMask(PtrBlock<Vector<Bool>*>& chanmask) { chanmask_=&chanmask; };
@@ -319,10 +320,10 @@ public:
   virtual void createCorruptor(const VisIter& vi,const Record& simpar, const int nSim);
 
   // access to simulation variables that are general to all VisCals
-  inline String& simint() { return simint_; };
+  inline std::string& simint() { return simint_; };
 
   // Simulation info/params, suitable for logging
-  virtual String siminfo();
+  virtual std::string siminfo();
 
   // Is this calibration simulated?
   inline Bool isSimulated() {return simulated_;};
@@ -386,7 +387,7 @@ protected:
   void makeCalSet(Bool newtable);
 
   // Check if a cal table is appropriate
-  void verifyCalTable(const String& caltablename);
+  void verifyCalTable(const std::string& caltablename);
 
   void sortVisSet(VisSet& vs, const Bool verbose=False);
 
@@ -426,13 +427,13 @@ private:
 
 
   // Cal table name
-  String calTableName_;
-  String calTableSelect_;
+  std::string calTableName_;
+  std::string calTableSelect_;
   Bool append_;
 
   // Interpolation types
-  String tInterpType_;
-  String fInterpType_;
+  std::string tInterpType_;
+  std::string fInterpType_;
 
   // Spw mapping
   Vector<Int> spwMap_;
@@ -447,10 +448,10 @@ private:
   Bool solved_;
 
   // Solving mode
-  String apmode_;
+  std::string apmode_;
 
   // User-specified solint (string)
-  String solint_;
+  std::string solint_;
 
   // Preavering interval
   Double preavg_;
@@ -462,7 +463,7 @@ private:
   Float minSNR_;
 
   // axes to combine for solve
-  String combine_;
+  std::string combine_;
 
   // In-focus channel for single-chan solves on multi-chan data
   Int focusChan_;
@@ -492,7 +493,7 @@ private:
   Bool simulated_;
 
   // simulation interval
-  String simint_;
+  std::string simint_;
 
   Bool onthefly_;  
 
@@ -548,7 +549,7 @@ public:
   virtual void fluxscale(const Vector<Int>& ,
 			 const Vector<Int>& ,
 			 const Vector<Int>& ,
-			 const Vector<String>& ,
+			 const Vector<std::string>& ,
 			 Matrix<Double>& ) { throw(AipsError("NYI")); };
 
   // Report state:
@@ -558,9 +559,9 @@ public:
   virtual void listCal(const Vector<Int> ,
                        const Vector<Int> ,
                        const Matrix<Int> ,
-   		               const String& ,
+                               const std::string& ,
                        const Int& )
-  { throw(AipsError(String("Calibration listing not supported for "+typeName()))); };
+  { throw(AipsError(std::string("Calibration listing not supported for "+typeName()))); };
 
 protected:
 
@@ -678,7 +679,7 @@ public:
   void fluxscale(const Vector<Int>& refFieldIn,
 		 const Vector<Int>& tranFieldIn,
 		 const Vector<Int>& inRefSpwMap,
-		 const Vector<String>& fldNames,
+		 const Vector<std::string>& fldNames,
 		 Matrix<Double>& fluxScaleFactor);
 			     
   // Report state:
@@ -687,7 +688,7 @@ public:
   // Write calibration solutions to the terminal
   virtual void listCal(const Vector<Int> ufldids, const Vector<Int> uantids,
                        const Matrix<Int> uchanids,
-                       const String& listfile="",const Int& pagerows=50);
+                       const std::string& listfile="",const Int& pagerows=50);
 
   // Write header for listCal output
   int writeHeader(const uInt numAntCols, 
@@ -772,7 +773,7 @@ private:
 // Global methods
 
 // Discern cal table type from the table itself
-String calTableType(const String& tablename);
+std::string calTableType(const std::string& tablename);
 
 
 

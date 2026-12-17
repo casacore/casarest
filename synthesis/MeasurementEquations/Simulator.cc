@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <stdexcept>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -99,7 +101,7 @@
 
 
 Simulator::Simulator(): 
-  msname_p(String("")), ms_p(0), mssel_p(0), vs_p(0), 
+  msname_p(std::string("")), ms_p(0), mssel_p(0), vs_p(0),
   seed_p(11111),
   ac_p(0), distance_p(0), ve_p(), vc_p(),vp_p(0), gvp_p(0), 
   nSpw(0),
@@ -111,7 +113,7 @@ Simulator::Simulator():
 }
 
 
-Simulator::Simulator(String& msname) 
+Simulator::Simulator(std::string& msname)
   : msname_p(msname), ms_p(0), mssel_p(0), vs_p(0), seed_p(11111), 
     ac_p(0), distance_p(0),ve_p(), vc_p(), vp_p(0), gvp_p(0), 
     nSpw(0),
@@ -417,7 +419,7 @@ Bool Simulator::reset() {
 }
 
 
-String Simulator::name() const
+std::string Simulator::name() const
 {
   if (detached()) {
     return "none";
@@ -425,14 +427,14 @@ String Simulator::name() const
   return msname_p;
 }
 
-String Simulator::state()
+std::string Simulator::state()
 {
   ostringstream os;
   os << "Need to write the state() method!" << LogIO::POST;
   if(doVP_p) {
     os << "  Primary beam correction is enabled" << endl;
   }
-  return String(os);
+  return os.str();
 }
 
 Bool Simulator::summary()
@@ -695,16 +697,16 @@ Bool Simulator::setseed(const Int seed) {
 
 
 
-Bool Simulator::setconfig(const String& telname,
+Bool Simulator::setconfig(const std::string& telname,
 			     const Vector<Double>& x, 
 			     const Vector<Double>& y, 
 			     const Vector<Double>& z,
 			     const Vector<Double>& dishDiameter,
 			     const Vector<Double>& offset,
-			     const Vector<String>& mount,
-			     const Vector<String>& antName,
-			     const Vector<String>& padName,
-			     const String& coordsystem,
+			     const Vector<std::string>& mount,
+			     const Vector<std::string>& antName,
+			     const Vector<std::string>& padName,
+			     const std::string& coordsystem,
 			     const MPosition& mRefLocation) 
 {
 
@@ -806,9 +808,9 @@ Bool Simulator::getconfig() {
 
 
 
-Bool Simulator::setfield(const String& sourceName,           
+Bool Simulator::setfield(const std::string& sourceName,
 			 const MDirection& sourceDirection,  
-			 const String& calCode,
+			 const std::string& calCode,
 			 const Quantity& distance)
 {
   LogIO os(LogOrigin("Simulator", "setfield()"));
@@ -844,7 +846,7 @@ Bool Simulator::setfield(const String& sourceName,
 
 
 
-Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, const MDirection& fieldcenter, const Int xmosp, const Int ymosp, const Quantity& mosspacing, const Quantity& distance)
+Bool Simulator::setmosaicfield(const std::string& sourcename, const std::string& calcode, const MDirection& fieldcenter, const Int xmosp, const Int ymosp, const Quantity& mosspacing, const Quantity& distance)
 {
 
         Int nx = xmosp;
@@ -892,7 +894,7 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 	    oos << sourcename << "_" << k ;
   
 
-           setfield(String(oos), newdir, calcode, distance); 
+           setfield(oos.str(), newdir, calcode, distance);
     
             ++k;
           }
@@ -904,12 +906,12 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 
 
 
-Bool Simulator::setspwindow(const String& spwName,           
+Bool Simulator::setspwindow(const std::string& spwName,
 			    const Quantity& freq,
 			    const Quantity& deltafreq,
 			    const Quantity& freqresolution,
 			    const Int nChan,
-			    const String& stokes) 
+			    const std::string& stokes)
 
 {
   LogIO os(LogOrigin("Simulator", "setspwindow()"));
@@ -952,10 +954,10 @@ Bool Simulator::setspwindow(const String& spwName,
 };
 
 
-Bool Simulator::setfeed(const String& mode,
+Bool Simulator::setfeed(const std::string& mode,
 			   const Vector<Double>& x,
 			   const Vector<Double>& y,
-			   const Vector<String>& pol)
+			   const Vector<std::string>& pol)
 {
   LogIO os(LogOrigin("Simulator", "setfeed()"));
   
@@ -979,7 +981,7 @@ Bool Simulator::setfeed(const String& mode,
 
 Bool Simulator::setvp(const Bool dovp,
 			 const Bool doDefaultVPs,
-			 const String& vpTable,
+			 const std::string& vpTable,
 			 const Bool doSquint,
 			 const Quantity &parAngleInc,
 			 const Quantity &skyPosThreshold,
@@ -1033,8 +1035,8 @@ Bool Simulator::setvp(const Bool dovp,
 
 // NEW NOISE WITH ANoise
 
-Bool Simulator::setnoise(const String& mode, 
-			 const String& caltable, // if blank, not stored
+Bool Simulator::setnoise(const std::string& mode,
+			 const std::string& caltable, // if blank, not stored
 			 const Quantity& simplenoise,
 			 // ATM calculation
 			 const Quantity& pground,
@@ -1095,9 +1097,9 @@ Bool Simulator::setnoise(const String& mode,
 
     // RI todo setnoise2 if tau0 is not defined, use freqdep
 
-    String caltbl=caltable;
+    std::string caltbl=caltable;
     caltbl.trim();
-    string::size_type strlen;
+    std::string::size_type strlen;
     strlen=caltbl.length();
     if (strlen>3) 
       if (caltbl.substr(strlen-3,3)=="cal") {
@@ -1159,7 +1161,7 @@ Bool Simulator::setnoise(const String& mode,
 
       if (pwv.getValue("mm")>0.) {
 	if (pwv.getValue("mm")>100.) 
-	  throw(AipsError(" you input PWV="+String(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
+	  throw(AipsError(" you input PWV="+std::string(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
@@ -1240,8 +1242,8 @@ Bool Simulator::setnoise(const String& mode,
 
 
 
-Bool Simulator::setgain(const String& mode, 
-			const String& caltable,
+Bool Simulator::setgain(const std::string& mode,
+			const std::string& caltable,
 			const Quantity& interval, 
 			const Vector<Double>& amplitude)
 { 
@@ -1307,8 +1309,8 @@ Bool Simulator::setgain(const String& mode,
 
 
 
-Bool Simulator::settrop(const String& mode, 
-			const String& caltable,   // output
+Bool Simulator::settrop(const std::string& mode,
+			const std::string& caltable,   // output
 			const Float pwv,
 			const Float deltapwv,
 			const Float beta,
@@ -1413,7 +1415,7 @@ Bool Simulator::settrop(const String& mode,
 
 
 
-Bool Simulator::setleakage(const String& mode, const String& table,
+Bool Simulator::setleakage(const std::string& mode, const std::string& table,
 			   //const Quantity& interval, 
 			   const Vector<Double>& amplitude,
 			   const Vector<Double>& offset)
@@ -1500,8 +1502,8 @@ Bool Simulator::setleakage(const String& mode, const String& table,
 
 // OLD NOISE WITH ACoh
 
-Bool Simulator::oldsetnoise(const String& mode, 
-			    const String& table,
+Bool Simulator::oldsetnoise(const std::string& mode,
+			    const std::string& table,
 			    const Quantity& simplenoise,
 			    const Float antefficiency=0.80,
 			    const Float correfficiency=0.85,
@@ -1551,7 +1553,7 @@ Bool Simulator::oldsetnoise(const String& mode,
 
 
 
-Bool Simulator::setpa(const String& mode, const String& table,
+Bool Simulator::setpa(const std::string& mode, const std::string& table,
 		      const Quantity& interval) {
   
   LogIO os(LogOrigin("Simulator", "setpa()", WHERE));
@@ -1582,7 +1584,7 @@ Bool Simulator::setpa(const String& mode, const String& table,
 
 
 
-Bool Simulator::setbandpass(const String& mode, const String& table,
+Bool Simulator::setbandpass(const std::string& mode, const std::string& table,
 			    const Quantity& interval,
 			    const Vector<Double>& amplitude) {
   
@@ -1614,7 +1616,7 @@ Bool Simulator::setbandpass(const String& mode, const String& table,
 
 
 
-Bool Simulator::setpointingerror(const String& epJTableName,
+Bool Simulator::setpointingerror(const std::string& epJTableName,
 				    const Bool applyPointingOffsets,
 				    const Bool doPBCorrection)
 {
@@ -1668,8 +1670,8 @@ Bool Simulator::create_corrupt(Record& simpar)
   try {
     makeVisSet();
     
-    String upType=simpar.asString("type");
-    upType.upcase();
+    std::string upType=simpar.asString("type");
+    casacore::ToUpperCaseInPlace(upType);
     os << LogIO::NORMAL << "Creating "<< upType <<" Calibration structure for data corruption." << LogIO::POST;
     
     svc = createSolvableVisCal(upType,*vs_p);
@@ -1707,12 +1709,12 @@ Bool Simulator::create_corrupt(Record& simpar)
 
 /// this can be used to load any table, just that it has to have the right form
 
-Bool Simulator::setapply(const String& type,
+Bool Simulator::setapply(const std::string& type,
 			 const Double& t,
-			 const String& table,
-			 const String& spw,
-			 const String& field,
-			 const String& interp,
+			 const std::string& table,
+			 const std::string& spw,
+			 const std::string& field,
+			 const std::string& interp,
 			 const Bool& calwt,
 			 const Vector<Int>& spwmap,
 			 const Float& opacity)
@@ -1750,13 +1752,13 @@ Bool Simulator::setapply(const String& type,
     applypar.define ("spwmap",spwmap);
     applypar.define ("opacity", opacity);
     
-    String upType=type;
+    std::string upType=type;
     if (upType=="")
       // Get type from table
       upType = calTableType(table);
 
     // Must be upper case
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     
     os << LogIO::NORMAL
        << "Arranging to CORRUPT with:"
@@ -1965,8 +1967,8 @@ Bool Simulator::corrupt() {
 
 
 
-Bool Simulator::observe(const String&   sourcename,
-			const String&   spwname,
+Bool Simulator::observe(const std::string&   sourcename,
+			const std::string&   spwname,
 			const Quantity& startTime, 
 			const Quantity& stopTime,
 			const Bool add_observation=True,
@@ -1975,9 +1977,9 @@ Bool Simulator::observe(const String&   sourcename,
 			const double& state_cal=0.,
 			const double& state_load=0.,
 			const unsigned int state_sub_scan=0,
-			const String& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
-			const String& observername="CASA simulator",
-			const String& projectname="CASA simulation")
+			const std::string& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
+			const std::string& observername="CASA simulator",
+			const std::string& projectname="CASA simulation")
 {
   LogIO os(LogOrigin("Simulator", "observe()", WHERE));
   
@@ -2018,8 +2020,8 @@ Bool Simulator::observe(const String&   sourcename,
 
 
 
-Bool Simulator::observemany(const Vector<String>&   sourcenames,
-			    const String&   spwname,
+Bool Simulator::observemany(const Vector<std::string>&   sourcenames,
+			    const std::string&   spwname,
 			    const Vector<Quantity>& startTimes, 
 			    const Vector<Quantity>& stopTimes,
 			    const Vector<MDirection>& directions,
@@ -2029,9 +2031,9 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
 			    const double& state_cal=0.,
 			    const double& state_load=0.,
 			    const unsigned int state_sub_scan=0,
-			    const String& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
-			    const String& observername="CASA simulator",
-			    const String& projectname="CASA simulation")
+			    const std::string& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
+			    const std::string& observername="CASA simulator",
+			    const std::string& projectname="CASA simulation")
 {
   LogIO os(LogOrigin("Simulator", "observemany()", WHERE));
   
@@ -2073,8 +2075,8 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
 
 
 
-Bool Simulator::predict(const Vector<String>& modelImage, 
-			   const String& compList,
+Bool Simulator::predict(const Vector<std::string>& modelImage,
+			   const std::string& compList,
 			   const Bool incremental) {
   
   LogIO os(LogOrigin("Simulator", "predict()", WHERE));
@@ -2153,8 +2155,8 @@ Bool Simulator::predict(const Vector<String>& modelImage,
   return True;
 }
 
-Bool Simulator::createSkyEquation(const Vector<String>& image,
-				     const String complist)
+Bool Simulator::createSkyEquation(const Vector<std::string>& image,
+				     const std::string complist)
 {
 
   LogIO os(LogOrigin("Simulator", "createSkyEquation()", WHERE));
@@ -2472,8 +2474,8 @@ void Simulator::makeVisSet() {
 
 
 
-Bool Simulator::setoptions(const String& ftmachine, const Int cache, const Int tile,
-			      const String& gridfunction, const MPosition& mLocation,
+Bool Simulator::setoptions(const std::string& ftmachine, const Int cache, const Int tile,
+			      const std::string& gridfunction, const MPosition& mLocation,
 			      const Float padding, const Int facets, const Double maxData,
 			      const Int wprojPlanes)
 {
@@ -2506,7 +2508,7 @@ Bool Simulator::detached() const
   return False;
 }
 
-String Simulator::formatDirection(const MDirection& direction) {
+std::string Simulator::formatDirection(const MDirection& direction) {
   MVAngle mvRa=direction.getAngle().getValue()(0);
   MVAngle mvDec=direction.getAngle().getValue()(1);
   ostringstream oss;
@@ -2516,10 +2518,10 @@ String Simulator::formatDirection(const MDirection& direction) {
   oss.width(14);
   oss << mvDec.string(MVAngle::DIG2,8);
   oss << "     " << MDirection::showType(direction.getRefPtr()->getType());
-  return String(oss);
+  return oss.str();
 }
 
-String Simulator::formatTime(const Double time) {
+std::string Simulator::formatTime(const Double time) {
   MVTime mvtime(Quantity(time, "s"));
   return mvtime.string(MVTime::DMY,7);
 }
@@ -2528,7 +2530,7 @@ String Simulator::formatTime(const Double time) {
 
 Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
 			   const Vector<Int>& fieldids,
-			   const String& msSelect)
+			   const std::string& msSelect)
   
 {
 
@@ -2574,8 +2576,8 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
       // Now we make a condition to do the old FIELD_ID, SPECTRAL_WINDOW_ID
       // selection
       TableExprNode condition;
-      String colf=MS::columnName(MS::FIELD_ID);
-      String cols=MS::columnName(MS::DATA_DESC_ID);
+      std::string colf=MS::columnName(MS::FIELD_ID);
+      std::string cols=MS::columnName(MS::DATA_DESC_ID);
       if(fieldids.nelements()>0&&datadescids.nelements()>0){
 	condition=original.col(colf).in(fieldids)&&original.col(cols).in(datadescids);
         os << "Selecting on field and spectral window ids" << LogIO::POST;
@@ -2617,7 +2619,7 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
 	os << "Now applying selection string " << msSelect << LogIO::POST;
 	MeasurementSet* mssel_p2;
 	// Apply the TAQL selection string, to remake the original MS
-	String parseString="select from $1 where " + msSelect;
+	std::string parseString="select from $1 where " + msSelect;
 	mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p));
 	AlwaysAssert(mssel_p2, AipsError);
 	// Rename the selected MS as */SELECTED_TABLE2

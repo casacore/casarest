@@ -30,11 +30,12 @@
 #define COMPONENTS_SKYCOMPREP_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/SkyCompBase.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/Stokes.h>
 
@@ -198,8 +199,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual String& label();
-  virtual const String& label() const;
+  virtual std::string& label();
+  virtual const std::string& label() const;
   // </group>
 
   // See the corresponding functions in the
@@ -252,9 +253,9 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(String& errorMessage, 
+  virtual Bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const;
   // </group>
 
@@ -333,10 +334,10 @@ public:
 	);
 
 private:
-  CountedPtr<ComponentShape> itsShapePtr;
-  CountedPtr<SpectralModel> itsSpectrumPtr;
+  std::shared_ptr<ComponentShape> itsShapePtr;
+  std::shared_ptr<SpectralModel> itsSpectrumPtr;
   Flux<Double> itsFlux;
-  String itsLabel;
+  std::string itsLabel;
   Vector<Double> itsOptParms;
 
 

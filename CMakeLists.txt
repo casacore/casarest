@@ -1,12 +1,11 @@
-project(casarest)
-enable_language(CXX Fortran)
 cmake_minimum_required(VERSION 3.14.0)
+project(casarest LANGUAGES C CXX Fortran)
 include(CheckCXXCompilerFlag)
 #list(INSERT CMAKE_MODULE_PATH 0 ${CMAKE_SOURCE_DIR}/cmake)
 set (CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
-# Require a C++17 compatible compiler
-set(CMAKE_CXX_STANDARD 17)
+# Casacore 3.9 is built with C++20.
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Is casacore built with ADIOS 2 support ? default is NO
@@ -14,16 +13,13 @@ option(HAVE_ADIOS2 "casacore is built with ADIOS2 support" OFF)
 if (HAVE_ADIOS2)
     message(STATUS "Casacore is built with ADIOS2 support")
     add_definitions(-DCASACORE_HAS_ADIOS2)
-else()
-    message(STATUUS "Casacore is NOT built with ADIOS2 support")
 endif()
 
 option(HAVE_MPI "casacore is built with MPI support" OFF)
 if (HAVE_MPI)
     message(STATUS "Casacore is built with MPI support")
+    find_package(MPI REQUIRED COMPONENTS CXX)
     add_definitions(-DHAVE_MPI)
-else()
-    message(STATUUS "Casacore is NOT built with MPI support")
 endif()
 
 # rpath setup for libraries
@@ -59,12 +55,12 @@ include (CTest)
 
 # Determine which external packages to use.
 # dependencies
-find_package(CasaCore 3.4 REQUIRED)
+find_package(CasaCore 3.9 REQUIRED)
 find_package(CFITSIO 3.030 REQUIRED) # Should pad to three decimal digits
 find_package(WCSLIB 4.7 REQUIRED)    # needed for CASA
 find_package(BLAS REQUIRED)
 find_package(LAPACK REQUIRED)
-find_package(Boost REQUIRED COMPONENTS thread system)
+find_package(Boost REQUIRED COMPONENTS thread)
 find_package(HDF5)
 if(HDF5_FOUND)
     add_definitions(-DHAVE_HDF5)
@@ -105,6 +101,10 @@ set(OTHER_LIBRARIES ${CASACORE_LIBRARIES}
     ${HDF5_LIBRARIES}
     ${Boost_LIBRARIES}
 )
+
+if (HAVE_MPI)
+    list(APPEND OTHER_LIBRARIES MPI::MPI_CXX)
+endif()
 
 add_subdirectory(components)
 add_subdirectory(msvis)

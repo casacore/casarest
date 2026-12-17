@@ -25,6 +25,8 @@
 //#
 
 #include <components/SpectralComponents/CompiledSpectralElement.h>
+#include <string>
+#include <memory>
 
 #include <casacore/scimath/Functionals/CompiledFunction.h>
 #include <casacore/scimath/Mathematics/AutoDiffMath.h>
@@ -36,7 +38,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 CompiledSpectralElement::CompiledSpectralElement() {}
 
 CompiledSpectralElement::CompiledSpectralElement(
-		const String& function,
+		const std::string& function,
 		const Vector<Double>& param
 ) : SpectralElement(SpectralElement::COMPILED, param)/*, _function(function)*/ {
 	_setFunction(function);
@@ -102,16 +104,16 @@ Double CompiledSpectralElement::operator()(const Double x) const {
 }
 */
 
-const String& CompiledSpectralElement::getFunction() const {
+const std::string& CompiledSpectralElement::getFunction() const {
 	// return _function;
-	CountedPtr<Function<Double, Double> >  f = _getFunction();
+	std::shared_ptr<Function<Double, Double> >  f = _getFunction();
 	return dynamic_cast<CompiledFunction<Double> *>(SpectralElement::_getFunction().get())->getText();
 }
 
 
-void CompiledSpectralElement::_setFunction(const String& function) {
+void CompiledSpectralElement::_setFunction(const std::string& function) {
 	//_function = function;
-	CountedPtr<Function<Double, Double> > f = _getFunction();
+	std::shared_ptr<Function<Double, Double> > f = _getFunction();
 	CompiledFunction<Double> *cf = f.get() == 0
 		? new CompiledFunction<Double>()
 		: dynamic_cast<CompiledFunction<Double> *>(f.get());

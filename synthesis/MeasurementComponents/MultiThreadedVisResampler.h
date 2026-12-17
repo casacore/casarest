@@ -30,6 +30,7 @@
 #define SYNTHESIS_MULTITHREADEDVISIBILITYRESAMPLER_H
 
 #include <synthesis/MeasurementComponents/VisibilityResamplerBase.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/ResamplerWorklet.h>
 #include <synthesis/MeasurementComponents/CFStore.h>
 #include <synthesis/MeasurementComponents/VBStore.h>
@@ -63,7 +64,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 				     const Int& n=DEFAULTNOOFCORES);
 
     MultiThreadedVisibilityResampler(const Bool& doublePrecision, 
-				     CountedPtr<VisibilityResamplerBase>& visResampler, 
+				     std::shared_ptr<VisibilityResamplerBase>& visResampler,
 				     const Int& n=DEFAULTNOOFCORES);
     virtual ~MultiThreadedVisibilityResampler()
     {
@@ -168,21 +169,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     Int nelements_p;
     Bool doublePrecision_p;
-    Vector<CountedPtr<VisibilityResamplerBase> > resamplers_p;
-    Vector<CountedPtr<Array<DComplex> > > doubleGriddedData_p;
-    Vector<CountedPtr<Array<Complex> > > singleGriddedData_p;
-    Vector<CountedPtr<Matrix<Double> > > sumwt_p;
-    Vector<CountedPtr<ResamplerWorklet> > gridderWorklets_p;
+    Vector<std::shared_ptr<VisibilityResamplerBase> > resamplers_p;
+    Vector<std::shared_ptr<Array<DComplex> > > doubleGriddedData_p;
+    Vector<std::shared_ptr<Array<Complex> > > singleGriddedData_p;
+    Vector<std::shared_ptr<Matrix<Double> > > sumwt_p;
+    Vector<std::shared_ptr<ResamplerWorklet> > gridderWorklets_p;
     //    Vector<VBStore> vbsVec_p;
     Matrix<VBStore> vbsVec_p;
 
-    CountedPtr<ThreadCoordinator<Int> > threadClerk_p;
+    std::shared_ptr<ThreadCoordinator<Int> > threadClerk_p;
     Bool threadStarted_p;
      // DT tSetupG, tSendDataG, tWaitForWorkG, tOutsideG;
      // DT tSetupDG, tSendDataDG, tWaitForWorkDG, tOutsideDG;
      // Timers t4G_p,t4DG_p;
     //    async::Mutex *mutexForResamplers_p;
-    CountedPtr<VisibilityResamplerBase> visResamplerCtor_p;
+    std::shared_ptr<VisibilityResamplerBase> visResamplerCtor_p;
     Int whoLoadedVB_p;
     Int currentVBS_p;
  };

@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -83,7 +84,7 @@ VisBufferUtil::VisBufferUtil(const VisBuffer& vb) {
   MEpoch ep=vb.msColumns().timeMeas()(0);
 
   // The nominal position
-  String observatory;
+  std::string observatory;
   MPosition pos;
   if (vb.msColumns().observation().nrow() > 0) {
     observatory = vb.msColumns().observation().telescopeName()

@@ -26,6 +26,8 @@
 //# $Id: SkyComponent.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <casacore/casa/Quanta/QMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/Flux.h>
@@ -116,11 +118,11 @@ void SkyComponent::setSpectrum(const SpectralModel& newSpectrum) {
   itsCompPtr->setSpectrum(newSpectrum);
 }
 
-String& SkyComponent::label() {
+std::string& SkyComponent::label() {
   return itsCompPtr->label();
 }
 
-const String& SkyComponent::label() const {
+const std::string& SkyComponent::label() const {
   return itsCompPtr->label();
 }
 
@@ -167,12 +169,12 @@ void SkyComponent::visibility(Cube<DComplex>& visibilities,
   itsCompPtr->visibility(visibilities, uvws, frequencies);
 }
 
-Bool SkyComponent::fromRecord(String& errorMessage, 
+Bool SkyComponent::fromRecord(std::string& errorMessage,
  			      const RecordInterface& record) {
   return itsCompPtr->fromRecord(errorMessage, record);
 }
 
-Bool SkyComponent::toRecord(String& errorMessage,
+Bool SkyComponent::toRecord(std::string& errorMessage,
  			    RecordInterface& record) const {
   return itsCompPtr->toRecord(errorMessage, record);
 }
@@ -208,7 +210,7 @@ Vector<Double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
 
 
 Bool SkyComponent::ok() const {
-  if (itsCompPtr.null()) {
+  if (itsCompPtr == nullptr) {
     LogIO logErr(LogOrigin("SkyComponent", "ok()"));
     logErr << LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << LogIO::POST;
@@ -223,7 +225,7 @@ Bool SkyComponent::ok() const {
   return True;
 }
 
-String SkyComponent::summarize(
+std::string SkyComponent::summarize(
 	const DirectionCoordinate *const &dc, Bool longErrOnGreatCircle
 ) const {
 	ostringstream ldpar;
@@ -243,7 +245,7 @@ String SkyComponent::summarize(
 	return summary.str();
 }
 
-String SkyComponent::positionToString(
+std::string SkyComponent::positionToString(
 	const DirectionCoordinate *const &dc ,Bool longErrOnGreatCircle
 ) const {
 	// FIXME essentially cut and paste of Gareth's python code. Needs work.
@@ -251,10 +253,10 @@ String SkyComponent::positionToString(
 	MDirection mdir = shape().refDirection();
 
 	Quantity lat = mdir.getValue().getLat("rad");
-	String latString = MVAngle(lat).string(MVAngle::ANGLE_CLEAN, 8);
+	std::string latString = MVAngle(lat).string(MVAngle::ANGLE_CLEAN, 8);
 
 	Quantity longitude = mdir.getValue().getLong("rad");
-	String longString = MVTime(longitude).string(MVTime::TIME, 9);
+	std::string longString = MVTime(longitude).string(MVTime::TIME, 9);
 
 	Quantity dLat = shape().refDirectionErrorLat();
 	dLat.convert("rad");
@@ -277,7 +279,7 @@ String SkyComponent::positionToString(
 		longString = MVTime(longitude).string(MVTime::TIME, 6+precision);
 		latString =  MVAngle(lat).string(MVAngle::ANGLE, 6+precision);
 	}
-	std::pair<String, String> labels = _axisLabels(dc);
+	std::pair<std::string, std::string> labels = _axisLabels(dc);
 	position << "Position ---" << endl;
 	position << "       --- " << labels.first << "   " << longString;
 	if (dLong.getValue() == 0) {
@@ -299,7 +301,7 @@ String SkyComponent::positionToString(
 		position << " +/- " << dLat << endl;
 	}
 	if (dc) {
-		const Vector<String> units = dc->worldAxisUnits();
+		const Vector<std::string> units = dc->worldAxisUnits();
 		Vector<Double> world(dc->nWorldAxes(), 0), pixel(dc->nPixelAxes(), 0);
 		world[0] = longitude.getValue(units[0]);
 		world[1] = lat.getValue(units[1]);
@@ -337,15 +339,15 @@ String SkyComponent::positionToString(
 	return position.str();
 }
 
-std::pair<String, String> SkyComponent::_axisLabels(
+std::pair<std::string, std::string> SkyComponent::_axisLabels(
 	const DirectionCoordinate *const &dc
 ) {
-	std::pair<String, String> labels;
+	std::pair<std::string, std::string> labels;
 	if (dc) {
-		Vector<String> names = dc->worldAxisNames();
+		Vector<std::string> names = dc->worldAxisNames();
 		for (uInt i=0; i<2; i++) {
-			String label;
-			names[i].downcase();
+			std::string label;
+			casacore::ToLowerCaseInPlace(names[i]);
 			if (names[i] == "right ascension") {
 				label = "ra:";
 			}

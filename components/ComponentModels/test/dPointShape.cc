@@ -26,6 +26,7 @@
 //# $Id: dPointShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/PointShape.h>
 #include <components/ComponentModels/SkyComponent.h>

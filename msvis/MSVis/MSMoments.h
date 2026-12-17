@@ -30,6 +30,7 @@
 #define _MS_MSMOMENTS_H_
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/Slice.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -208,7 +209,7 @@ public:
    // the name of the input file.  
    Bool createMoments( PtrBlock< MeasurementSet* >& data,
                        Bool doTemp, 
-                       const String& outFileName ) ;
+                       const std::string& outFileName ) ;
 
    // Get CoordinateSystem
    CoordinateSystem coordinates() ;
@@ -221,7 +222,7 @@ private:
 
    // Smooth data
    Bool smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
-                    String& smoothName);
+                    std::string& smoothName);
 
    // Determine noise level. Not implemented.
    Bool whatIsTheNoise (T& noise,

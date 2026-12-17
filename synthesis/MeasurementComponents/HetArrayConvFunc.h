@@ -29,6 +29,7 @@
 #define SYNTHESIS_HETARRAYCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/SimplePBConvFunc.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -99,7 +100,7 @@ namespace casacore{
       Int64 nDefined_p;
       std::map <Double, Int> antDiam2IndexMap_p;
       Vector<Int> antIndexToDiamIndex_p;
-      Block<CountedPtr<PBMathInterface> > antMath_p;
+      Block<std::shared_ptr<PBMathInterface> > antMath_p;
       Int msId_p;
       Int actualConvIndex_p;
       Cube<Complex> convFunc_p;
@@ -108,10 +109,10 @@ namespace casacore{
       Cube<Complex> weightSave_p;
       Int convSize_p; 
       Vector<Int> convSupport_p;
-      Block <CountedPtr<Cube<Complex> > > convFunctions_p;
-      Block <CountedPtr<Cube<Complex> > > convWeights_p;
-      Block<CountedPtr<Vector<Int> > > convSizes_p;
-      Block <CountedPtr<Vector<Int> > > convSupportBlock_p;
+      Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
+      Block <std::shared_ptr<Cube<Complex> > > convWeights_p;
+      Block<std::shared_ptr<Vector<Int> > > convSizes_p;
+      Block <std::shared_ptr<Vector<Int> > > convSupportBlock_p;
 
     };
 }; // end of namespace casacore

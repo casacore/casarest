@@ -24,6 +24,7 @@
 //#
 
 #include <components/ComponentModels/Angular2DGaussian.h>
+#include <string>
 
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Quanta/QC.h>
@@ -36,7 +37,7 @@ Bool Angular2DGaussian::deconvolve(
 	Angular2DGaussian& deconvolvedSize,
 	const Angular2DGaussian& convolvedSize
 ) const {
-	Unit radians(String("rad"));
+	Unit radians(std::string("rad"));
 	Unit positionAngleModelUnit = deconvolvedSize._pa.getFullUnit();
 	Unit majorAxisModelUnit = deconvolvedSize._major.getFullUnit();
 	Unit minorAxisModelUnit = deconvolvedSize._minor.getFullUnit();

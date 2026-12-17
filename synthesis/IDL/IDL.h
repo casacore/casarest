@@ -29,7 +29,9 @@
 #ifndef SYNTHESIS_IDL_H
 #define SYNTHESIS_IDL_H
 
+#include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 
 #ifdef HAVE_IDL_LIB
@@ -89,32 +91,32 @@ public:
   ~IDL();
 
   // Run a sequence of IDL commands
-  Bool runCommands(const Vector<String>& commands, Bool log=True);
+  Bool runCommands(const Vector<std::string>& commands, Bool log=True);
 
   // Run a single IDL command
-  Bool runCommand(const String& command, Bool log=True);
+  Bool runCommand(const std::string& command, Bool log=True);
 
   // Send an array to IDL and name it
-  Bool sendArray(const Array<Float>& a, String aname);
+  Bool sendArray(const Array<Float>& a, std::string aname);
 
   // Get an array from IDL
-  Array<Float> getArray(String aname);
+  Array<Float> getArray(std::string aname);
 
   // Get an scalar from IDL
-  Float getFloat(String aname);
+  Float getFloat(std::string aname);
 
   // Get an scalar from IDL
-  Int getInt(String aname);
+  Int getInt(std::string aname);
 
   // Set the path inside IDL
-  Bool setPath(const Vector<String>&);
+  Bool setPath(const Vector<std::string>&);
 
 protected:
 
-  char* getIDLName(const String);
+  char* getIDLName(const std::string);
 
 #ifdef HAVE_IDL_LIB
-  IDL_VPTR getPointer(const String);
+  IDL_VPTR getPointer(const std::string);
 #endif
 
   void ok();

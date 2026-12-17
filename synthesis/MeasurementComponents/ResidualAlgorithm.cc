@@ -26,6 +26,7 @@
 //#  $Id$
 
 #include <casacore/casa/Utilities/Assert.h>
+#include <string>
 #include <msvis/MSVis/VisSet.h>
 #include <msvis/MSVis/VisSetUtil.h>
 #include <msvis/MSVis/VisibilityIterator.h>
@@ -79,7 +80,7 @@ void ResidualAlgorithm::get(){
 
   // Receiving image parameters
   Record container_image;
-  String errorString;
+  std::string errorString;
   applicator.get(container_image);
   cImage_p= new TempImage<Complex>();
   cImage_p->fromRecord(errorString, container_image);
@@ -103,7 +104,7 @@ void ResidualAlgorithm::put(){
 
   // Sending image parameters
   Record container_image;
-  String errorString;
+  std::string errorString;
   cImage_p->toRecord(errorString, container_image);
   applicator.put(container_image);
   Bool withImage=False;
@@ -120,7 +121,7 @@ void ResidualAlgorithm::put(){
 
 };
 
-String& ResidualAlgorithm::name(){
+std::string& ResidualAlgorithm::name(){
 
   // Return the algorithm name
   return myName_p;

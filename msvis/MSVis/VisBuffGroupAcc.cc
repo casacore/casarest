@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <msvis/MSVis/VisBuffGroupAcc.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -138,7 +139,7 @@ void VisBuffGroupAcc::finalizeAverage()
 
 };
   
-void VisBuffGroupAcc::enforceAPonData(const String& apmode)
+void VisBuffGroupAcc::enforceAPonData(const std::string& apmode)
 {
 
   // Delegate to each CalVisBuffer in turn

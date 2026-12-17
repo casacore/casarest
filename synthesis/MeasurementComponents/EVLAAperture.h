@@ -30,6 +30,7 @@
 #define SYNTHESIS_EVLAAPERTURE_H
 
 #include <casacore/images/Images/ImageInterface.h>
+#include <string>
 //#include <synthesis/MeasurementComponents/ATerm.h>
 #include <synthesis/MeasurementComponents/AzElAperture.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -60,7 +61,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Overload these functions.  They are pure virtual in the base class (ATerm).
     //
-    virtual String name() {return String("EVLA Aperture");};
+    virtual std::string name() {return std::string("EVLA Aperture");};
 
     virtual void applySky(ImageInterface<Float>& outputImages,
 			  const VisBuffer& vb, 
@@ -83,7 +84,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   protected:
     int getVisParams(const VisBuffer& vb,const CoordinateSystem& skyCoord=CoordinateSystem());
     Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
-    Int getVLABandID(Double& freq,String&telescopeName, const CoordinateSystem& skyCoord=CoordinateSystem());
+    Int getVLABandID(Double& freq,std::string&telescopeName, const CoordinateSystem& skyCoord=CoordinateSystem());
     Int makePBPolnCoords(const VisBuffer&vb,
 			 const Int& convSize,
 			 const Int& convSampling,

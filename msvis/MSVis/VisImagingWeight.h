@@ -29,6 +29,7 @@
 #ifndef VISIMAGINGWEIGHT_H
 #define VISIMAGINGWEIGHT_H
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -69,11 +70,11 @@ class ROVisibilityIterator;
      //empty constructor
      VisImagingWeight();
      //Constructor to calculate natural and radial weights
-     VisImagingWeight(const String& type);
+     VisImagingWeight(const std::string& type);
      //Constructor to calculate uniform weight schemes; include Brigg's and super/uniform
      //If multiField=True, the weight density calcution is done on a per field basis, 
      //else it is all fields combined
-     VisImagingWeight(ROVisibilityIterator& vi, const String& rmode, const Quantity& noise,
+     VisImagingWeight(ROVisibilityIterator& vi, const std::string& rmode, const Quantity& noise,
                                const Double robust, const Int nx, const Int ny,
                                const Quantity& cellx, const Quantity& celly,
 		      const Int uBox, const Int vBox, const Bool multiField=False);
@@ -103,10 +104,10 @@ class ROVisibilityIterator;
                                const Vector<Float>& weight) const;
 
      //Get the type of weighting this object is on..will return one of "natural", "uniform", "radial"
-     virtual String getType() const;
+     virtual std::string getType() const;
      
      //setting uv filtering
-     virtual void setFilter(const String& type, const Quantity& bmaj,
+     virtual void setFilter(const std::string& type, const Quantity& bmaj,
 			    const Quantity& bmin, const Quantity& bpa);
 
      //returns if uv filtering is set
@@ -120,9 +121,9 @@ class ROVisibilityIterator;
 
     private:
 
-     std::map<String, Int> multiFieldMap_p;
+     std::map<std::string, Int> multiFieldMap_p;
      Block<Matrix<Float> > gwt_p;
-     String wgtType_p;
+     std::string wgtType_p;
      Float uscale_p, vscale_p;
      Vector<Float> f2_p, d2_p;
      Int uorigin_p, vorigin_p;

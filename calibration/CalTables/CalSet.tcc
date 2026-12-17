@@ -25,6 +25,8 @@
 //#
 
 #include <calibration/CalTables/CalSet.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 
 #include <calibration/CalTables/CalTable2.h>
 //#include <calibration/CalTables/CalTable.h>
@@ -136,8 +138,8 @@ template<class T> CalSet<T>::CalSet(const Int& nSpw,
 
 
 // From existing CalTable name, this is apply context
-template<class T> CalSet<T>::CalSet(const String& calTableName,
-				    const String& select,
+template<class T> CalSet<T>::CalSet(const std::string& calTableName,
+				    const std::string& select,
 				    const Int& nSpw,
 				    const Int& nPar,
 				    const Int& nElem) : 
@@ -218,8 +220,8 @@ template<class T> void CalSet<T>::inflate() {
       MJDStart_[ispw]     = new Vector<Double>(ntime,0.0);
       MJDStop_[ispw]      = new Vector<Double>(ntime,0.0);
       MJDTimeStamp_[ispw] = new Vector<Double>(ntime,0.0);
-      fieldName_[ispw]    = new Vector<String>(ntime,"");
-      sourceName_[ispw]   = new Vector<String>(ntime,"");
+      fieldName_[ispw]    = new Vector<std::string>(ntime,"");
+      sourceName_[ispw]   = new Vector<std::string>(ntime,"");
       fieldId_[ispw]      = new Vector<Int>(ntime,-1);
 
       IPosition parshape(4,nPar_,nChan_(ispw),nElem_,ntime);
@@ -284,8 +286,8 @@ template<class T> void CalSet<T>::deflate() {
 
 
 
-template<class T> void CalSet<T>::load (const String& file, 
-					const String& select)
+template<class T> void CalSet<T>::load (const std::string& file,
+					const std::string& select)
 {
   // Load data from a calibration table
   // Input:
@@ -345,7 +347,7 @@ template<class T> void CalSet<T>::load (const String& file,
     //  we cannot identify spws that do not occur in the MS.)
     if (spwlist(0)>nSpw_-1)
       throw(AipsError("Caltable '"+file+"' contains spw = "+
-		      String::toString(spwlist(0))+
+		      casacore::ValueToString(spwlist(0))+
 		      " which does not occur in the MS.  Cannot proceed."));
 
     // In next few steps, need to watch for repeat spws in new cal descs!!
@@ -402,13 +404,13 @@ template<class T> void CalSet<T>::load (const String& file,
     // isolate this caldesc:
     ostringstream selectstr;
     selectstr << "CAL_DESC_ID == " << idesc;
-    String caldescsel; caldescsel = selectstr.str();
+    std::string caldescsel; caldescsel = selectstr.str();
     svjtabspw.select2(caldescsel);
 
     //    cout << " CDIsel: " << timer.all_usec()/1.0e6 << flush;
 
     //    cout << "Sorting..." << endl;
-    Block<String> scol(1);
+    Block<std::string> scol(1);
     scol[0]="TIME";
     svjtabspw.sort2(scol);
 
@@ -423,7 +425,7 @@ template<class T> void CalSet<T>::load (const String& file,
       solfillok=True;
 
       // Ensure sorted on time
-      Block <String> sortCol(1,"TIME");
+      Block <std::string> sortCol(1,"TIME");
       svjtabspw.sort2(sortCol);
       
       // Extract the gain table columns
@@ -438,8 +440,8 @@ template<class T> void CalSet<T>::load (const String& file,
       //      cout << "antennas = " << antenna1 << endl;
       Vector<Int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
       //      cout << "fieldId = " << fieldId << endl;
-      Vector<String> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
-      Vector<String> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
+      Vector<std::string> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
+      Vector<std::string> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
       Vector<Bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
       Vector<Float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
       Vector<Float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
@@ -521,7 +523,7 @@ template<class T> void CalSet<T>::load (const String& file,
 
 };
 
-template<class T> void CalSet<T>::initCalTableDesc(const String& type, const Int& parType)
+template<class T> void CalSet<T>::initCalTableDesc(const std::string& type, const Int& parType)
 {
   if (calTabDesc_) {delete calTabDesc_;calTabDesc_=NULL;}
   calTabDesc_=new CalTableDesc2(type,parType);
@@ -532,10 +534,10 @@ template<class T> void CalSet<T>::attach()
 }
 
 
-template<class T> void CalSet<T>::store (const String& file, 
-					 const String& type,
+template<class T> void CalSet<T>::store (const std::string& file,
+					 const std::string& type,
 					 const Bool& append,
-					 const String& msname)
+					 const std::string& msname)
 {
   // Write the solutions to an output calibration table
   // Input:
@@ -635,7 +637,7 @@ template<class T> void CalSet<T>::store (const String& file,
 	Vector <Int> spwId(1,iSpw);
 	Matrix <Double> chanFreq(ip, dzero); 
 	Matrix <Double> chanWidth(ip, dzero);
-	Array <String> polznType(ip, String());
+	Array <std::string> polznType(ip, std::string());
 	Cube <Int> chanRange(IPosition(3,2,1,maxNumChan), 0);
 	Vector <Int> numChan(1,nChan_(iSpw));
 	for (Int ichan=0; ichan<nChan_(iSpw); ichan++) {
@@ -688,8 +690,8 @@ template<class T> void CalSet<T>::store (const String& file,
       Vector<Double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
       Vector<Double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
       Vector<Int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
-      Vector<String>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
-      Vector<String>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
+      Vector<std::string>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
+      Vector<std::string>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
       Vector<Float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
       Vector<Float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
       //      Array<Complex>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
@@ -725,8 +727,8 @@ template<class T> void CalSet<T>::store (const String& file,
 	Vector<Double> time(thisnRow,0.0);
 	Vector<Double> interval(thisnRow,0.0);
 	Vector<Int>    fieldId(thisnRow,0);
-	Vector<String> fieldName(thisnRow,"");
-	Vector<String> sourceName(thisnRow,"");
+	Vector<std::string> fieldName(thisnRow,"");
+	Vector<std::string> sourceName(thisnRow,"");
 	Vector<Bool>   totalSolOk(thisnRow,False);
 	Vector<Float>  totalFit(thisnRow,0.0);
 	Vector<Float>  totalFitWt(thisnRow,0.0);

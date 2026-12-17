@@ -30,6 +30,7 @@
 #define SYNTHESIS_ALMAAPERTURE_H
 
 #include <casacore/images/Images/PagedImage.h>
+#include <string>
 #include <synthesis/MeasurementComponents/AzElAperture.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/images/Images/AntennaResponses.h>
@@ -76,7 +77,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Overload these functions.  They are pure virtual in the base class (ATerm).
     //
-    virtual String name() {return String("ALMA Aperture");};
+    virtual std::string name() {return std::string("ALMA Aperture");};
 
     virtual void applySky(ImageInterface<Float>& outputImage,
 			  const VisBuffer& vb, 
@@ -117,8 +118,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     // derive type number from first two characters in antenna name, 
     // return -1 if not recognised 
-    static ALMAAntennaType antTypeFromName(const String& name);
-    static String antTypeStrFromType(const ALMAAntennaType& aType);
+    static ALMAAntennaType antTypeFromName(const std::string& name);
+    static std::string antTypeStrFromType(const ALMAAntennaType& aType);
 
     static Int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
     static Vector<ALMAAntennaType> antennaTypesFromCFKey(const Int& cFKey);

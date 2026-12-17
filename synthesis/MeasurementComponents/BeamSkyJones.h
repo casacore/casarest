@@ -30,6 +30,7 @@
 #define SYNTHESIS_BEAMSKYJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -204,7 +205,7 @@ public:
   //
   // Note. It would be nice to change the interface and make antennaID
   // and feedID the second and the third parameter, respectively.
-  void setPBMath(const String &telescope, PBMath &myPBmath,
+  void setPBMath(const std::string &telescope, PBMath &myPBmath,
                  const Int &antennaID = -1, const Int &feedID = -1);
   
   // get the PBMath object; returns False if that one doesn't exist,
@@ -220,7 +221,7 @@ public:
   // antennaID and feedID default to -1 to preserve the old interface
   // TODO: change the interface and make antennaID and feedID the
   // second and third parameter respectively to have a better looking code
-  Bool getPBMath(const String &telescope, PBMath &myPBMath,
+  Bool getPBMath(const std::string &telescope, PBMath &myPBMath,
                  const Int &antennaID = -1, const Int &feedID = -1) const;
 
   Quantity getPAIncrement() {return Quantity(parallacticAngleIncrement_p,"rad");}
@@ -266,7 +267,7 @@ private:
 
   MeasurementSet* ms_p;
 
-  String telescope_p;
+  std::string telescope_p;
 
   Int lastFieldId_p;
 
@@ -298,7 +299,7 @@ private:
   // This requires some sorting out for heterogeneous arrays!
   Block<PBMath> myPBMaths_p;  
   // Names of telescopes (parralel with PBMaths
-  Block<String> myTelescopes_p;
+  Block<std::string> myTelescopes_p;
 
   // Antenna IDs (parallel with PBMaths)
   Block<Int> myAntennaIDs_p;
@@ -339,7 +340,7 @@ protected:
   // It would be good to rename this function to indexBeams as this name
   // is more appropriate. 
   //
-  Int indexTelescope(const String & compareTelescope,
+  Int indexTelescope(const std::string & compareTelescope,
                      const Int &compareAntenna=-1,
 		     const Int &compareFeed=-1) const;
 

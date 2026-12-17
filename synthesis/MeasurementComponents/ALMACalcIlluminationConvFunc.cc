@@ -29,6 +29,7 @@
 
 #define USETABLES 1
 #include <synthesis/MeasurementComponents/ALMACalcIlluminationConvFunc.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/coordinates/Coordinates/LinearCoordinate.h>
@@ -141,7 +142,7 @@ namespace casacore{
 
     pa = getPA(vb);
 
-    String telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
+    std::string telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
 
     Float Freq, freqLo, freqHi;
     Vector<Double> chanFreq = vb.frequency();
@@ -531,7 +532,7 @@ namespace casacore{
     skyMuller(uvgrid);
   }
   
-  void ALMACalcIlluminationConvFunc::loadFromImage(String& fileName)
+  void ALMACalcIlluminationConvFunc::loadFromImage(std::string& fileName)
   {
     throw(AipsError("ALMACalcIlluminationConvFunc::loadFromImage() not yet supported."));
   };

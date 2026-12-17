@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/EPointDesc.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJDesc.h>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ArrColDesc.h>
@@ -40,7 +41,7 @@ EPointDesc::EPointDesc() :  SolvableVisJonesDesc("EPoint Jones")
   //  addCols(itsTableDesc);
 };
 
-EPointDesc::EPointDesc (const String& type) : 
+EPointDesc::EPointDesc (const std::string& type) :
   SolvableVisJonesDesc (type), itsTableDesc()
 {
 // Constructor for time-variable VisJones calibration table description (v2.0)

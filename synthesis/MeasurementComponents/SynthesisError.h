@@ -30,6 +30,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 
 
@@ -64,9 +65,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // The default constructor generates the message "Table error".
     SynthesisError (Category c=GENERAL);
     // Construct with given message.
-    void changeMessage(String& message);
-    void addMessage(String& message);
-    SynthesisError (const String& message,Category c=GENERAL);
+    void changeMessage(std::string& message);
+    void addMessage(std::string& message);
+    SynthesisError (const std::string& message,Category c=GENERAL);
     ~SynthesisError () throw();
   };
   
@@ -83,19 +84,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   class SynthesisFTMachineError : public SynthesisError {
   public:
-    SynthesisFTMachineError (const String& message,Category c=GENERAL);
+    SynthesisFTMachineError (const std::string& message,Category c=GENERAL);
     ~SynthesisFTMachineError () throw();
   };
 
   class PSFZero: public SynthesisFTMachineError {
   public:
-    PSFZero (const String& message,Category c=GENERAL);
+    PSFZero (const std::string& message,Category c=GENERAL);
     ~PSFZero () throw();
   };
 
   class NoSenPattern: public SynthesisFTMachineError {
   public:
-    NoSenPattern(const String& message, Category c=GENERAL);
+    NoSenPattern(const std::string& message, Category c=GENERAL);
     ~NoSenPattern() throw();
   };
 } //# NAMESPACE CASACORE - END

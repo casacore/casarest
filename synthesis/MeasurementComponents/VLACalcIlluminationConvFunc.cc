@@ -29,6 +29,7 @@
 
 #define USETABLES 1
 #include <synthesis/MeasurementComponents/VLACalcIlluminationConvFunc.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/coordinates/Coordinates/LinearCoordinate.h>
@@ -213,7 +214,7 @@ namespace casacore{
     // Till we understand and fix the origin of 180 deg. flip in EVLA
     // data, rotate the PA by 180 deg. only for EVLA.
     //
-    String telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
+    std::string telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
     // if (telescopeName == "EVLA") 
     //   {
     // 	logIO << "Fixing PA computation for EVLA"  << LogIO::WARN;
@@ -646,7 +647,7 @@ namespace casacore{
     skyMuller(uvgrid);
   }
   
-  void VLACalcIlluminationConvFunc::loadFromImage(String& fileName)
+  void VLACalcIlluminationConvFunc::loadFromImage(std::string& fileName)
   {
     throw(AipsError("VLACalcIlluminationConvFunc::loadFromImage() not yet supported."));
   };
@@ -729,7 +730,7 @@ namespace casacore{
     skyJones.put(buf);
   }
 
-  Int getVLABandID(Double& freq,String&telescopeName)
+  Int getVLABandID(Double& freq,std::string&telescopeName)
   {
     if (telescopeName=="VLA")
       {

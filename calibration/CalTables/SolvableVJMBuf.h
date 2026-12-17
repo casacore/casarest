@@ -30,6 +30,7 @@
 #define CALIBRATION_SOLVABLEVJMBUF_H
 
 #include <calibration/CalTables/TimeVarVJMBuf.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJMCol.h>
 #include <calibration/CalTables/SolvableVJTable.h>
 
@@ -212,7 +213,7 @@ class GJonesMBuf : public SolvableVisJonesMBuf
 
   // Update the calibration solution in each of a set of buffer rows
   virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
+				 const std::string& sFreqGrpName,
 				 const Complex& sGain,
 				 const MFrequency& sRefFreq,
 				 const Int& sRefAnt);

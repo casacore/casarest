@@ -26,6 +26,9 @@
 //#
 //# $Id$
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/MaskedArray.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -107,7 +110,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       directionIndex_p=coordIndex;
       dc_p=csys_p.directionCoordinate(directionIndex_p);
       ObsInfo imInfo=csys_p.obsInfo();
-      String tel= imInfo.telescope();
+      std::string tel= imInfo.telescope();
       MPosition pos;
       if (vb.msColumns().observation().nrow() > 0) {
 	tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
@@ -173,7 +176,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
   }
 
-  void SimplePBConvFunc::setWeightImage(CountedPtr<TempImage<Float> >& wgtimage){
+  void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage){
     convWeightImage_p=wgtimage;
 
   }
@@ -419,7 +422,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       if(0){
 	ostringstream os1;
 	os1 << "Screen_" << vb.fieldId() ;
-	PagedImage<Float> thisScreen(pbShape, coords, String(os1));
+	PagedImage<Float> thisScreen(pbShape, coords, os1.str());
 	LatticeExpr<Float> le(real(twoDPB));
 	thisScreen.copyData(le);
 	
@@ -445,7 +448,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	delete ftdc; ftdc=0;
 	ostringstream os1;
 	os1 << "FTScreen_" << vb.fieldId() ;
-	PagedImage<Float> thisScreen(pbShape, ftCoords, String(os1));
+	PagedImage<Float> thisScreen(pbShape, ftCoords, os1.str());
 	LatticeExpr<Float> le(abs(twoDPB));
 	thisScreen.copyData(le);
       }
@@ -533,13 +536,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       convSizes_p.resize(actualConvIndex_p+1);
       //Only one beam for now...but later this should be able to
       // take all the beams for the different antennas.
-      convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(1);
-      convSizes_p[actualConvIndex_p]=new Vector<Int> (1);
+      convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(1);
+      convSizes_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(1);
       (*(convSupportBlock_p[actualConvIndex_p]))[0]=convSupport_p;
       convFunctions_p.resize(actualConvIndex_p+1);
       convWeights_p.resize(actualConvIndex_p+1);
-      convFunctions_p[actualConvIndex_p]= new Cube<Complex>();
-      convWeights_p[actualConvIndex_p]= new Cube<Complex>();
+      convFunctions_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
+      convWeights_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
       Int newConvSize=2*(convSupport_p+2)*convSampling;
       //NEED to chop this right ...and in the centre
       if(newConvSize < convSize_p){
@@ -574,14 +577,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     else{
       convSupportBlock_p.resize(actualConvIndex_p+1);
       convSizes_p.resize(actualConvIndex_p+1);
-      convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(1);
-      convSizes_p[actualConvIndex_p]=new Vector<Int> (1);
+      convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(1);
+      convSizes_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(1);
       (*(convSupportBlock_p[actualConvIndex_p]))[0]=convSupport_p;
       (*convSizes_p[actualConvIndex_p])[0]=convSize_p;
       convFunctions_p.resize(actualConvIndex_p+1);
       convWeights_p.resize(actualConvIndex_p+1);
-      convFunctions_p[actualConvIndex_p]= new Cube<Complex>();
-      convWeights_p[actualConvIndex_p]= new Cube<Complex>();
+      convFunctions_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
+      convWeights_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
       
       convFunctions_p[actualConvIndex_p]->resize(convSize_p, convSize_p,1);
       (convFunctions_p[actualConvIndex_p]->xyPlane(0))=convSave_p;
@@ -620,7 +623,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	convFunctionMap_p.clear();
       }
     }
-    String mapid=String::toString(msid)+String("_")+String::toString(fieldid);
+    std::string mapid=casacore::ValueToString(msid)+std::string("_")+casacore::ValueToString(fieldid);
     if(convFunctionMap_p.empty()){
       convFunctionMap_p.insert(std::make_pair(mapid, 0));    
       actualConvIndex_p=0;
@@ -704,11 +707,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if(0) {
 	ostringstream os1;
 	os1 << "SINGLE_" << vb.fieldId() ;
-	PagedImage<Float> thisScreen(fluxScale_p.shape(), fluxScale_p.coordinates(), String(os1));
+	PagedImage<Float> thisScreen(fluxScale_p.shape(), fluxScale_p.coordinates(), os1.str());
 	thisScreen.copyData(thispb);
 	ostringstream os2;
 	os2 << "ALL_" << vb.fieldId() ;
-	PagedImage<Float> thisScreen2(fluxScale_p.shape(), fluxScale_p.coordinates(), String(os2));
+	PagedImage<Float> thisScreen2(fluxScale_p.shape(), fluxScale_p.coordinates(), os2.str());
 	thisScreen2.copyData(fluxScale_p);
       }
 

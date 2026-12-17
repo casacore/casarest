@@ -30,6 +30,7 @@
 #define SYNTHESIS_VLAILLUMINATIONCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/IlluminationConvFunc.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CExp.new3.h>
 #include <synthesis/MeasurementComponents/ExpCache.h>
 #include <casacore/images/Images/TempImage.h>
@@ -40,23 +41,23 @@ namespace casacore
   class VLAIlluminationConvFunc: public IlluminationConvFunc
   {
   public:
-    VLAIlluminationConvFunc(String fileName);
+    VLAIlluminationConvFunc(std::string fileName);
     VLAIlluminationConvFunc()
       :IlluminationConvFunc(),convFunc_p(),resolution()
     {pbRead_p=False;};
     VLAIlluminationConvFunc(Int n):IlluminationConvFunc(n)    {pbRead_p=False;};
     ~VLAIlluminationConvFunc() {};
 
-    void load(String &fileName,Vector<Int>& whichStokes, 
+    void load(std::string &fileName,Vector<Int>& whichStokes,
 	      Float overSampling=20,Bool putCoords=True);
-    void storeImg(String &fileName,ImageInterface<Complex>& img);
-    void storeImg(String &fileName,ImageInterface<Float>& img);
-    void store(String &fileName);
-    void loadFromImage(String &fileName);
+    void storeImg(std::string &fileName,ImageInterface<Complex>& img);
+    void storeImg(std::string &fileName,ImageInterface<Float>& img);
+    void store(std::string &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
-    void storePB(String& fileName);
+    void storePB(std::string& fileName);
 
     Bool pbReady() {return pbRead_p;}
 
@@ -66,7 +67,7 @@ namespace casacore
 		       const VisBuffer& vb,Bool doSquint=True);
     void applyPB(ImageInterface<Float>& pbImage, const VisBuffer& vb);
     void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb);
-    void ftAperture(String& fileName, Vector<Int>& whichStokes,
+    void ftAperture(std::string& fileName, Vector<Int>& whichStokes,
 		   Float& overSampling, const CoordinateSystem& coordSys);
 
     /*

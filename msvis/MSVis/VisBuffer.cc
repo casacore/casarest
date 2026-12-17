@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -829,8 +830,8 @@ void VisBuffer::chanAveFlagCube(Cube<Bool>& flagcube, Int nChanOut,
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(nChan0) + " channels to " +
-                    String(nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::to_string(nChan0) + " channels to " +
+                    std::to_string(nChanOut) + " channels!"));
   if(nChan0 == nChanOut)
     return;    // No-op.
 

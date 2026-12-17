@@ -29,6 +29,7 @@
 #define COMPONENTS_COMPONENTSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complexfwd.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -41,7 +42,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 class DirectionCoordinate;
 class MVAngle;
 class RecordInterface;
-class String;
+
 
 // <summary>Base class for component shapes</summary>
 
@@ -144,7 +145,7 @@ public:
   // return the actual shape. The ident function returns it as a String.
   // <group>
   virtual ComponentType::Shape type() const = 0;
-  virtual const String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference direction
@@ -251,9 +252,9 @@ public:
   // measure.  The interpretation of all other fields depends on the specific
   // component shape used.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(String& errorMessage,
+  virtual Bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 
@@ -265,7 +266,7 @@ public:
   // the existing ones. If there is any problem parsing the record then an
   // error message is appended to the supplied string and the function returns
   // False.
-  virtual Bool convertUnit(String& errorMessage,
+  virtual Bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record) = 0;
   
   // Return the shape that the supplied record represents. The
@@ -274,7 +275,7 @@ public:
   // (which contains a string) could not be translated into a known
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::Shape getType(String& errorMessage,
+  static ComponentType::Shape getType(std::string& errorMessage,
 				      const RecordInterface& record);
 
   // Convert component shape to absolute pixels.  The returned
@@ -296,7 +297,7 @@ public:
 
   // Return a nicely formatted string describing the component's size.
   // All subclasses must implement.
-  virtual String sizeToString() const = 0;
+  virtual std::string sizeToString() const = 0;
 
 protected:
   // The constructors and assignment operator are protected as only derived
@@ -326,8 +327,8 @@ protected:
   // Turns the specified field in the specified record into an Quantum 
   // with angular units
   static Bool fromAngQRecord(Quantum<Double>& returnValue, 
-			     String& errorMessage,
-			     const String& fieldString, 
+			     std::string& errorMessage,
+			     const std::string& fieldString,
 			     const RecordInterface& record);
 
 private:

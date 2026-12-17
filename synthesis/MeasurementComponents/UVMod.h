@@ -29,6 +29,7 @@
 #define SYNTHESIS_UVMOD_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -121,7 +122,7 @@ public:
 		const Vector<Double> inpar,
 		const Vector<Bool> invary);
   
-  Bool modelfit(const Int& maxiter, const String file);
+  Bool modelfit(const Int& maxiter, const std::string file);
 
   inline Vector<Double>& par()  { return par_; };
 

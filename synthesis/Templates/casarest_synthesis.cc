@@ -37,7 +37,7 @@
 
 // Instantiate all casarest templates needed.
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <synthesis/MeasurementComponents/PBMathInterface.h>
@@ -53,7 +53,7 @@
 
 namespace casacore { //# NAMESPACE - BEGIN
 
-  template class CountedPtr<PBMathInterface>;
+  template class std::shared_ptr<PBMathInterface>;
   template class ArrayModel<Float>;
   template class LinearEquation<Array<Float>, Array<Float> >;
   template class LinearEquation<Lattice<Float>, Lattice<Float> >;

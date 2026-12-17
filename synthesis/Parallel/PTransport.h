@@ -31,6 +31,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -119,7 +120,7 @@ class PTransport {
   virtual Int put(const Complex &) = 0;
   virtual Int put(const DComplex &) = 0;
   virtual Int put(const Int &) = 0;
-  virtual Int put(const String &) = 0;
+  virtual Int put(const std::string &) = 0;
   virtual Int put(const Bool &) = 0;
   virtual Int put(const Record &) = 0;
 
@@ -133,7 +134,7 @@ class PTransport {
   virtual Int get(Complex &) = 0;
   virtual Int get(DComplex &) = 0;
   virtual Int get(Int &) = 0;
-  virtual Int get(String &) = 0;
+  virtual Int get(std::string &) = 0;
   virtual Int get(Bool &) = 0;
   virtual Int get(Record &) = 0;
   
@@ -215,7 +216,7 @@ class MPITransport : public PTransport {
   virtual Int put(const Complex &);
   virtual Int put(const DComplex &);
   virtual Int put(const Int &);
-  virtual Int put(const String &);
+  virtual Int put(const std::string &);
   virtual Int put(const Bool &);
   virtual Int put(const Record &);
 
@@ -229,7 +230,7 @@ class MPITransport : public PTransport {
   virtual Int get(Complex &);
   virtual Int get(DComplex &);
   virtual Int get(Int &);
-  virtual Int get(String &);
+  virtual Int get(std::string &);
   virtual Int get(Bool &);
   virtual Int get(Record &);
 
@@ -305,7 +306,7 @@ class SerialTransport : public PTransport {
   virtual Int put(const Complex &);
   virtual Int put(const DComplex &);
   virtual Int put(const Int &);
-  virtual Int put(const String &);
+  virtual Int put(const std::string &);
   virtual Int put(const Bool &);
   virtual Int put(const Record &);
 
@@ -319,7 +320,7 @@ class SerialTransport : public PTransport {
   virtual Int get(Complex &);
   virtual Int get(DComplex &);
   virtual Int get(Int &);
-  virtual Int get(String &);
+  virtual Int get(std::string &);
   virtual Int get(Bool &);
   virtual Int get(Record &);
 

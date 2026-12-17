@@ -30,6 +30,7 @@
 #define CALIBRATION_TJONESMBUF_H
 
 #include <casacore/measures/Measures/MFrequency.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJMBuf.h>
 #include <calibration/CalTables/TJonesMCol.h>
 #include <calibration/CalTables/TJonesTable.h>
@@ -104,26 +105,26 @@ class TJonesPolyMBuf : public TJonesMBuf
 
   // Update the parametrized solution in each of a set of buffer rows
   virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
-				 const String& sPolyType, 
-				 const String& sPolyMode,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const Complex& sScaleFactor,
 				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
 				 const Vector<Double>& sPolyCoeffAmp,
 				 const Vector<Double>& sPolyCoeffPhase,
-				 const String& sPhaseUnits, 
+				 const std::string& sPhaseUnits,
 				 const MFrequency& sRefFreq, 
 				 const Int& sRefAnt);
 
   // Data field accessors
-  virtual Vector<String>& polyType();
-  virtual Vector<String>& polyMode();
+  virtual Vector<std::string>& polyType();
+  virtual Vector<std::string>& polyMode();
   virtual Vector<Complex>& scaleFactor();
   virtual Vector<Int>& nPolyAmp();
   virtual Vector<Int>& nPolyPhase();
   virtual Array<Double>& polyCoeffAmp();
   virtual Array<Double>& polyCoeffPhase();
-  virtual Vector<String>& phaseUnits();
+  virtual Vector<std::string>& phaseUnits();
 
  protected:
   // Factory method to create a columns accessor object of the 
@@ -151,14 +152,14 @@ class TJonesPolyMBuf : public TJonesMBuf
 
  private:
   // Buffer fields
-  Vector<String> polyType_p;
-  Vector<String> polyMode_p;
+  Vector<std::string> polyType_p;
+  Vector<std::string> polyMode_p;
   Vector<Complex> scaleFactor_p;
   Vector<Int> nPolyAmp_p;
   Vector<Int> nPolyPhase_p;
   Array<Double> polyCoeffAmp_p;
   Array<Double> polyCoeffPhase_p;
-  Vector<String> phaseUnits_p;
+  Vector<std::string> phaseUnits_p;
 
   // Buffer field status flags
   Bool polyTypeOK_p;
@@ -240,14 +241,14 @@ class TJonesSplineMBuf : public TJonesPolyMBuf
 
   // Update the parametrized solution in each of a set of buffer rows
   virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
-				 const String& sPolyType, 
-				 const String& sPolyMode,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const Complex& sScaleFactor,
 				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
 				 const Vector<Double>& sPolyCoeffAmp,
 				 const Vector<Double>& sPolyCoeffPhase,
-				 const String& sPhaseUnits, 
+				 const std::string& sPhaseUnits,
 				 const Int& sNKnotsAmp, 
 				 const Int& sNKnotsPhase,
 				 const Vector<Double>& sSplineKnotsAmp,

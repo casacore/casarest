@@ -6,6 +6,7 @@
  */
 
 #include "UtilJ.h"
+#include <string>
 using namespace casacore::utilj;
 
 #include <casacore/casa/Containers/Record.h>
@@ -47,7 +48,7 @@ unsharedCopyMeasure (const MeasureType & measure, AsMeasure asMeasure)
 
     MeasureHolder original (measure);
     Record record;
-    String err;
+    std::string err;
 
     original.toRecord(err, record);
 
@@ -208,7 +209,7 @@ VisBufferAsync::checkVisIter (const char * func, const char * file, int line) co
         Log (1, "VisBufferAsync: request for column not in prefetched set (in call to %s)\n)",
              func);
         throw AipsErrorTrace ("VisBufferAsync: request for column not in prefetched set (in call to "
-                              + String (func) + ")", file, line);
+                              + std::string (func) + ")", file, line);
     }
 }
 

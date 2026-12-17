@@ -30,6 +30,7 @@
 #define SYNTHESIS_WONLYCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/ConvolutionFunction.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/CFStore.h>
 #include <synthesis/MeasurementComponents/WTerm.h>
 #include <synthesis/MeasurementComponents/PSTerm.h>
@@ -49,8 +50,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   class WOnlyConvFunc : public ConvolutionFunction
   {
   public:
-    WOnlyConvFunc(const CountedPtr<WTerm>& wTerm,
-		  const CountedPtr<PSTerm>& psTerm):
+    WOnlyConvFunc(const std::shared_ptr<WTerm>& wTerm,
+		  const std::shared_ptr<PSTerm>& psTerm):
       ConvolutionFunction(),wTerm_p(wTerm), psTerm_p(psTerm)
     {};
     ~WOnlyConvFunc() {};
@@ -72,8 +73,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     void setSupport(Array<Complex>& convFunc, CFStore& cfs);
 
   private:
-    CountedPtr<WTerm> wTerm_p;
-    CountedPtr<PSTerm> psTerm_p;
+    std::shared_ptr<WTerm> wTerm_p;
+    std::shared_ptr<PSTerm> psTerm_p;
   };
   //
   //-------------------------------------------------------------------------------------------

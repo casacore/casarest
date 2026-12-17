@@ -27,6 +27,7 @@
 //#
 //# $Id$
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <string>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/ms/MeasurementSets/MSMainEnums.h>
 //#include <msvis/MSVis/VisIterator.h>
@@ -98,7 +99,7 @@ class SubMS
     useLinIntThenFFTShift // for the case the input grid is not equidistant in frequency but the output grid is
   };
 
-  SubMS(String& theMS, Table::TableOption option = Table::Old);
+  SubMS(std::string& theMS, Table::TableOption option = Table::Old);
   
   // construct from an MS
   SubMS(MeasurementSet& ms);
@@ -113,7 +114,7 @@ class SubMS
   // Select spw and channels for each spw.
   // This is the version used by split.  It returns true on success and false
   // on failure.
-  Bool selectSpw(const String& spwstr, const Vector<Int>& steps);
+  Bool selectSpw(const std::string& spwstr, const Vector<Int>& steps);
 
   // This older version is used by the older version of setmsselect().
   void selectSpw(Vector<Int> spw, Vector<Int> nchan, Vector<Int> start, 
@@ -121,7 +122,7 @@ class SubMS
   
   // Setup polarization selection (for now, only from available correlations -
   // no Stokes transformations.)
-  Bool selectCorrelations(const String& corrstr);
+  Bool selectCorrelations(const std::string& corrstr);
 
   //select Time and time averaging or regridding
   //void selectTime();
@@ -130,31 +131,31 @@ class SubMS
   // call it separately with timebin
   // This version returns a success value, and does not need nchan, start, and
   // step.  It is used by split.
-  Bool setmsselect(const String& spw="", const String& field="", 
-		   const String& baseline="", const String& scan="",
-                   const String& uvrange="", const String& taql="", 
+  Bool setmsselect(const std::string& spw="", const std::string& field="",
+		   const std::string& baseline="", const std::string& scan="",
+                   const std::string& uvrange="", const std::string& taql="",
 		   const Vector<Int>& step=Vector<Int> (1,1),
-		   const String& subarray="", const String& correlation="");
+		   const std::string& subarray="", const std::string& correlation="");
 
   // This older version does not return a success value, and does need nchan,
   // start, and step.  It is used elsewhere (i.e. ImagerMultiMS).
-  void setmsselect(const String& spw,        const String& field, 
-                   const String& baseline,   const String& scan,
-                   const String& uvrange,    const String& taql,
+  void setmsselect(const std::string& spw,        const std::string& field,
+                   const std::string& baseline,   const std::string& scan,
+                   const std::string& uvrange,    const std::string& taql,
                    const Vector<Int>& nchan, const Vector<Int>& start,
-                   const Vector<Int>& step,  const String& subarray);
+                   const Vector<Int>& step,  const std::string& subarray);
 
   // Select source or field
   Bool selectSource(const Vector<Int>& fieldid);
   
   // Select Antennas to split out  
-  void selectAntenna(Vector<Int>& antennaids, Vector<String>& antennaSel);
+  void selectAntenna(Vector<Int>& antennaids, Vector<std::string>& antennaSel);
 
   // Select array IDs to use.
-  void selectArray(const String& subarray);
+  void selectArray(const std::string& subarray);
 
   //select time parameters
-  void selectTime(Double timeBin=-1.0, String timerng="");
+  void selectTime(Double timeBin=-1.0, std::string timerng="");
 
   //void selectSource(Vector<String> sourceid);
 
@@ -171,9 +172,9 @@ class SubMS
   //
   // combine sets combine_p.  (Columns to ignore while time averaging.)
   //
-  Bool makeSubMS(String& submsname, String& whichDataCol,
+  Bool makeSubMS(std::string& submsname, std::string& whichDataCol,
                  const Vector<Int>& tileShape=Vector<Int>(1, 0),
-                 const String& combine="");
+                 const std::string& combine="");
 
   //Method to make a scratch subMS and even in memory if posssible
   //Useful if temporary subselection/averaging is necessary
@@ -182,19 +183,19 @@ class SubMS
   virtual MeasurementSet* makeScratchSubMS(const Vector<MS::PredefinedColumns>& whichDataCols, 
 				   const Bool forceInMemory=False);
   // In this form whichDataCol gets passed to parseColumnNames().
-  virtual MeasurementSet* makeScratchSubMS(const String& whichDataCol, 
+  virtual MeasurementSet* makeScratchSubMS(const std::string& whichDataCol,
 				   const Bool forceInMemory=False);
 
   // This sets up a default new ms
   // Declared static as it can be (and is) called directly outside of SubMS.
   // Therefore it is not dependent on any member variable.
-  static MeasurementSet* setupMS(const String& msname, const Int nchan,
-                                 const Int npol, const String& telescop,
+  static MeasurementSet* setupMS(const std::string& msname, const Int nchan,
+                                 const Int npol, const std::string& telescop,
                                  const Vector<MS::PredefinedColumns>& colNamesTok,
 				 const Int obstype=0);
 
   // Same as above except allowing manual tileshapes
-  static MeasurementSet* setupMS(const String& msname, const Int nchan,
+  static MeasurementSet* setupMS(const std::string& msname, const Int nchan,
                                  const Int npol,
                                  const Vector<MS::PredefinedColumns>& colNamesTok,
 				 const Vector<Int>& tileShape=Vector<Int>(1,0));
@@ -211,13 +212,13 @@ class SubMS
   // Declared static because it's used in setupMS().  Therefore it can't use
   // any member variables.  It is also used in MSFixvis.cc.
   // colNameList is internally upcased, so it is not const or passed by reference.
-  static const Vector<MS::PredefinedColumns>& parseColumnNames(String colNameList);
+  static const Vector<MS::PredefinedColumns>& parseColumnNames(std::string colNameList);
   // This version uses the MeasurementSet to check what columns are present,
   // i.e. it makes col=="all" smarter, and it is not necessary to call
   // verifyColumns() after calling this.  Unlike the other version, it knows
   // about FLOAT_DATA and LAG_DATA.  It throws an exception if a
   // _specifically_ requested column is absent.
-  static const Vector<MS::PredefinedColumns>& parseColumnNames(String colNameList,
+  static const Vector<MS::PredefinedColumns>& parseColumnNames(std::string colNameList,
                                                     const MeasurementSet& ms);
 
   void verifyColumns(const MeasurementSet& ms, const Vector<MS::PredefinedColumns>& colNames);
@@ -253,11 +254,11 @@ class SubMS
   // optionally regrid the frequency channels 
   // return values: -1 = MS not modified, 1 = MS modified and OK, 
   // 0 = MS modified but not OK (i.e. MS is probably damaged) 
-  Int regridSpw(String& message, // returns the MS history entry 
-		const String& outframe="", // default = "keep the same"
-		const String& regridQuant="chan",
+  Int regridSpw(std::string& message, // returns the MS history entry
+		const std::string& outframe="", // default = "keep the same"
+		const std::string& regridQuant="chan",
 		const Double regridVeloRestfrq=-3E30, // default = "not set" 
-		const String& regridInterpMeth="LINEAR",
+		const std::string& regridInterpMeth="LINEAR",
 		const Double regridCenter=-3E30, // default = "not set" 
 		const Double regridBandwidth=-1., // default = "not set" 
 		const Double regridChanWidth=-1., // default = "not set" 
@@ -286,8 +287,8 @@ class SubMS
   // TileShapeStMan data manager and hypercolumn (name copied from the old
   // hypercolumn) with given dimension, the old hypercolumn of name
   // hypercolumnName is renamed to name+"B"
-  Bool createPartnerColumn(TableDesc& modMSTD, const String& oldName,
-                           const String& newName, const Int& hypercolumnDim,
+  Bool createPartnerColumn(TableDesc& modMSTD, const std::string& oldName,
+                           const std::string& newName, const Int& hypercolumnDim,
                            const IPosition& tileShape);
 
   // Support method for regridSpw():
@@ -301,10 +302,10 @@ class SubMS
 			       const Double regridBandwidth,
 			       const Double regridChanWidth,
 			       const Double regridVeloRestfrq, 
-			       const String regridQuant,
+			       const std::string regridQuant,
 			       const Vector<Double>& transNewXin, 
 			       const Vector<Double>& transCHAN_WIDTH,
-			       String& message, // message to the user, epsecially in case of error 
+			       std::string& message, // message to the user, epsecially in case of error
 			       const Bool centerIsStart=False, // if true, the parameter regridCenter specifies the start
 			       const Bool startIsEnd=False, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
 			       const Int nchan=0, // if != 0 : used instead of regridBandwidth, -1 means use all channels
@@ -314,19 +315,19 @@ class SubMS
 
   // a helper function for handling the gridding parameter user input
   static Bool convertGridPars(LogIO& os,
-			      const String& mode, 
+			      const std::string& mode,
 			      const int nchan, 
-			      const String& start, 
-			      const String& width,
-			      const String& interp, 
-			      const String& restfreq, 
-			      const String& outframe,
-			      const String& veltype,
-			      String& t_mode,
-			      String& t_outframe,
-			      String& t_regridQuantity,
+			      const std::string& start,
+			      const std::string& width,
+			      const std::string& interp,
+			      const std::string& restfreq,
+			      const std::string& outframe,
+			      const std::string& veltype,
+			      std::string& t_mode,
+			      std::string& t_outframe,
+			      std::string& t_regridQuantity,
 			      Double& t_restfreq,
-			      String& t_regridInterpMeth,
+			      std::string& t_regridInterpMeth,
 			      Double& t_cstart, 
 			      Double& t_bandwidth,
 			      Double& t_cwidth,
@@ -350,13 +351,13 @@ class SubMS
 			    const MFrequency::Types theOldRefFrame,
 			    const MEpoch theObsTime,
 			    const MPosition mObsPos,
-			    const String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const String& start, 
-			    const String& width,
-			    const String& restfreq, 
-			    const String& outframe,
-			    const String& veltype,
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
 			    Bool verbose=False);
 
   // Support method for regridSpw():
@@ -378,10 +379,10 @@ class SubMS
 			   vector< Vector<Double> >& xin, 
 			   vector< Int >& method, // interpolation method cast to Int
 			   Bool& msMod,
-			   const String& outframe,
-			   const String& regridQuant,
+			   const std::string& outframe,
+			   const std::string& regridQuant,
 			   const Double regridVeloRestfrq,
-			   const String& regridInterpMeth,
+			   const std::string& regridInterpMeth,
 			   const Double regridCenter, 
 			   const Double regridBandwidth, 
 			   const Double regridChanWidth,
@@ -389,7 +390,7 @@ class SubMS
 			   const MDirection regridPhaseCenter, //    <- this value, >-1 = take from this field
 			   const Bool writeTables,
 			   LogIO& os,
-			   String& regridMessage,
+			   std::string& regridMessage,
 			   const Bool centerIsStart=False, // if true, the parameter regridCenter specifies the start
 			   const Bool startIsEnd=False, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
 			   const Int nchan=0, // if >0: used instead of regridBandwidth
@@ -458,7 +459,7 @@ class SubMS
   // Helper function for parseColumnNames().  Converts col to a list of
   // MS::PredefinedColumnss, and returns the # of recognized data columns.
   // static because parseColumnNames() is static.
-  static uInt dataColStrToEnums(const String& col,
+  static uInt dataColStrToEnums(const std::string& col,
                                 Vector<MS::PredefinedColumns>& colvec);
     
   Bool doChannelMods(const Vector<MS::PredefinedColumns>& colNames);
@@ -526,9 +527,9 @@ class SubMS
        //  			// vary with row number.
        antennaSel_p;		// Selecting by antenna?
   Double timeBin_p;
-  String scanString_p, uvrangeString_p, taqlString_p;
-  String timeRange_p, arrayExpr_p, corrString_p;
-  String combine_p;          // Should time averaging not split bins by
+  std::string scanString_p, uvrangeString_p, taqlString_p;
+  std::string timeRange_p, arrayExpr_p, corrString_p;
+  std::string combine_p;          // Should time averaging not split bins by
                              // scan #, observation, and/or state ID?
                              // Must be lowercase at all times.
 
@@ -549,7 +550,7 @@ class SubMS
   Vector<Int> fieldid_p;
   Vector<Int> spwRelabel_p, fieldRelabel_p, sourceRelabel_p;
   Vector<Int> oldDDSpwMatch_p;
-  Vector<String> antennaSelStr_p;
+  Vector<std::string> antennaSelStr_p;
   Vector<Int> antennaId_p;
   Vector<Int> antIndexer_p;
   Vector<Int> antNewIndex_p;

@@ -30,6 +30,8 @@
 #define SYNTHESIS_WPROJECTFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -52,7 +54,6 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 template <class K, class V> class SimpleOrderedMap;
-template <class T> class PtrBlock;
 template <class T> class CountedPtr;
 class   WPConvFunc; 
 
@@ -207,9 +208,9 @@ public:
   void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
 
   // Save and restore the WProjectFT to and from a record
-  Bool toRecord(String& error, RecordInterface& outRec, 
+  Bool toRecord(std::string& error, RecordInterface& outRec,
 		Bool withImage=False);
-  Bool fromRecord(String& error, const RecordInterface& inRec);
+  Bool fromRecord(std::string& error, const RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
   Bool isFourier() {return True;}
@@ -217,13 +218,13 @@ public:
 
   // Return name of this machine
 
-  String name();
+  std::string name();
 
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
 
-  void setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc);
-  CountedPtr<WPConvFunc>& getConvFunc();
+  void setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc);
+  std::shared_ptr<WPConvFunc>& getConvFunc();
   virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
 
@@ -265,11 +266,11 @@ protected:
   Bool isTiled;
 
   // Array lattice
-  CountedPtr<Lattice<Complex> > arrayLattice;
+  std::shared_ptr<Lattice<Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  CountedPtr<Lattice<Complex> > lattice;
+  std::shared_ptr<Lattice<Complex> > lattice;
 
   Float maxAbsData;
 
@@ -314,9 +315,9 @@ protected:
 
   Bool getXYPos(const VisBuffer& vb, Int row);
 
-  String machineName_p;
+  std::string machineName_p;
 
-  CountedPtr<WPConvFunc> wpConvFunc_p;
+  std::shared_ptr<WPConvFunc> wpConvFunc_p;
 
 };
 

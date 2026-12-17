@@ -29,6 +29,7 @@
 #define CALTABLES_CALSETMETAINFO_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
 #include <casacore/ms/MeasurementSets/MSAntenna.h>
 #include <casacore/ms/MeasurementSets/MSFieldColumns.h>
@@ -55,31 +56,31 @@ public:
     calAntTable(NULL), calFieldTable(NULL), calSpwTable(NULL)  
   {rootName="";};
 
-  CalSetMetaInfo(const String& root);
+  CalSetMetaInfo(const std::string& root);
   
   ~CalSetMetaInfo()   {cleanUp();};
 
-  void setRootName(const String& root) {rootName=root;};
-  String fullSubTableName(String& subTableName,const String& base) 
-  {return String(base + "/" + subTableName);};
-  String fullSubTableName(String& subTableName) 
+  void setRootName(const std::string& root) {rootName=root;};
+  std::string fullSubTableName(std::string& subTableName,const std::string& base)
+  {return std::string(base + "/" + subTableName);};
+  std::string fullSubTableName(std::string& subTableName)
   {return fullSubTableName(subTableName,rootName);};
 
-  void reset(const String& root);
-  String getAntName(Int ant);
-  String getFieldName(Int field);
-  String getSpwName(Int spw);
+  void reset(const std::string& root);
+  std::string getAntName(Int ant);
+  std::string getFieldName(Int field);
+  std::string getSpwName(Int spw);
   Double  getSpwRefFreq(Int spw);
   // Vector<Double>  getSpwChanWidth(Int spw);
   Double  getSpwTotalBandwidth(Int spw);
 
-  Vector<String> getFieldNames();
-  Vector<String> getAntNames();
-  Vector<String> getSpwNames();
+  Vector<std::string> getFieldNames();
+  Vector<std::string> getAntNames();
+  Vector<std::string> getSpwNames();
   Vector<Double> getSpwRefFreqs();
   Bool verify(CalSetMetaInfo& otherCSMI);
 
-  void copyMetaTables(const String& target);
+  void copyMetaTables(const std::string& target);
 
 protected:
 
@@ -94,7 +95,7 @@ protected:
     if (calSpwTable   != NULL) {delete calSpwTable;   calSpwTable   = NULL;}
   }
 private:
-  String rootName, antTableName, fieldTableName, spwTableName;
+  std::string rootName, antTableName, fieldTableName, spwTableName;
   ROMSAntennaColumns *calTableMSAC;
   ROMSFieldColumns *calTableMSFC;
   ROMSSpWindowColumns *calTableMSSpC;

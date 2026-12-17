@@ -30,11 +30,12 @@
 #define COMPONENTS_FLUX_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/scimath/Mathematics/NumericTraits.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <components/ComponentModels/ComponentType.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -339,8 +340,8 @@ public:
   // RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  Bool fromRecord(String& errorMessage, const RecordInterface& record);
-  Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  Bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Function which checks the internal data of this class for correct
@@ -350,7 +351,7 @@ public:
 
   // in addition to Jy, allow these "flux" units. Useful when images have "flux-like"
   // units such as Jy.km/s
-  static void setAllowedUnits(const Vector<String>& allowedUnits);
+  static void setAllowedUnits(const Vector<std::string>& allowedUnits);
 
   // clear all allowed units set by setAllowedUnits
   static void clearAllowedUnits();
@@ -360,7 +361,7 @@ private:
   ComponentType::Polarisation itsPol;
   Unit itsUnit;
   Vector<typename NumericTraits<T>::ConjugateType> itsErr;
-  static Vector<String> _allowedUnits;
+  static Vector<std::string> _allowedUnits;
 };
 
 // <summary>A class that represents the Flux (reference semantics)</summary>
@@ -639,8 +640,8 @@ public:
   // RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  Bool fromRecord(String& errorMessage, const RecordInterface& record);
-  Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  Bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Function which checks the internal data of this class for correct
@@ -722,7 +723,7 @@ public:
 		     Vector<typename NumericTraits<T>::ConjugateType>& in);
 
 private:
-  CountedPtr<FluxRep<T> > itsFluxPtr;
+  std::shared_ptr<FluxRep<T> > itsFluxPtr;
 };
 
 

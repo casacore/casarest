@@ -29,6 +29,7 @@
 #define COMPONENTS_CONSTANTSPECTRUM_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SpectralModel.h>
@@ -37,7 +38,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 class MFrequency;
 class RecordInterface;
-class String;
+
 
 // <summary>Model the spectral variation with a constant</summary>
 
@@ -184,15 +185,15 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual Bool fromRecord(String& errorMessage,
+  virtual Bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  virtual Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectrum to the specified units. As a
   // constant spectrum has no parameters this function does nothing and always
   // returns True.
-  virtual Bool convertUnit(String& errorMessage,
+  virtual Bool convertUnit(std::string& errorMessage,
                            const RecordInterface& record);
  
   // Function which checks the internal data of this class for consistant

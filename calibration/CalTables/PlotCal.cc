@@ -26,6 +26,8 @@
 //# $Id$
 //----------------------------------------------------------------------------
 #include <tableplot/TablePlot/TablePlot.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/tables/Tables/TableDesc.h>
 #include <casacore/tables/Tables/TableInfo.h>
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -137,7 +139,7 @@ extern "C" {
     tp_p=NULL;
   }
 
-  Bool PlotCal::open(String tabName){
+  Bool PlotCal::open(std::string tabName){
 
     // This shouldn't happen
     if(tp_p ==NULL)
@@ -179,11 +181,11 @@ extern "C" {
   
   Bool PlotCal::setPlotParam(Int subplot,
                              const Bool overplot,
-                             const String& iteration,
+                             const std::string& iteration,
                              const Vector<Double>& plotrange,
                              const Bool& showflags,
-                             const String& plotsymbol,
-                             const String& plotcolor,
+                             const std::string& plotsymbol,
+                             const std::string& plotcolor,
                              const Double& markersize,
                              const Double& fontsize) {
 
@@ -211,24 +213,24 @@ extern "C" {
    iterAxes_p.resize();
    if (iteration.length()>0) {
 
-     String ucIter = upcase(iteration);
+     std::string ucIter = upcase(iteration);
 
      iterAxes_p.resize(4);
      Int iter=0;
-     if ( ucIter.contains("ANT") || 
-	  ucIter.contains("BASE") ) {
+     if ( (ucIter.find("ANT") != std::string::npos) ||
+	  (ucIter.find("BASE") != std::string::npos) ) {
        iterAxes_p(iter)="ANTENNA1";
        ++iter;
      }	 
-     if ( ucIter.contains("TIME") ) {
+     if ( (ucIter.find("TIME") != std::string::npos) ) {
        iterAxes_p(iter)="TIME";
        ++iter;
      }
-     if ( ucIter.contains("SPW") ) {
+     if ( (ucIter.find("SPW") != std::string::npos) ) {
        iterAxes_p(iter)="CAL_DESC_ID";
        ++iter;
      }
-     if ( ucIter.contains("FIELD") ) {
+     if ( (ucIter.find("FIELD") != std::string::npos) ) {
        iterAxes_p(iter)="FIELD_ID";
        ++iter;
      }
@@ -287,11 +289,11 @@ extern "C" {
 
   }
 
-Bool PlotCal::selectCal(const String& antenna,
-			const String& field,
-			const String& spw,
-			const String& time,
-			const String& poln) {
+Bool PlotCal::selectCal(const std::string& antenna,
+			const std::string& field,
+			const std::string& spw,
+			const std::string& time,
+			const std::string& poln) {
 
   LogIO os(LogOrigin("plotcal", "selectCal", WHERE)); 
   
@@ -349,11 +351,11 @@ Bool PlotCal::selectCal(const String& antenna,
     TableExprNode condition;
     
     if(antSel){
-      String col="ANTENNA1";
+      std::string col="ANTENNA1";
       condition=tab_p.col(col).in(antId);
     }
     if(fldSel){
-      String col="FIELD_ID";
+      std::string col="FIELD_ID";
       if(condition.isNull())
 	condition=tab_p.col(col).in(fldId);
       else
@@ -361,7 +363,7 @@ Bool PlotCal::selectCal(const String& antenna,
     }
     if(spwSel){
 
-      String col="CAL_DESC_ID";
+      std::string col="CAL_DESC_ID";
       Vector<Int> caldescids=getCalDescIds(spwId);
 
       if (caldescids.nelements() > 0) {
@@ -441,7 +443,7 @@ Bool PlotCal::selectCal(const String& antenna,
   return True;
 }
 
-Bool PlotCal::plot(String xaxis, String yaxis) {
+Bool PlotCal::plot(std::string xaxis, std::string yaxis) {
 
   LogIO os(LogOrigin("PlotCal", "plot", WHERE));
 
@@ -481,9 +483,9 @@ Bool PlotCal::plot(String xaxis, String yaxis) {
 
 
 Bool
-PlotCal::saveFigure( const String& filename, const Int dpi, 
-      const String& orientation, const String& papertype,
-      const String& facecolor,	const String& edgecolor )
+PlotCal::saveFigure( const std::string& filename, const Int dpi,
+      const std::string& orientation, const std::string& papertype,
+      const std::string& facecolor,	const std::string& edgecolor )
 {
     LogIO os(LogOrigin("PlotCal", "saveFigure", WHERE));
     if(tabName_p==""){
@@ -503,7 +505,7 @@ PlotCal::saveFigure( const String& filename, const Int dpi,
     // Do nothing if not iterating
     if(!iterating_p) return False;
 
-    Vector<String> labcol;
+    Vector<std::string> labcol;
     Vector<Vector<Double> > labval;
     Int ret;
     ret=tp_p->iterMultiPlotNext(labcol, labval);
@@ -540,7 +542,7 @@ PlotCal::saveFigure( const String& filename, const Int dpi,
 
 Bool  PlotCal::locateData()
 {
-  Vector<String> selectColumns(1);
+  Vector<std::string> selectColumns(1);
   selectColumns[0] = "";
   
   PtrBlock<Record*> data;
@@ -559,71 +561,71 @@ Bool  PlotCal::locateData()
 }
 
 
-void PlotCal::getAxisTaQL(const String& axis,
-			  String& taql,
-			  String& label) {
+void PlotCal::getAxisTaQL(const std::string& axis,
+			  std::string& taql,
+			  std::string& label) {
 
   LogIO os(LogOrigin("PlotCal", "getAxisTaQL", WHERE));
   //
   // Extract the frequency selection info. and use it plot the
   // selected channels only.
   // 
-  String chansel("");
+  std::string chansel("");
   ostringstream chanlist;
   //  cerr << "Chan Id = " << chanId_p << endl;
   if (chanId_p.shape()(0) > 0)
     chanlist << chanId_p(0,1)+1 << ":" << chanId_p(0,2)+1;
   chansel=chanlist.str();
   
-  if (axis.contains("TIME")) {
-    taql=String("(TIME/86400.0)+678576.0");
+  if ((axis.find("TIME") != std::string::npos)) {
+    taql=std::string("(TIME/86400.0)+678576.0");
     label = "Time";
   }
-  else if (axis.contains("FREQ")) {
+  else if ((axis.find("FREQ") != std::string::npos)) {
     taql="CROSS";
     label= "Frequency (MHz)";
   }
-  else if (axis.contains("CHAN")) {
+  else if ((axis.find("CHAN") != std::string::npos)) {
     taql="CROSS";
     label= "Channel";
     if (calType_p=="BPOLY")
       label = "Arbitrary Channel";
   }
-  else if (axis.contains("ANTENNA")) {
+  else if ((axis.find("ANTENNA") != std::string::npos)) {
     taql="ANTENNA1";
     label= "Antenna INDEX";
   }
-  else if (axis.contains("PARANG")) {
+  else if ((axis.find("PARANG") != std::string::npos)) {
     taql="TIME";
     label= "Parallactic Angle (deg) (actually Time)";
   }
   else {
     
-    if ( polType_p.contains("/") ) {
+    if ( (polType_p.find("/") != std::string::npos) ) {
       // Ratio plots
       if (calType_p == "T" || calType_p == "BPOLY") {
-	String errmsg="Polarization ratio plots not supported for "+calType_p+" tables.";
+	std::string errmsg="Polarization ratio plots not supported for "+calType_p+" tables.";
 	throw(AipsError(errmsg));
       }
       
-      String defval("0.0");
-      if (axis.contains("AMP") ) {
+      std::string defval("0.0");
+      if ((axis.find("AMP") != std::string::npos) ) {
 	taql = "(AMPLITUDE(GAIN[1,"+chansel+"]/GAIN[2,"+chansel+"]))";
 	label = "Gain Amplitude POLN Ratio";
       }
-      else if (axis.contains("REAL") ) {
+      else if ((axis.find("REAL") != std::string::npos) ) {
 	taql = "(REAL(GAIN[1,"+chansel+"]/GAIN[2,"+chansel+"]))";
 	label = "Gain: Real Part POLN Ratio";
       }
-      else if (axis.contains("IMAG") ) {
+      else if ((axis.find("IMAG") != std::string::npos) ) {
 	taql = "(IMAG(GAIN[1,"+chansel+"]/GAIN[2,"+chansel+"]))";
 	label = "Gain: Imaginary Part POLN Ratio";
       }
-      else if (axis.contains("PHASE")) {
+      else if ((axis.find("PHASE") != std::string::npos)) {
 	taql = "((180.0/PI())*ARG(GAIN[1,"+chansel+"]/GAIN[2,"+chansel+"]))";
 	label = "Gain Phase POLN Difference (deg)";
       }
-      else if (axis.contains("SNR") ) {
+      else if ((axis.find("SNR") != std::string::npos) ) {
 	if (calType_p=="M" || calType_p=="A" || 
 	    calType_p=="MF" || 
 	    calType_p=="BPOLY" || 
@@ -642,29 +644,29 @@ void PlotCal::getAxisTaQL(const String& axis,
     }
     else {
       
-      String polsel("");
+      std::string polsel("");
       if (polType_p=="R" || polType_p=="X")
 	polsel="1";
       if (polType_p=="L" || polType_p=="Y")
 	polsel="2";
 
-      if (axis.contains("AMP") ) {
+      if ((axis.find("AMP") != std::string::npos) ) {
 	taql = "(AMPLITUDE(GAIN["+polsel+","+chansel+"]))";
 	label = "Gain Amplitude";
       }
-      else if (axis.contains("REAL") ) {
+      else if ((axis.find("REAL") != std::string::npos) ) {
 	taql = "(REAL(GAIN["+polsel+","+chansel+"]))";
 	label = "Gain: Real Part";
       }
-      else if (axis.contains("IMAG") ) {
+      else if ((axis.find("IMAG") != std::string::npos) ) {
 	taql = "(IMAG(GAIN["+polsel+","+chansel+"]))";
 	label = "Gain: Imaginary Part";
       }
-      else if (axis.contains("PHASE")) {
+      else if ((axis.find("PHASE") != std::string::npos)) {
 	taql = "((180.0/PI())*ARG(GAIN["+polsel+","+chansel+"]))";
 	label = "Gain Phase (deg)";
       }
-      else if (axis.contains("SNR") ) {
+      else if ((axis.find("SNR") != std::string::npos) ) {
 	if (calType_p=="M" || calType_p=="MF" || calType_p=="A")
 	  throw(AipsError("Baseline-based calibration types don't support SNR plots."));
 	taql = "(SNR["+polsel+",])";
@@ -684,7 +686,7 @@ Bool PlotCal::doPlot(){
   LogIO os(LogOrigin("PlotCal", "doPlot", WHERE));
 
   // Catch bad y-axis  
-  if (yAxis_p.contains("TIME"))
+  if ((yAxis_p.find("TIME") != std::string::npos))
     throw(AipsError("Plotting time on y-axis if forbidden."));
   
   // Handle unspecified axes  
@@ -760,7 +762,7 @@ Bool PlotCal::doPlot(){
   getAxisTaQL(xAxis_p,plotTaQL_p(0),label_p(1));
   getAxisTaQL(yAxis_p,plotTaQL_p(1),label_p(2));
 
-  titleMain_p = (calType_p + String(" table: ") + tabName_p);
+  titleMain_p = (calType_p + std::string(" table: ") + tabName_p);
   label_p[0]=titleMain_p;
 
   // ---------------------------------------------
@@ -771,7 +773,7 @@ Bool PlotCal::doPlot(){
     tp_p->iterMultiPlotStop();
     iterating_p=False;
 
-    Block<String> layercols;
+    Block<std::string> layercols;
 
     // Manage the plotting options
     fillPlotOptions();
@@ -787,7 +789,7 @@ Bool PlotCal::doPlot(){
       // itsPlotOptions.Connect = "cellcol";
     //    }
     // Setup time axis
-    if (xAxis_p.contains("TIME"))
+    if ((xAxis_p.find("TIME") != std::string::npos))
       itsPlotOptions.TimePlotChar="x";
     else
       itsPlotOptions.TimePlotChar="o";
@@ -802,13 +804,13 @@ Bool PlotCal::doPlot(){
 	//	cout << "Iterating on " << iterAxes_p << endl;
 	
    
-	if (!anyEQ(iterAxes_p,String("CAL_DESC_ID"))) {
+	if (!anyEQ(iterAxes_p,std::string("CAL_DESC_ID"))) {
 	  nlayers++;
 	  layercols.resize(nlayers,True);
 	  layercols[nlayers-1]="CAL_DESC_ID";
 	}
    
-	if (!anyEQ(iterAxes_p,String("ANTENNA1"))) {
+	if (!anyEQ(iterAxes_p,std::string("ANTENNA1"))) {
 	  nlayers++;
 	  layercols.resize(nlayers,True);
 	  layercols[nlayers-1]="ANTENNA1";
@@ -832,8 +834,8 @@ Bool PlotCal::doPlot(){
       }
 
       Vector<Table> vt;
-      Vector<String> tabnames;
-      Vector<String> dummysel;
+      Vector<std::string> tabnames;
+      Vector<std::string> dummysel;
       Vector<Int> cdlist;
 
       Int numLayer=0;
@@ -845,7 +847,7 @@ Bool PlotCal::doPlot(){
       dummysel.resize(numLayer);
       dummysel.set("");
 
-      if (xAxis_p.contains("FREQ") || xAxis_p.contains("CHAN") )
+      if ((xAxis_p.find("FREQ") != std::string::npos) || (xAxis_p.find("CHAN") != std::string::npos) )
 	itsPlotOptions.Convert= new PlotCalFreqAxes(cdlist,startFreq_p,stepFreq_p);
       
       tp_p->setTableT(vt,tabnames,dummysel);
@@ -857,7 +859,7 @@ Bool PlotCal::doPlot(){
 
       iterating_p=True;
       
-      Vector<String> labcol;
+      Vector<std::string> labcol;
       Vector<Vector<Double> > labval;
       tp_p->iterMultiPlotNext(labcol,labval);
       tp_p->changeGuiButtonState("iternext","enabled");
@@ -873,10 +875,10 @@ Bool PlotCal::doPlot(){
       layercols[0]="CAL_DESC_ID";
       layercols[1]="ANTENNA1";
 
-      Vector<String> iterAxes;
+      Vector<std::string> iterAxes;
       Vector<Table> vt;
-      Vector<String> tabnames;
-      Vector<String> dummysel;
+      Vector<std::string> tabnames;
+      Vector<std::string> dummysel;
       Vector<Int> cdlist;
 
       Int numAnt=multiTables(plotTab,vt,tabnames,cdlist,layercols);
@@ -884,10 +886,10 @@ Bool PlotCal::doPlot(){
       dummysel.resize(numAnt);
       dummysel.set("");
 
-      if (xAxis_p.contains("FREQ") || xAxis_p.contains("CHAN") )
+      if ((xAxis_p.find("FREQ") != std::string::npos) || (xAxis_p.find("CHAN") != std::string::npos) )
 	itsPlotOptions.Convert= new PlotCalFreqAxes(cdlist,startFreq_p,stepFreq_p);
 
-      if (xAxis_p.contains("PARANG"))
+      if ((xAxis_p.find("PARANG") != std::string::npos))
 	itsPlotOptions.Convert= new PlotCalParang(fldlist_p);
       
       tp_p->setTableT(vt,tabnames,dummysel);
@@ -1017,9 +1019,9 @@ Bool PlotCal::doPlot(){
 
 Int PlotCal::multiTables(const Table& tablein,
 			 Vector<Table>& tablesout,
-			 Vector<String>& tablesoutnames,
+			 Vector<std::string>& tablesoutnames,
 			 Vector<Int>& cdlist,
-			 Block<String> colNames){
+			 Block<std::string> colNames){
   
   TableIterator titer(tablein,colNames);
   
@@ -1059,7 +1061,7 @@ Int PlotCal::multiTables(const Table& tablein,
 }
 
 
-  void PlotCal::createCalTab(String& tabName){
+  void PlotCal::createCalTab(std::string& tabName){
     LogIO os(LogOrigin("plotcal", "createCalTab", WHERE));
     if(!Table::isReadable(tabName)) {
       os << LogIO::SEVERE << "Calibration table " << tabName 
@@ -1067,7 +1069,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	 << LogIO::POST;
     }
     tab_p=Table(tabName, Table::Update); //need to write the flags in 
-    if(!tab_p.tableInfo().type().contains("Calibration")){
+    if(!(tab_p.tableInfo().type().find("Calibration") != std::string::npos)){
       os << LogIO::SEVERE << "Table " << tabName 
 	 << " is not a calibration table " 
 	 << LogIO::POST;
@@ -1078,45 +1080,45 @@ Int PlotCal::multiTables(const Table& tablein,
     //default selection is whole
     tabSel_p=tab_p;
    
-    String subType[2];
-    split(tab_p.tableInfo().subType(), subType, 2, String(" "));
+    std::string subType[2];
+    split(tab_p.tableInfo().subType(), subType, 2, std::string(" "));
  
-    if(subType[0].contains("G")){
+    if((subType[0].find("G") != std::string::npos)){
       if (tab_p.tableInfo().subType()=="GSPLINE")
 	calType_p="GSPLINE";
       else
 	calType_p="G";
     }
-    else if(subType[0].contains("B")){
+    else if((subType[0].find("B") != std::string::npos)){
       if (tab_p.tableInfo().subType()=="BPOLY")
 	calType_p="BPOLY";
       else
 	calType_p="B";
     }
-    else if(subType[0].contains("D")){
+    else if((subType[0].find("D") != std::string::npos)){
       calType_p="D";
     }
-    else if(subType[0].contains("T")){
+    else if((subType[0].find("T") != std::string::npos)){
       calType_p="T";
     }
-    else if(subType[0].contains("Mf")){
+    else if((subType[0].find("Mf") != std::string::npos)){
       calType_p="MF";
     }
-    else if(subType[0].contains("M")){
+    else if((subType[0].find("M") != std::string::npos)){
       calType_p="M";
     }
-    else if(subType[0].contains("K")){
+    else if((subType[0].find("K") != std::string::npos)){
       calType_p="K";
     } 
-    else if(subType[0].contains("X")){
-      if (subType[1].contains("Jones"))
+    else if((subType[0].find("X") != std::string::npos)){
+      if ((subType[1].find("Jones") != std::string::npos))
 	// We support the new style (X, Xf Jones)
 	calType_p="X";
       else
 	// ...but not the old (non-freqdep Mueller)
 	calType_p="Xold";
     }
-    else if(subType[0].contains("A")){
+    else if((subType[0].find("A") != std::string::npos)){
       calType_p="A";
     }
     else {
@@ -1125,7 +1127,7 @@ Int PlotCal::multiTables(const Table& tablein,
 
     // Get meta data from CAL_DESC subtable
     msName_p="";
-    String cdtabname=tabName+"/CAL_DESC";
+    std::string cdtabname=tabName+"/CAL_DESC";
     if (Table::isReadable(cdtabname)) {
 
       Table cdtab(cdtabname);
@@ -1154,7 +1156,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	  }
 	}
 
-	ScalarColumn<String> msNameCol(cdtab,"MS_NAME");
+	ScalarColumn<std::string> msNameCol(cdtab,"MS_NAME");
 	msName_p = msNameCol(0);
 
 	// Add cal table relative path to the ms name
@@ -1314,7 +1316,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	 << LogIO::POST;
       return;
     }
-    String threeChars = String::toString( subplot ); 
+    std::string threeChars = casacore::ValueToString( subplot );
     nrows = atoi((threeChars.at(0,1)).chars());
     ncols = atoi((threeChars.at(1,1)).chars());
     panel = atoi((threeChars.at(2,1)).chars());
@@ -1323,13 +1325,13 @@ Int PlotCal::multiTables(const Table& tablein,
 
 
 
-  void PlotCal::setPlotSymbols(const String& plotSymbol){
+  void PlotCal::setPlotSymbols(const std::string& plotSymbol){
     LogIO os(LogOrigin("plotcal", "setplotsymplols", WHERE));
     //Stolen from msplot
-    String plotsymbol;
+    std::string plotsymbol;
     Int nblanks=plotSymbol.freq(" ");
     if(nblanks > 0){
-      String *splitstrings = new String[nblanks+1];
+      std::string *splitstrings = new std::string[nblanks+1];
       nblanks=split(plotSymbol, splitstrings, nblanks+1, " ");
       plotsymbol=splitstrings[0];
       for (Int k = 1 ; k < nblanks; ++k)
@@ -1339,14 +1341,14 @@ Int PlotCal::multiTables(const Table& tablein,
       plotsymbol=plotSymbol;
     }
 
-    plotsymbol.downcase();
+    casacore::ToLowerCaseInPlace(plotsymbol);
     plotopts_p.define("plotsymbol", plotsymbol);    
     
   }
 
   void PlotCal::fillPlotOptions(){
     LogIO os(LogOrigin("PlotCal", "fillPlotOptions", WHERE));
-    Vector<String> errors(2);
+    Vector<std::string> errors(2);
 
     errors[0] = itsPlotOptions.fillFromRecord(plotopts_p);
 
@@ -1368,15 +1370,15 @@ Int PlotCal::multiTables(const Table& tablein,
     }
 
     if (msName_p!="" && Table::isReadable(msName_p)) {
-      Vector<String> fieldNames;
-      Vector<String> antNames;
+      Vector<std::string> fieldNames;
+      Vector<std::string> antNames;
       MeasurementSet ms(msName_p);
       fieldNames = ROMSFieldColumns(ms.field()).name().getColumn();
       antNames = ROMSAntennaColumns(ms.antenna()).name().getColumn();
      
-      if (calType_p.contains("M")) {
+      if ((calType_p.find("M") != std::string::npos)) {
 	Int nant=antNames.nelements();
-	Vector<String> blNames(nant*(nant+1)/2);
+	Vector<std::string> blNames(nant*(nant+1)/2);
 	Int k=0;
 	for (Int i=0;i<nant;++i)
 	  for (Int j=i;j<nant;++j,++k) 
@@ -1384,7 +1386,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	antNames.resize();
 	antNames = blNames;
       }
-      if (calType_p.contains("GSPLINE")) 
+      if ((calType_p.find("GSPLINE") != std::string::npos))
 	fieldNames = "Any";
 
       metaRec_p.define("fieldNames",fieldNames);
@@ -1398,7 +1400,7 @@ Int PlotCal::multiTables(const Table& tablein,
 
 
   // Interpret antenna indices (via MSSelection)
-  Vector<Int> PlotCal::getAntIdx(const String& antenna) {
+  Vector<Int> PlotCal::getAntIdx(const std::string& antenna) {
     
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1410,7 +1412,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	// Form the baseline list (which selects from ANTENNA1, currently
 
 	// Punt if given too complex specification
-	if (antenna.contains(";")) 
+	if ((antenna.find(";") != std::string::npos))
 	  throw(AipsError("Antenna/baseline selection only supports single expressions (don't use ;)"));
 
 	mssel.setAntennaExpr(antenna);
@@ -1452,7 +1454,7 @@ Int PlotCal::multiTables(const Table& tablein,
   }
 
   // Interpret field indices (MSSelection)
-  Vector<Int> PlotCal::getFieldIdx(const String& field) {
+  Vector<Int> PlotCal::getFieldIdx(const std::string& field) {
     
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1467,7 +1469,7 @@ Int PlotCal::multiTables(const Table& tablein,
   }
 
   // Get cal_desc indices (via MSSelection on spws)
-  Vector<Int> PlotCal::getSpwIdx(const String& spw, Matrix<Int>& chanId) {
+  Vector<Int> PlotCal::getSpwIdx(const std::string& spw, Matrix<Int>& chanId) {
 
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1509,7 +1511,7 @@ Int PlotCal::multiTables(const Table& tablein,
   }
 
   // Interpret field indices (MSSelection)
-  Matrix<Double> PlotCal::getTimeRange(const String& time) {
+  Matrix<Double> PlotCal::getTimeRange(const std::string& time) {
 
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1620,7 +1622,7 @@ Int PlotCal::multiTables(const Table& tablein,
       iposOK(1)=antennaId;
       
       // Frequency group name
-      String freqGrpName = col.freqGrpName().asString(row);
+      std::string freqGrpName = col.freqGrpName().asString(row);
       
       // Extract the polynomial scale factor
       Complex factor = col.scaleFactor().asComplex(row);
@@ -1827,7 +1829,7 @@ void PlotCal::virtualGSpline( Table& tabG ) {
       Int row = matchingRows(0);
       
       Complex gain(calBuffer.scaleFactor()(row));
-      String mode = calBuffer.polyMode()(row);
+      std::string mode = calBuffer.polyMode()(row);
       
       //      cout << "gain = " << gain << endl;
       
@@ -1851,7 +1853,7 @@ void PlotCal::virtualGSpline( Table& tabG ) {
       Int nPolyP(0);
 
       // Compute amplitude polynomial
-      if (mode.contains("AMP") || mode.contains("A&P")) {
+      if ((mode.find("AMP") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	// Extract amplitude spline polynomial knots
 	IPosition ampKnotsPos = calBuffer.splineKnotsAmp().shape();
 	ampKnotsPos = 0;
@@ -1886,7 +1888,7 @@ void PlotCal::virtualGSpline( Table& tabG ) {
       };
       
       // Compute phase polynomial
-      if (mode.contains("PHAS") || mode.contains("A&P")) {
+      if ((mode.find("PHAS") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	
 	// Extract phase spline polynomial knots
 	IPosition phaseKnotsPos = calBuffer.splineKnotsPhase().shape();
@@ -1935,14 +1937,14 @@ void PlotCal::virtualGSpline( Table& tabG ) {
 	// Fill the gainspl array 
 	for (Int ipol=0;ipol<2;++ipol) {
 
-	  if (mode.contains("AMP") || mode.contains("A&P")) {
+	  if ((mode.find("AMP") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	    ac.reference(ampCoeff(IPosition(1,ipol*nPolyA),
 				  IPosition(1,(ipol+1)*nPolyA-1)));
 	    ampVal(ipol) *= exp(getSplineVal(times(irow), ampKnots, ac));
 	  }
 
 
-	  if (mode.contains("PHAS") || mode.contains("A&P")) {
+	  if ((mode.find("PHAS") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	    pc.reference(phaseCoeff(IPosition(1,ipol*nPolyP),
 				    IPosition(1,(ipol+1)*nPolyP-1)));
 	    phaseVal(ipol) = getSplineVal(times(irow), phaseKnots, pc);
