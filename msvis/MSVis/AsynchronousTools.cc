@@ -69,7 +69,7 @@ private:
 };
 
 struct timespec
-convertMsDeltaToTimespec (Int milliseconds)
+convertMsDeltaToTimespec (int milliseconds)
 {
     // Get the time with a possible accuracy to microseconds and
     // then convert it into the timeout's data structure used by
@@ -163,7 +163,7 @@ Condition::wait (Mutex & mutex, int milliseconds)
 Logger * Logger::singleton_p = NULL;
 
 Logger::Logger ()
-: loggingStarted_p (False),
+: loggingStarted_p (false),
   nameMutex_p (NULL)
 {}
 
@@ -255,7 +255,7 @@ Logger::start (const char * filename)
 
         loggerThread_p ->startThread();
 
-        loggingStarted_p = True;
+        loggingStarted_p = true;
     }
 }
 
@@ -300,15 +300,15 @@ Logger::LoggerThread::run ()
 
         if (logFilename_p.empty () || logFilename_p == "cerr" || logFilename_p == "stderr"){
             logStream_p = & cerr;
-            deleteStream_p = False;
+            deleteStream_p = false;
         }
         else if (logFilename_p == "cout" || logFilename_p == "stdout"){
             logStream_p = & cout;
-            deleteStream_p = False;
+            deleteStream_p = false;
         }
         else{
             logStream_p = new ofstream (logFilename_p.c_str(), ios::out);
-            deleteStream_p = True;
+            deleteStream_p = true;
         }
 
         * logStream_p << utilj::getTimestamp() << ": Logging started, tid=" << gettid() << endl;
@@ -316,7 +316,7 @@ Logger::LoggerThread::run ()
         // Loop waiting on the drain semaphore.  This should be incremented once
         // every time users add a block of text to the queue.
 
-        while (True){
+        while (true){
 
             std::string text;
 
@@ -455,7 +455,7 @@ Mutex::lock (Int milliseconds)
 }
 */
 
-Bool
+bool
 Mutex::trylock ()
 {
     bool gotLock = true;
@@ -526,7 +526,7 @@ Semaphore::~Semaphore ()
     delete impl_p;
 }
 
-Int
+int
 Semaphore::getValue ()
 {
     int value;
@@ -543,7 +543,7 @@ Semaphore::post ()
     ThrowIfError (code == 0 ? 0 : errno, "Semaphore::post");
 }
 
-Bool
+bool
 Semaphore::trywait ()
 {
     int code = sem_trywait (impl_p->semaphore_p);
@@ -575,7 +575,7 @@ Semaphore::wait ()
     ThrowIfError (code == 0 ? 0 : errorCode, "Semaphore::wait");
 }
 
-Bool
+bool
 Semaphore::wait (int milliseconds)
 {
     Assert (milliseconds >= 0); // it's weird if it's negative
@@ -592,12 +592,12 @@ Semaphore::wait (int milliseconds)
     } while (code != 0 && errorCode == EINTR);
 
 
-    Bool gotSemaphore = True;
+    bool gotSemaphore = true;
 
     if (code == 0){
-        gotSemaphore = True;
+        gotSemaphore = true;
     } else if (errno == ETIMEDOUT){
-        gotSemaphore = False;
+        gotSemaphore = false;
     } else {
         ThrowIfError (errno, utilj::format ("Mutex::lock (%d)", milliseconds));
     }

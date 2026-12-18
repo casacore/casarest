@@ -93,20 +93,20 @@ public:
   ~ClarkCleanImageSkyModel();
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   //Do the image-based clean
-  static Bool clean(ImageInterface<Float>& image, ImageInterface<Float> & residual, ImageInterface<Float>& psf, 
-		    ImageInterface<Float>& mask, Float gain, Int numIter,  Float thresh, Float cycleFactor, Bool useMask=False, Bool doPolJoint=True);
+  static bool clean(ImageInterface<float>& image, ImageInterface<float> & residual, ImageInterface<float>& psf,
+		    ImageInterface<float>& mask, float gain, int numIter,  float thresh, float cycleFactor, bool useMask=false, bool doPolJoint=true);
  
 private:
    //make a mask sub-lattice
 
-  static Lattice<Float>* makeMaskSubLat(const Int& nx, 
-				 const Int& ny, Int& newNx, Int& newNy,
-				    RO_LatticeIterator<Float>& maskIter,
-				    Int& xbeg, Int& xend, 
-				    Int& ybeg, Int& yend);
+  static Lattice<float>* makeMaskSubLat(const int& nx,
+				 const int& ny, int& newNx, int& newNy,
+				    RO_LatticeIterator<float>& maskIter,
+				    int& xbeg, int& xend,
+				    int& ybeg, int& yend);
 
   ClarkCleanProgress *itsProgress;
 

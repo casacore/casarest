@@ -152,16 +152,16 @@ public:
   CStokesVector& operator*=(const SquareMatrix<Complex,4>& m) {
     RigidVector<Complex,4>::operator*=(m); return *this;
   }
-  CStokesVector& operator*=(Float f) {
+  CStokesVector& operator*=(float f) {
     v_p[0]*=f; v_p[1]*=f; v_p[2]*=f; v_p[3]*=f; return *this;
   }
   // Equality
-  Bool operator==(const CStokesVector& v) const {
+  bool operator==(const CStokesVector& v) const {
     return (v_p[0]==v.v_p[0] && v_p[1]==v.v_p[1] &&
 		  v_p[2]==v.v_p[2] && v_p[3]==v.v_p[3]);
   }
   // Inequality
-  Bool operator!=(const CStokesVector& v) const {
+  bool operator!=(const CStokesVector& v) const {
     return (v_p[0]!=v.v_p[0] || v_p[1]!=v.v_p[1] ||
 		  v_p[2]!=v.v_p[2] || v_p[3]!=v.v_p[3]);
   }
@@ -226,76 +226,76 @@ inline void defaultValue(CStokesVector& v) {
   v=Complex(0.0,0.0);
 }
 
-class StokesVector:public RigidVector<Float,4> {
+class StokesVector:public RigidVector<float,4> {
   
 public:
   static std::string dataTypeId() {return "StokesVector";};
   //  StokesVector(Int n):RigidVector<Float,4>(n) {} 
   // Default constructor zeroes vector.
-  StokesVector():RigidVector<Float,4>() {}
+  StokesVector():RigidVector<float,4>() {}
   // Construct from scalar, setting all values to a constant.
-  StokesVector(Float f):RigidVector<Float,4>(f) {};
+  StokesVector(float f):RigidVector<float,4>(f) {};
   // Construct with four values specified.
-  StokesVector(Float v0, Float v1, Float v2, Float v3): RigidVector<Float,4>(v0,v1,v2,v3){}
+  StokesVector(float v0, float v1, float v2, float v3): RigidVector<float,4>(v0,v1,v2,v3){}
   // Construct from Vector (should have length 4)
 //  StokesVector(const Vector<Float> & v):RigidVector<Float,4>(v) {}
   // Copy constructor with copy semantics.
-  StokesVector(const StokesVector& v):RigidVector<Float,4>(v) {}
+  StokesVector(const StokesVector& v):RigidVector<float,4>(v) {}
   // Construct from RigidVector
 //  StokesVector(const RigidVector<Float,4>& v):RigidVector<Float,4>(v) {}
   // Assignment
   StokesVector& operator=(const StokesVector& v) {
-    RigidVector<Float,4>::operator=(v); return *this;
+    RigidVector<float,4>::operator=(v); return *this;
   }
   // Assign from a Vector
-  StokesVector& operator=(const Vector<Float>& v) {
-    RigidVector<Float,4>::operator=(v); return *this;
+  StokesVector& operator=(const Vector<float>& v) {
+    RigidVector<float,4>::operator=(v); return *this;
   }
   // Assign from a scalar, setting all values to a constant
-  StokesVector& operator=(Float f) {
-    RigidVector<Float,4>::operator=(f); return *this;
+  StokesVector& operator=(float f) {
+    RigidVector<float,4>::operator=(f); return *this;
   }
   // Negation
   StokesVector& operator-() {
-    RigidVector<Float,4>::operator-(); return *this;
+    RigidVector<float,4>::operator-(); return *this;
   }
   // Addition
   StokesVector& operator+=(const StokesVector& v) {
-    RigidVector<Float,4>::operator+=(v); return *this;
+    RigidVector<float,4>::operator+=(v); return *this;
   }
   // Subtraction
   StokesVector& operator-=(const StokesVector& v) {
-    RigidVector<Float,4>::operator-=(v); return *this;
+    RigidVector<float,4>::operator-=(v); return *this;
   }
-  StokesVector& operator*=(Float f) {
-    RigidVector<Float,4>::operator*=(f); return *this;
+  StokesVector& operator*=(float f) {
+    RigidVector<float,4>::operator*=(f); return *this;
   }
   StokesVector& operator*=(const StokesVector& v) {
-    RigidVector<Float,4>::operator*=(v); return *this;
+    RigidVector<float,4>::operator*=(v); return *this;
   }
   // Matrix multiplication - v*=m is equivalent to v=m*v
-  StokesVector& operator*=(const SquareMatrix<Float,4>& m) {
-    RigidVector<Float,4>::operator*=(m); return *this;
+  StokesVector& operator*=(const SquareMatrix<float,4>& m) {
+    RigidVector<float,4>::operator*=(m); return *this;
   }
   // Equality
-  Bool operator==(const StokesVector& v) const {
+  bool operator==(const StokesVector& v) const {
     return (v_p[0]==v.v_p[0] && v_p[1]==v.v_p[1] &&
 		  v_p[2]==v.v_p[2] && v_p[3]==v.v_p[3]);
   }
   // Inequality
-  Bool operator!=(const StokesVector& v) const {
+  bool operator!=(const StokesVector& v) const {
     return (v_p[0]!=v.v_p[0] || v_p[1]!=v.v_p[1] ||
 		  v_p[2]!=v.v_p[2] || v_p[3]!=v.v_p[3]);
   }
   // Compute the maximum EigenValue
-  Float maxEigenValue() const;
+  float maxEigenValue() const;
   // Compute the minimum EigenValue
-  Float minEigenValue() const;
+  float minEigenValue() const;
   // Compute the determinant of the coherence matrix
-  Float determinant() const;
+  float determinant() const;
 
   // The innerproduct of 2 StokesVectors
-  friend Float innerProduct(const StokesVector& l, const StokesVector& r) {
+  friend float innerProduct(const StokesVector& l, const StokesVector& r) {
     return l.v_p[0]*r.v_p[0]+ l.v_p[1]*r.v_p[1]+
       l.v_p[2]*r.v_p[2]+ l.v_p[3]*r.v_p[3];
   }
@@ -318,18 +318,18 @@ inline void defaultValue(StokesVector& v) {
 }
 
 // Multiply by a scalar
-inline StokesVector operator*(Float f, const StokesVector& v) {
+inline StokesVector operator*(float f, const StokesVector& v) {
   StokesVector r(v);
   return r*=f;
 }
 // Multiply by a scalar
-inline StokesVector operator*(const StokesVector& v, Float f) {
+inline StokesVector operator*(const StokesVector& v, float f) {
   StokesVector r(v);
   return r*=f;
 }
 
 // Multiplication of StokesVector by a SquareMatrix
-inline StokesVector operator*(const SquareMatrix<Float,4>& m,
+inline StokesVector operator*(const SquareMatrix<float,4>& m,
 			      const StokesVector& v) {
   StokesVector result(v);
   return result*=m;

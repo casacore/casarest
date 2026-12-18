@@ -87,27 +87,27 @@ class PGPlotter;
 
 class ClarkCleanProgress {
 public:
-  ClarkCleanProgress(PGPlotter* pgplotter=0, Int plotterIncrement=10);
+  ClarkCleanProgress(PGPlotter* pgplotter=0, int plotterIncrement=10);
 
   // delete its PGPlotter
   virtual ~ClarkCleanProgress();
   
   // Plot the information if it has a PGPlotter
-  Bool info(const Bool lastcall,
-	    const Int iteration,
-	    const Int numberIterations,
-	    const Float& maximum,
+  bool info(const bool lastcall,
+	    const int iteration,
+	    const int numberIterations,
+	    const float& maximum,
 	    const IPosition& posMaximum,
-	    const Float& totalFlux,
-	    const Bool majorIteration,
-	    const Bool resetBase=False);
+	    const float& totalFlux,
+	    const bool majorIteration,
+	    const bool resetBase=false);
   
   // Finish up any aspects of the plot which need to be finished
-  Bool finalize();
+  bool finalize();
 
   // returns true if we have a live pgplotter_pointer
   // Use: do a     try { progress_pointer->hasPGPlotter(); }
-  Bool hasPGPlotter();
+  bool hasPGPlotter();
 
 protected:
 
@@ -116,12 +116,12 @@ private:
   // draw the outline of the plot;
   // If doplot = True, redraw all the past data as well.
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
-  void basicSetUp(Bool doPlot = False);
+  void basicSetUp(bool doPlot = false);
 
   // plot just the current points
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
-  void plotOne(const Int iteration, 
-	       const Float resid, const Float flux);
+  void plotOne(const int iteration,
+	       const float resid, const float flux);
 
   // replot all points, but don't redraw plotter
   // THIS ASSUMES WE HAVE A VALID PGPLOTTER
@@ -129,22 +129,22 @@ private:
 
   PGPlotter* itsPgplotter;
 
-  Vector<Float> iterationNumber;   	
-  Vector<Float> maxResiduals;		
-  Vector<Float> posResiduals;		
-  Vector<Float> negResiduals;		
-  Vector<Float> totalFluxes;
-  uInt currentIndex;
-  uInt currentTotalIterations;
-  Float currentFluxScale;
-  Float currentMinFluxScale;
-  Float currentMaxResidual;
-  Float currentMinResidual;
+  Vector<float> iterationNumber;
+  Vector<float> maxResiduals;
+  Vector<float> posResiduals;
+  Vector<float> negResiduals;
+  Vector<float> totalFluxes;
+  unsigned int currentIndex;
+  unsigned int currentTotalIterations;
+  float currentFluxScale;
+  float currentMinFluxScale;
+  float currentMaxResidual;
+  float currentMinResidual;
 
   // we are going to plot all points, but not all at once; every Increment iterations
-  Int plottingIncrement;
+  int plottingIncrement;
 
-  Float baseFlux;
+  float baseFlux;
 
 };
 

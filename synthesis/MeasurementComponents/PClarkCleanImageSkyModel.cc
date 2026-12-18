@@ -65,7 +65,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 extern Applicator applicator;
 
 // Clean solver
-Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
+bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("PClarkCleanImageSkyModel","solve",WHERE));
   
@@ -80,19 +80,19 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
   //Make the PSF
   makeApproxPSFs(se);
   
-  Int nx=image(0).shape()(0);
-  Int ny=image(0).shape()(1);
-  Int npol=image(0).shape()(2);
-  Int nchan=image(0).shape()(3);
+  int nx=image(0).shape()(0);
+  int ny=image(0).shape()(1);
+  int npol=image(0).shape()(2);
+  int nchan=image(0).shape()(3);
   
   AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
   
   // Now read the mask and determine the bounding box
-  Int xbeg=nx/4;
-  Int ybeg=ny/4;
+  int xbeg=nx/4;
+  int ybeg=ny/4;
   
-  Int xend=xbeg+nx/2-1;
-  Int yend=ybeg+ny/2-1;
+  int xend=xbeg+nx/2-1;
+  int yend=ybeg+ny/2-1;
   
   if(hasMask(0)) {
     AlwaysAssert(mask(0).shape()(0)==nx, AipsError);
@@ -101,14 +101,14 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
     LatticeStepper mls(mask(0).shape(),
 		       IPosition(4, nx, ny, 1, 1),
 		       IPosition(4, 0, 1, 3, 2));
-    RO_LatticeIterator<Float> maskli(mask(0), mls);
+    RO_LatticeIterator<float> maskli(mask(0), mls);
     maskli.reset();
     xbeg=nx-1;
     ybeg=ny-1;
     xend=0;
     yend=0;
-    for (Int iy=0;iy<ny;iy++) {
-      for (Int ix=0;ix<nx;ix++) {
+    for (int iy=0;iy<ny;iy++) {
+      for (int ix=0;ix<nx;ix++) {
 	if(maskli.matrixCursor()(ix,iy)>0.000001) {
 	  xbeg=min(xbeg,ix);
 	  ybeg=min(ybeg,iy);
@@ -126,16 +126,16 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
   yend=min(yend,ybeg+ny/2-1);
 
   // Mask logic used here: one mask for all Stokes, for all Channels
-  SubLattice<Float>* mask_sl_p = 0;  
+  SubLattice<float>* mask_sl_p = 0;
   if (hasMask(0) & (xend > xbeg) && (yend > ybeg) ) {
     LCBox maskbox (IPosition(4, xbeg, ybeg, 0, 0), 
 		   IPosition(4, xend, yend, 0, 0), mask(0).shape());
-    mask_sl_p = new SubLattice<Float> (mask(0), maskbox, False);
+    mask_sl_p = new SubLattice<float> (mask(0), maskbox, false);
   }
 
   // Start of the parallelization (over channel no.)
-  Bool rStat;
-  Array<Float> maskTmp;
+  bool rStat;
+  Array<float> maskTmp;
   if (mask_sl_p) {
     rStat = mask_sl_p->get(maskTmp);
   }
@@ -144,11 +144,11 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
   ClarkCleanAlgorithm clarkClean;
 
   // Track the assignment of channel to process rank
-  std::map<Int, Int> chanNo;
-  Bool allDone, assigned;
-  Int rank;
+  std::map<int, int> chanNo;
+  bool allDone, assigned;
+  int rank;
 
-  for (Int ichan=0; ichan < nchan; ichan++) {
+  for (int ichan=0; ichan < nchan; ichan++) {
     LCBox imagebox(IPosition(4, xbeg, ybeg, 0, ichan), 
 		   IPosition(4, xend, yend, npol-1, ichan),
 		   image(0).shape());
@@ -156,9 +156,9 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
 		 IPosition(4, nx-1, ny-1, 0, ichan),
 		 PSF(0).shape());
     
-    SubLattice<Float>  psf_sl (PSF(0), psfbox, False);
-    SubLattice<Float>  residual_sl (residual(0), imagebox, True);
-    SubLattice<Float>  model_sl (image(0), imagebox, True);
+    SubLattice<float>  psf_sl (PSF(0), psfbox, false);
+    SubLattice<float>  residual_sl (residual(0), imagebox, true);
+    SubLattice<float>  model_sl (image(0), imagebox, true);
 
     // Assign the next available process to this algorithm
     assigned = applicator.nextAvailProcess(clarkClean, rank);
@@ -167,7 +167,7 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
       // process to return.
       rank = applicator.nextProcessDone(clarkClean, allDone);
       // Get the resulting plane and insert in the correct place
-      Array<Float> af;
+      Array<float> af;
       applicator.get(af);
       image(0).putSlice(af, IPosition(4, xbeg, ybeg, 0, chanNo.at(rank)));
       // Assign the next available process
@@ -175,12 +175,12 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
     };
    
     // Send the current channel to the assigned worker process
-    Array<Float> imageTmp;
-    rStat = ((Lattice<Float> &)residual_sl).get(imageTmp);
+    Array<float> imageTmp;
+    rStat = ((Lattice<float> &)residual_sl).get(imageTmp);
     applicator.put(imageTmp);
 
-    Array<Float> psfTmp;
-    rStat = ((Lattice<Float> &)psf_sl).get(psfTmp);
+    Array<float> psfTmp;
+    rStat = ((Lattice<float> &)psf_sl).get(psfTmp);
     applicator.put(psfTmp);
     applicator.put(maskTmp);
 
@@ -201,7 +201,7 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
   rank = applicator.nextProcessDone(clarkClean, allDone);
   while (!allDone) {
     // Get the resulting plane and insert in the correct place
-    Array<Float> af;
+    Array<float> af;
     applicator.get(af);
     image(0).putSlice(af, IPosition(4, xbeg, ybeg, 0, chanNo.at(rank)));
     // Wait for the next process to complete
@@ -210,7 +210,7 @@ Bool PClarkCleanImageSkyModel::solve(SkyEquation& se) {
 
   if (mask_sl_p != 0 )  delete mask_sl_p;
   os << "End parallel clean" << LogIO::NORMAL << LogIO::POST;
-  return(True);
+  return(true);
 };
 
 

@@ -35,7 +35,7 @@
 // Test program for CalInterpolation class.
 // </summary>
 
-Bool foundError = False;
+bool foundError = false;
 
 int main (int argc, char** argv)
 {
@@ -46,27 +46,27 @@ int main (int argc, char** argv)
     // Excercise the data accessor methods:
     //
     // Test setAxes(), axes()
-    Vector<Int> axes(2);
+    Vector<int> axes(2);
     axes(0) = MSC::TIME;
     axes(1) = MSC::SPECTRAL_WINDOW_ID;
     calIntp.setAxes(axes);
     if (calIntp.axes()(0) != MSC::TIME ||
 	calIntp.axes()(1) != MSC::SPECTRAL_WINDOW_ID) {
-      foundError = True;
+      foundError = true;
       cout << "CalInterpolation::setAxes()/axes() failed" << endl;
     };
 
     // Test setNpoly(), nPoly()
     calIntp.setNpoly(3);
     if (calIntp.nPoly() != 3) {
-      foundError = True;
+      foundError = true;
       cout << "CalInterpolation::setNpoly()/nPoly() failed" << endl;
     };
 
     // Test setWeighting(), weighting()
     calIntp.setWeighting(CalInterpolation::WEIGHTED);
     if (calIntp.weighting() != CalInterpolation::WEIGHTED) {
-      foundError = True;
+      foundError = true;
       cout << "CalInterpolation::setWeighting()/weighting() failed" << endl;
     };
 
@@ -77,7 +77,7 @@ int main (int argc, char** argv)
     calIntp.setWindows(windows);
     if (!near(calIntp.windows()(0).getValue("ms"), 10000.0) ||
 	!near(calIntp.windows()(1).getValue("kHz"), 0.001)) {
-      foundError = True;
+      foundError = true;
       cout << "CalInterpolation::setWindows()/windows() failed" << endl;
     };
 

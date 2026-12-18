@@ -44,12 +44,12 @@ namespace casacore{
   calcAntenna *newALMAAntennafromApertureCalcParams(struct ALMAApertureCalcParams *ap)
   {
     calcAntenna *a;
-    Double dir[3] = {0.0, 0.0, 1.0};
-    Double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
+    double dir[3] = {0.0, 0.0, 1.0};
+    double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
     char geomfile[128], *feedfile;
     struct BeamCalcGeometry *geom;
-    Int i;
-    Double x, freq, df;
+    int i;
+    double x, freq, df;
     
     geom = &ALMABeamCalcGeometryDefaults[ap->band];
     
@@ -118,24 +118,24 @@ namespace casacore{
   }
 
   
-  Int ALMACalculateAperture(struct ALMAApertureCalcParams *ap)
+  int ALMACalculateAperture(struct ALMAApertureCalcParams *ap)
   {
     Complex fp, Exr, Eyr, Exl, Eyl;
     Complex Er[3], El[3];
     Complex Pr[2], Pl[2]; 
     Complex E1[3], q[2];
-    Double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
+    double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
     Complex rr, rl, lr, ll, tmp;
-    Double L0, L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
-    Double sp, cp;
+    double L0, L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
+    double sp, cp;
     Ray *ray, *rayx, *rayy;
-    Double B[3][3];
+    double B[3][3];
     calcAntenna *a;
     Pathology *p;
-    Int nx, ny, os;
-    Int iter, niter=6;
-    Int i, j, index;
-    Double pac, pas; /* parallactic angle cosine / sine */
+    int nx, ny, os;
+    int iter, niter=6;
+    int i, j, index;
+    double pac, pas; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
     
     a = newALMAAntennafromApertureCalcParams(ap);
@@ -306,8 +306,8 @@ namespace casacore{
 	    //	    pos(0)=(Int)((j/os) - (antRadius/dy/os) + shape(0)/2 - 0.5);
 	    //	    pos(1)=(Int)((i/os) - (antRadius/dx/os) + shape(1)/2 - 0.5);
 	    // Following 2 lines go with the PIX tag in VLACalc...
-	    pos(0)=(Int)((j/os));
-	    pos(1)=(Int)((i/os));
+	    pos(0)=(int)((j/os));
+	    pos(1)=(int)((i/os));
 	    pos(3)=0;
 	
 	    pos(2)=0;tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+rr,pos);

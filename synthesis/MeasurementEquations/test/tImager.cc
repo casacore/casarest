@@ -45,12 +45,12 @@ int main()
     MeasurementSet ms( "/home/rrusk/testing/3C273XC1.ms", Table::Update );
     cout << "--MeasurementSet created." << endl;
 
-    Bool compress = False;
-    Bool useModel = False;
+    bool compress = false;
+    bool useModel = false;
     Imager* imgr = new Imager( ms, compress, useModel );
     cout <<"--Imager created for MeasurementSet object. " << endl;
 
-    LogSink logSink_p=LogSink(LogMessage::NORMAL, False);	  
+    LogSink logSink_p=LogSink(LogMessage::NORMAL, false);
     logSink_p.clearLocally();
     LogIO os(LogOrigin("tImager", "main()", WHERE), logSink_p);
 
@@ -58,10 +58,10 @@ int main()
     int ny = 100;
     Quantity cellx( 30, "arcsec" );
     Quantity celly( 30, "arcsec" ); 
-    Vector<Int> spwids(2);
+    Vector<int> spwids(2);
     spwids[0] = 1;
     spwids[1] = 2; 
-    Int fieldid = 1;
+    int fieldid = 1;
 
     os << "nx=" << nx << " ny=" << ny
        << " cellx='" << cellx.getValue() << cellx.getUnit()

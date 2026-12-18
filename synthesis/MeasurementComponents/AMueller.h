@@ -43,7 +43,7 @@ public:
 
   // Constructor
   AMueller(VisSet& vs);
-  AMueller(const Int& nAnt);
+  AMueller(const int& nAnt);
 
   virtual ~AMueller();
 
@@ -71,16 +71,16 @@ public:
   virtual void setSolveChannelization(VisSet& vs);
 
   // Size up the solving arrays, etc.  (supports combine)
-  virtual Int sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol);
+  virtual int sizeUpSolve(VisSet& vs, Vector<int>& nChunkPerSol);
 
   // The fitorder = 0 version (in M) skips LinearFitSVD by just averaging.
-  virtual Bool useGenericGatherForSolve() {return fitorder_p != 0;}
+  virtual bool useGenericGatherForSolve() {return fitorder_p != 0;}
 
   // Only called if useGenericGatherForSolve() == True.  If
   // useGenericGatherForSolve() == True, then genericGatherAndSolve() will call
   // AMueller's selfSolveOne().  Otherwise MMueller's selfGatherAndSolve() will
   // do everything.
-  virtual Bool useGenericSolveOne() {return False;}
+  virtual bool useGenericSolveOne() {return false;}
 
   // Per-solution self-solving inside generic gather.  Flexible enough for
   // fitorder != 0, but overkill otherwise.
@@ -93,18 +93,18 @@ public:
 
   // Apply this calibration to vb.  AMueller does NOT support avoidACs,
   // and ignores it!
-  virtual void applyCal(VisBuffer& vb, Cube<Complex>& Vout, Bool avoidACs);
+  virtual void applyCal(VisBuffer& vb, Cube<Complex>& Vout, bool avoidACs);
 
   // Freq dependence
-  virtual Bool freqDepPar() { return False; };
-  virtual Bool freqDepMat() {
+  virtual bool freqDepPar() { return false; };
+  virtual bool freqDepMat() {
     return fitorder_p != 0 || nChanPar() > 1; // The latter is for applying.
   }
 
   // We do not normalize by the model, since we are estimating
   //  directly from the data  (we should optimize here by avoiding 
   //  the model I/O)
-  virtual Bool normalizable() {return False;};
+  virtual bool normalizable() {return false;};
 
   // Specialize corrupt to pre-zero model for corruption
   using VisMueller::corrupt;
@@ -113,7 +113,7 @@ public:
   // Set (repeatedly, unfortunately) whether or not subtraction is being done,
   // and IF fitorder == 0, sync matrices for current meta data (VisMueller
   // override).  (Mueller matrices aren't used for fitorder != 0.)
-  void syncCalMat(const Bool& doInv)
+  void syncCalMat(const bool& doInv)
   {
     doSub_p = doInv;
     if(fitorder_p == 0)
@@ -121,7 +121,7 @@ public:
   }
 
 protected:
-  virtual Int nPar() {
+  virtual int nPar() {
     if(nCorr_p < 0)
       hurl("nPar()", "nPar() called before being set.");
     return nCorr_p;
@@ -134,18 +134,18 @@ private:
   void hurl(const std::string& origin, const std::string& msg);
 
   // Initialized to 0 in the initialization lists of the c'tors.
-  Int fitorder_p;  // Stores the order of the fitted polynomials.
+  int fitorder_p;  // Stores the order of the fitted polynomials.
 
-  Bool doSub_p; // For apply, whether or not to subtract or give the continuum
+  bool doSub_p; // For apply, whether or not to subtract or give the continuum
                 // estimate.
-  Int  nCorr_p; // # of correlations.  -1 if not yet known.
+  int  nCorr_p; // # of correlations.  -1 if not yet known.
 
   // Resized and set to impossible values in init().
-  Vector<Double> lofreq_p; // Lowest and highest frequencies (Hz) used
-  Vector<Double> hifreq_p; // to make the fit.
-  Vector<uInt> totnumchan_p; // The total number of input channels that will be
+  Vector<double> lofreq_p; // Lowest and highest frequencies (Hz) used
+  Vector<double> hifreq_p; // to make the fit.
+  Vector<unsigned int> totnumchan_p; // The total number of input channels that will be
                              // looked at (including masked ones!)
-  Vector<Bool> spwApplied_p;  // Just keeps track of which spws have been
+  Vector<bool> spwApplied_p;  // Just keeps track of which spws have been
                               // applied to.
 };
 
@@ -157,7 +157,7 @@ public:
 
   // Constructor
   ANoise(VisSet& vs);
-  ANoise(const Int& nAnt);
+  ANoise(const int& nAnt);
 
   virtual ~ANoise();
 
@@ -173,27 +173,27 @@ public:
   virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag2; };
 
   // Overide solvability
-  virtual Bool isSolvable() { return False; };
+  virtual bool isSolvable() { return false; };
 
   // this is inherently freqdep:
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
-  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const int nSim);
 
 protected:
   // umm... 2 for each of parallel hands?
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialMuellerElem() { return (!simOnTheFly()); };
+  virtual bool trivialMuellerElem() { return (!simOnTheFly()); };
 
   // override VC default of timeDepMat=F for OTF simulatio:
-  virtual Bool timeDepMat() { return simOnTheFly(); };
+  virtual bool timeDepMat() { return simOnTheFly(); };
 
   // Calculate a single Mueller matrix by some means
   // override SolvableVisMueller::calcOneMueller
-  virtual void calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
-			      const Vector<Complex>& par, const Vector<Bool>& pOk);
+  virtual void calcOneMueller(Vector<Complex>& mat, Vector<bool>& mOk,
+			      const Vector<Complex>& par, const Vector<bool>& pOk);
 
 private:
   ANoiseCorruptor *acorruptor_p;

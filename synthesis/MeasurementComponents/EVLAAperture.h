@@ -63,39 +63,39 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     virtual std::string name() {return std::string("EVLA Aperture");};
 
-    virtual void applySky(ImageInterface<Float>& outputImages,
+    virtual void applySky(ImageInterface<float>& outputImages,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0);
+			  const bool doSquint=true,
+			  const int& cfKey=0);
     virtual void applySky(ImageInterface<Complex>& outputImages,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0);
+			  const bool doSquint=true,
+			  const int& cfKey=0);
 
-    virtual Vector<Int> vbRow2CFKeyMap(const VisBuffer& vb, Int& nUnique)
-    {Vector<Int> tmp; tmp.resize(vb.nRow()); tmp=0; nUnique=1; return tmp;}
+    virtual Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique)
+    {Vector<int> tmp; tmp.resize(vb.nRow()); tmp=0; nUnique=1; return tmp;}
 
-    virtual void getPolMap(Vector<Int>& polMap) {polMap.resize(0);polMap=polMap_p;};
-    virtual Int getConvSize() {return CONVSIZE;};
-    virtual Int getOversampling() {return OVERSAMPLING;}
-    virtual Float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
-    virtual Float getSupportThreshold() {return THRESHOLD;};
+    virtual void getPolMap(Vector<int>& polMap) {polMap.resize(0);polMap=polMap_p;};
+    virtual int getConvSize() {return CONVSIZE;};
+    virtual int getOversampling() {return OVERSAMPLING;}
+    virtual float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
+    virtual float getSupportThreshold() {return THRESHOLD;};
 
   protected:
     int getVisParams(const VisBuffer& vb,const CoordinateSystem& skyCoord=CoordinateSystem());
-    Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
-    Int getVLABandID(Double& freq,std::string&telescopeName, const CoordinateSystem& skyCoord=CoordinateSystem());
-    Int makePBPolnCoords(const VisBuffer&vb,
-			 const Int& convSize,
-			 const Int& convSampling,
+    bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R);
+    int getVLABandID(double& freq,std::string&telescopeName, const CoordinateSystem& skyCoord=CoordinateSystem());
+    int makePBPolnCoords(const VisBuffer&vb,
+			 const int& convSize,
+			 const int& convSampling,
 			 const CoordinateSystem& skyCoord,
-			 const Int& skyNx, const Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 CoordinateSystem& feedCoord);
 
   private:
-    Float Diameter_p, Nant_p, HPBW, sigma;
-    Vector<Int> polMap_p;
-    Vector<Int> feedStokes_p;
+    float Diameter_p, Nant_p, HPBW, sigma;
+    Vector<int> polMap_p;
+    Vector<int> feedStokes_p;
   };
 };
 #endif

@@ -49,36 +49,36 @@ namespace casacore {
 #define gcppeij gcppeij_
 #define globalGCFPtr globalgcfptr_
 #endif
-    typedef void (*GCFPtr)(Double *griduvw, Double *area,
-			   Double *raoff1, Double *decoff1,
-			   Double *raoff2, Double *decoff2, 
-			   Int *doGrad,
+    typedef void (*GCFPtr)(double *griduvw, double *area,
+			   double *raoff1, double *decoff1,
+			   double *raoff2, double *decoff2,
+			   int *doGrad,
 			   Complex *weight,
 			   Complex *dweight1,
 			   Complex *dweight2,
-			   Double *currentCFPA);
+			   double *currentCFPA);
     
-    extern void gcppeij(Double *griduvw, Double *area,
-		   Double *raoff1, Double *decoff1,
-		   Double *raoff2, Double *decoff2, 
-		   Int *doGrad,
+    extern void gcppeij(double *griduvw, double *area,
+		   double *raoff1, double *decoff1,
+		   double *raoff2, double *decoff2,
+		   int *doGrad,
 		   Complex *weight,
 		   Complex *dweight1,
 		   Complex *dweight2,
-		   Double *currentCFPA);
+		   double *currentCFPA);
     extern IlluminationConvFunc gwEij;
     //
     //---------------------------------------------------------------
     //
     //  IlluminationConvFunc gwEij;
-    void gcppeij(Double *griduvw, Double *area,
-		 Double *raoff1, Double *decoff1,
-		 Double *raoff2, Double *decoff2, 
-		 Int *doGrad,
+    void gcppeij(double *griduvw, double *area,
+		 double *raoff1, double *decoff1,
+		 double *raoff2, double *decoff2,
+		 int *doGrad,
 		 Complex *weight,
 		 Complex *dweight1,
 		 Complex *dweight2,
-		 Double *currentCFPA);
+		 double *currentCFPA);
 
     /*
     void (*globalGCFPtr)(Double*griduvw, Double *area,

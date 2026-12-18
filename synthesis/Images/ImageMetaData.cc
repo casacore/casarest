@@ -27,6 +27,7 @@
 
 
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <numbers>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casacore/casa/aips.h>
@@ -36,114 +37,114 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-    Int ImageMetaData::spectralCoordinateNumber() const {
+    int ImageMetaData::spectralCoordinateNumber() const {
         // don't do a hasSpectralAxis() check or you will go down an infinite recursion path
         return itsCoordinates.findCoordinate(Coordinate::SPECTRAL);
     }
 
-    Bool ImageMetaData::hasSpectralAxis() const {
+    bool ImageMetaData::hasSpectralAxis() const {
     	return itsCoordinates.hasSpectralAxis();
     } 
 
-    Int ImageMetaData::spectralAxisNumber() const {
+    int ImageMetaData::spectralAxisNumber() const {
     	return itsCoordinates.spectralAxisNumber();
     }    
 
-    uInt ImageMetaData::nChannels() const {
+    unsigned int ImageMetaData::nChannels() const {
         if (! hasSpectralAxis()) {
             return 0;
         }
         return itsShape[spectralAxisNumber()];
     }
 
-    Bool ImageMetaData::isChannelNumberValid(const uInt chan) const {
+    bool ImageMetaData::isChannelNumberValid(const unsigned int chan) const {
         if (! hasSpectralAxis()) {
-            return False;
+            return false;
         }
         return (chan < nChannels());
     }
 
-    Int ImageMetaData::polarizationCoordinateNumber() const {
+    int ImageMetaData::polarizationCoordinateNumber() const {
         return itsCoordinates.polarizationCoordinateNumber();
     }
 
-    Bool ImageMetaData::hasPolarizationAxis() const {
+    bool ImageMetaData::hasPolarizationAxis() const {
     	return itsCoordinates.hasPolarizationAxis();
     } 
 
-    Int ImageMetaData::polarizationAxisNumber() const {
+    int ImageMetaData::polarizationAxisNumber() const {
     	return itsCoordinates.polarizationAxisNumber();
     }       
 
-    uInt ImageMetaData::nStokes() const {
+    unsigned int ImageMetaData::nStokes() const {
         if (! hasPolarizationAxis()) {
             return 0;
         }
         return itsShape[polarizationAxisNumber()];
     }
 
-    Int ImageMetaData::stokesPixelNumber(const std::string& stokesString) const {
-    	Int pixNum = itsCoordinates.stokesPixelNumber(stokesString);
-    	if (pixNum >= (Int)nStokes()) {
+    int ImageMetaData::stokesPixelNumber(const std::string& stokesString) const {
+        int pixNum = itsCoordinates.stokesPixelNumber(stokesString);
+        if (pixNum >= (int)nStokes()) {
     		pixNum = -1;
     	}
     	return pixNum;
     }
 
-    std::string ImageMetaData::stokesAtPixel(const uInt pixel) const {
+    std::string ImageMetaData::stokesAtPixel(const unsigned int pixel) const {
         if (! hasPolarizationAxis() || pixel >= nStokes()) {
              return "";
         }
         return itsCoordinates.stokesAtPixel(pixel);
     }
 
-    Bool ImageMetaData::isStokesValid(const std::string& stokesString) const {
+    bool ImageMetaData::isStokesValid(const std::string& stokesString) const {
         if (! hasPolarizationAxis()) {
-            return False;
+            return false;
         }
-        Int stokesPixNum = stokesPixelNumber(stokesString);
-        return stokesPixNum >= 0 && stokesPixNum < (Int)nStokes(); 
+        int stokesPixNum = stokesPixelNumber(stokesString);
+        return stokesPixNum >= 0 && stokesPixNum < (int)nStokes();
     }
 
-    Int ImageMetaData::directionCoordinateNumber() const {
+    int ImageMetaData::directionCoordinateNumber() const {
         return itsCoordinates.directionCoordinateNumber();
     }
 
-    Bool ImageMetaData::hasDirectionCoordinate() const {
+    bool ImageMetaData::hasDirectionCoordinate() const {
     	return itsCoordinates.hasDirectionCoordinate();
     } 
 
-    Vector<Int> ImageMetaData::directionAxesNumbers() const {
+    Vector<int> ImageMetaData::directionAxesNumbers() const {
     	return itsCoordinates.directionAxesNumbers();
     }    
 
-    Vector<Int> ImageMetaData::directionShape() const {
-        Vector<Int> dirAxesNums = directionAxesNumbers();
+    Vector<int> ImageMetaData::directionShape() const {
+        Vector<int> dirAxesNums = directionAxesNumbers();
         if (dirAxesNums.nelements() == 0) {
-            return Vector<Int>();
+            return Vector<int>();
         }
-        Vector<Int> dirShape(2);
+        Vector<int> dirShape(2);
         dirShape[0] = itsShape[dirAxesNums[0]];
         dirShape[1] = itsShape[dirAxesNums[1]];
         return dirShape;
     }
 
-    Bool ImageMetaData::areChannelAndStokesValid(
-        std::string& message, const uInt chan, const std::string& stokesString
+    bool ImageMetaData::areChannelAndStokesValid(
+        std::string& message, const unsigned int chan, const std::string& stokesString
     ) const {
         ostringstream os;
-        Bool areValid = True;
+        bool areValid = true;
         if (! isChannelNumberValid(chan)) {
             os << "Zero-based channel number " << chan << " is too large. There are only "
                 << nChannels() << " spectral channels in this image.";
-            areValid = False;
+            areValid = false;
         }    
         if (! isStokesValid(stokesString)) {
             if (! areValid) {
                 os << " and ";
             }
             os << "Stokes parameter " << stokesString << " is not in image";
-            areValid = False;
+            areValid = false;
         }
         if (! areValid) {
             message = os.str();
@@ -152,36 +153,36 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
 
     // This method was copied from ImageStatistics and modified.
-    Bool ImageMetaData::getBeamArea (Quantity& beamArea) const {
+    bool ImageMetaData::getBeamArea (Quantity& beamArea) const {
     	beamArea = -1.0;
     	if (! hasDirectionCoordinate() ) {
-    		return False;
+                return false;
     	}
     	//TODO merge ImageInfo into ImageMetaData
-    	Vector<Quantum<Double> > beam = itsInfo.restoringBeam();
+        Vector<Quantum<double> > beam = itsInfo.restoringBeam();
         std::string imageUnits = itsUnits.getName();
         casacore::ToUpperCaseInPlace(imageUnits);
 
         if (beam.nelements()==3 && (imageUnits.find("/BEAM") != std::string::npos)) {
             beam[0].convert("rad");
     		beam[1].convert("rad");
-    		beamArea = (C::pi/(4*log(2.0))) * beam[0].getValue() * beam[1].getValue();
+                beamArea = (std::numbers::pi/(4*log(2.0))) * beam[0].getValue() * beam[1].getValue();
             beamArea.setUnit("sr");
-    		return True;
+                return true;
     	} else {
-    		return False;
+                return false;
     	}
     }
 
-    Bool ImageMetaData::getDirectionPixelArea(Quantity& pixelArea) const {
+    bool ImageMetaData::getDirectionPixelArea(Quantity& pixelArea) const {
     	pixelArea = -1.0;
     	if (!hasDirectionCoordinate()) {
-    		return False;
+                return false;
     	}
     	DirectionCoordinate dCoord = itsCoordinates.directionCoordinate(directionCoordinateNumber());
-    	Vector<Double> increment = dCoord.increment();
+        Vector<double> increment = dCoord.increment();
         pixelArea  = Quantity(fabs(increment[0]*increment[1]), std::string("sr"));
-    	return True;
+        return true;
     }
 
 

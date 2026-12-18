@@ -104,12 +104,12 @@ public:
   // width = Half-Width-Half-max
   // maxRad = half-width at zero intensity
   PBMath1DGauss( Quantity halfWidth, Quantity maxRad, Quantity refFreq, 
-		 Bool isThisVP=False,
+		 bool isThisVP=false,
 		 BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 							 Quantity(0.0, "deg"),
 							 MDirection::Ref(MDirection::AZEL)),
 					      Quantity(1.0, "GHz")),
-		 Bool useSymmetricBeam=False);
+		 bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   //  PBMath1DGauss(const Table& BeamSubTable, Int row, 
@@ -134,7 +134,7 @@ public:
   // Bool flushToTable(Table& beamSubTable, Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 

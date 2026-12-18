@@ -54,15 +54,15 @@
 namespace casacore { //# NAMESPACE - BEGIN
 
   template class std::shared_ptr<PBMathInterface>;
-  template class ArrayModel<Float>;
-  template class LinearEquation<Array<Float>, Array<Float> >;
-  template class LinearEquation<Lattice<Float>, Lattice<Float> >;
-  template class LinearModel<Array<Float> >;
-  template class LinearModel<Lattice<Float> >;
-  template class ResidualEquation<Array<Float> >;
-  template class ResidualEquation<Lattice<Float> >;
+  template class ArrayModel<float>;
+  template class LinearEquation<Array<float>, Array<float> >;
+  template class LinearEquation<Lattice<float>, Lattice<float> >;
+  template class LinearModel<Array<float> >;
+  template class LinearModel<Lattice<float> >;
+  template class ResidualEquation<Array<float> >;
+  template class ResidualEquation<Lattice<float> >;
   template class Matrix<CStokesVector>;
-  template class CalSet<Float>;
+  template class CalSet<float>;
   template class CalSet<Complex>;
   template class ROSolvableCalSetMCol<Complex>;
   template class SolvableCalSetMCol<Complex>;

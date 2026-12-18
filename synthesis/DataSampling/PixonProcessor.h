@@ -70,7 +70,7 @@ public:
 
   PixonProcessor();
 
-  PixonProcessor(ImageInterface<Float>& model);
+  PixonProcessor(ImageInterface<float>& model);
 
   // Copy constructor
   PixonProcessor(const PixonProcessor &other);
@@ -80,11 +80,11 @@ public:
 
   virtual ~PixonProcessor();
 
-  Bool calculate(const DataSampling& dsm, Array<Float>& a);
+  bool calculate(const DataSampling& dsm, Array<float>& a);
   
-  Bool save(const DataSampling& ds, const std::string& saveName);
+  bool save(const DataSampling& ds, const std::string& saveName);
   
-  Bool standardTest();
+  bool standardTest();
 
 protected:
 
@@ -94,7 +94,7 @@ protected:
 
   IDL idl;
 
-  ImageInterface<Float>* model_p;
+  ImageInterface<float>* model_p;
 
   void ok();
 

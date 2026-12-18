@@ -77,7 +77,7 @@ ROCalDescColumns::ROCalDescColumns (const CalTable& calTable)
 void ROCalDescColumns::attach (const CalTable& calTable, 
 			       TableColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -105,7 +105,7 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 void ROCalDescColumns::attach (const CalTable& calTable, 
 			       TableMeasColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -131,9 +131,9 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void ROCalDescColumns::attach (const CalTable& calTable, 
-			       ArrayQuantColumn<Double>& tabCol, 
+			       ArrayQuantColumn<double>& tabCol,
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -203,7 +203,7 @@ CalDescColumns::CalDescColumns (CalTable& calTable)
 void CalDescColumns::attach (CalTable& calTable, 
 			     TableColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -231,7 +231,7 @@ void CalDescColumns::attach (CalTable& calTable,
 void CalDescColumns::attach (CalTable& calTable, 
 			     TableMeasColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -257,9 +257,9 @@ void CalDescColumns::attach (CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void CalDescColumns::attach (CalTable& calTable, 
-			     ArrayQuantColumn<Double>& tabCol, 
+			     ArrayQuantColumn<double>& tabCol,
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <numbers>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casacore/casa/Arrays/Array.h>
@@ -92,8 +93,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
 
   void HetArrayConvFunc::init(const PBMathInterface::PBClass typeTouse){
-    doneMainConv_p=False;
-    filledFluxScale_p=False;
+    doneMainConv_p=false;
+    filledFluxScale_p=false;
     pbClass_p=typeTouse;
   }
 
@@ -107,9 +108,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       //cerr << "K: Number of rows " << ac.nrow() << endl;
       antIndexToDiamIndex_p.resize(ac.nrow());
       antIndexToDiamIndex_p.set(-1);
-      Int diamIndex=antDiam2IndexMap_p.size();
-      Vector<Double> dishDiam=ac.dishDiameter().getColumn();
-      for (uInt k=0; k < dishDiam.nelements(); ++k){
+      int diamIndex=antDiam2IndexMap_p.size();
+      Vector<double> dishDiam=ac.dishDiameter().getColumn();
+      for (unsigned int k=0; k < dishDiam.nelements(); ++k){
 	if((diamIndex !=0) && (antDiam2IndexMap_p.find(dishDiam(k)) != antDiam2IndexMap_p.end())){
 	  antIndexToDiamIndex_p(k)=antDiam2IndexMap_p.at(dishDiam(k));
 	}
@@ -150,20 +151,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage, 
 					  const VisBuffer& vb,
-					  const Int& convSampling,
+					  const int& convSampling,
 					  Cube<Complex>& convFunc, 
 					  Cube<Complex>& weightConvFunc, 
-					  Vector<Int>& convsize,
-					  Vector<Int>& convSupport,
-					  Vector<Int>& rowMap)
+					  Vector<int>& convsize,
+					  Vector<int>& convSupport,
+					  Vector<int>& rowMap)
   {
 
     storeImageParams(iimage,vb);
     findAntennaSizes(vb);
-    uInt ndish=antMath_p.nelements();
+    unsigned int ndish=antMath_p.nelements();
     if(ndish==0)
       throw(AipsError("Don't have dishsize"));
-    Int ndishpair;
+    int ndishpair;
     if(ndish==1)
       ndishpair=1;
     else
@@ -175,7 +176,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     convsize.resize();
     convSupport.resize();
 
-    Int isCached=checkPBOfField(vb, rowMap);
+    int isCached=checkPBOfField(vb, rowMap);
  
     //cout << "isCached " << isCached <<  endl;
     if(isCached==1 && (rowMap.shape()[0]==vb.nRow())){
@@ -195,17 +196,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     // Get the coordinate system
     CoordinateSystem coords(iimage.coordinates());
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     // Set up the convolution function.
-    Int nx=nx_p;
-    Int ny=ny_p;
-    Int support=0;
+    int nx=nx_p;
+    int ny=ny_p;
+    int support=0;
     if(!doneMainConv_p){
-      for (uInt ii=0; ii < ndish; ++ii){
+      for (unsigned int ii=0; ii < ndish; ++ii){
 	support=max((antMath_p[ii])->support(coords), support);
       }
-      support=min(Int(max(nx_p, ny_p)*1.2), support);
+      support=min(int(max(nx_p, ny_p)*1.2), support);
       convSize_p=support*convSampling;
       CompositeNumber cn(convSize_p);
       convSize_p=cn.nearestEven(convSize_p);
@@ -214,7 +215,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     DirectionCoordinate dc=dc_p;
     //where in the image in pixels is this pointing
-    Vector<Double> pixFieldDir(2);
+    Vector<double> pixFieldDir(2);
     //no need to call toPix here as its been done already above in checkOFPB
     //thus the values are still current.
     pixFieldDir=thePix_p;
@@ -223,24 +224,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //cout << "PixelFieldDir " << pixFieldDir << endl;
     //cout << "vb.nrow() "<< vb.nRow() << endl;
     //shift from center
-    pixFieldDir(0)=pixFieldDir(0)- Double(nx / 2);
-    pixFieldDir(1)=pixFieldDir(1)- Double(ny / 2);
+    pixFieldDir(0)=pixFieldDir(0)- double(nx / 2);
+    pixFieldDir(1)=pixFieldDir(1)- double(ny / 2);
     //phase gradient per pixel to apply
-    pixFieldDir(0)=-pixFieldDir(0)*2.0*C::pi/Double(nx)/Double(convSampling);
-    pixFieldDir(1)=-pixFieldDir(1)*2.0*C::pi/Double(ny)/Double(convSampling);
+    pixFieldDir(0)=-pixFieldDir(0)*2.0*std::numbers::pi/double(nx)/double(convSampling);
+    pixFieldDir(1)=-pixFieldDir(1)*2.0*std::numbers::pi/double(ny)/double(convSampling);
 
     
 
 
     if(!doneMainConv_p){
-      Vector<Double> sampling;
+      Vector<double> sampling;
       sampling = dc.increment();
-      sampling*=Double(convSampling);
-      sampling(0)*=Double(nx)/Double(convSize_p);
-      sampling(1)*=Double(ny)/Double(convSize_p);
+      sampling*=double(convSampling);
+      sampling(0)*=double(nx)/double(convSize_p);
+      sampling(1)*=double(ny)/double(convSize_p);
       dc.setIncrement(sampling);
 
-      Vector<Double> unitVec(2);
+      Vector<double> unitVec(2);
       unitVec=convSize_p/2;
       dc.setReferencePixel(unitVec);
       //make sure we are using the same units
@@ -262,9 +263,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       TempImage<Complex> pB2Screen(pbShape, coords);
       IPosition start(4, 0, 0, 0, 0);
       convSupport_p.resize(ndishpair);
-      for (uInt k=0; k < ndish; ++k){
+      for (unsigned int k=0; k < ndish; ++k){
       
-	for (uInt j =k ; j < ndish; ++j){
+	for (unsigned int j =k ; j < ndish; ++j){
 	
 	  Matrix<Complex> screen(convSize_p, convSize_p);
 	  screen=1.0;
@@ -299,13 +300,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	  LatticeFFT::cfft2d(pB2Screen);
 	
 
-	  Int plane=0;
-	  for (uInt jj=0; jj < k; ++jj)
+	  int plane=0;
+	  for (unsigned int jj=0; jj < k; ++jj)
 	    plane=plane+ndish-jj-1;
 	  plane=plane+j;
 
-	  convFunc_p.xyPlane(plane)=pBScreen.get(True);
-	  weightConvFunc_p.xyPlane(plane)=pB2Screen.get(True);
+	  convFunc_p.xyPlane(plane)=pBScreen.get(true);
+	  weightConvFunc_p.xyPlane(plane)=pB2Screen.get(true);
 	  supportAndNormalize(plane, convSampling);
 	  
 	}
@@ -313,12 +314,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       }
 
 
-      doneMainConv_p=True;
+      doneMainConv_p=true;
       convSave_p.resize();
       weightSave_p.resize();
       convSave_p=convFunc_p;
       weightSave_p=weightConvFunc_p;
-      Int newConvSize=2*(max(convSupport_p)+2)*convSampling;
+      int newConvSize=2*(max(convSupport_p)+2)*convSampling;
       if(newConvSize < convSize_p){
 	IPosition blc(3, (convSize_p/2)-(newConvSize/2),
 		      (convSize_p/2)-(newConvSize/2),0);
@@ -349,9 +350,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     convWeights_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
     convSupportBlock_p.resize(actualConvIndex_p+1);
     convSizes_p.resize(actualConvIndex_p+1);
-    convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(ndishpair);
+    convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<int>>(ndishpair);
     (*convSupportBlock_p[actualConvIndex_p])=convSupport_p;
-    convSizes_p[actualConvIndex_p] = std::make_shared<Vector<Int>>(ndishpair);
+    convSizes_p[actualConvIndex_p] = std::make_shared<Vector<int>>(ndishpair);
     
     convFunctions_p[actualConvIndex_p]->resize(convSize_p, convSize_p, ndishpair);
     *(convFunctions_p[actualConvIndex_p])=convSave_p; 
@@ -361,11 +362,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     //Apply the shift phase gradient
 
-    for (Int iy=0;iy<convSize_p;iy++) { 
-      Complex phy(cos(Double(iy-convSize_p/2)*pixFieldDir(1)),sin(Double(iy-convSize_p/2)*pixFieldDir(1))) ;
-      for (Int ix=0;ix<convSize_p;ix++) {
-	Complex phx(cos(Double(ix-convSize_p/2)*pixFieldDir(0)),sin(Double(ix-convSize_p/2)*pixFieldDir(0))) ;
-	for(Int iz=0; iz <ndishpair; ++iz){
+    for (int iy=0;iy<convSize_p;iy++) {
+      Complex phy(cos(double(iy-convSize_p/2)*pixFieldDir(1)),sin(double(iy-convSize_p/2)*pixFieldDir(1))) ;
+      for (int ix=0;ix<convSize_p;ix++) {
+	Complex phx(cos(double(ix-convSize_p/2)*pixFieldDir(0)),sin(double(ix-convSize_p/2)*pixFieldDir(0))) ;
+	for(int iz=0; iz <ndishpair; ++iz){
 	  (*(convFunctions_p[actualConvIndex_p]))(ix,iy,iz)= (*(convFunctions_p[actualConvIndex_p]))(ix,iy,iz)*phx*phy;
 	  (*(convWeights_p[actualConvIndex_p]))(ix,iy,iz)= (*(convWeights_p[actualConvIndex_p]))(ix,iy,iz)*phx*phy;
 	}
@@ -390,34 +391,34 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
 
 
-  void HetArrayConvFunc::supportAndNormalize(Int plane, Int convSampling){
+  void HetArrayConvFunc::supportAndNormalize(int plane, int convSampling){
 
     LogIO os;
     os << LogOrigin("HetArrConvFunc", "suppAndNorm")  << LogIO::NORMAL;
     // Locate support
-	Int convSupport=-1;
-	Float maxAbsConvFunc=max(amplitude(convFunc_p.xyPlane(plane)));
+	int convSupport=-1;
+	float maxAbsConvFunc=max(amplitude(convFunc_p.xyPlane(plane)));
     
-	Float minAbsConvFunc=min(amplitude(convFunc_p.xyPlane(plane)));
-	Bool found=False;
-	Int trial=0;
+	float minAbsConvFunc=min(amplitude(convFunc_p.xyPlane(plane)));
+	bool found=false;
+	int trial=0;
 	for (trial=convSize_p/2-2;trial>0;trial--) {
 	  //Searching down a diagonal
 	  if(abs(convFunc_p.xyPlane(plane)(convSize_p/2-trial,convSize_p/2-trial)) >  (1.0e-2*maxAbsConvFunc)) {
-	    found=True;
-	    trial=Int(sqrt(2.0*Float(trial*trial)));
+	    found=true;
+	    trial=int(sqrt(2.0*float(trial*trial)));
 	    break;
 	  }
 	}
 	if(!found){
 	  if((maxAbsConvFunc-minAbsConvFunc) > (1.0e-2*maxAbsConvFunc)) 
-	  found=True;
+	  found=true;
 	  // if it drops by more than 2 magnitudes per pixel
 	  trial=5;
 	}
 				 
 	if(found) {
-	  convSupport=Int(0.5+Float(trial)/Float(convSampling))+1;
+	  convSupport=int(0.5+float(trial)/float(convSampling))+1;
 	  //support is really over the edge
 	  if( (convSupport*convSampling) >= convSize_p/2){
 	    convSupport=convSize_p/2/convSampling-1;
@@ -435,7 +436,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	  convSupport=0;
 	}
 	convSupport_p(plane)=convSupport;
-	Double pbSum=0.0;
+	double pbSum=0.0;
 	/*
 	Double pbSum1=0.0;
 	
@@ -472,19 +473,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  Int HetArrayConvFunc::factorial(Int n){
-    Int fact=1;
-    for (Int k=1; k<=n; ++k)
+  int HetArrayConvFunc::factorial(int n){
+    int fact=1;
+    for (int k=1; k<=n; ++k)
       fact *=k;
     return fact;
   }
 
 
-  Int HetArrayConvFunc::checkPBOfField(const VisBuffer& vb, 
-					Vector<Int>& rowMap){
+  int HetArrayConvFunc::checkPBOfField(const VisBuffer& vb,
+					Vector<int>& rowMap){
     
     toPix(vb);
-    Vector<Int> pixdepoint(2);
+    Vector<int> pixdepoint(2);
     convertArray(pixdepoint, thePix_p);
     if((pixdepoint(0) < 0) ||  pixdepoint(0) >= nx_p || pixdepoint(1) < 0 || 
        pixdepoint(1) >=ny_p){
@@ -493,7 +494,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     std::string pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
     //Int fieldid=vb.fieldId();
-    Int msid=vb.msId();
+    int msid=vb.msId();
     //If channel or pol length has changed underneath...then its time to 
     //restart the map
     /*
@@ -527,8 +528,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       convFunctionMap_p[pixdepoint[1]*nx_p+pixdepoint[0]]=0;
       nDefined_p=1;
       actualConvIndex_p=0;
-      fluxScale_p=TempImage<Float>(IPosition(4,nx_p,ny_p,npol_p,nchan_p), csys_p);
-      filledFluxScale_p=False;
+      fluxScale_p=TempImage<float>(IPosition(4,nx_p,ny_p,npol_p,nchan_p), csys_p);
+      filledFluxScale_p=false;
       fluxScale_p.set(0.0);
       return -1;
     }
@@ -566,19 +567,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
 
   void HetArrayConvFunc::makerowmap(const VisBuffer& vb, 
-				    Vector<Int>& rowMap){
+				    Vector<int>& rowMap){
 
-    uInt ndish=antMath_p.nelements();
+    unsigned int ndish=antMath_p.nelements();
     rowMap.resize(vb.nRow());
-    for (Int k=0; k < vb.nRow(); ++k){
-      Int index1=antIndexToDiamIndex_p(vb.antenna1()(k));
-      Int index2=antIndexToDiamIndex_p(vb.antenna2()(k));
+    for (int k=0; k < vb.nRow(); ++k){
+      int index1=antIndexToDiamIndex_p(vb.antenna1()(k));
+      int index2=antIndexToDiamIndex_p(vb.antenna2()(k));
       if(index2 < index1){
 	index1=index2;
 	index2=antIndexToDiamIndex_p(vb.antenna1()(k));
       }
-      Int plane=0;
-      for (Int jj=0; jj < index1; ++jj)
+      int plane=0;
+      for (int jj=0; jj < index1; ++jj)
 	plane=plane+ndish-jj-1;
       plane=plane+index2;
       //plane of convfunc that match this pair of antennas
@@ -588,7 +589,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  ImageInterface<Float>&  HetArrayConvFunc::getFluxScaleImage(){
+  ImageInterface<float>&  HetArrayConvFunc::getFluxScaleImage(){
     if(!filledFluxScale_p){ 
       //The best flux image for a heterogenous array is the weighted coverage
       fluxScale_p.copyData(*(convWeightImage_p));
@@ -596,23 +597,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       IPosition trc(4, ny_p, ny_p, npol_p, nchan_p);
       blc(0)=0; blc(1)=0; trc(0)=nx_p-1; trc(1)=ny_p-1;
       
-      for (Int j=0; j < npol_p; ++j){
-	for (Int k=0; k < nchan_p ; ++k){
+      for (int j=0; j < npol_p; ++j){
+	for (int k=0; k < nchan_p ; ++k){
 	  
 	  blc(2)=j; trc(2)=j;
 	  blc(3)=k; trc(3)=k;
 	  Slicer sl(blc, trc, Slicer::endIsLast);
-	  SubImage<Float> fscalesub(fluxScale_p, sl, True);
-	  Float planeMax;
+	  SubImage<float> fscalesub(fluxScale_p, sl, true);
+	  float planeMax;
 	  LatticeExprNode LEN = max( fscalesub );
 	  planeMax =  LEN.getFloat();
 	  if(planeMax !=0){
-	    fscalesub.copyData( (LatticeExpr<Float>) (fscalesub/planeMax));
+	    fscalesub.copyData( (LatticeExpr<float>) (fscalesub/planeMax));
 	    
 	  }
 	}
       }
-      filledFluxScale_p=True;  
+      filledFluxScale_p=true;
     }
     
 
@@ -620,7 +621,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-void HetArrayConvFunc::sliceFluxScale(Int npol) {
+void HetArrayConvFunc::sliceFluxScale(int npol) {
      IPosition fshp=fluxScale_p.shape();
      if (fshp(2)>npol){
        npol_p=npol;
@@ -629,13 +630,13 @@ void HetArrayConvFunc::sliceFluxScale(Int npol) {
        IPosition trc(4,fluxScale_p.shape()(0)-1, fluxScale_p.shape()(1)-1,npol-1,fluxScale_p.shape()(3)-1);
        Slicer sl=Slicer(blc, trc, Slicer::endIsLast);
        //writeable if possible
-       SubImage<Float> fluxScaleSub = SubImage<Float> (fluxScale_p, sl, True);
-       SubImage<Float> convWeightImageSub = SubImage<Float> (*convWeightImage_p, sl, True);
-       fluxScale_p = TempImage<Float>(fluxScaleSub.shape(),fluxScaleSub.coordinates());
-       TempImage<Float>* convWeightImage_p = new TempImage<Float> (convWeightImageSub.shape(),convWeightImageSub.coordinates());
-       LatticeExpr<Float> le(fluxScaleSub);
+       SubImage<float> fluxScaleSub = SubImage<float> (fluxScale_p, sl, true);
+       SubImage<float> convWeightImageSub = SubImage<float> (*convWeightImage_p, sl, true);
+       fluxScale_p = TempImage<float>(fluxScaleSub.shape(),fluxScaleSub.coordinates());
+       TempImage<float>* convWeightImage_p = new TempImage<float> (convWeightImageSub.shape(),convWeightImageSub.coordinates());
+       LatticeExpr<float> le(fluxScaleSub);
        fluxScale_p.copyData(le);
-       LatticeExpr<Float> le2(convWeightImageSub);
+       LatticeExpr<float> le2(convWeightImageSub);
        convWeightImage_p->copyData(le2);
      }
   }

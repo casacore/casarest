@@ -40,7 +40,7 @@ public:
     void lock ();
     //Bool lock (Int milliseconds);
     void unlock ();
-    Bool trylock ();
+    bool trylock ();
 
 protected:
 
@@ -99,11 +99,11 @@ public:
     Semaphore (int initialValue = 0);
     ~Semaphore ();
 
-    Int getValue ();
+    int getValue ();
     void post ();
-    Bool trywait ();
+    bool trywait ();
     void wait ();
-    Bool wait (int milliseconds);
+    bool wait (int milliseconds);
 
 private:
 
@@ -174,7 +174,7 @@ protected:
 
     private:
 
-        Bool      deleteStream_p;
+        bool      deleteStream_p;
         std::string    logFilename_p;
         Condition loggerChanged_p;
         std::ostream * logStream_p;

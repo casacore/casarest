@@ -94,24 +94,24 @@ public:
   CleanImageSkyModel(const CleanImageSkyModel& sm);
 
   // Has a mask for model?
-  Bool hasMask(Int model=0);
+  bool hasMask(int model=0);
 
   // Add a componentlist
-  virtual Bool add(ComponentList& compList);
+  virtual bool add(ComponentList& compList);
 
   // Add an image. maxNumXfr is the maximum Number of transfer functions
   // that we might want to associate with this image.
-  virtual Int add(ImageInterface<Float>& image, const Int maxNumXfr=100);
+  virtual int add(ImageInterface<float>& image, const int maxNumXfr=100);
   
   // Add an mask  
-  virtual Bool addMask(Int image, ImageInterface<Float>& mask);
+  virtual bool addMask(int image, ImageInterface<float>& mask);
 
   // Has a flux mask?
-  Bool hasFluxMask(Int model=0);
+  bool hasFluxMask(int model=0);
 
-  virtual Bool addFluxMask(Int image, ImageInterface<Float>& fluxMask);
+  virtual bool addFluxMask(int image, ImageInterface<float>& fluxMask);
   
-  ImageInterface<Float>& fluxMask(Int model=0);
+  ImageInterface<float>& fluxMask(int model=0);
 
   // Destructor
   virtual ~CleanImageSkyModel();
@@ -121,18 +121,18 @@ public:
 
   // Return masks
   // <group>
-  ImageInterface<Float>& mask(Int model=0);
+  ImageInterface<float>& mask(int model=0);
   // </group>
   //set to search for peak in I^2+Q^2+U^2+V^2 domain or each stokes plane seperately
   //Ignored for hogbom and msclean for now
-  virtual void setJointStokesClean(Bool joint=True);
+  virtual void setJointStokesClean(bool joint=true);
 
 
 protected:
 
-  PtrBlock<ImageInterface<Float> * > mask_p;
-  PtrBlock<ImageInterface<Float> * > fluxmask_p;
-  Bool doPolJoint_p;
+  Block<ImageInterface<float> * > mask_p;
+  Block<ImageInterface<float> * > fluxmask_p;
+  bool doPolJoint_p;
 
 };
 

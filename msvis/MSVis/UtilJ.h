@@ -51,7 +51,7 @@ class AipsErrorTrace : public AipsError {
 
 public:
 
-    AipsErrorTrace ( const std::string &msg, const std::string &filename, uInt lineNumber,
+    AipsErrorTrace ( const std::string &msg, const std::string &filename, unsigned int lineNumber,
                      Category c = GENERAL);
 
 };
@@ -67,7 +67,7 @@ class Strings : public std::vector<std::string> {};
 
 
 template <typename Container>
-Bool
+bool
 containsKey (const typename Container::key_type & key,
              const Container & container)
 {
@@ -75,7 +75,7 @@ containsKey (const typename Container::key_type & key,
 }
 
 template <typename Container>
-Bool
+bool
 contains (const typename Container::value_type & e,
           const Container & c)
 {
@@ -120,16 +120,16 @@ getEnv (const std::string & name, const T & defaultValue)
 	}
 }
 
-Bool
-getEnv (const std::string & name, const Bool & defaultValue);
+bool
+getEnv (const std::string & name, const bool & defaultValue);
 
-Int
-getEnv (const std::string & name, const Int & defaultValue);
+int
+getEnv (const std::string & name, const int & defaultValue);
 
 
 std::string getTimestamp ();
 
-Bool isEnvDefined (const std::string & name);
+bool isEnvDefined (const std::string & name);
 
 
 template <typename Itr>
@@ -219,10 +219,10 @@ void printBacktrace (ostream & os, const std::string & prefix = "");
 
 
 
-void sleepMs (Int milliseconds);
+void sleepMs (int milliseconds);
 void toStdError (const std::string & m, const std::string & prefix = "*E* ");
-void throwIf (Bool condition, const std::string & message, const std::string & file, Int line);
-void throwIfError (Int errorCode, const std::string & prefix, const std::string & file, Int line);
+void throwIf (bool condition, const std::string & message, const std::string & file, int line);
+void throwIfError (int errorCode, const std::string & prefix, const std::string & file, int line);
 
 // These two classes, Times and DeltaTimes should be moved out of this file and
 // into casacore/casa/OS.  In the meantime, an ifdef should keep the apple from
@@ -279,8 +279,8 @@ public:
 
     ThreadTimes () { * this = getTime();}
 
-    Double cpu () const { return cpu_p;}
-    Double elapsed () const { return elapsed_p;}
+    double cpu () const { return cpu_p;}
+    double elapsed () const { return elapsed_p;}
 
     static ThreadTimes
     getTime (){
@@ -288,7 +288,7 @@ public:
         struct timeval tVal;
         gettimeofday (& tVal, NULL);
 
-        Double elapsed = tVal.tv_sec + tVal.tv_usec * 1e-6;
+        double elapsed = tVal.tv_sec + tVal.tv_usec * 1e-6;
 
         //Double cpu = ((Double) clock ()) / CLOCKS_PER_SEC; // should be in seconds
 
@@ -300,9 +300,9 @@ public:
         int failed = getrusage (RUSAGE_THREAD, & usage);
         assert (! failed);
 
-        Double cpu = toSeconds (usage.ru_utime) + toSeconds (usage.ru_stime);
+        double cpu = toSeconds (usage.ru_utime) + toSeconds (usage.ru_stime);
 #else
-        Double cpu = 0;
+        double cpu = 0;
 #endif
 
         return ThreadTimes (elapsed, cpu);
@@ -310,7 +310,7 @@ public:
 
     DeltaThreadTimes operator- (const ThreadTimes & tEarlier) const;
 
-    static Double
+    static double
     toSeconds (const struct timeval & t)
     {
         return t.tv_sec + t.tv_usec * 1e-6;
@@ -318,10 +318,10 @@ public:
 
 protected:
 
-    Double cpu_p;
-    Double elapsed_p;
+    double cpu_p;
+    double elapsed_p;
 
-    ThreadTimes (Double elapsed, Double cpu) : cpu_p (cpu), elapsed_p (elapsed) {}
+    ThreadTimes (double elapsed, double cpu) : cpu_p (cpu), elapsed_p (elapsed) {}
 };
 
 // <summary>
@@ -371,7 +371,7 @@ class DeltaThreadTimes : private ThreadTimes {
 
 public:
 
-    DeltaThreadTimes () : ThreadTimes (0, 0), doStats_p (False), n_p (0) {}
+    DeltaThreadTimes () : ThreadTimes (0, 0), doStats_p (false), n_p (0) {}
     explicit DeltaThreadTimes (bool doStats) : ThreadTimes (0,0), doStats_p (doStats), n_p (0)
     {
         cpuSsq_p = 0;
@@ -384,32 +384,32 @@ public:
 
     DeltaThreadTimes & operator += (const DeltaThreadTimes & other);
 
-    Double cpu () const { return ThreadTimes::cpu();}
-    Double cpuAvg () const { return n_p == 0 ? 0 : cpu() / n_p;}
-    Double elapsed () const { return ThreadTimes::elapsed();}
-    Double elapsedAvg () const { return n_p == 0 ? 0 : elapsed() / n_p;}
+    double cpu () const { return ThreadTimes::cpu();}
+    double cpuAvg () const { return n_p == 0 ? 0 : cpu() / n_p;}
+    double elapsed () const { return ThreadTimes::elapsed();}
+    double elapsedAvg () const { return n_p == 0 ? 0 : elapsed() / n_p;}
     std::string formatAverage (const std::string & floatFormat = "%6.1f",
-                          Double scale=1000.0,
+                          double scale=1000.0,
                           const std::string & units = "ms")  const; // to convert to ms
     std::string formatStats (const std::string & floatFormat = "%6.1f",
-                        Double scale=1000.0,
+                        double scale=1000.0,
                         const std::string & units = "ms")  const; // to convert to ms
-    Int n() const { return n_p;}
+    int n() const { return n_p;}
 
 protected:
 
-    DeltaThreadTimes (Double elapsed, Double cpu) : ThreadTimes (elapsed, cpu), n_p (0) {}
+    DeltaThreadTimes (double elapsed, double cpu) : ThreadTimes (elapsed, cpu), n_p (0) {}
 
 private:
 
-    Double cpuMin_p;
-    Double cpuMax_p;
-    Double cpuSsq_p;
-    Bool doStats_p;
-    Double elapsedMin_p;
-    Double elapsedMax_p;
-    Double elapsedSsq_p;
-    Int n_p;
+    double cpuMin_p;
+    double cpuMax_p;
+    double cpuSsq_p;
+    bool doStats_p;
+    double elapsedMin_p;
+    double elapsedMax_p;
+    double elapsedSsq_p;
+    int n_p;
 };
 
 // Global Functions

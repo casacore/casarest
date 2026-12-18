@@ -69,7 +69,7 @@ IPosition readIPosition (const std::string& in)
   }
   Vector<std::string> strs = stringToVector (in);
   IPosition ipos(strs.nelements());
-  for (uInt i=0; i<strs.nelements(); ++i) {
+  for (unsigned int i=0; i<strs.nelements(); ++i) {
     istringstream iss(strs[i]);
     iss >> ipos[i];
   }
@@ -152,7 +152,7 @@ void readCleanBeam (const std::string& clean_beam,
 // c_bpa.setUnit("deg");
 }
 
-void makeEmpty (Imager& imager, const std::string& imgName, Int fieldid)
+void makeEmpty (Imager& imager, const std::string& imgName, int fieldid)
 {
   CoordinateSystem coords;
   AlwaysAssert (imager.imagecoordinates(coords), AipsError);
@@ -161,7 +161,7 @@ void makeEmpty (Imager& imager, const std::string& imgName, Int fieldid)
   imager.unlock();
 }
 
-int main (Int argc, char** argv)
+int main (int argc, char** argv)
 {
   try {
     Input inputs(1);
@@ -341,34 +341,34 @@ int main (Int argc, char** argv)
     inputs.readArguments (argc, argv);
 
     // Get the input specification.
-    Bool fixed       = inputs.getBool("fixed");
-    Bool useModel    = inputs.getBool("fillmodel");
-    Bool constrainFlux  = inputs.getBool("constrainflux");
-    Bool preferVelocity = inputs.getBool("prefervelocity");
-    Long cachesize   = inputs.getInt("cachesize");
-    Int fieldid      = inputs.getInt("field");
-    Vector<Int> spwid(makeVector(inputs.getIntArray("spwid")));
-    Int npix         = inputs.getInt("npix");
-    Int nfacet       = inputs.getInt("nfacets");
-    Vector<Int> nchan(makeVector(inputs.getIntArray("nchan")));
-    Vector<Int> chanstart(makeVector(inputs.getIntArray("chanstart")));
-    Vector<Int> chanstep(makeVector(inputs.getIntArray("chanstep")));
-    Int img_nchan    = inputs.getInt("img_nchan");
-    Int img_start    = inputs.getInt("img_chanstart");
-    Int img_step     = inputs.getInt("img_chanstep");
-    Int wplanes      = inputs.getInt("wprojplanes");
-    Int niter        = inputs.getInt("niter");
-    Int nscales      = inputs.getInt("nscales");
-    Vector<Double> userScaleSizes(makeVector(inputs.getDoubleArray("uservector")));
-    Double padding   = inputs.getDouble("padding");
-    Double gain      = inputs.getDouble("gain");
-    Double maskValue = inputs.getDouble("maskvalue");
+    bool fixed       = inputs.getBool("fixed");
+    bool useModel    = inputs.getBool("fillmodel");
+    bool constrainFlux  = inputs.getBool("constrainflux");
+    bool preferVelocity = inputs.getBool("prefervelocity");
+    long cachesize   = inputs.getInt("cachesize");
+    int fieldid      = inputs.getInt("field");
+    Vector<int> spwid(makeVector(inputs.getIntArray("spwid")));
+    int npix         = inputs.getInt("npix");
+    int nfacet       = inputs.getInt("nfacets");
+    Vector<int> nchan(makeVector(inputs.getIntArray("nchan")));
+    Vector<int> chanstart(makeVector(inputs.getIntArray("chanstart")));
+    Vector<int> chanstep(makeVector(inputs.getIntArray("chanstep")));
+    int img_nchan    = inputs.getInt("img_nchan");
+    int img_start    = inputs.getInt("img_chanstart");
+    int img_step     = inputs.getInt("img_chanstep");
+    int wplanes      = inputs.getInt("wprojplanes");
+    int niter        = inputs.getInt("niter");
+    int nscales      = inputs.getInt("nscales");
+    Vector<double> userScaleSizes(makeVector(inputs.getDoubleArray("uservector")));
+    double padding   = inputs.getDouble("padding");
+    double gain      = inputs.getDouble("gain");
+    double maskValue = inputs.getDouble("maskvalue");
     std::string mode      = inputs.getString("mode");
     std::string operation = inputs.getString("operation");
     std::string weight    = inputs.getString("weight");
     std::string fov       = inputs.getString("weight_fov");
-    Double noise     = inputs.getDouble("noise");
-    Double robust    = inputs.getDouble("robust");
+    double noise     = inputs.getDouble("noise");
+    double robust    = inputs.getDouble("robust");
     std::string filter    = inputs.getString("filter");
     std::string clean_beam = inputs.getString("clean_beam");
     std::string stokes    = inputs.getString("stokes");
@@ -392,11 +392,11 @@ int main (Int argc, char** argv)
     std::string maskName  = inputs.getString("mask");
     std::string mstrBlc   = inputs.getString("maskblc");
     std::string mstrTrc   = inputs.getString("masktrc");
-    Double cycleFactor   = inputs.getDouble ("cyclefactor");
-    Double cycleSpeedup  = inputs.getDouble ("cyclespeedup");
-    Double cycleMaxPsfFr = inputs.getDouble ("cyclemaxpsffraction");
-    Int    stopLargeNeg  = inputs.getInt    ("stoplargenegatives");
-    Int    stopPointMode = inputs.getInt    ("stoppointmode");
+    double cycleFactor   = inputs.getDouble ("cyclefactor");
+    double cycleSpeedup  = inputs.getDouble ("cyclespeedup");
+    double cycleMaxPsfFr = inputs.getDouble ("cyclemaxpsffraction");
+    int    stopLargeNeg  = inputs.getInt    ("stoplargenegatives");
+    int    stopPointMode = inputs.getInt    ("stoppointmode");
 
     // Check and interpret input values.
     Quantity qcellsize = readQuantity (cellsize);
@@ -459,10 +459,10 @@ int main (Int argc, char** argv)
     } else if (weight == "uniform") {
       rmode = "none";
     }
-    bool doShift = False;
+    bool doShift = false;
     MDirection phaseCenter;
     if (! phasectr.empty()) {
-      doShift = True;
+      doShift = true;
       phaseCenter = readDirection (phasectr);
     }
     casacore::ToLowerCaseInPlace(operation);
@@ -474,7 +474,7 @@ int main (Int argc, char** argv)
     Quantity threshold;
     Quantity sigma;
     Quantity targetFlux;
-    Bool doClean = (operation != "empty" && operation != "image" && operation != "psf");
+    bool doClean = (operation != "empty" && operation != "image" && operation != "psf");
     if (doClean) {
       maskBlc = readIPosition (mstrBlc);
       maskTrc = readIPosition (mstrTrc);
@@ -493,7 +493,7 @@ int main (Int argc, char** argv)
     // Set the various imager variables.
     // The non-parameterized values used are the defaults in imager.g.
     MeasurementSet ms(msName, Table::Update);
-    Imager imager(ms,False,useModel);
+    Imager imager(ms,false,useModel);
     //    cout << "fillModel is "<<useModel;
     // Use channel mode if only one data channel per image-channel.
     if (nchan.size() == 1  &&  nchan[0] == img_nchan) {
@@ -506,16 +506,16 @@ int main (Int argc, char** argv)
 		    MRadialVelocity(),              // mStart
 		    MRadialVelocity(),              // mStep
 		    spwid,
-		    Vector<Int>(1,fieldid),
+		    Vector<int>(1,fieldid),
 		    select,                         // msSelect
                     std::string(),                       // timerng
                     std::string(),                       // fieldnames
-                    Vector<Int>(),                  // antIndex
+                    Vector<int>(),                  // antIndex
                     std::string(),                       // antnames
                     std::string(),                       // spwstring
                     uvrange,                        // uvdist
                     std::string(),                       // scan
-                    True);                          // useModelCol
+                    true);                          // useModelCol
 
     imager.defineImage (npix,                       // nx
                         npix,                       // ny
@@ -552,7 +552,7 @@ int main (Int argc, char** argv)
       // If multiscale, set its parameters.
       if (operation == "multiscale") {
         std::string scaleMethod;
-        Vector<Float> userVector(userScaleSizes.shape());
+        Vector<float> userVector(userScaleSizes.shape());
         convertArray (userVector, userScaleSizes);
         if (userScaleSizes.size() > 1) {
           scaleMethod = "uservector";
@@ -629,16 +629,16 @@ int main (Int argc, char** argv)
                              0.1,                     // minPB
                              0.4,                     // constPB
                              Vector<std::string>(),        // fluxscale
-                             True);                   // flatnoise
+                             true);                   // flatnoise
         if (operation == "entropy") {
           imager.mem(operation,                       // algorithm
                      niter,                           // niter
                      sigma,                           // sigma
                      targetFlux,                      // targetflux
                      constrainFlux,                   // constrainflux
-                     False,                           // displayProgress
+                     false,                           // displayProgress
                      Vector<std::string>(1, modelName),    // model
-                     Vector<Bool>(1, fixed),          // fixed
+                     Vector<bool>(1, fixed),          // fixed
                      "",                              // complist
                      Vector<std::string>(1, priorName),    // prior
                      Vector<std::string>(1, maskName),     // mask
@@ -650,9 +650,9 @@ int main (Int argc, char** argv)
                        niter,                         // niter
                        gain,                          // gain
                        threshold,                     // threshold
-                       False,                         // displayProgress
+                       false,                         // displayProgress
                        Vector<std::string>(1, modelName),  // model
-                       Vector<Bool>(1, fixed),        // fixed
+                       Vector<bool>(1, fixed),        // fixed
                        "",                            // complist
                        Vector<std::string>(1, maskName),   // mask
                        Vector<std::string>(1, restoName),  // restored

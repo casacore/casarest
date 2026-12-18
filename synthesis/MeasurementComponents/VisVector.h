@@ -43,14 +43,14 @@ public:
   enum VisType{One=1, Two=2, Four=4};
   
   // Construct from length 
-  VisVector(const VisType& len, const Bool& owner=False);
+  VisVector(const VisType& len, const bool& owner=false);
 
   // Dtor
   ~VisVector();
 
   // Assignment (data copy)
   inline VisVector& operator=(const VisVector& vv) {
-    for (Int i=0;i<vistype_;i++) v_[i]=vv.v_[i];
+    for (int i=0;i<vistype_;i++) v_[i]=vv.v_[i];
     return *this;
   };
 
@@ -81,7 +81,7 @@ public:
   };
 
   // Advance step vectors forward
-  inline void advance(const Int& step) { 
+  inline void advance(const int& step) {
     if (!owner_)  v_+=(step*vistype_);
     else          throw(AipsError("Illegal VisVector advance")); 
   };
@@ -91,7 +91,7 @@ public:
   void polznMap();
   void polznUnMap();
 
-  inline void zero() { for (Int i=0;i<vistype_;i++) v_[i]=Complex(0.0); };
+  inline void zero() { for (int i=0;i<vistype_;i++) v_[i]=Complex(0.0); };
 
   // Print it out
   friend ostream& operator<<(ostream& os, const VisVector& vec);
@@ -118,7 +118,7 @@ private:
   // VisVector length (4, 2, or 1)
   VisType vistype_;
   
-  Bool owner_;
+  bool owner_;
 
   // Pointer to origin
   Complex *v0_;
@@ -131,7 +131,7 @@ private:
 // Globals:
 
 // Return VisType according to length of data array corr axis
-VisVector::VisType visType(const Int& ncorr);
+VisVector::VisType visType(const int& ncorr);
 
 
 } //# NAMESPACE CASACORE - END

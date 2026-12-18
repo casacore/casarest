@@ -67,17 +67,17 @@ CEMemProgress::~CEMemProgress()
 // normGrad and entropy are not displayed, but their vectors and scales
 // are fully processed in case we want to diplay them in the future.
 //
-void CEMemProgress::info(const Bool lastcall,
-			 const Int iteration,
-			 const Int numberIterations,
-			 const Lattice<Float>& model,
-			 const Lattice<Float>& resid,
-			 const Float& maxResid,
+void CEMemProgress::info(const bool lastcall,
+			 const int iteration,
+			 const int numberIterations,
+			 const Lattice<float>& model,
+			 const Lattice<float>& resid,
+			 const float& maxResid,
 			 const IPosition& posMaxResid,
-			 const Float& totalFlux,
-			 const Float& sigma,
-			 const Float& normGrad,
-			 const Float& entropy)
+			 const float& totalFlux,
+			 const float& sigma,
+			 const float& normGrad,
+			 const float& entropy)
 {
 
   LogIO os(LogOrigin("CEMemProgress", "info()", WHERE));
@@ -98,20 +98,20 @@ void CEMemProgress::info(const Bool lastcall,
   }
 
   if (itsCurrentIndex >= itsTotalFluxes.nelements() ) {
-    uInt nn = itsTotalFluxes.nelements();
+    unsigned int nn = itsTotalFluxes.nelements();
     
-    itsTotalFluxes.resize(2*nn+1, True);
-    itsMaxResiduals.resize(2*nn+1, True);
-    itsSigmas.resize(2*nn+1, True);
-    itsNormGrads.resize(2*nn+1, True);
-    itsEntropies.resize(2*nn+1, True);
+    itsTotalFluxes.resize(2*nn+1, true);
+    itsMaxResiduals.resize(2*nn+1, true);
+    itsSigmas.resize(2*nn+1, true);
+    itsNormGrads.resize(2*nn+1, true);
+    itsEntropies.resize(2*nn+1, true);
 
 
-    Vector<Float> inr(itsIterationNumbers);
+    Vector<float> inr(itsIterationNumbers);
     itsIterationNumbers.resize(2*nn+1);
     // to prevent trailing vector elements from being plotted
     itsIterationNumbers = 99999999;
-    for (uInt i=0;i<nn;i++) {
+    for (unsigned int i=0;i<nn;i++) {
       itsIterationNumbers(i) = inr(i);
     }
   }
@@ -125,21 +125,21 @@ void CEMemProgress::info(const Bool lastcall,
   itsCurrentIndex++;
 
   if(itsPgplotter) {
-    Bool rePlot = False;
+    bool rePlot = false;
     if ( totalFlux > (0.9*itsCurrentFluxScale)) {
-      rePlot = True;
+      rePlot = true;
       itsCurrentFluxScale *= 2.0;
     }
-    if ( numberIterations > (Int)itsCurrentTotalIterations) {
+    if ( numberIterations > (int)itsCurrentTotalIterations) {
       itsCurrentTotalIterations = numberIterations;
-      rePlot = True;
+      rePlot = true;
     }
     // If we ever plot normGrad, we will need to test/rest its
     // Scale and rePlot
 
 
     if (rePlot) {      
-      basicSetUp(True);      
+      basicSetUp(true);
     } else {
       plotOne(iteration+1, sigma, maxResid, totalFlux);
     }
@@ -148,11 +148,11 @@ void CEMemProgress::info(const Bool lastcall,
 
 
 
-void  CEMemProgress::basicSetUp(Bool doPlot)
+void  CEMemProgress::basicSetUp(bool doPlot)
 {
 
-  Float xMax = Float(itsCurrentTotalIterations)*1.15;
-  Float xMin = -0.05*Float(itsCurrentTotalIterations);
+  float xMax = float(itsCurrentTotalIterations)*1.15;
+  float xMin = -0.05*float(itsCurrentTotalIterations);
 
 if(itsPgplotter){
   itsPgplotter->sch(0.6);
@@ -212,16 +212,16 @@ if(itsPgplotter){
 };
 
 
-void  CEMemProgress::plotOne(const Int iteration, 
-			     const Float sigma, const Float resid, 
-			     const Float flux)
+void  CEMemProgress::plotOne(const int iteration,
+			     const float sigma, const float resid,
+			     const float flux)
 {
 
-  Float xMax = Float(itsCurrentTotalIterations)*1.15;
-  Float xMin = -0.05*Float(itsCurrentTotalIterations);
+  float xMax = float(itsCurrentTotalIterations)*1.15;
+  float xMin = -0.05*float(itsCurrentTotalIterations);
 
-  Vector<Float> x(1);
-  Vector<Float> y(1);
+  Vector<float> x(1);
+  Vector<float> y(1);
   x(0) = iteration;
 if(itsPgplotter){
   // top graph

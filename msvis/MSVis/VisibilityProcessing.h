@@ -43,23 +43,23 @@ public:
 
     enum {Invalid = -1};
 
-    SubChunkIndex (Int chunkNumber = Invalid, Int subChunkNumber = Invalid, Int iteration = Invalid);
+    SubChunkIndex (int chunkNumber = Invalid, int subChunkNumber = Invalid, int iteration = Invalid);
 
-    Bool operator< (const SubChunkIndex & other) const;
-    Bool operator== (const SubChunkIndex & other) const { return ! (* this < other || other < * this);}
-    Bool operator!= (const SubChunkIndex & other) const { return ! (* this == other);}
+    bool operator< (const SubChunkIndex & other) const;
+    bool operator== (const SubChunkIndex & other) const { return ! (* this < other || other < * this);}
+    bool operator!= (const SubChunkIndex & other) const { return ! (* this == other);}
 
-    Int getChunkNumber () const;
-    Int getIteration () const;
-    Int getSubChunkNumber () const;
+    int getChunkNumber () const;
+    int getIteration () const;
+    int getSubChunkNumber () const;
 
     std::string toString () const;
 
 private:
 
-    Int chunkNumber_p;        // -1 for invalid
-    Int iteration_p;          // -1 for invalid
-    Int subChunkNumber_p;
+    int chunkNumber_p;        // -1 for invalid
+    int iteration_p;          // -1 for invalid
+    int subChunkNumber_p;
 };
 
 class VbPtr {
@@ -69,7 +69,7 @@ class VbPtr {
 public:
 
     VbPtr ();
-    explicit VbPtr (VisBuffer * vb, Bool destroyIt = True);
+    explicit VbPtr (VisBuffer * vb, bool destroyIt = true);
     VbPtr (const VbPtr & other);
     ~VbPtr ();
 
@@ -78,7 +78,7 @@ public:
     VisBuffer * operator-> ();
 
     void clear ();
-    Bool null () const;
+    bool null () const;
 
 //    VisBuffer * get ();
 //    VisBuffer * release ();
@@ -95,7 +95,7 @@ private:
 
     CtdPtr * vb_p;
 
-    Int getNRefs () const; // for testing only
+    int getNRefs () const; // for testing only
 };
 
 class VpPort {
@@ -111,15 +111,15 @@ public:
     VpPort (VisibilityProcessor * vp, const std::string & name, Type type);
     ~VpPort () {}
 
-    Bool operator< (const VpPort & other) const;
-    Bool operator== (const VpPort & other) const;
+    bool operator< (const VpPort & other) const;
+    bool operator== (const VpPort & other) const;
 
-    Bool empty () const;
+    bool empty () const;
     std::string getFullName () const;
     std::string getName () const;
     Type getType () const;
-    Bool isConnectedInput () const;
-    Bool isConnectedOutput () const;
+    bool isConnectedInput () const;
+    bool isConnectedOutput () const;
     bool isType (Type t) const;
     //String toString() const;
 
@@ -132,8 +132,8 @@ protected:
 
 private:
 
-    Bool connectedInput_p;
-    Bool connectedOutput_p;
+    bool connectedInput_p;
+    bool connectedOutput_p;
     std::string name_p;
     VisibilityProcessor * visibilityProcessor_p; // [use]
     Type type_p;
@@ -147,8 +147,8 @@ class VpPorts : public std::vector<VpPort> {
 
 public:
 
-    Bool contains (const std::string & name) const;
-    Bool contains (const VpPort & port) const;
+    bool contains (const std::string & name) const;
+    bool contains (const VpPort & port) const;
     VpPort get (const std::string & name) const;
 
 protected:
@@ -185,9 +185,9 @@ class VpData: public std::map<VpPort, VbPtr> {
 public:
 
     VpData ();
-    VpData (const VpPort & port, VisBuffer *, Bool deleteIt = True);
+    VpData (const VpPort & port, VisBuffer *, bool deleteIt = true);
 
-    void add (const VpPort & port, VisBuffer *, Bool deleteIt = True);
+    void add (const VpPort & port, VisBuffer *, bool deleteIt = true);
     VpData getSelection (const VpPorts &) const;
     std::string getNames () const;
 };
@@ -231,7 +231,7 @@ public:
     const VpContainer * getContainer () const { return NULL;}
     std::string getFullName () const;
     VpPort getInput (const std::string & name) const;
-    VpPorts getInputs (Bool connectedOnly = False) const;
+    VpPorts getInputs (bool connectedOnly = false) const;
     std::string getName () const;
     VpPort getOutput (const std::string & name) const;
     VpPorts getOutputs () const;
@@ -348,8 +348,8 @@ protected:
 
     iterator begin();
     const_iterator begin() const;
-    Bool contains (const VisibilityProcessor *) const;
-    Bool empty () const;
+    bool contains (const VisibilityProcessor *) const;
+    bool empty () const;
     iterator end();
     const_iterator end() const;
     size_t size() const;
@@ -381,18 +381,18 @@ public:
 
     void process (VisibilityProcessor & processor, ROVisibilityIterator & vi, VpPort inputPort = VpPort ());
 
-    static Int getLogLevel ();
+    static int getLogLevel ();
     static void log (const std::string & format, ...);
     static std::string getAipsRcBase ();
 
 private:
 
 
-    static Int logLevel_p;
+    static int logLevel_p;
     static LogIO * logIo_p;
-    static Bool loggingInitialized_p;
+    static bool loggingInitialized_p;
 
-    static Bool initializeLogging ();
+    static bool initializeLogging ();
 
 };
 

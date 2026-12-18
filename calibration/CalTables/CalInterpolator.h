@@ -87,7 +87,7 @@ class CalInterpolator
 
   // Compute the interpolated calibration correction for a given 
   // visibility buffer row.
-  virtual Bool getVal (const Int& row, Matrix<Complex>& jonesMatrix){return False;};
+  virtual bool getVal (const int& row, Matrix<Complex>& jonesMatrix){return false;};
 
  protected:
   // Public construction is prohibited.

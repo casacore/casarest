@@ -30,33 +30,33 @@ public:
 
     VisBufferAsync & operator= (const VisBufferAsync & other);
 
-    virtual void allSelectedSpectralWindows(Vector<Int>& spws, Vector<Int>& nvischan);
-    virtual VisBufferAsync & assign (const VisBuffer & vb, Bool copy);
-    virtual Vector<MDirection> azel(Double time) const;
-    virtual MDirection azel0(Double time) const;
-    virtual Int dataDescriptionId() const;
+    virtual void allSelectedSpectralWindows(Vector<int>& spws, Vector<int>& nvischan);
+    virtual VisBufferAsync & assign (const VisBuffer & vb, bool copy);
+    virtual Vector<MDirection> azel(double time) const;
+    virtual MDirection azel0(double time) const;
+    virtual int dataDescriptionId() const;
     virtual void detachFromVisIter ();
-    virtual Vector<Float> feed_pa(Double time) const;
-    virtual Double hourang(Double time) const;
+    virtual Vector<float> feed_pa(double time) const;
+    virtual double hourang(double time) const;
     virtual void invalidate (); // This one is booby-trapped right now
     virtual void invalidateAsync (); // Use this one in async code
-    virtual Vector<Double> & lsrFrequency ();
-    virtual const Vector<Double> & lsrFrequency () const;
-    virtual void lsrFrequency(const Int& spw, Vector<Double>& freq, Bool& convert) const;
+    virtual Vector<double> & lsrFrequency ();
+    virtual const Vector<double> & lsrFrequency () const;
+    virtual void lsrFrequency(const int& spw, Vector<double>& freq, bool& convert) const;
     virtual const MSColumns& msColumns() const;
-    Int msId () const;
-    Bool newMS() const;
-    Int numberAnt () const;
-    Int numberCoh () const;
-    virtual Vector<Float> parang(Double time) const;
-    virtual Float parang0(Double time) const;
+    int msId () const;
+    bool newMS() const;
+    int numberAnt () const;
+    int numberCoh () const;
+    virtual Vector<float> parang(double time) const;
+    virtual float parang0(double time) const;
     virtual Vector<rownr_t>& rowIds(){throw(AipsError("rowIds() not implemented for VBA."));}
     virtual const Vector<rownr_t>& rowIds() const {throw(AipsError("rowIds() const not implemented for VBA."));}
     virtual void setCorrectedVisCube(Complex c);
     virtual void setCorrectedVisCube (const Cube<Complex> & vis);
     virtual void setModelVisCube(Complex c);
     virtual void setModelVisCube (const Cube<Complex> & vis);
-    virtual void setModelVisCube (const Vector<Float> & stokes);
+    virtual void setModelVisCube (const Vector<float> & stokes);
     virtual void setVisCube(Complex c);
     virtual void setVisCube (const Cube<Complex>& vis);
 
@@ -86,30 +86,30 @@ protected:
     Vector<MDirection>& fillDirection1();
     Vector<MDirection>& fillDirection2();
     MDirection & fillPhaseCenter();
-    void setDataDescriptionId (Int id);
-    void setFilling (Bool isFilling);
-    void setLsrInfo (const Block<Int> & channelStart,
-                     const Block<Int> & channelWidth,
-                     const Block<Int> & channelIncrement,
-                     const Block<Int> & channelGroupNumber,
-                     const ArrayColumn <Double> * chanFreqs,
-                     const ScalarColumn<Int> * obsMFreqTypes,
+    void setDataDescriptionId (int id);
+    void setFilling (bool isFilling);
+    void setLsrInfo (const Block<int> & channelStart,
+                     const Block<int> & channelWidth,
+                     const Block<int> & channelIncrement,
+                     const Block<int> & channelGroupNumber,
+                     const ArrayColumn <double> * chanFreqs,
+                     const ScalarColumn<int> * obsMFreqTypes,
                      const MPosition & observatoryPositon,
                      const MDirection & phaseCenter,
-                     Bool velocitySelection);
+                     bool velocitySelection);
     void setMeasurementSet (const MeasurementSet & ms);
-    void setMeasurementSetId (Int id, bool isNew);
+    void setMeasurementSetId (int id, bool isNew);
     void setMEpoch (const MEpoch & mEpoch);
     void setMSD (const MSDerivedValues & msd);
-    void setNAntennas (Int);
-    void setNCoh (Int);
-    void setReceptor0Angle (const Vector<Float> & receptor0Angle);
+    void setNAntennas (int);
+    void setNCoh (int);
+    void setReceptor0Angle (const Vector<float> & receptor0Angle);
     void setRowIds (const Vector<rownr_t> & rowIds);
-    void setSelectedNVisibilityChannels (const Vector<Int> & nVisibilityChannels);
-    void setSelectedSpectralWindows (const Vector<Int> & spectralWindows);
-    void setTopoFreqs (const Vector<Double> & lsrFreq, const Vector<Double> & selFreq_p);
+    void setSelectedNVisibilityChannels (const Vector<int> & nVisibilityChannels);
+    void setSelectedSpectralWindows (const Vector<int> & spectralWindows);
+    void setTopoFreqs (const Vector<double> & lsrFreq, const Vector<double> & selFreq_p);
     void setVisibilityShape (const IPosition & pvisibilityShape);
-    void updateCoordInfo (const VisBuffer *, const Bool dirDependent=True);
+    void updateCoordInfo (const VisBuffer *, const bool dirDependent=true);
 
     static MDirection unsharedCopyDirection (const MDirection & direction);
     static void unsharedCopyDirectionVector (Vector<MDirection> & direction);
@@ -118,27 +118,27 @@ protected:
 
 private:
 
-    const ArrayColumn <Double> *   chanFreqs_p;  // [use]
-    Block<Int>                     channelGroupNumber_p;
-    Block<Int>                     channelIncrement_p;
-    Block<Int>                     channelStart_p;
-    Block<Int>                     channelWidth_p;
-    Int                            dataDescriptionId_p;
-    Bool                           isFilling_p;
+    const ArrayColumn <double> *   chanFreqs_p;  // [use]
+    Block<int>                     channelGroupNumber_p;
+    Block<int>                     channelIncrement_p;
+    Block<int>                     channelStart_p;
+    Block<int>                     channelWidth_p;
+    int                            dataDescriptionId_p;
+    bool                           isFilling_p;
     MEpoch                         mEpoch_p;
     const MeasurementSet *         measurementSet_p;  // [use]
     mutable MSColumns *            msColumns_p; // [own]
     MSDerivedValues *              msd_p; // [own]
-    Int                            msID_p;
-    Int                            nAntennas_p;
-    Int                            nCoh_p;
-    const ScalarColumn<Int> *      obsMFreqTypes_p; // [use]
+    int                            msID_p;
+    int                            nAntennas_p;
+    int                            nCoh_p;
+    const ScalarColumn<int> *      obsMFreqTypes_p; // [use]
     MPosition                      observatoryPosition_p;
-    Vector<Float>                  receptor0Angle_p;
-    Vector<Double>                 selFreq_p;
-    Vector<Int>                    selectedNVisibilityChannels_p;
-    Vector<Int>                    selectedSpectralWindows_p;
-    Bool                           velSelection_p;
+    Vector<float>                  receptor0Angle_p;
+    Vector<double>                 selFreq_p;
+    Vector<int>                    selectedNVisibilityChannels_p;
+    Vector<int>                    selectedSpectralWindows_p;
+    bool                           velSelection_p;
     IPosition                      visibilityShape_p;
 };
 
@@ -167,7 +167,7 @@ public:
 
 protected:
 
-    void construct (ROVisibilityIterator * rovi, Bool attachVi);
+    void construct (ROVisibilityIterator * rovi, bool attachVi);
     void constructVb (VisBuffer * rovi);
 
 private:

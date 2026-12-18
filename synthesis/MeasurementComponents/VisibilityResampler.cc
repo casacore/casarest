@@ -52,19 +52,19 @@ namespace casacore{
   // Template implementation for DataToGrid
   //
   template <class T>
-  void VisibilityResampler::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, const Bool& dopsf,
-					     Matrix<Double>& sumwt)
+  void VisibilityResampler::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, const bool& dopsf,
+					     Matrix<double>& sumwt)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny;
-    Int achan, apol, rbeg, rend;
-    Vector<Float> sampling(2);
-    Vector<Int> support(2),loc(2), off(2), iloc(2);
-    Vector<Double> pos(2);
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny;
+    int achan, apol, rbeg, rend;
+    Vector<float> sampling(2);
+    Vector<int> support(2),loc(2), off(2), iloc(2);
+    Vector<double> pos(2);
 
     //    IPosition grdpos(4);
-    Vector<Int> igrdpos(4);
+    Vector<int> igrdpos(4);
 
-    Double norm=0, wt, imgWt;
+    double norm=0, wt, imgWt;
     Complex phasor, nvalue;
 
     rbeg = vbs.beginRow_p;
@@ -80,37 +80,37 @@ namespace casacore{
     support(0) = convFuncStore_p.xSupport[0];
     support(1) = convFuncStore_p.ySupport[0];
 
-    Bool Dummy, gDummy;
+    bool Dummy, gDummy;
     T * __restrict__ gridStore = grid.getStorage(gDummy);
-    Int * __restrict__ iPosPtr = igrdpos.getStorage(Dummy);
-    const Int * __restrict__ iPosPtrConst = iPosPtr;
-    Double *__restrict__ convFunc=(*(convFuncStore_p.rdata)).getStorage(Dummy);
-    Double * __restrict__ freq=vbs.freq_p.getStorage(Dummy);
-    Bool * __restrict__ rowFlag=vbs.rowFlag_p.getStorage(Dummy);
+    int * __restrict__ iPosPtr = igrdpos.getStorage(Dummy);
+    const int * __restrict__ iPosPtrConst = iPosPtr;
+    double *__restrict__ convFunc=(*(convFuncStore_p.rdata)).getStorage(Dummy);
+    double * __restrict__ freq=vbs.freq_p.getStorage(Dummy);
+    bool * __restrict__ rowFlag=vbs.rowFlag_p.getStorage(Dummy);
 
-    Float * __restrict__ imagingWeight = vbs.imagingWeight_p.getStorage(Dummy);
-    Double * __restrict__ uvw = vbs.uvw_p.getStorage(Dummy);
-    Bool * __restrict__ flagCube = vbs.flagCube_p.getStorage(Dummy);
+    float * __restrict__ imagingWeight = vbs.imagingWeight_p.getStorage(Dummy);
+    double * __restrict__ uvw = vbs.uvw_p.getStorage(Dummy);
+    bool * __restrict__ flagCube = vbs.flagCube_p.getStorage(Dummy);
     Complex * __restrict__ visCube = vbs.visCube_p.getStorage(Dummy);
-    Double * __restrict__ scale = uvwScale_p.getStorage(Dummy);
-    Double * __restrict__ offset = offset_p.getStorage(Dummy);
-    Float * __restrict__ samplingPtr = sampling.getStorage(Dummy);
-    Double * __restrict__ posPtr=pos.getStorage(Dummy);
-    Int * __restrict__ locPtr=loc.getStorage(Dummy);
-    Int * __restrict__ offPtr=off.getStorage(Dummy);
-    Double * __restrict__ sumwtPtr = sumwt.getStorage(Dummy);
-    Int * __restrict__ ilocPtr=iloc.getStorage(Dummy);
-    Int * __restrict__ supportPtr = support.getStorage(Dummy);
-    Int nDim = vbs.uvw_p.shape()[0];
+    double * __restrict__ scale = uvwScale_p.getStorage(Dummy);
+    double * __restrict__ offset = offset_p.getStorage(Dummy);
+    float * __restrict__ samplingPtr = sampling.getStorage(Dummy);
+    double * __restrict__ posPtr=pos.getStorage(Dummy);
+    int * __restrict__ locPtr=loc.getStorage(Dummy);
+    int * __restrict__ offPtr=off.getStorage(Dummy);
+    double * __restrict__ sumwtPtr = sumwt.getStorage(Dummy);
+    int * __restrict__ ilocPtr=iloc.getStorage(Dummy);
+    int * __restrict__ supportPtr = support.getStorage(Dummy);
+    int nDim = vbs.uvw_p.shape()[0];
 
     //    cacheAxisIncrements(nx,ny,nGridPol, nGridChan);
     cacheAxisIncrements(grid.shape().asVector());
 
-    for(Int irow=rbeg; irow < rend; irow++){          // For all rows
+    for(int irow=rbeg; irow < rend; irow++){          // For all rows
       
       if(!rowFlag[irow]){                        // If the row is not flagged
 	
-	for(Int ichan=0; ichan< nDataChan; ichan++){ // For all channels
+	for(int ichan=0; ichan< nDataChan; ichan++){ // For all channels
 	  
 	  //	  if (vbs.imagingWeight(ichan,irow)!=0.0) {  // If weights are not zero
 	  if (imagingWeight[ichan+irow*nDataChan]!=0.0) {  // If weights are not zero
@@ -127,7 +127,7 @@ namespace casacore{
 
 	      if (onGrid(nx, ny, loc, support)) {   // If the data co-ords. are with-in the grid
 		
-		for(Int ipol=0; ipol< nDataPol; ipol++) { // For all polarizations
+		for(int ipol=0; ipol< nDataPol; ipol++) { // For all polarizations
 		  // if((!vbs.flagCube(ipol,ichan,irow))){   // If the pol. & chan. specific
 		  if((!flagCube[ipol+ichan*nDataPol+irow*nDataChan*nDataPol])){
 		    apol=polMap_p(ipol);
@@ -142,13 +142,13 @@ namespace casacore{
 				   // (vbs.visCube(ipol,ichan,irow)*phasor);
 				   (visCube[ipol+ichan*nDataPol+irow*nDataPol*nDataChan]*phasor);
 
-		      for(Int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++) 
+		      for(int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++)
 			{
 			  ilocPtr[1]=abs((int)(samplingPtr[1]*iy+offPtr[1]));
 			  //			  igrdpos(1)=loc(1)+iy;
 			  iPosPtr[1]=locPtr[1]+iy;
 			  //		  wt = convFunc[ilocPtr[1]];
-			  for(Int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++) 
+			  for(int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++)
 			    {
 			      ilocPtr[0]=abs((int)(samplingPtr[0]*ix+offPtr[0]));
 			      wt = convFunc[iloc[0]]*convFunc[iloc[1]];
@@ -186,15 +186,15 @@ namespace casacore{
   void VisibilityResampler::GridToData(VBStore& vbs, const Array<Complex>& grid)
   //  void VisibilityResampler::GridToData(VBStore& vbs, Array<Complex>& grid)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny;
-    Int achan, apol, rbeg, rend;
-    Vector<Float> sampling(2);
-    Vector<Int> support(2),loc(2), off(2), iloc(2);
-    Vector<Double> pos(2);
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny;
+    int achan, apol, rbeg, rend;
+    Vector<float> sampling(2);
+    Vector<int> support(2),loc(2), off(2), iloc(2);
+    Vector<double> pos(2);
 
     IPosition grdpos(4);
 
-    Double norm=0, wt;
+    double norm=0, wt;
     Complex phasor, nvalue;
 
     // rbeg=0;
@@ -212,36 +212,36 @@ namespace casacore{
     support(0) = convFuncStore_p.xSupport[0];
     support(1) = convFuncStore_p.ySupport[0];
 
-    Bool Dummy,vbcDummy;
+    bool Dummy,vbcDummy;
     const Complex *__restrict__ gridStore = grid.getStorage(Dummy);
-    Vector<Int> igrdpos(4);
-    Int *__restrict__ iPosPtr = igrdpos.getStorage(Dummy);
-    const Int *__restrict__ iPosPtrConst = iPosPtr;
-    Double *__restrict__ convFunc=(*(convFuncStore_p.rdata)).getStorage(Dummy);
-    Double *__restrict__ freq=vbs.freq_p.getStorage(Dummy);
-    Bool *__restrict__ rowFlag=vbs.rowFlag_p.getStorage(Dummy);
+    Vector<int> igrdpos(4);
+    int *__restrict__ iPosPtr = igrdpos.getStorage(Dummy);
+    const int *__restrict__ iPosPtrConst = iPosPtr;
+    double *__restrict__ convFunc=(*(convFuncStore_p.rdata)).getStorage(Dummy);
+    double *__restrict__ freq=vbs.freq_p.getStorage(Dummy);
+    bool *__restrict__ rowFlag=vbs.rowFlag_p.getStorage(Dummy);
 
-    Float * __restrict__ imagingWeight = vbs.imagingWeight_p.getStorage(Dummy);
-    Double * __restrict__ uvw = vbs.uvw_p.getStorage(Dummy);
-    Bool * __restrict__ flagCube = vbs.flagCube_p.getStorage(Dummy);
+    float * __restrict__ imagingWeight = vbs.imagingWeight_p.getStorage(Dummy);
+    double * __restrict__ uvw = vbs.uvw_p.getStorage(Dummy);
+    bool * __restrict__ flagCube = vbs.flagCube_p.getStorage(Dummy);
     Complex * __restrict__ visCube = vbs.visCube_p.getStorage(vbcDummy);
-    Double * __restrict__ scale = uvwScale_p.getStorage(Dummy);
-    Double * __restrict__ offset = offset_p.getStorage(Dummy);
-    Int * __restrict__ supportPtr = support.getStorage(Dummy);
-    Float * __restrict__ samplingPtr = sampling.getStorage(Dummy);
-    Double * __restrict__ posPtr=pos.getStorage(Dummy);
-    Int * __restrict__ locPtr=loc.getStorage(Dummy);
-    Int * __restrict__ offPtr=off.getStorage(Dummy);
-    Int * __restrict__ ilocPtr=iloc.getStorage(Dummy);
-    Int nDim = vbs.uvw_p.shape()(0);
+    double * __restrict__ scale = uvwScale_p.getStorage(Dummy);
+    double * __restrict__ offset = offset_p.getStorage(Dummy);
+    int * __restrict__ supportPtr = support.getStorage(Dummy);
+    float * __restrict__ samplingPtr = sampling.getStorage(Dummy);
+    double * __restrict__ posPtr=pos.getStorage(Dummy);
+    int * __restrict__ locPtr=loc.getStorage(Dummy);
+    int * __restrict__ offPtr=off.getStorage(Dummy);
+    int * __restrict__ ilocPtr=iloc.getStorage(Dummy);
+    int nDim = vbs.uvw_p.shape()(0);
 
     //    cacheAxisIncrements(nx,ny,nGridPol, nGridChan);
     cacheAxisIncrements(grid.shape().asVector());
 
-    for(Int irow=rbeg; irow < rend; irow++) {
+    for(int irow=rbeg; irow < rend; irow++) {
       if(!rowFlag[irow]) {
 
-	for (Int ichan=0; ichan < nDataChan; ichan++) {
+	for (int ichan=0; ichan < nDataChan; ichan++) {
 	  achan=chanMap_p(ichan);
 
 	  if((achan>=0) && (achan<nGridChan)) {
@@ -253,7 +253,7 @@ namespace casacore{
 		  scale,offset,samplingPtr);
 
 	    if (onGrid(nx, ny, loc, support)) {
-	      for(Int ipol=0; ipol < nDataPol; ipol++) {
+	      for(int ipol=0; ipol < nDataPol; ipol++) {
 
 		if(!flagCube[ipol+ichan*nDataPol+irow*nDataChan*nDataPol]) { 
 		  apol=polMap_p(ipol);
@@ -264,15 +264,15 @@ namespace casacore{
 		    nvalue=0.0;
 		    norm=0.0;
 
-		    for(Int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++) 
+		    for(int iy=-supportPtr[1]; iy <= supportPtr[1]; iy++)
 		      {
-			ilocPtr[1]=abs((Int)(samplingPtr[1]*iy+offPtr[1]));
+			ilocPtr[1]=abs((int)(samplingPtr[1]*iy+offPtr[1]));
 			//			igrdpos(1)=loc(1)+iy;
 			iPosPtr[1]=locPtr[1]+iy;
 			//			wt = convFunc[ilocPtr[1]];
-			for(Int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++) 
+			for(int ix=-supportPtr[0]; ix <= supportPtr[0]; ix++)
 			  {
-			    ilocPtr[0]=abs((Int)(samplingPtr[0]*ix+offPtr[0]));
+			    ilocPtr[0]=abs((int)(samplingPtr[0]*ix+offPtr[0]));
 			    //			    igrdpos(0)=loc(0)+ix;
 			    iPosPtr[0]=locPtr[0]+ix;
 			    
@@ -334,7 +334,7 @@ namespace casacore{
   // }
   void VisibilityResampler::ComputeResiduals(VBStore& vbs)
   {
-    Int rbeg = vbs.beginRow_p, rend = vbs.endRow_p;
+    int rbeg = vbs.beginRow_p, rend = vbs.endRow_p;
     IPosition vbDataShape=vbs.modelCube_p.shape();
     IPosition start(vbDataShape), last(vbDataShape);
     start=0; start(2)=rbeg;
@@ -342,16 +342,16 @@ namespace casacore{
 
     if (!vbs.useCorrected_p)
       {
-	for(uInt ichan = start(0); ichan < last(0); ichan++)
-	  for(uInt ipol = start(1); ipol < last(1); ipol++)
-	    for(uInt irow = start(2); irow < last(2); irow++)
+	for(unsigned int ichan = start(0); ichan < last(0); ichan++)
+	  for(unsigned int ipol = start(1); ipol < last(1); ipol++)
+	    for(unsigned int irow = start(2); irow < last(2); irow++)
 	      vbs.modelCube_p(ichan,ipol,irow) = vbs.modelCube_p(ichan,ipol,irow) - vbs.visCube_p(ichan,ipol,irow);
       }
     else
       {
-	for(uInt ichan = start(0); ichan < last(0); ichan++)
-	  for(uInt ipol = start(1); ipol < last(1); ipol++)
-	    for(uInt irow = start(2); irow < last(2); irow++)
+	for(unsigned int ichan = start(0); ichan < last(0); ichan++)
+	  for(unsigned int ipol = start(1); ipol < last(1); ipol++)
+	    for(unsigned int irow = start(2); irow < last(2); irow++)
 	      vbs.modelCube_p(ichan,ipol,irow) = vbs.modelCube_p(ichan,ipol,irow) - vbs.correctedCube_p(ichan,ipol,irow);
       }
       

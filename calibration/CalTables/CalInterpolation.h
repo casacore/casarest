@@ -115,7 +115,7 @@ class CalInterpolation
   virtual CalInterpolation& operator= (const CalInterpolation& other);
 
   // Set interpolation axes
-  virtual void setAxes (const Vector<Int>& axes) {axes_p = axes;}
+  virtual void setAxes (const Vector<int>& axes) {axes_p = axes;}
 
   // Set interpolation type
   virtual void setType (const Type& type) {type_p = type;};
@@ -129,7 +129,7 @@ class CalInterpolation
     {windows_p = windows;};
 
   // Set polynomial order
-  virtual void setNpoly (const Int& npoly) {npoly_p = npoly;};
+  virtual void setNpoly (const int& npoly) {npoly_p = npoly;};
 
   // Set interpolation index mapping
   virtual void setIndexMap (const Vector<MSSelection>& msIndex,
@@ -137,8 +137,8 @@ class CalInterpolation
     {msIndex_p = msIndex; calIndex_p = calIndex;};   
 
   // Get number and type of interpolation axes
-  virtual Vector<Int> axes() {return axes_p;};
-  virtual Int nAxes() {return axes_p.nelements();};
+  virtual Vector<int> axes() {return axes_p;};
+  virtual int nAxes() {return axes_p.nelements();};
 
   // Get interpolation type
   virtual Type type() {return type_p;};
@@ -150,7 +150,7 @@ class CalInterpolation
   virtual Vector<Quantity> windows() {return windows_p;};
 
   // Get polynomial order
-  virtual Int nPoly() {return npoly_p;};
+  virtual int nPoly() {return npoly_p;};
 
   // Get interpolation index mapping
   virtual Vector<MSSelection> msIndex() {return msIndex_p;};
@@ -160,7 +160,7 @@ class CalInterpolation
 
  private:
   // Interpolation axes
-  Vector<Int> axes_p;
+  Vector<int> axes_p;
 
   // Interpolation type
   Type type_p;
@@ -172,7 +172,7 @@ class CalInterpolation
   Vector<Quantity> windows_p;
 
   // Polynomial order
-  Int npoly_p;
+  int npoly_p;
 
   // Interpolation index mapping
   Vector<MSSelection> msIndex_p, calIndex_p;

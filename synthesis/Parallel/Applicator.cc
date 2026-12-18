@@ -42,8 +42,8 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 Applicator::Applicator() : comm(0),
-  LastID(101), usedAllThreads(False),
-  serial(True), nProcs(0), procStatus(0)
+  LastID(101), usedAllThreads(false),
+  serial(true), nProcs(0), procStatus(0)
 {
 // Default constructor; requires later init().
 }
@@ -56,7 +56,7 @@ Applicator::~Applicator()
     // If controller, then stop all worker processes
     if (isController()) {
       comm->setTag(STOP);
-      for (Int i=0; i<nProcs; i++) {
+      for (int i=0; i<nProcs; i++) {
 	if (i != comm->controllerRank()) {
 	  comm->connect(i);
 	  put(STOP);
@@ -67,7 +67,7 @@ Applicator::~Applicator()
   }
 }
 
-void Applicator::initThreads(Int argc, Char *argv[]){
+void Applicator::initThreads(int argc, char *argv[]){
 
    // A no-op if not using MPI
 #ifdef HasMPI
@@ -105,7 +105,7 @@ void Applicator::initThreads(){
   return;
 }
 
-void Applicator::init(Int argc, Char *argv[])
+void Applicator::init(int argc, char *argv[])
 {
 // Initialize the process and parallel transport layer
 //
@@ -123,11 +123,11 @@ void Applicator::init(Int argc, Char *argv[])
   return;
 }
 
-Bool Applicator::isController()
+bool Applicator::isController()
 {
 // Return T if the current process is the controller
 //
-  Bool result;
+  bool result;
   if (comm) {
     result = comm->isController();
   } else {
@@ -136,11 +136,11 @@ Bool Applicator::isController()
   return result;
 }
 
-Bool Applicator::isWorker()
+bool Applicator::isWorker()
 {
 // Return T if the current process is a worker process
 //
-  Bool result;
+  bool result;
   if (comm) {
     result = comm->isWorker();
   } else {
@@ -153,8 +153,8 @@ void Applicator::loop()
 {
 // Loop, if a worker process, waiting for an assigned task
 //
-  Bool die(False);
-  Int what;
+  bool die(false);
+  int what;
   // Wait for a message from the controller with any Algorithm tag
   while(!die){
     comm->connectToController();
@@ -162,7 +162,7 @@ void Applicator::loop()
     comm->get(what);
     switch(what){
     case STOP :
-      die = True;
+      die = true;
       break;
     default :
       // In this case, an Algorithm tag is expected.
@@ -181,52 +181,52 @@ void Applicator::loop()
   return;
 }
 
-Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
+bool Applicator::nextAvailProcess(Algorithm &a, int &rank)
 {
 // Assign the next available process for the specified Algorithm
 //  
   // Must be the controller to request a worker process
-  Bool assigned;
+  bool assigned;
   if (isWorker()) {
     throw(AipsError("Must be the controller to assign a worker process"));
   } else {
     if (!usedAllThreads) {
       // Connect to the next available process in the list
-      Bool lastOne;
+      bool lastOne;
       rank = findFreeProc(lastOne);
       AlwaysAssert(rank >= 0, AipsError);
-      if (lastOne) usedAllThreads = True;
-      Int tag = algorithmIds.at(a.name());
+      if (lastOne) usedAllThreads = true;
+      int tag = algorithmIds.at(a.name());
       
       // Send wake-up message (containing the Algorithm tag) to
       // the assigned worker process to activate it (see loop()).
       comm->connect(rank);
       comm->setTag(tag);
       put(tag);
-      assigned = True;
+      assigned = true;
       procStatus(rank) = ASSIGNED;
     } else {
-      assigned = False;
+      assigned = false;
     }
   }
   return assigned;
 }
 
-Int Applicator::nextProcessDone(Algorithm &a, Bool &allDone)
+int Applicator::nextProcessDone(Algorithm &a, bool &allDone)
 {
 // Return the rank of the next process to complete the specified algorithm
 //
-  Int rank = -1;
-  allDone = True;
-  for (Int i=0; i<procStatus.nelements(); i++) {
+  int rank = -1;
+  allDone = true;
+  for (int i=0; i<procStatus.nelements(); i++) {
     if (procStatus(i) == ASSIGNED) {
       if (isSerial()) {
 	// In the serial case, the controller can be assigned
-	allDone = False;
+	allDone = false;
       } else {
 	// In the parallel case, the controller is not assigned
 	if (i != comm->controllerRank()) {
-	  allDone = False;
+	  allDone = false;
 	}
       }
     }
@@ -234,9 +234,9 @@ Int Applicator::nextProcessDone(Algorithm &a, Bool &allDone)
   if (!allDone) {
     // Wait for a process to finish with the correct algorithm tag
     comm->connectAnySource();
-    Int tag = algorithmIds.at(a.name());
+    int tag = algorithmIds.at(a.name());
     comm->setTag(tag);
-    Int doneSignal;
+    int doneSignal;
     rank = get(doneSignal);
     // Consistency check; should return a DONE signal to contoller
     // on completion.
@@ -247,7 +247,7 @@ Int Applicator::nextProcessDone(Algorithm &a, Bool &allDone)
       comm->connect(rank);
       // Mark process as free
       procStatus(rank) = FREE;
-      usedAllThreads = False;
+      usedAllThreads = false;
     }
   }
   return rank;
@@ -317,12 +317,12 @@ void Applicator::setupProcStatus()
 //
   nProcs = comm->numThreads();
   if (nProcs <= 1) {
-    serial = True;
+    serial = true;
   } else {
-    serial = False;
+    serial = false;
   }
   // Resize the process list, and mark as unassigned (except for controller)
-  usedAllThreads = False;
+  usedAllThreads = false;
   procStatus.resize(max(nProcs,1));
   procStatus = FREE;
   // In the parallel case, the controller is never assigned
@@ -330,13 +330,13 @@ void Applicator::setupProcStatus()
   return;
 }
 
-Int Applicator::findFreeProc(Bool &lastOne)
+int Applicator::findFreeProc(bool &lastOne)
 {
 // Search the process status list for the next free process
 // 
-  Int i = 0;
-  Int freeProc = -1;
-  Int nfree = 0;
+  int i = 0;
+  int freeProc = -1;
+  int nfree = 0;
   for (i=0; i<procStatus.nelements(); i++) {
     if (procStatus(i) == FREE) {
       nfree++;

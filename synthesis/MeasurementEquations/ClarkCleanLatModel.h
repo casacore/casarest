@@ -142,7 +142,7 @@ class CCList;
 // </todo>
 
 class ClarkCleanLatModel: 
-  public LinearModel< Lattice<Float> >,
+  public LinearModel< Lattice<float> >,
   public Iterate
 {
 public:
@@ -153,27 +153,27 @@ public:
   ClarkCleanLatModel();
 
   // Construct the ClarkCleanLatModel object and initialise the model.
-  ClarkCleanLatModel(Lattice<Float> & model);
+  ClarkCleanLatModel(Lattice<float> & model);
 
   // Construct the ClarkCleanLatModel object and initialise the model ans mask
-  ClarkCleanLatModel(Lattice<Float> & model, Lattice<Float> & mask);
+  ClarkCleanLatModel(Lattice<float> & model, Lattice<float> & mask);
 
   // Construct the ClarkCleanLatModel object and initialise the model ans mask
-  ClarkCleanLatModel(Lattice<Float> & model, Lattice<Float> & residual, 
-		     Lattice<Float> & mask);
+  ClarkCleanLatModel(Lattice<float> & model, Lattice<float> & residual,
+		     Lattice<float> & mask);
   // Destroy!
   virtual ~ClarkCleanLatModel();
 
-  virtual const Lattice<Float> & getModel() const { return *itsModelPtr; }
-  virtual void setModel(const Lattice<Float> & model);
-  virtual void setModel(Lattice<Float> & model);
+  virtual const Lattice<float> & getModel() const { return *itsModelPtr; }
+  virtual void setModel(const Lattice<float> & model);
+  virtual void setModel(Lattice<float> & model);
 
-  const Lattice<Float> & getMask() const;
-  void setMask(const Lattice<Float> & mask);
+  const Lattice<float> & getMask() const;
+  void setMask(const Lattice<float> & mask);
 
-  void setResidual( Lattice<Float> & residual);
+  void setResidual( Lattice<float> & residual);
 
-  Float getMaxResidual() { return itsMaxRes;};
+  float getMaxResidual() { return itsMaxRes;};
   // Using a Clark clean deconvolution proceedure solve for an improved
   // estimate of the deconvolved object. The convolution/residual equation
   // contains the psf and dirty image. When called with a ResidualEquation
@@ -181,14 +181,14 @@ public:
   // convolution equation contains functions that speed things up. The
   // functions return False if the deconvolution could not be done.
   // <group>
-  Bool solve(LatConvEquation & eqn);
-  Bool singleSolve(LatConvEquation & eqn, Lattice<Float> & residual);
+  bool solve(LatConvEquation & eqn);
+  bool singleSolve(LatConvEquation & eqn, Lattice<float> & residual);
   // </group>
 
   // The user can be asked whether to stop after every minor cycle
   // <group>
-  virtual void setChoose(const Bool askForChoice);
-  virtual Bool getChoose();
+  virtual void setChoose(const bool askForChoice);
+  virtual bool getChoose();
   // </group>
 
   // These remaining functions set various "knobs" that the user can tweak and
@@ -208,27 +208,27 @@ public:
   // "active" in a minor iteration. Default value of 1000 is OK for
   // everything except very small cleans.
   // <group>
-  virtual void setHistLength(const uInt histBins); 
-  virtual uInt getHistLength();
+  virtual void setHistLength(const unsigned int histBins);
+  virtual unsigned int getHistLength();
   // </group>
  
   // Set the maximum number of minor iterations to perform for each major
   // cycle. 
   // <group>
-  virtual void setMaxNumberMinorIterations(const uInt maxNumMinorIterations); 
-  virtual uInt getMaxNumberMinorIterations();
+  virtual void setMaxNumberMinorIterations(const unsigned int maxNumMinorIterations);
+  virtual unsigned int getMaxNumberMinorIterations();
   // </group>
 
   // Set and get the initial number of iterations
   // <group>
-  virtual void setInitialNumberIterations(const uInt initialNumberIterations); 
-  virtual uInt getInitialNumberIterations();
+  virtual void setInitialNumberIterations(const unsigned int initialNumberIterations);
+  virtual unsigned int getInitialNumberIterations();
   // </group>
 
   // Set the maximum number of major cycles to perform
   // <group>
-  virtual void setMaxNumberMajorCycles(const uInt maxNumMajorCycles); 
-  virtual uInt getMaxNumberMajorCycles();
+  virtual void setMaxNumberMajorCycles(const unsigned int maxNumMajorCycles);
+  virtual unsigned int getMaxNumberMajorCycles();
   // </group>
 
   // Set the maximum number of active pixels to use in the minor
@@ -237,8 +237,8 @@ public:
   // 10,000 which is suitable for images of 512by512 pixels. Reduce this for
   // smaller images and increase it for larger ones. 
   // <group>
-  virtual void setMaxNumPix(const uInt maxNumPix ); 
-  virtual uInt getMaxNumPix(); 
+  virtual void setMaxNumPix(const unsigned int maxNumPix );
+  virtual unsigned int getMaxNumPix();
   // </group>
 
 
@@ -247,24 +247,24 @@ public:
   // the number set here is only used if this cannot be determined. The
   // default is zero.
   // <group>
-  virtual void setMaxExtPsf(const Float maxExtPsf ); 
-  virtual Float getMaxExtPsf(); 
+  virtual void setMaxExtPsf(const float maxExtPsf );
+  virtual float getMaxExtPsf();
   // </group>
 
   // The total flux density in the model.
-  Float modelFlux();
+  float modelFlux();
 
   // An exponent on the F(m,n) factor (see Clark[1980]) which influences how
   // quickly active pixels are treated as unreliable. Larger values mean
   // more major iterations. The default is zero. I have no experience on
   // when to use this factor.
   // <group>
-  virtual void setSpeedup(const Float speedup); 
-  virtual Float getSpeedup();
+  virtual void setSpeedup(const float speedup);
+  virtual float getSpeedup();
   // </group>
   //Set the cycle factor....the larger this is the shallower is the minor
   //cycle
-  virtual void setCycleFactor(const Float factor);
+  virtual void setCycleFactor(const float factor);
 
 
   // Set/get the progress display 
@@ -277,63 +277,63 @@ private:
 // Do all the minor iterations for one major cycle. Cleaning stops
 // when the flux or iteration limit is reached.
   void doMinorIterations(CCList & activePixels,
-			 Matrix<Float> & psfPatch,
-			 Float fluxLimit, 
-			 uInt & numberIterations, 
-			 Float Fmn, 
-			 const uInt totalIterations,
-			 Float& totalFlux);
+			 Matrix<float> & psfPatch,
+			 float fluxLimit,
+			 unsigned int & numberIterations,
+			 float Fmn,
+			 const unsigned int totalIterations,
+			 float& totalFlux);
 
   void cacheActivePixels(CCList & activePixels, 
-			const Lattice<Float> & residual, Float fluxLimit);
+			const Lattice<float> & residual, float fluxLimit);
 
   // make histogram of absolute values in array
-  void absHistogram(Vector<Int> & hist, Float & minVal, 
-		    Float & maxVal, const Lattice<Float> & data);
+  void absHistogram(Vector<int> & hist, float & minVal,
+		    float & maxVal, const Lattice<float> & data);
 
   // Determine the flux limit if we only select the maxNumPix biggest
   // residuals. Flux limit is not exact due to quantising by the histogram
-  Float biggestResiduals(Float & maxRes, const uInt maxNumPix, 
-			 const Float fluxLimit, 
-			 const Lattice<Float> & residual);
+  float biggestResiduals(float & maxRes, const unsigned int maxNumPix,
+			 const float fluxLimit,
+			 const Lattice<float> & residual);
 
 // Work out the size of the Psf patch to use. 
-  Float getPsfPatch(Matrix<Float> & psfPatch, LatConvEquation & eqn);
+  float getPsfPatch(Matrix<float> & psfPatch, LatConvEquation & eqn);
 
 // The maximum residual is the absolute maximum.
-  Float maxResidual(const Lattice<Float> & residual);
-  void maxVect(Block<Float> & maxVal, Float & absVal, Int & offset,
+  float maxResidual(const Lattice<float> & residual);
+  void maxVect(Block<float> & maxVal, float & absVal, int & offset,
 	       const CCList & activePixels);
-  void subtractComponent(CCList & activePixels, const Block<Float> & maxVal,
-			 const Block<Int> & maxPos, const Matrix<Float> & psf);
-  Float absMaxBeyondDist(const IPosition & maxDist, const IPosition & centre,
-			 const Lattice<Float> & psf);
-  Bool stopnow();
-  Int  getbig(Float const * pixValPtr, Int const * pixPosPtr, const Int nPix, 
-	      const Float fluxLimit, 
-	      const Float * const residualPtr, const Float * const maskPtr, 
-	      const uInt npol, const Int nx, const Int ny);
+  void subtractComponent(CCList & activePixels, const Block<float> & maxVal,
+			 const Block<int> & maxPos, const Matrix<float> & psf);
+  float absMaxBeyondDist(const IPosition & maxDist, const IPosition & centre,
+			 const Lattice<float> & psf);
+  bool stopnow();
+  int  getbig(float const * pixValPtr, int const * pixPosPtr, const int nPix,
+	      const float fluxLimit,
+	      const float * const residualPtr, const float * const maskPtr,
+	      const unsigned int npol, const int nx, const int ny);
 
   void updateModel(CCList & cleanComponents);
 
-  Lattice<Float> * itsModelPtr;
-  Lattice<Float> * itsResidualPtr;
-  const Lattice<Float> * itsSoftMaskPtr;
-  uInt itsMaxNumPix;
-  uInt itsHistBins;
-  uInt itsMaxNumberMinorIterations;
-  uInt itsInitialNumberIterations;
-  Int itsMaxNumberMajorCycles;
-  Float itsMaxExtPsf;
-  Float itsMaxRes;
+  Lattice<float> * itsModelPtr;
+  Lattice<float> * itsResidualPtr;
+  const Lattice<float> * itsSoftMaskPtr;
+  unsigned int itsMaxNumPix;
+  unsigned int itsHistBins;
+  unsigned int itsMaxNumberMinorIterations;
+  unsigned int itsInitialNumberIterations;
+  int itsMaxNumberMajorCycles;
+  float itsMaxExtPsf;
+  float itsMaxRes;
   IPosition itsPsfPatchSize;
-  Bool itsChoose;
-  Float itsSpeedup;
-  Float itsCycleFactor;
+  bool itsChoose;
+  float itsSpeedup;
+  float itsCycleFactor;
   LogIO itsLog;
   ClarkCleanProgress* itsProgressPtr;
-  Bool itsJustStarting;
-  Bool itsWarnFlag;
+  bool itsJustStarting;
+  bool itsWarnFlag;
 };
 
 

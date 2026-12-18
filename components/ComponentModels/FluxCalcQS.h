@@ -104,10 +104,10 @@ public:
   
   virtual ~FluxCalcQS();
 
-  virtual Bool operator()(Flux<Double>& value, Flux<Double>& error,
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
                           const MFrequency& mfreq) = 0;
-  Bool operator()(Vector<Flux<Double> >& values,
-                  Vector<Flux<Double> >& errors,
+  bool operator()(Vector<Flux<double> >& values,
+                  Vector<Flux<double> >& errors,
                   const Vector<MFrequency>& mfreqs);
 
   // If a FS::Source enum matches srcName, returns the enum.
@@ -116,7 +116,7 @@ public:
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual Bool setSource(const std::string& sourceName);
+  virtual bool setSource(const std::string& sourceName);
 
   FCQS::Source getSrcEnum();
 

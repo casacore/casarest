@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/PBMath.h>
@@ -81,7 +82,7 @@ PBMath::PBMath()
 PBMath::PBMath(const RecordInterface& rec)
 {
   std::string name;
-  const Int nameFieldNumber=rec.fieldNumber("name");
+  const int nameFieldNumber=rec.fieldNumber("name");
   if (nameFieldNumber!=-1)
       name = rec.asString(nameFieldNumber);
 
@@ -107,7 +108,7 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
 
     pb_pointer_p = std::make_shared<PBMath1DAiry>( dishdiam, blockagediam,
@@ -128,9 +129,9 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
-    Bool isthisvp;
+    bool isthisvp;
     isthisvp=rec.asBool( rec.fieldNumber("isthisvp"));
 
     pb_pointer_p = std::make_shared<PBMath1DGauss>( halfwidth, maxrad, reffreq,
@@ -141,7 +142,7 @@ PBMath::PBMath(const RecordInterface& rec)
   } else if (name == "POLY") {
 
 
-    Vector<Double> coeff;
+    Vector<double> coeff;
     coeff=rec.asArrayDouble( rec.fieldNumber("coeff"));
     Quantity reffreq;
     getQuantity(rec, "reffreq", reffreq);
@@ -151,9 +152,9 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
-    Bool isthisvp;
+    bool isthisvp;
     isthisvp=rec.asBool( rec.fieldNumber("isthisvp"));
 
     pb_pointer_p = std::make_shared<PBMath1DPoly>( coeff, maxrad, reffreq,
@@ -165,7 +166,7 @@ PBMath::PBMath(const RecordInterface& rec)
   } else if (name == "IPOLY") {
 
 
-    Vector<Double> coeff;
+    Vector<double> coeff;
     coeff=rec.asArrayDouble( rec.fieldNumber("coeff"));
     Quantity reffreq;
     getQuantity(rec, "reffreq", reffreq);
@@ -175,9 +176,9 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
-    Bool isthisvp;
+    bool isthisvp;
     isthisvp=rec.asBool( rec.fieldNumber("isthisvp"));
 
     pb_pointer_p = std::make_shared<PBMath1DIPoly>( coeff, maxrad, reffreq,
@@ -188,9 +189,9 @@ PBMath::PBMath(const RecordInterface& rec)
   } else if (name == "COSPOLY") {
 
 
-    Vector<Double> coeff;
+    Vector<double> coeff;
     coeff=rec.asArrayDouble( rec.fieldNumber("coeff"));
-    Vector<Double> scale;
+    Vector<double> scale;
     scale=rec.asArrayDouble( rec.fieldNumber("scale"));
     Quantity reffreq;
     getQuantity(rec, "reffreq", reffreq);
@@ -200,9 +201,9 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
-    Bool isthisvp;
+    bool isthisvp;
     isthisvp=rec.asBool( rec.fieldNumber("isthisvp"));
 
     pb_pointer_p = std::make_shared<PBMath1DCosPoly>( coeff, scale, maxrad, reffreq,
@@ -211,7 +212,7 @@ PBMath::PBMath(const RecordInterface& rec)
 					usesymmetricbeam);
 
   } else if (name == "NUMERIC") {
-    Vector<Double> vect;
+    Vector<double> vect;
     vect=rec.asArrayDouble( rec.fieldNumber("vect"));
     Quantity reffreq;
     getQuantity(rec, "reffreq", reffreq);
@@ -221,15 +222,15 @@ PBMath::PBMath(const RecordInterface& rec)
     getMDirection(rec, "squintdir", squintdir);
     Quantity squintreffreq;
     getQuantity(rec, "squintreffreq", squintreffreq);
-    Bool usesymmetricbeam;
+    bool usesymmetricbeam;
     usesymmetricbeam=rec.asBool( rec.fieldNumber("usesymmetricbeam"));
-    Bool isthisvp;
+    bool isthisvp;
     isthisvp=rec.asBool( rec.fieldNumber("isthisvp"));
 
-    Vector<Float> aTempVector;
+    Vector<float> aTempVector;
     aTempVector.resize(vect.nelements());
-    for (uInt i = 0; i< vect.nelements(); i++) {
-      aTempVector(i) = (Float)vect(i);
+    for (unsigned int i = 0; i< vect.nelements(); i++) {
+      aTempVector(i) = (float)vect(i);
     }
 
     pb_pointer_p = std::make_shared<PBMath1DNumeric>( aTempVector, maxrad, reffreq,
@@ -242,9 +243,9 @@ PBMath::PBMath(const RecordInterface& rec)
     realImageName=rec.asString(rec.fieldNumber("realimage"));
     imagImageName=rec.asString(rec.fieldNumber("imagimage"));
 
-    PagedImage<Float> realImage(realImageName);
+    PagedImage<float> realImage(realImageName);
     if(Table::isReadable(imagImageName)) {
-      PagedImage<Float> imagImage(imagImageName);
+      PagedImage<float> imagImage(imagImageName);
       pb_pointer_p = std::make_shared<PBMath2DImage>(realImage, imagImage);
     }
     else {
@@ -260,7 +261,7 @@ PBMath::PBMath(const RecordInterface& rec)
     throw AipsError("Unrecognized PB name: " + name);
 };
 
-PBMath::PBMath(PBMath::CommonPB myPBType, Bool useSymmetricBeam)
+PBMath::PBMath(PBMath::CommonPB myPBType, bool useSymmetricBeam)
 {
 
 
@@ -268,7 +269,7 @@ PBMath::PBMath(PBMath::CommonPB myPBType, Bool useSymmetricBeam)
  
 };
 
-PBMath::PBMath(std::string& telescopeName, Bool useSymmetricBeam, Quantity freq){
+PBMath::PBMath(std::string& telescopeName, bool useSymmetricBeam, Quantity freq){
  
   std::string band;
   PBMath::CommonPB whichPB;
@@ -279,7 +280,7 @@ PBMath::PBMath(std::string& telescopeName, Bool useSymmetricBeam, Quantity freq)
 
 }
 
-PBMath::PBMath(Double dishDiam, Bool useSymmetricBeam, Quantity freq){
+PBMath::PBMath(double dishDiam, bool useSymmetricBeam, Quantity freq){
 
   initByDiameter(dishDiam, useSymmetricBeam, freq.getValue("Hz"));
 
@@ -290,8 +291,8 @@ PBMath::PBMath(Double dishDiam, Bool useSymmetricBeam, Quantity freq){
 // PB's to be made from the constructor arguments
 PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity halfWidth, 
 	       Quantity maxRad, Quantity refFreq, 
-	       Bool isThisVP,
-	       BeamSquint squint, Bool useSymmetricBeam )
+	       bool isThisVP,
+	       BeamSquint squint, bool useSymmetricBeam )
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::GAUSS) {
@@ -303,8 +304,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity halfWidth,
 };
 
 
-PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& avector, Quantity maxRad, 
-	       Quantity refFreq, Bool isThisVP, BeamSquint squint, Bool useSymmetricBeam )
+PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<double>& avector, Quantity maxRad,
+	       Quantity refFreq, bool isThisVP, BeamSquint squint, bool useSymmetricBeam )
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::POLY) {
@@ -314,10 +315,10 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& avector,
     pb_pointer_p = std::make_shared<PBMath1DIPoly>(avector, maxRad, refFreq,
 				     isThisVP, squint, useSymmetricBeam);
   } else if (theClass == PBMathInterface::NUMERIC) {
-    Vector<Float> aTempVector;
+    Vector<float> aTempVector;
     aTempVector.resize(avector.nelements());
-    for (uInt i = 0; i< avector.nelements(); i++) {
-      aTempVector(i) = (Float)avector(i);
+    for (unsigned int i = 0; i< avector.nelements(); i++) {
+      aTempVector(i) = (float)avector(i);
     }
     pb_pointer_p = std::make_shared<PBMath1DNumeric>(aTempVector, maxRad, refFreq,
 				     isThisVP, squint, useSymmetricBeam);
@@ -326,8 +327,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& avector,
   }
 };
 
-PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Float>& avector, Quantity maxRad, 
-	       Quantity refFreq, Bool isThisVP, BeamSquint squint, Bool useSymmetricBeam )
+PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<float>& avector, Quantity maxRad,
+	       Quantity refFreq, bool isThisVP, BeamSquint squint, bool useSymmetricBeam )
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::NUMERIC) {
@@ -339,7 +340,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Float>& avector, 
 };
 
 PBMath::PBMath(PBMathInterface::PBClass theClass,
-	       ImageInterface<Float>& reJones)
+	       ImageInterface<float>& reJones)
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
@@ -350,8 +351,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 };
 
 PBMath::PBMath(PBMathInterface::PBClass theClass,
-	       ImageInterface<Float>& reJones,
-	       ImageInterface<Float>& imJones)
+	       ImageInterface<float>& reJones,
+	       ImageInterface<float>& imJones)
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
@@ -362,11 +363,11 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 };
 
 
-PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& coeff, 
-	       const Vector<Double>& scales, Quantity maxRad, Quantity refFreq, 
-	       Bool isThisVP,
+PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<double>& coeff,
+	       const Vector<double>& scales, Quantity maxRad, Quantity refFreq,
+	       bool isThisVP,
 	       BeamSquint squint, 
-	       Bool useSymmetricBeam )
+	       bool useSymmetricBeam )
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::COSPOLY) {
@@ -380,7 +381,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& coeff,
 PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity dishDiam, 
 	       Quantity blockDiam, Quantity maxRad, 
 	       Quantity refFreq, BeamSquint squint, 
-	       Bool useSymmetricBeam )
+	       bool useSymmetricBeam )
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::AIRY) {
@@ -409,35 +410,35 @@ PBMath& PBMath::operator=(const PBMath& other)
   return *this;
 };
 
-Bool PBMath::operator==(const PBMath& other) const
+bool PBMath::operator==(const PBMath& other) const
 {
-  return (pb_pointer_p == other.pb_pointer_p ? True : False);
+  return (pb_pointer_p == other.pb_pointer_p ? true : false);
 };
 
 
-Bool PBMath::operator!=(const PBMath& other) const
+bool PBMath::operator!=(const PBMath& other) const
 {
-  return (pb_pointer_p != other.pb_pointer_p ? True : False);
+  return (pb_pointer_p != other.pb_pointer_p ? true : false);
 };
 
 
 ImageRegion*
 PBMath::extent(const ImageInterface<Complex> & im, const MDirection& pointing,
-	       const Int row, const Float fPad, const Int iChan,  
+	       const int row, const float fPad, const int iChan,
 	       const SkyJones::SizeType sizeType)
 {
  return (pb_pointer_p->extent(im, pointing, row, fPad, iChan, sizeType));
 };
 
 ImageRegion*
-PBMath::extent(const ImageInterface<Float> & im, const MDirection& pointing,
-	       const Int row, const Float fPad, const Int iChan,  
+PBMath::extent(const ImageInterface<float> & im, const MDirection& pointing,
+	       const int row, const float fPad, const int iChan,
 	       const SkyJones::SizeType sizeType)
 {
  return (pb_pointer_p->extent(im, pointing, row, fPad, iChan, sizeType));
 };
 
-Int
+int
 PBMath::support(const CoordinateSystem& cs)
 {
  return (pb_pointer_p->support(cs));
@@ -458,7 +459,7 @@ PBMath::support(const CoordinateSystem& cs)
 
 
 void 
-PBMath::summary(Int nValues)
+PBMath::summary(int nValues)
 {
   pb_pointer_p->summary(nValues);
 };
@@ -471,10 +472,10 @@ PBMath::applyVP(const ImageInterface<Complex>& in,
 		const MDirection& sp,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Bool conjugate,
-		Float cutoff,
-		Bool forward)
+		bool inverse,
+		bool conjugate,
+		float cutoff,
+		bool forward)
 {
   return pb_pointer_p->applyVP(in, out, sp, parAngle, doSquint, inverse,
 			       conjugate, cutoff, forward);
@@ -486,32 +487,32 @@ PBMath::applyPB(const ImageInterface<Complex>& in,
 		const MDirection& sp,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Float cutoff,
-		Bool forward)
+		bool inverse,
+		float cutoff,
+		bool forward)
 {
   return pb_pointer_p->applyPB(in, out, sp, parAngle, doSquint, inverse, cutoff, forward);
 };
 
 
-ImageInterface<Float>& 
-PBMath::applyPB(const ImageInterface<Float>& in,
-		ImageInterface<Float>& out,
+ImageInterface<float>&
+PBMath::applyPB(const ImageInterface<float>& in,
+		ImageInterface<float>& out,
 		const MDirection& sp,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Float cutoff)
+		float cutoff)
 {
   return pb_pointer_p->applyPB(in, out, sp, parAngle, doSquint, cutoff);
 };
 
-ImageInterface<Float>& 
-PBMath::applyPB2(const ImageInterface<Float>& in,
-		 ImageInterface<Float>& out,
+ImageInterface<float>&
+PBMath::applyPB2(const ImageInterface<float>& in,
+		 ImageInterface<float>& out,
 		 const MDirection& sp,
 		 const Quantity parAngle,
 		 const BeamSquint::SquintType doSquint,
-		 Float cutoff)
+		 float cutoff)
 {
   return pb_pointer_p->applyPB2(in, out, sp, parAngle, doSquint, cutoff);
 };
@@ -522,10 +523,10 @@ PBMath::applyVP(SkyComponent& in,
 		const Quantity frequency,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Bool conjugate,
-		Float cutoff,
-		Bool forward)
+		bool inverse,
+		bool conjugate,
+		float cutoff,
+		bool forward)
 {
   return pb_pointer_p->applyVP(in, out, sp, frequency, parAngle, doSquint, inverse, conjugate,
 			       cutoff, forward);
@@ -538,9 +539,9 @@ PBMath::applyPB(SkyComponent& in,
 		const Quantity frequency,
 		const Quantity parAngle,
 		const BeamSquint::SquintType doSquint,
-		Bool inverse,
-		Float cutoff,
-		Bool forward)
+		bool inverse,
+		float cutoff,
+		bool forward)
 {
   return pb_pointer_p->applyPB(in, out, sp, frequency, parAngle, doSquint, inverse, cutoff,
 			       forward);
@@ -565,11 +566,11 @@ PBMath::apply(const ImageInterface<Complex>& in,
 	      const MDirection& sp,
 	      const Quantity parAngle,	      
 	      const BeamSquint::SquintType doSquint,
-	      Bool inverse,
-	      Bool conjugate, 
-	      Int ipower, 
-	      Float cutoff,
-	      Bool forward)
+	      bool inverse,
+	      bool conjugate,
+	      int ipower,
+	      float cutoff,
+	      bool forward)
 {
   return pb_pointer_p->apply(in, out, sp, parAngle, doSquint, inverse,
 			     conjugate, ipower, cutoff, forward); 
@@ -583,11 +584,11 @@ PBMath::apply(SkyComponent& in,
 	      const Quantity frequency,
 	      const Quantity parAngle,
 	      const BeamSquint::SquintType doSquint,
-	      Bool inverse,
-	      Bool conjugate,
-	      Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-	      Float cutoff,
-	      Bool forward)
+	      bool inverse,
+	      bool conjugate,
+	      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+	      float cutoff,
+	      bool forward)
 {
   return pb_pointer_p->apply(in, out, sp, frequency, parAngle, doSquint, inverse,
 			     conjugate, ipower, cutoff, forward); 
@@ -595,10 +596,10 @@ PBMath::apply(SkyComponent& in,
 
 
 
-Bool PBMath::ok() const
+bool PBMath::ok() const
 {
   if (pb_pointer_p == nullptr) {
-    return False;
+    return false;
   } else {
     return pb_pointer_p->ok();
   }
@@ -612,7 +613,7 @@ PBMath::whichCommonPBtoUse(std::string &telescope, Quantity &freq,
 
   // note:  these bands are fairly fast and loose,
   // and owe a lot to the fact that the band coverage is sparse!
-  Double freqGHz = freq.getValue("GHz");
+  double freqGHz = freq.getValue("GHz");
   if (telescope.starts_with("VLA")) {
     if (freqGHz > 35.0 && freqGHz < 55.0) {
       whichPB = PBMath::VLA_Q;
@@ -936,7 +937,7 @@ void PBMath::enumerateCommonPB(const std::string & str, PBMath::CommonPB& ipb)
   }
 };
 
-Bool 
+bool
 PBMath::getQuantity(const RecordInterface& rec, const std::string& item,
 		    Quantity& returnedQuantity) const
 {
@@ -952,10 +953,10 @@ PBMath::getQuantity(const RecordInterface& rec, const std::string& item,
 		      " because it isnt a Quantity"));
   }
   returnedQuantity = h.asQuantumDouble();
-  return True;
+  return true;
 };
 
-Bool 
+bool
 PBMath::getMDirection(const RecordInterface& rec, const std::string& item,
 		      MDirection& returnedMDirection) const
 {
@@ -971,15 +972,15 @@ PBMath::getMDirection(const RecordInterface& rec, const std::string& item,
 		      " because it isnt a MDirection"));
   }
   returnedMDirection = h.asMDirection();
-  return True;
+  return true;
 };
 
 
-void PBMath::initByDiameter(Double diameter, Bool useSymmetricBeam, 
-			    Double frequency){
+void PBMath::initByDiameter(double diameter, bool useSymmetricBeam,
+			    double frequency){
 
   // This attempts to reproduce the AIRY pattern VLA PB
-  Vector<Float> vlanum(19);
+  Vector<float> vlanum(19);
   vlanum(0) = 1.000000;
   vlanum(1) = 0.997634;
   vlanum(2) = 0.972516;
@@ -1001,9 +1002,9 @@ void PBMath::initByDiameter(Double diameter, Bool useSymmetricBeam,
   vlanum(18) = 8.87288e-05;
 
   if(diameter>0.){
-    Double scalesize = 1.1998662 * 25.0/diameter;
+    double scalesize = 1.1998662 * 25.0/diameter;
     pb_pointer_p = std::make_shared<PBMath1DNumeric>(vlanum, Quantity(scalesize,"'"),
-				       Quantity(43.0,"GHz"), False);
+				       Quantity(43.0,"GHz"), false);
   }
   else if(diameter==0.){
     throw(AipsError("Attempt to initialize PBMath with zero dish diameter."));
@@ -1015,8 +1016,8 @@ void PBMath::initByDiameter(Double diameter, Bool useSymmetricBeam,
 }
 
 void PBMath::initByTelescope(PBMath::CommonPB myPBType, 
-			     Bool useSymmetricBeam, 
-			     Double frequency) 
+			     bool useSymmetricBeam,
+			     double frequency)
 {
 
  // Remember, these are fit parameters for the PB, not the PB
@@ -1024,14 +1025,14 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   
   LogIO os(LogOrigin("PBMath", "initByTelescope"));
 
-  Vector<Double> vlacoef(4);
+  Vector<double> vlacoef(4);
   vlacoef(0)= 1.0;
   vlacoef(1)= -1.300633e-03;
   vlacoef(2)= 6.480550e-07;
   vlacoef(3)= -1.267928e-10;
 
   // This attempts to reproduce the AIRY pattern VLA PB
-  Vector<Float> vlanum(19);
+  Vector<float> vlanum(19);
   vlanum(0) = 1.000000;
   vlanum(1) = 0.997634;
   vlanum(2) = 0.972516;
@@ -1058,7 +1059,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     // No squint assumed here.
     // This beam has a peak of 1.00000 (unlike Napier and Rots; a refit to their data)
     {
-      Vector<Double> coef(4);
+      Vector<double> coef(4);
       coef(0)= 1.0;
       coef(1)= -1.300633e-03;
       coef(2)= 6.480550e-07;
@@ -1072,7 +1073,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     // This beam does not have a peak of unity, kept for historical purposes
     // This is the beam model used by CLASSIC AIPS 
     {
-      Vector<Double> coef(5);
+      Vector<double> coef(5);
       coef(0)= 0.9920378;
       coef(1)= 0.9956885e-3;
       coef(2)= 0.3814573e-5;
@@ -1107,8 +1108,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     //    angle as the feed orientation measured CW from UP.
     //
     {
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -135.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = -135.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1120,8 +1121,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     break;
   case VLA_C:
     {
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 25.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = 25.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1134,8 +1135,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   case VLA_X:
     {
       // This is based on the OLD X feed position; upgrade in progress
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 82.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = 82.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1148,8 +1149,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   break;
   case VLA_U:
     {
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -25.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = -25.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1162,8 +1163,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   case VLA_K:
     {
       // This is based on the OLD K feed position; upgrade in progress
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -6.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = -6.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1176,8 +1177,8 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   case VLA_Q:
     {
       // This is based on an approximate feed position; awaiting new numbers
-      Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 0.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
+      float ang = 0.0*std::numbers::pi/180.0;    // squint orientation, rads, North of +AZ axis
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1211,9 +1212,9 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
 
   case OVRO:
     {
-      Double scalesize = 1.1998662 * 25.0/10.4;
+      double scalesize = 1.1998662 * 25.0/10.4;
       pb_pointer_p = std::make_shared<PBMath1DNumeric>(vlanum, Quantity(scalesize,"'"),
-					 Quantity(43.0,"GHz"), False);
+					 Quantity(43.0,"GHz"), false);
     }
     break;
   case GBT:
@@ -1222,9 +1223,9 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
       //Data from Ron Maddalena 
       //If more data is available at other frequencies it should be cased 
       //out here otherwise this beam is going to be scaled for all frequencies
-      Double scalesize = 60.0*3.4e8/1.0e9;
-      Double factor=1.0e9/3.4e8; 
-      Vector<Double> coeff(7);
+      double scalesize = 60.0*3.4e8/1.0e9;
+      double factor=1.0e9/3.4e8;
+      Vector<double> coeff(7);
       
       coeff[0]=1.00632057;
       coeff[1]=-0.00181068914; 
@@ -1239,36 +1240,36 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
       //the ref refreq at 1 GHz..
       //hence converting coeeficients to the one at 1 GHz
 
-      Double coeffac=1.0;
-      for (uInt k=1; k < 7 ; ++k){
+      double coeffac=1.0;
+      for (unsigned int k=1; k < 7 ; ++k){
 	coeffac=coeffac*factor*factor;
 	coeff[k]=coeff[k]*coeffac;
       }
       
          
       pb_pointer_p = std::make_shared<PBMath1DPoly>( coeff, Quantity(scalesize,"'"),
-				       Quantity(1.0e9,"Hz"),False);
+				       Quantity(1.0e9,"Hz"),false);
     }
     break;
   case GMRT:
     {
-      Double scalesize = 1.1998662 * 25.0/45.0;
+      double scalesize = 1.1998662 * 25.0/45.0;
       pb_pointer_p = std::make_shared<PBMath1DNumeric>(vlanum, Quantity(scalesize,"'"),
-					 Quantity(43.0,"GHz"), False);
+					 Quantity(43.0,"GHz"), false);
     }
     break;
   case NRAO12M:
     {
-      Double scalesize = 1.1998662 * 25.0/12.0;
+      double scalesize = 1.1998662 * 25.0/12.0;
       pb_pointer_p = std::make_shared<PBMath1DNumeric>(vlanum, Quantity(scalesize,"'"),
-					 Quantity(43.0,"GHz"), False);
+					 Quantity(43.0,"GHz"), false);
     }
     break;
   case NRAO140FT:
     {
-      Double scalesize = 1.1998662 * 25.0/43.0;
+      double scalesize = 1.1998662 * 25.0/43.0;
       pb_pointer_p = std::make_shared<PBMath1DNumeric>(vlanum, Quantity(scalesize,"'"),
-					 Quantity(43.0,"GHz"), False);
+					 Quantity(43.0,"GHz"), false);
     }
     break;
 
@@ -1277,9 +1278,9 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   case WSRT:
     {
       // WSRT for freq > 800 MHz
-      Bool thisIsVP = True;
-      Vector<Double> coef(4);
-      Vector<Double> cosScale(4);
+      bool thisIsVP = true;
+      Vector<double> coef(4);
+      Vector<double> cosScale(4);
       coef(0)= 0.0;
       coef(1)= 0.0;
       coef(2)= 0.0;
@@ -1298,9 +1299,9 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
   case WSRT_LOW:
     {
       // WSRT for freq < 800 MHz
-      Bool thisIsVP = True;
-      Vector<Double> coef(4);
-      Vector<Double> cosScale(4);
+      bool thisIsVP = true;
+      Vector<double> coef(4);
+      Vector<double> cosScale(4);
       coef(0)= 0.0;
       coef(1)= 0.0;
       coef(2)= 0.0;
@@ -1317,7 +1318,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     break;
   case ATCA_L1:    
     {
-      Vector<Double> coef(5);
+      Vector<double> coef(5);
       coef(0)= 1.0;
       coef(1)= 8.99e-4;
       coef(2)= 2.15e-6;
@@ -1329,7 +1330,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     break;
   case ATCA_L2:
     {
-      Vector<Double> coef(7);
+      Vector<double> coef(7);
       coef(0)= 1.0;
       coef(1)= -1.0781341990755E-03;
       coef(2)= 4.6179146405726E-07;
@@ -1346,7 +1347,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     break;
   case ATCA_S:
     {
-      Vector<Double> coef(5);
+      Vector<double> coef(5);
       coef(0)= 1.0;
       coef(1)= 1.02e-3;
       coef(2)= 9.48e-7;
@@ -1354,17 +1355,17 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
       coef(4)= 4.88e-13;
 
       pb_pointer_p = std::make_shared<PBMath1DIPoly>( coef, Quantity(53.0,"'"), Quantity(1.0,"GHz"),
-					False,
+					false,
 					BeamSquint(MDirection(Quantity(0.0, "'"),
 							      Quantity(0.0, "'"),
 							      MDirection::Ref(MDirection::AZEL)),
 						   Quantity(1.0, "GHz")),
-					False);
+					false);
     }
     break;
   case ATCA_C:
     {
-      Vector<Double> coef(5);
+      Vector<double> coef(5);
       coef(0)= 1.0;
       coef(1)= 1.08e-3;
       coef(2)= 1.31e-6;
@@ -1372,17 +1373,17 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
       coef(4)= 1.07e-12;
 
       pb_pointer_p = std::make_shared<PBMath1DIPoly>( coef, Quantity(53.0,"'"), Quantity(1.0,"GHz"),
-					False,
+					false,
 					BeamSquint(MDirection(Quantity(0.0, "'"),
 							      Quantity(0.0, "'"),
 							      MDirection::Ref(MDirection::AZEL)),
 						   Quantity(1.0, "GHz")),
-					False);
+					false);
     }
     break;
   case ATCA_X:
     {
-      Vector<Double> coef(5);
+      Vector<double> coef(5);
       coef(0)= 1.0;
       coef(1)= 1.04e-3;
       coef(2)= 8.36e-7;
@@ -1390,24 +1391,24 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
       coef(4)= 5.50e-13;
 
       pb_pointer_p = std::make_shared<PBMath1DIPoly>( coef, Quantity(53.0,"'"), Quantity(1.0,"GHz"),
-					False,
+					false,
 					BeamSquint(MDirection(Quantity(0.0, "'"),
 							      Quantity(0.0, "'"),
 							      MDirection::Ref(MDirection::AZEL)),
 						   Quantity(1.0, "GHz")),
-				        False);
+				        false);
      }
     break;
   case HATCREEK:
     pb_pointer_p = std::make_shared<PBMath1DGauss>( Quantity((191.67/2.0),"'"),  // half width==> /2
 				      Quantity(215.0, "'"),
 				      Quantity(1.0, "GHz"),
-				      False,
+				      false,
 				      BeamSquint(MDirection(Quantity(0.0, "'"),
 							    Quantity(0.0, "'"),
 							    MDirection::Ref(MDirection::AZEL)),
 						 Quantity(1.0, "GHz")),
-				      False );
+				      false );
     break;
   case IRAMPDB:
       pb_pointer_p = std::make_shared<PBMath1DAiry>( Quantity(15.0,"m"), Quantity(1.0,"m"),
@@ -1449,10 +1450,10 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     */
     //Using a spheroidal beam
 
-    MathFunc<Float> dd(SPHEROIDAL);
-    Vector<Float> valsph(31);
-    for(Int k=0; k <31; ++k){
-        valsph(k)=dd.value((Float)(k)/10.0);
+    MathFunc<float> dd(SPHEROIDAL);
+    Vector<float> valsph(31);
+    for(int k=0; k <31; ++k){
+        valsph(k)=dd.value((float)(k)/10.0);
     }
     //
     Quantity fulrad((52.3/2.0*3.0/1.1117),"arcsec");
@@ -1469,16 +1470,16 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
     
   case NONE:
     {
-      Vector<Double> coef(1);
+      Vector<double> coef(1);
       coef(0)= 1.0;
 
       pb_pointer_p = std::make_shared<PBMath1DIPoly>( coef, Quantity(180,"deg"), Quantity(1.0,"GHz"),
-					False,
+					false,
 					BeamSquint(MDirection(Quantity(0.0, "'"),
 							      Quantity(0.0, "'"),
 							      MDirection::Ref(MDirection::AZEL)),
 						   Quantity(1.0, "GHz")),
-				        False);
+				        false);
      }
     break;
   default:

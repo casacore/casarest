@@ -63,14 +63,14 @@ namespace casacore{
 
     virtual std::string name() = 0;
 
-    virtual void applySky(ImageInterface<Float>& outputImages,
+    virtual void applySky(ImageInterface<float>& outputImages,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0) = 0;
     virtual void applySky(ImageInterface<Complex>& outputImages,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0) = 0;
+			  const bool doSquint=true,
+			  const int& cfKey=0) = 0;
     //
     // Not sure if the following method is requried.  Leaving it in
     // the code for now with an implementation that does nothing.
@@ -93,21 +93,21 @@ namespace casacore{
     // and for all arrays where not all antenna aperture illuminations
     // can be treated as identical.
     //
-    virtual Vector<Int> vbRow2CFKeyMap(const VisBuffer& vb, Int& nUnique) = 0;
-    virtual Int makePBPolnCoords(const VisBuffer& vb,
-				 const Int& convSize,
-				 const Int& convSampling,
+    virtual Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique) = 0;
+    virtual int makePBPolnCoords(const VisBuffer& vb,
+				 const int& convSize,
+				 const int& convSampling,
 				 const CoordinateSystem& skyCoord,
-				 const Int& skyNx, const Int& skyNy,
+				 const int& skyNx, const int& skyNy,
 				 CoordinateSystem& feedCoord) = 0;
 
-    virtual Int getConvSize() = 0;
-    virtual Int getOversampling() = 0;
-    virtual Float getConvWeightSizeFactor() = 0;
-    virtual Float getSupportThreshold() = 0;
+    virtual int getConvSize() = 0;
+    virtual int getOversampling() = 0;
+    virtual float getConvWeightSizeFactor() = 0;
+    virtual float getSupportThreshold() = 0;
 
     virtual void normalizeImage(Lattice<Complex>& skyImage,
-				const Matrix<Float>& weights) 
+				const Matrix<float>& weights)
     {
       (void)skyImage;(void)weights;
       throw(AipsError("Make ATerm::normalizeImage() pure virtual and implement in specializations"));
@@ -122,14 +122,14 @@ namespace casacore{
     // The map is available in the FTMachine which uses this method to
     // set the map for the ATerm object.
     //
-    virtual void setPolMap(const Vector<Int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
-    virtual void getPolMap(Vector<Int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
+    virtual void setPolMap(const Vector<int>& polMap) {polMap_p_base.resize(0);polMap_p_base=polMap;}
+    virtual void getPolMap(Vector<int>& polMap) {polMap.resize(0); polMap = polMap_p_base;};
     virtual void rotate(const VisBuffer& vb, CFStore& cfs)=0;
 
   protected:
     LogIO& logIO() {return logIO_p;}
     LogIO logIO_p;
-    Vector<Int> polMap_p_base;
+    Vector<int> polMap_p_base;
   };
 
 };

@@ -43,14 +43,14 @@ unpackStokes(Array<U>& output, const Array<T>& input){
   }
   // Create a reference to the arrays that allows the data to be accessed
   // linearly
-  uInt nelements = input.nelements();
+  unsigned int nelements = input.nelements();
   Vector<T> linput(input.reform(IPosition(1,nelements), IPosition(1,0)));
   Vector<U> loutput(output.reform(IPosition(1,output.nelements()), 
 				  IPosition(1,0)));
   // Now copy the data
-  uInt j = 0;
-  for (uInt pol = 0; pol < 4; pol++){
-    for (uInt i = 0; i < nelements; i++){
+  unsigned int j = 0;
+  for (unsigned int pol = 0; pol < 4; pol++){
+    for (unsigned int i = 0; i < nelements; i++){
       loutput(j++) = linput(i)(pol);
     }
   }
@@ -59,7 +59,7 @@ unpackStokes(Array<U>& output, const Array<T>& input){
 template<class T, class U> void
 repackStokes(Array<U>& output, const Array<T>& input){
   // Find which axis is the stokes axis
-  uInt stokesAxis;
+  unsigned int stokesAxis;
   IPosition inputSize = input.shape();
   // First remove any trailing degenerate axes
   stokesAxis = inputSize.nelements();
@@ -84,10 +84,10 @@ repackStokes(Array<U>& output, const Array<T>& input){
   Vector<U> loutput(output.reform(IPosition(1,output.nelements()), 
 				  IPosition(1,0)));
   // Now copy the data
-  uInt nelements = output.nelements();
-  uInt j = 0;
-  for (uInt pol = 0; pol < 4; pol++){
-    for (uInt i = 0; i < nelements; i++){
+  unsigned int nelements = output.nelements();
+  unsigned int j = 0;
+  for (unsigned int pol = 0; pol < 4; pol++){
+    for (unsigned int i = 0; i < nelements; i++){
       loutput(i)(pol) = linput(j++);
     }
   }

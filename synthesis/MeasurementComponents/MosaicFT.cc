@@ -88,19 +88,19 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, std::string stokes,
-		   Long icachesize, Int itilesize, 
-		     Bool usezero, Bool useDoublePrec)
+		   long icachesize, int itilesize,
+		     bool usezero, bool useDoublePrec)
   : FTMachine(), sj_p(sj),
     imageCache(0),  cachesize(icachesize), tilesize(itilesize), gridder(0),
-    isTiled(False),
+    isTiled(false),
     maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
     mspc(0), msac(0), pointingToImage(0), usezero_p(usezero), convSampling(1),
     machineName_p("MosaicFT"), stokes_p(stokes)
 {
   convSize=0;
-  tangentSpecified_p=False;
+  tangentSpecified_p=false;
   lastIndex_p=0;
-  doneWeightImage_p=False;
+  doneWeightImage_p=false;
   convWeightImage_p=0;
   pbConvFunc_p = std::make_shared<SimplePBConvFunc>();
     
@@ -163,7 +163,7 @@ MosaicFT& MosaicFT::operator=(const MosaicFT& other)
     else{
       uvScale=other.uvScale;
       uvOffset=other.uvOffset;
-      gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+      gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						     uvScale, uvOffset,
 						     "SF");
     }
@@ -185,13 +185,13 @@ MosaicFT::MosaicFT(const MosaicFT& other): machineName_p("MosaicFT")
 void MosaicFT::init() {
   
   if((image->shape().product())>cachesize) {
-    isTiled=True;
+    isTiled=true;
   }
   else {
-    isTiled=False;
+    isTiled=false;
   }
   //For now only isTiled False works.
-  isTiled=False;
+  isTiled=false;
   nx    = image->shape()(0);
   ny    = image->shape()(1);
   npol  = image->shape()(2);
@@ -211,15 +211,15 @@ void MosaicFT::init() {
 
   uvScale.resize(2);
   uvScale=0.0;
-  uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
-  uvScale(1)=Float(ny)*image->coordinates().increment()(1); 
+  uvScale(0)=float(nx)*image->coordinates().increment()(0);
+  uvScale(1)=float(ny)*image->coordinates().increment()(1);
     
   uvOffset.resize(2);
   uvOffset(0)=nx/2;
   uvOffset(1)=ny/2;
   
   if(gridder) delete gridder; gridder=0;
-  gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+  gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 "SF");
 
@@ -227,14 +227,14 @@ void MosaicFT::init() {
   if(imageCache) delete imageCache; imageCache=0;
   
   if(isTiled) {
-    Float tileOverlap=0.5;
+    float tileOverlap=0.5;
     tilesize=min(256,tilesize);
     IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-    Vector<Float> tileOverlapVec(4);
+    Vector<float> tileOverlapVec(4);
     tileOverlapVec=0.0;
     tileOverlapVec(0)=tileOverlap;
     tileOverlapVec(1)=tileOverlap;
-    Int tmpCacheVal=static_cast<Int>(cachesize);
+    int tmpCacheVal=static_cast<int>(cachesize);
     imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 					   tileOverlapVec,
 					   (tileOverlap>0.0));
@@ -326,13 +326,13 @@ void MosaicFT::initializeToVis(ImageInterface<Complex>& iimage,
   initMaps(vb);
   
   if((image->shape().product())>cachesize) {
-    isTiled=True;
+    isTiled=true;
   }
   else {
-    isTiled=False;
+    isTiled=false;
   }
   //For now isTiled=False
-  isTiled=False;
+  isTiled=false;
   nx    = image->shape()(0);
   ny    = image->shape()(1);
   npol  = image->shape()(2);
@@ -409,7 +409,7 @@ void MosaicFT::finalizeToVis()
 // Initialize the FFT to the Sky. Here we have to setup and initialize the
 // grid. 
 void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
-			       Matrix<Float>& weight,
+			       Matrix<float>& weight,
 			       const VisBuffer& vb)
 {
   // image always points to the image
@@ -425,13 +425,13 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
   initMaps(vb);
   
   if((image->shape().product())>cachesize) {
-    isTiled=True;
+    isTiled=true;
   }
   else {
-    isTiled=False;
+    isTiled=false;
   }
   //For now isTiled has to be false
-  isTiled=False;
+  isTiled=false;
   nx    = image->shape()(0);
   ny    = image->shape()(1);
   npol  = image->shape()(2);
@@ -506,7 +506,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
 
 void MosaicFT::reset(){
 
-  doneWeightImage_p=False;
+  doneWeightImage_p=false;
 
 }
 
@@ -535,12 +535,12 @@ void MosaicFT::finalizeToSky()
       griddedWeight2.resize();
     }
 
-    LatticeFFT::cfft2d(*weightLattice, False);
+    LatticeFFT::cfft2d(*weightLattice, false);
     //Get the stokes right
     CoordinateSystem coords=convWeightImage_p->coordinates();
-    Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
-    Int npol=1;
-    Vector<Int> whichStokes(npol);
+    int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+    int npol=1;
+    Vector<int> whichStokes(npol);
     if(stokes_p=="I" || stokes_p=="RR" || stokes_p=="LL" ||stokes_p=="XX" 
        || stokes_p=="YY"){
       npol=1;
@@ -592,7 +592,7 @@ void MosaicFT::finalizeToSky()
     imshp(2)=npol;
 
 
-    skyCoverage_p = std::make_shared<TempImage<Float>>(imshp, coords);
+    skyCoverage_p = std::make_shared<TempImage<float>>(imshp, coords);
     IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
 		    (ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
     IPosition stride(4, 1);
@@ -608,10 +608,10 @@ void MosaicFT::finalizeToSky()
       blc(0)=0; blc(1)=0; blc(3)=0;blc(2)=0;
       trc=skyCoverage_p->shape()-stride;
       trc(2)=0;
-      SubImage<Float> isubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast));
-      for (Int k=1; k < npol; ++k){
+      SubImage<float> isubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast));
+      for (int k=1; k < npol; ++k){
 	blc(2)=k; trc(2)=k;
-	SubImage<Float> quvsubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast), True);
+	SubImage<float> quvsubim(*skyCoverage_p, Slicer(blc, trc, Slicer::endIsLast), true);
 	quvsubim.copyData(isubim);
       }
 
@@ -622,7 +622,7 @@ void MosaicFT::finalizeToSky()
     pbConvFunc_p->setWeightImage(skyCoverage_p);
     delete convWeightImage_p;
     convWeightImage_p=0;
-    doneWeightImage_p=True;
+    doneWeightImage_p=true;
 
     /*
     if(1){
@@ -638,7 +638,7 @@ void MosaicFT::finalizeToSky()
 }
 
 Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
-					 Bool readonly) {
+					 bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -656,98 +656,98 @@ Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
 #endif
 
 extern "C" { 
-  void gmosd(const Double*,
-	      Double*,
+  void gmosd(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      DComplex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*,
+	      int*,
+	      int*,
+	      double*,
 	      DComplex*,
 	      Complex*,
-	      Int*,
-              Int*,
-              Int*);
-  void gmoss(const Double*,
-	      Double*,
+	      int*,
+              int*,
+              int*);
+  void gmoss(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*,
+	      int*,
+	      int*,
+	      double*,
 	      Complex*,
 	      Complex*,
-	      Int*,
-              Int*,
-              Int*);
-  void dmos(const Double*,
-	      Double*,
+	      int*,
+              int*,
+              int*);
+  void dmos(const double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-              Int*,
-              Int*);
+	      int*,
+	      int*,
+              int*,
+              int*);
 }
-void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+void MosaicFT::put(const VisBuffer& vb, int row, bool dopsf,
 		   FTMachine::Type type)
 {
 
@@ -778,26 +778,26 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   if(convSupport <= 0)
     return;
 
-  const Matrix<Float> *imagingweight;
+  const Matrix<float> *imagingweight;
   imagingweight=&(vb.imagingWeight());
 
   if(dopsf) type=FTMachine::PSF;
 
   Cube<Complex> data;
   //Fortran gridder need the flag as ints 
-  Cube<Int> flags;
-  Matrix<Float> elWeight;
+  Cube<int> flags;
+  Matrix<float> elWeight;
   interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
 
 
-  Bool iswgtCopy;
-  const Float *wgtStorage;
+  bool iswgtCopy;
+  const float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
 
 
-  Int nConvFunc=convFunc.shape()(2);
+  int nConvFunc=convFunc.shape()(2);
 
-  Bool isCopy;
+  bool isCopy;
   const Complex *datStorage=0;
 
   if(!dopsf)
@@ -805,7 +805,7 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
     
   
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -821,17 +821,17 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // when null, this step takes about 50us per uvw point. This
   // is just barely noticeable for Stokes I continuum and
   // irrelevant for other cases.
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
-  doUVWRotation_p=True;
+  doUVWRotation_p=true;
   rotateUVW(uvw, dphase, vb);
   refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
 
@@ -842,15 +842,15 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   //Warning 
 
   // Take care of translation of Bools to Integer
-  Int idopsf=0;
+  int idopsf=0;
   if(dopsf) idopsf=1;
   
   
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
-  rowFlags(vb.flagRow())=True;
+  rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
@@ -859,19 +859,19 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
 
   //Tell the gridder to grid the weights too ...need to do that once only
-  Int doWeightGridding=1;
+  int doWeightGridding=1;
   if(doneWeightImage_p)
     doWeightGridding=-1;
-  Bool del;
+  bool del;
   //    IPosition s(flags.shape());
   const IPosition& fs=flags.shape();
-  std::vector<Int>s(fs.begin(), fs.end());
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
-  Bool convcopy;
+  std::vector<int>s(fs.begin(), fs.end());
+  bool uvwcopy;
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
+  bool convcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
-  Bool weightcopy;
+  bool weightcopy;
   if(useDoubleGrid_p) {
     DComplex *gridstor=griddedData2.getStorage(gridcopy);
     DComplex *gridwgtstor=griddedWeight2.getStorage(weightcopy);
@@ -963,7 +963,7 @@ void MosaicFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
 }
 
-void MosaicFT::get(VisBuffer& vb, Int row)
+void MosaicFT::get(VisBuffer& vb, int row)
 {
   
 
@@ -972,7 +972,7 @@ void MosaicFT::get(VisBuffer& vb, Int row)
   if(convSupport <= 0)
     return;
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -986,21 +986,21 @@ void MosaicFT::get(VisBuffer& vb, Int row)
   }
   
 
-  Int nConvFunc=convFunc.shape()(2);
+  int nConvFunc=convFunc.shape()(2);
 
 
   // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
-  doUVWRotation_p=True;
+  doUVWRotation_p=true;
   rotateUVW(uvw, dphase, vb);
   refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
   
@@ -1024,31 +1024,31 @@ void MosaicFT::get(VisBuffer& vb, Int row)
     return;
 
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
 
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
-  rowFlags(vb.flagRow())=True;
+  rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
   if(isTiled) {
-    Double invLambdaC=vb.frequency()(0)/C::c;
-    Vector<Double> uvLambda(2);
-    Vector<Int> centerLoc2D(2);
+    double invLambdaC=vb.frequency()(0)/C::c;
+    Vector<double> uvLambda(2);
+    Vector<int> centerLoc2D(2);
     centerLoc2D=0;
     
     // Loop over all rows
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       
       // Calculate uvw for this row at the center frequency
       uvLambda(0)=uvw(0, rownr)*invLambdaC;
@@ -1059,21 +1059,21 @@ void MosaicFT::get(VisBuffer& vb, Int row)
       if(gridder->onGrid(centerLoc2D)) {
       
       // Get the tile
-      Array<Complex>* dataPtr=getDataPointer(centerLoc2D, True);
-      Int aNx=dataPtr->shape()(0);
-      Int aNy=dataPtr->shape()(1);
+      Array<Complex>* dataPtr=getDataPointer(centerLoc2D, true);
+      int aNx=dataPtr->shape()(0);
+      int aNy=dataPtr->shape()(1);
       
       // Now use FORTRAN to do the gridding. Remember to 
       // ensure that the shape and offsets of the tile are 
       // accounted for.
-      Bool del;
-      Vector<Double> actualOffset(2);
-      for (Int i=0;i<2;i++) {
-	actualOffset(i)=uvOffset(i)-Double(offsetLoc(i));
+      bool del;
+      Vector<double> actualOffset(2);
+      for (int i=0;i<2;i++) {
+	actualOffset(i)=uvOffset(i)-double(offsetLoc(i));
       }
       //      IPosition s(data.shape());
       const IPosition& fs=data.shape();
-      std::vector<Int> s(fs.begin(), fs.end());
+      std::vector<int> s(fs.begin(), fs.end());
 
       dmos(uvw.getStorage(del),
 	     dphase.getStorage(del),
@@ -1105,16 +1105,16 @@ void MosaicFT::get(VisBuffer& vb, Int row)
     }
   }
   else {
-    Bool del;
-     Bool uvwcopy; 
-     const Double *uvwstor=uvw.getStorage(uvwcopy);
-     Bool gridcopy;
+    bool del;
+     bool uvwcopy;
+     const double *uvwstor=uvw.getStorage(uvwcopy);
+     bool gridcopy;
      const Complex *gridstor=griddedData.getStorage(gridcopy);
-     Bool convcopy;
+     bool convcopy;
      const Complex *convstor=convFunc.getStorage(convcopy);
      //     IPosition s(data.shape());
      const IPosition& fs=data.shape();
-     std::vector<Int> s(fs.begin(), fs.end());
+     std::vector<int> s(fs.begin(), fs.end());
      dmos(uvwstor,
 	    dphase.getStorage(del),
 	    datStorage,
@@ -1153,8 +1153,8 @@ void MosaicFT::get(VisBuffer& vb, Int row)
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
-					    Bool normalize) 
+ImageInterface<Complex>& MosaicFT::getImage(Matrix<float>& weights,
+					    bool normalize)
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -1189,11 +1189,11 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       griddedData2.resize();
     }
     // x and y transforms
-    LatticeFFT::cfft2d(*lattice,False);
+    LatticeFFT::cfft2d(*lattice,false);
     
     {
-      Int inx = lattice->shape()(0);
-      Int iny = lattice->shape()(1);
+      int inx = lattice->shape()(0);
+      int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
 
@@ -1202,8 +1202,8 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset();!lix.atEnd();lix++) {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	if(weights(pol, chan)!=0.0) {
 	  /*
 	  if(!sj_p) {
@@ -1212,7 +1212,7 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
 	  }
 	  */
 	  if(normalize) {
-	    Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
+	    Complex rnorm(float(inx)*float(iny)/weights(pol,chan));
 	    lix.rwCursor()*=rnorm;
 	  }
 	  //	  else {
@@ -1243,8 +1243,8 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
 }
 
 // Get weight image
-void MosaicFT::getWeightImage(ImageInterface<Float>& weightImage,
-			      Matrix<Float>& weights) 
+void MosaicFT::getWeightImage(ImageInterface<float>& weightImage,
+			      Matrix<float>& weights)
 {
   
   logIO() << LogOrigin("MosaicFT", "getWeightImage") << LogIO::NORMAL;
@@ -1262,7 +1262,7 @@ void MosaicFT::getWeightImage(ImageInterface<Float>& weightImage,
 
 }
 
-void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
+void MosaicFT::getFluxImage(ImageInterface<float>& fluxImage) {
 
   if (stokes_p=="QU"){
     npol=2;
@@ -1280,8 +1280,8 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
     IPosition axisPath(4, 0, 1, 2, 3);
     LatticeStepper lsout(outShape, cursorShape, axisPath);
     LatticeStepper lsin(inShape, cursorShape, axisPath);
-    LatticeIterator<Float> liout(fluxImage, lsout);
-    RO_LatticeIterator<Float> liin(pbConvFunc_p->getFluxScaleImage(), lsin);
+    LatticeIterator<float> liout(fluxImage, lsout);
+    RO_LatticeIterator<float> liin(pbConvFunc_p->getFluxScaleImage(), lsin);
     liin.reset();
     for(liout.reset();!liout.atEnd();liout++) {
       if(inShape(2)==1)
@@ -1299,28 +1299,28 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
 
 }
 
-std::shared_ptr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
+std::shared_ptr<TempImage<float> >& MosaicFT::getConvWeightImage(){
   if(!doneWeightImage_p)
     finalizeToSky();
   return skyCoverage_p;
 }
-Bool MosaicFT::toRecord(std::string& error, RecordInterface& outRec,
-			Bool withImage) {
+bool MosaicFT::toRecord(std::string& error, RecordInterface& outRec,
+			bool withImage) {
   
   // Save the current MosaicFT object to an output state record
-  Bool retval = True;
-  Double cacheVal=(Double) cachesize;
+  bool retval = true;
+  double cacheVal=(double) cachesize;
   outRec.define("cache", cacheVal);
   outRec.define("tile", tilesize);
   
-  Vector<Double> phaseValue(2);
+  Vector<double> phaseValue(2);
   std::string phaseUnit;
   phaseValue=mTangent_p.getAngle().getValue();
   phaseUnit= mTangent_p.getAngle().getUnit();
   outRec.define("phasevalue", phaseValue);
   outRec.define("phaseunit", phaseUnit);
   
-  Vector<Double> dirValue(3);
+  Vector<double> dirValue(3);
   std::string dirUnit;
   dirValue=mLocation_p.get("m").getValue();
   dirUnit=mLocation_p.get("m").getUnit();
@@ -1329,8 +1329,8 @@ Bool MosaicFT::toRecord(std::string& error, RecordInterface& outRec,
   
   outRec.define("maxdataval", maxAbsData);
   
-  Vector<Int> center_loc(4), offset_loc(4);
-  for (Int k=0; k<4 ; k++){
+  Vector<int> center_loc(4), offset_loc(4);
+  for (int k=0; k<4 ; k++){
     center_loc(k)=centerLoc(k);
     offset_loc(k)=offsetLoc(k);
   }
@@ -1347,16 +1347,16 @@ Bool MosaicFT::toRecord(std::string& error, RecordInterface& outRec,
   return retval;
 }
 
-Bool MosaicFT::fromRecord(std::string& error, const RecordInterface& inRec)
+bool MosaicFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
-  Bool retval = True;
+  bool retval = true;
   imageCache=0; lattice=0; arrayLattice=0;
-  Double cacheVal;
+  double cacheVal;
   inRec.get("cache", cacheVal);
-  cachesize=(Long)cacheVal;
+  cachesize=(long)cacheVal;
   inRec.get("tile", tilesize);
   
-  Vector<Double> phaseValue(2);
+  Vector<double> phaseValue(2);
   inRec.get("phasevalue",phaseValue);
   std::string phaseUnit;
   inRec.get("phaseunit",phaseUnit);
@@ -1367,8 +1367,8 @@ Bool MosaicFT::fromRecord(std::string& error, const RecordInterface& inRec)
   mTangent_p=phasecenter;
   // This should be passed down too but the tangent plane is 
   // expected to be specified in all meaningful cases.
-  tangentSpecified_p=True;  
-  Vector<Double> dirValue(3);
+  tangentSpecified_p=true;
+  Vector<double> dirValue(3);
   std::string dirUnit;
   inRec.get("dirvalue", dirValue);
   inRec.get("dirunit", dirUnit);
@@ -1378,10 +1378,10 @@ Bool MosaicFT::fromRecord(std::string& error, const RecordInterface& inRec)
   
   inRec.get("maxdataval", maxAbsData);
   
-  Vector<Int> center_loc(4), offset_loc(4);
+  Vector<int> center_loc(4), offset_loc(4);
   inRec.get("centerloc", center_loc);
   inRec.get("offsetloc", offset_loc);
-  uInt ndim4 = 4;
+  unsigned int ndim4 = 4;
   centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 		      center_loc(3));
   offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1436,7 +1436,7 @@ void MosaicFT::ok() {
 void MosaicFT::makeImage(FTMachine::Type type, 
 			 VisSet& vs,
 			 ImageInterface<Complex>& theImage,
-			 Matrix<Float>& weight) {
+			 Matrix<float>& weight) {
   
   
   logIO() << LogOrigin("MosaicFT", "makeImage") << LogIO::NORMAL;
@@ -1473,37 +1473,37 @@ void MosaicFT::makeImage(FTMachine::Type type,
       case FTMachine::RESIDUAL:
 	vb.visCube()=vb.correctedVisCube();
 	vb.visCube()-=vb.modelVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::MODEL:
 	vb.visCube()=vb.modelVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::CORRECTED:
 	vb.visCube()=vb.correctedVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::PSF:
 	vb.visCube()=Complex(1.0,0.0);
-        put(vb, -1, True);
+        put(vb, -1, true);
         break;
       case FTMachine::OBSERVED:
       default:
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       }
     }
   }
   finalizeToSky();
   // Normalize by dividing out weights, etc.
-  getImage(weight, True);
+  getImage(weight, true);
 }
 
-Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
+bool MosaicFT::getXYPos(const VisBuffer& vb, int row) {
   
   
   const ROMSPointingColumns& act_mspc=vb.msColumns().pointing();
-  uInt pointIndex=getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row));
+  unsigned int pointIndex=getIndex(act_mspc, vb.time()(row), vb.timeInterval()(row));
   if((pointIndex<0)||(pointIndex>=act_mspc.time().nrow())) {
     //    ostringstream o;
     //    o << "Failed to find pointing information for time " <<
@@ -1542,11 +1542,11 @@ Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
   
   worldPosMeas=(*pointingToImage)(worldPosMeas);
  
-  Bool result=directionCoord.toPixel(xyPos, worldPosMeas);
+  bool result=directionCoord.toPixel(xyPos, worldPosMeas);
   if(!result) {
     logIO_p << "Failed to find pixel location for " 
 	    << worldPosMeas.getAngle().getValue() << LogIO::EXCEPTION;
-    return False;
+    return false;
   }
   return result;
   
@@ -1559,17 +1559,17 @@ Bool MosaicFT::getXYPos(const VisBuffer& vb, Int row) {
 // history of previous matches. It is deterministic but not obvious.
 // One could cure this by searching but it would be considerably
 // costlier.
-Int MosaicFT::getIndex(const ROMSPointingColumns& mspc, const Double& time,
-		       const Double& interval) {
-  Int start=lastIndex_p;
+int MosaicFT::getIndex(const ROMSPointingColumns& mspc, const double& time,
+		       const double& interval) {
+  int start=lastIndex_p;
   // Search forwards
-  Int nrows=mspc.time().nrow();
+  int nrows=mspc.time().nrow();
   if(nrows<1) {
     //    logIO_p << "No rows in POINTING table - cannot proceed" << LogIO::EXCEPTION;
     return -1;
   }
-  for (Int i=start;i<nrows;i++) {
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+  for (int i=start;i<nrows;i++) {
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
     // If the interval in the pointing table is negative, use the last
     // entry. Note that this may be invalid (-1) but in that case 
     // the calling routine will generate an error
@@ -1587,8 +1587,8 @@ Int MosaicFT::getIndex(const ROMSPointingColumns& mspc, const Double& time,
     }
   }
   // Search backwards
-  for (Int i=start;i>=0;i--) {
-    Double midpoint = mspc.time()(i); // time in POINTING table is midpoint
+  for (int i=start;i>=0;i--) {
+    double midpoint = mspc.time()(i); // time in POINTING table is midpoint
     if(mspc.interval()(i)<0.0) {
       return lastIndex_p;
     }
@@ -1619,11 +1619,11 @@ void MosaicFT::addBeamCoverage(ImageInterface<Complex>& pbImage){
   // trc(2)=0;
   //  trc(3)=0;
   WCBox *wbox= new WCBox(LCBox(pbImage.shape()), cs);
-  SubImage<Float> toAddTo(*skyCoverage_p, ImageRegion(wbox), True);
-  TempImage<Float> beamStokes(pbImage.shape(), cs);
+  SubImage<float> toAddTo(*skyCoverage_p, ImageRegion(wbox), true);
+  TempImage<float> beamStokes(pbImage.shape(), cs);
   StokesImageUtil::To(beamStokes, pbImage);
   //  toAddTo.copyData((LatticeExpr<Float>)(toAddTo + beamStokes ));
-  skyCoverage_p->copyData((LatticeExpr<Float>)(*skyCoverage_p + beamStokes ));
+  skyCoverage_p->copyData((LatticeExpr<float>)(*skyCoverage_p + beamStokes ));
 
 
 }

@@ -95,22 +95,22 @@ public:
 
 // Set the required field Ids
    void setField(const std::string& field);
-   void setFields(const Vector<Int>& fieldIds);
+   void setFields(const Vector<int>& fieldIds);
 
 // Set the channels to use in the fit
    void setFitSpw(const std::string& fitspw);
    void setSubSpw(const std::string& subspw);
 // Set the required spws (ddids)
-   void setDataDescriptionIds(const Vector<Int>& ddIds);
+   void setDataDescriptionIds(const Vector<int>& ddIds);
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-   void setSolutionInterval(Float solInt);
+   void setSolutionInterval(float solInt);
 
 // Set the solution interval in seconds, the value zero implies scan averaging
    void setSolutionInterval(std::string solInt);
 
 // Set the order of the fit (1=linear)
-   void setOrder(Int order);
+   void setOrder(int order);
 
 // Set the processing mode: subtract, model or replace
    void setMode(const std::string& mode);
@@ -122,21 +122,21 @@ private:
 // Pointer to MS
    MeasurementSet* ms_p;
 // DataDescription Ids to process
-   Vector<Int> itsDDIds;
+   Vector<int> itsDDIds;
 // Field Ids to process
-   Vector<Int> itsFieldIds;
+   Vector<int> itsFieldIds;
 // Channels to use in fit
-   Matrix<Int> itsFitChans;
+   Matrix<int> itsFitChans;
 // Channels to subtract from
-   Matrix<Int> itsSubChans;
+   Matrix<int> itsSubChans;
 // Solution interval for fit
-   Float itsSolInt;
+   float itsSolInt;
 // Order of the fit
-   Int itsOrder;
+   int itsOrder;
 // Processing mode
    std::string itsMode;
 // Number of spws
-   Int nSpw_;
+   int nSpw_;
 
 
 };

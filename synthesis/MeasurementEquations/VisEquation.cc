@@ -53,11 +53,11 @@ VisEquation::VisEquation() :
   napp_(0),
   lfd_(-1),
   rfd_(9999),
-  freqAveOK_(False),
+  freqAveOK_(false),
   svc_(NULL),
   pivot_(VisCal::ALL),  // at the sky
   spwOK_(),
-  useInternalModel_(False),
+  useInternalModel_(false),
   prtlev_(VISEQPRTLEV)
 {
   if (prtlev()>0) cout << "VE::VE()" << endl;
@@ -85,7 +85,7 @@ VisEquation::VisEquation(const VisEquation& other)
 
 
 //----------------------------------------------------------------------
-void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
+void VisEquation::setapply(Block<VisCal*>& vcin) {
 
   if (prtlev()>0) cout << "VE::setapply()" << endl;
 
@@ -102,29 +102,29 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
     if (napp_>1) {
       
       // A temporary local copy for sorting:
-      PtrBlock<VisCal*> lvc;
-      lvc.resize(napp_,True,True);
+      Block<VisCal*> lvc;
+      lvc.resize(napp_,true,true);
       lvc=vc();
       
       // Sorted index will go here
-      Vector<uInt> order(napp_,0);
+      Vector<unsigned int> order(napp_,0);
       
       // Fill in the sort key
-      Vector<Int> key(napp_,0);
-      for (Int i=0;i<napp_;i++)
-	key(i)=Int(vc()[i]->type());
+      Vector<int> key(napp_,0);
+      for (int i=0;i<napp_;i++)
+	key(i)=int(vc()[i]->type());
       
       // Do the sort
       {
 	Sort sort;
 	sort.sortKey(&key(0),TpInt);
-	sort.sort(order,uInt(napp_));
+	sort.sort(order,static_cast<unsigned int>(napp_));
       }
       
       // Assign VisCals in sorted order
       if (prtlev()>2) cout << "Sorted VisCals:" << endl;
       vc().set(NULL);
-      for (Int i=0;i<napp_;i++) {
+      for (int i=0;i<napp_;i++) {
 	vc()[i]=lvc[order(i)];
 	
 	if (prtlev()>2) cout << vc()[i]->typeName() << " (" << vc()[i]->type() << ")" << endl;
@@ -136,7 +136,7 @@ void VisEquation::setapply(PtrBlock<VisCal*>& vcin) {
     // TBD: Should VisEquation know a priori how many spw here? Probably.
     spwOK_.resize();
     spwOK_ = (vc()[0])->spwOK();
-    for (Int i=1;i<napp_;++i) 
+    for (int i=1;i<napp_;++i)
       spwOK_ = spwOK_ && vc()[i]->spwOK();
     
   }
@@ -174,12 +174,12 @@ void VisEquation::setPivot(VisCal::Type pivot) {
   
 
 //----------------------------------------------------------------------
-void VisEquation::setModel(const Vector<Float>& stokes) {
+void VisEquation::setModel(const Vector<float>& stokes) {
 
   if (prtlev()>0) cout << "VE::setModel()" << endl;
 
   // Set the internal point source model
-  useInternalModel_=True;
+  useInternalModel_=true;
   stokesModel_.resize(4);
   stokesModel_.set(0.0);
   stokesModel_(Slice(0,stokes.nelements(),1))=stokes;
@@ -204,8 +204,8 @@ void VisEquation::correct(VisBuffer& vb) {
   // Apply each VisCal in left-to-right order 
   //  ACs will NOT be corrected (avoidACs=True)
   //  TBD: move AC handling up to Calibrater
-  for (Int iapp=0;iapp<napp_;iapp++)
-    vc()[iapp]->correct(vb,True);
+  for (int iapp=0;iapp<napp_;iapp++)
+    vc()[iapp]->correct(vb,true);
 
   // Ensure correlations restored to original order
   // (this is a no-op if no sort necessary)
@@ -228,7 +228,7 @@ void VisEquation::corrupt(VisBuffer& vb) {
   vb.sortCorr();
 
   // Apply each VisCal in right-to-left order
-  for (Int iapp=(napp_-1);iapp>-1;iapp--)
+  for (int iapp=(napp_-1);iapp>-1;iapp--)
     vc()[iapp]->corrupt(vb);
 
   // Ensure correlations restored to original order
@@ -271,8 +271,8 @@ void VisEquation::collapse(VisBuffer& vb) {
   // TBD: When warranted, do freqAve before setUpForPolSolve?
   
   // initialize LHS/RHS indices
-  Int lidx=0;
-  Int ridx=napp_-1;
+  int lidx=0;
+  int ridx=napp_-1;
 
   // If solve NOT freqDep, and data is, we want
   //  to freqAve as soon as possible before solve;
@@ -325,8 +325,8 @@ void VisEquation::collapseForSim(VisBuffer& vb) {
   vb.sortCorr();
 
   // initialize LHS/RHS indices
-  Int lidx=0;
-  Int ridx=napp_-1;
+  int lidx=0;
+  int ridx=napp_-1;
 
 #ifdef RI_DEBUG
   cout << "vb.visCube    original: " << vb.visCube()(0,0,500) <<  vb.visCube()(0,0,1216) <<  vb.visCube()(0,0,1224) << endl;
@@ -408,7 +408,7 @@ void VisEquation::state() {
   // Order in which DATA is corrected
   cout << "Correct order:" << endl;
   if (napp_>0) {
-    for (Int iapp=0;iapp<napp_;iapp++)
+    for (int iapp=0;iapp<napp_;iapp++)
       cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
 	   << vc()[iapp]->type() << ")" << endl;
@@ -420,7 +420,7 @@ void VisEquation::state() {
   
   cout << "Corrupt order:" << endl;
   if (napp_>0) {
-    for (Int iapp=(napp_-1);iapp>-1;iapp--)
+    for (int iapp=(napp_-1);iapp>-1;iapp--)
       cout << "  " << iapp << " " 
 	   << vc()[iapp]->typeName() << " (" 
 	   << vc()[iapp]->type() << ")" << endl;
@@ -442,8 +442,8 @@ void VisEquation::state() {
   cout << "  freqAveOK_ = " << freqAveOK_ << endl;
   
   if (svc_) {
-    Int lidx=0;
-    Int ridx=napp_-1;
+    int lidx=0;
+    int ridx=napp_-1;
 
     if ( freqAveOK_ && !svc().freqDepMat() ) {
       // Correct DATA up to last freqDep term on LHS
@@ -516,7 +516,7 @@ void VisEquation::state() {
 // Determine residuals of VisBuffer data w.r.t. svc_
 void VisEquation::residuals(VisBuffer& vb,
 			    Cube<Complex>& R,
-			    const Int chan) {
+			    const int chan) {
 
 
   if (prtlev()>3) cout << "VE::residuals()" << endl;
@@ -556,7 +556,7 @@ void VisEquation::diffResiduals(CalVisBuffer& cvb) {
 void VisEquation::diffResiduals(VisBuffer& vb, 
 				Cube<Complex>& R, 
 				Array<Complex>& dR,
-				Matrix<Bool>& Rflg) {
+				Matrix<bool>& Rflg) {
 
   if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
 
@@ -571,9 +571,9 @@ void VisEquation::diffResiduals(VisBuffer& vb,
   // Now, subtract obs'd data from trial model corruption
 
   // Shape info
-  Int nCorr(vb.corrType().nelements());
-  Int& nChan(vb.nChannel());
-  Int& nRow(vb.nRow());
+  int nCorr(vb.corrType().nelements());
+  int& nChan(vb.nChannel());
+  int& nRow(vb.nRow());
   IPosition blc(3,0,0,0);
   IPosition trc(3,nCorr-1,nChan-1,nRow-1);
 
@@ -594,7 +594,7 @@ void VisEquation::diffResiduals(VisBuffer& vb,
 void VisEquation::diffResiduals(VisBuffer& R,
                                 VisBuffer& dR0,
                                 VisBuffer& dR1,
-                                Matrix<Bool>& Rflg)
+                                Matrix<bool>& Rflg)
 {
   if (prtlev()>3) cout << "VE::diffResiduals()" << endl;
 
@@ -609,9 +609,9 @@ void VisEquation::diffResiduals(VisBuffer& R,
   // Now, subtract obs'd data from trial model corruption
 
   // Shape info
-  Int nCorr(R.corrType().nelements());
-  Int& nChan(R.nChannel());
-  Int& nRow(R.nRow());
+  int nCorr(R.corrType().nelements());
+  int& nChan(R.nChannel());
+  int& nRow(R.nRow());
   IPosition blc(3,0,0,0);
   IPosition trc(3,nCorr-1,nChan-1,nRow-1);
 
@@ -667,22 +667,22 @@ void VisEquation::setFreqDep() {
 
   // Nominally averaging in frequency before normalization is NOT OK
   //  (we will revise this when we can assert constant MODEL_DATA)
-  freqAveOK_=False;
+  freqAveOK_=false;
 
   // Only if there are both apply-able and solve-able terms
   if (svc_ && napp_>0) {
 
     // freqdep to LEFT of solvable type
-    for (Int idx=0;         (idx<napp_ && vc()[idx]->type()<svc().type()); idx++)
+    for (int idx=0;         (idx<napp_ && vc()[idx]->type()<svc().type()); idx++)
       if (vc()[idx]->freqDepMat()) lfd_=idx;
     
     // freqdep to RIGHT of solvable type
-    for (Int idx=(napp_-1); (idx>-1    && vc()[idx]->type()>=svc().type()); idx--)
+    for (int idx=(napp_-1); (idx>-1    && vc()[idx]->type()>=svc().type()); idx--)
       if (vc()[idx]->freqDepMat()) {
 	rfd_=idx;
 	// If we will corrupt the model with something freqdep, we can't
 	//  frequency average in collapse
-	freqAveOK_=False;
+	freqAveOK_=false;
       }
 
   }
@@ -690,12 +690,12 @@ void VisEquation::setFreqDep() {
 
 }
 
-Bool VisEquation::ok() {
+bool VisEquation::ok() {
 
-  if (napp_ != Int(vc().nelements()))
-    return False;
+  if (napp_ != int(vc().nelements()))
+    return false;
 
-  return(True);
+  return(true);
 }
 
 

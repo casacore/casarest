@@ -115,24 +115,24 @@ public:
 
   virtual ~DataSampling();
 
-  const Array<Float>& getDX() const;
+  const Array<float>& getDX() const;
 
-  const Array<Float>& getData() const;
+  const Array<float>& getData() const;
 
-  const Array<Float>& getSigma() const;
+  const Array<float>& getSigma() const;
 
-  const Array<Float>& getPRF() const;
+  const Array<float>& getPRF() const;
 
   std::string getIDLScript() const {return IDLScript_p;};
 
 protected:
 
-  Array<Float> dx_p;
-  Array<Float> data_p;
-  Array<Float> sigma_p;
-  Array<Float> prf_p;
+  Array<float> dx_p;
+  Array<float> data_p;
+  Array<float> sigma_p;
+  Array<float> prf_p;
 
-  Int lastRow;
+  int lastRow;
 
   std::string IDLScript_p;
 

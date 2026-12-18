@@ -65,10 +65,10 @@ int main()
 
     // /*
 
-    PagedImage<Float> dirty0("M31A.DIRTY");
-    PagedImage<Float> psf("M31A.PSF");
-    PagedImage<Float> prior0("M31A.BIAS");
-    uInt dim = dirty0.ndim();
+    PagedImage<float> dirty0("M31A.DIRTY");
+    PagedImage<float> psf("M31A.PSF");
+    PagedImage<float> prior0("M31A.BIAS");
+    unsigned int dim = dirty0.ndim();
     IPosition blc(dim, 0);
     IPosition trc(dim, 0);
     blc(0) = dirty0.shape()(0) / 4;
@@ -77,12 +77,12 @@ int main()
     trc(1) = dirty0.shape()(1) * 3 / 4 - 1;    
     cout << "BLC: " << blc << "   TRC: " << trc << endl;
     LCSlicer quarter(blc, trc);
-    SubImage<Float> prior(prior0, ImageRegion(quarter), True);
-    SubImage<Float> dirty(dirty0, ImageRegion(quarter), True);
+    SubImage<float> prior(prior0, ImageRegion(quarter), true);
+    SubImage<float> dirty(dirty0, ImageRegion(quarter), true);
     //  */
 
 
-    PagedImage<Float> model(dirty.shape(), dirty.coordinates(), "TEST.mem");
+    PagedImage<float> model(dirty.shape(), dirty.coordinates(), "TEST.mem");
     model.set(0.1);
 
     cout << "dirty shape = " << dirty.shape() << endl;

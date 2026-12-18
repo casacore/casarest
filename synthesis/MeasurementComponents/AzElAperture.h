@@ -57,7 +57,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual void rotate(const VisBuffer& vb, CFStore& cfs) 
     {
       LogIO log_l(LogOrigin("AzElAperture", "rotate"));
-      Double actualPA = getPA(vb), currentCFPA = cfs.pa.getValue("rad");
+      double actualPA = getPA(vb), currentCFPA = cfs.pa.getValue("rad");
       CFStore tmp;
       tmp.set(cfs);
       (*tmp.data).assign(*cfs.data);

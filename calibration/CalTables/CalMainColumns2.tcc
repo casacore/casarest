@@ -82,8 +82,8 @@ CalMainColumns2<T>::CalMainColumns2(CalTable2& calTable)
   // optional columns)
   attach (calTable, time_p, MSC::TIME);
   attach (calTable, timeMeas_p, MSC::TIME);
-  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, True);
-  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, True);
+  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, true);
+  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, true);
   attach (calTable, interval_p, MSC::INTERVAL);
   attach (calTable, intervalQuant_p, MSC::INTERVAL);
   attach (calTable, antenna1_p, MSC::ANTENNA1);
@@ -94,10 +94,10 @@ CalMainColumns2<T>::CalMainColumns2(CalTable2& calTable)
   attach (calTable, scanNo_p, MSC::SCAN_NUMBER);
   attach (calTable, processorId_p, MSC::PROCESSOR_ID);
   attach (calTable, stateId_p, MSC::STATE_ID);
-  attach (calTable, phaseId_p, MSC::PHASE_ID, True);
-  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, True);
+  attach (calTable, phaseId_p, MSC::PHASE_ID, true);
+  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, true);
 
-  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, True);
+  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, true);
   attach (calTable, freqGrp_p, MSC::FREQ_GROUP);
   attach (calTable, freqGrpName_p, MSC::FREQ_GROUP_NAME);
   attach (calTable, fieldName_p, MSC::FIELD_NAME);
@@ -140,7 +140,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 TableColumn& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -169,7 +169,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 ArrayMeasColumn<MEpoch>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -199,7 +199,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 ArrayMeasColumn<MFrequency>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -229,7 +229,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 ArrayMeasColumn<MDirection>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -259,7 +259,7 @@ template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
 				 ScalarMeasColumn<MEpoch>& tabCol, 
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -287,9 +287,9 @@ void CalMainColumns2<T>::attach (CalTable2& calTable,
 
 template<class T>
 void CalMainColumns2<T>::attach (CalTable2& calTable, 
-				 ScalarQuantColumn<Double>& tabCol, 
+				 ScalarQuantColumn<double>& tabCol,
 				 MSCalEnums::colDef colEnum, 
-				 const Bool& optional)
+				 const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

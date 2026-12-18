@@ -68,19 +68,19 @@ public:
   virtual ~MSAnalysis() ;
 
   // moment calculation
-  MeasurementSet *moments( const Vector<Int> &whichmoments,
+  MeasurementSet *moments( const Vector<int> &whichmoments,
                            //const String &mask,
                            const std::string &antenna,
                            const std::string &field,
                            const std::string &spw,
                            const Vector<std::string> &method,
-                           const Vector<Int> &smoothAxes,
+                           const Vector<int> &smoothAxes,
                            const Vector<std::string> &kernels,
                            const Vector<Quantity> &kernelWidths,
-                           const Vector<Float> &includemask,
-                           const Vector<Float> &excludemask,
-                           const Double peaksnr,
-                           const Double stddev,
+                           const Vector<float> &includemask,
+                           const Vector<float> &excludemask,
+                           const double peaksnr,
+                           const double stddev,
                            const std::string &velocityType,
                            const std::string &out,
                            const std::string &smoothOut,
@@ -88,7 +88,7 @@ public:
                            //const Int nx,
                            //const Int ny,
                            //const Bool yind,
-                           const Bool overwrite
+                           const bool overwrite
                            ) ;
 private:
   // Set other data

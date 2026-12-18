@@ -50,19 +50,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // 				 v_p[3].real());
 // }
   // Compute the maximum EigenValue
-Float StokesVector::maxEigenValue() const {
-  Float r;
+float StokesVector::maxEigenValue() const {
+  float r;
   r=v_p[1]*v_p[1]+v_p[2]*v_p[2]+v_p[3]*v_p[3];
-  return Float(v_p[0])+::sqrt(r);
+  return float(v_p[0])+::sqrt(r);
 }
   // Compute the minimum EigenValue
-Float StokesVector::minEigenValue() const {
-  Float r;
+float StokesVector::minEigenValue() const {
+  float r;
   r=v_p[1]*v_p[1]+v_p[2]*v_p[2]+v_p[3]*v_p[3];
-  return Float(v_p[0])-::sqrt(r);
+  return float(v_p[0])-::sqrt(r);
 }
   // Compute the determinant of the coherence matrix
-Float StokesVector::determinant() const {
+float StokesVector::determinant() const {
   return square(v_p[0])-(square(v_p[1])+square(v_p[2])+square(v_p[3]));
 }
 

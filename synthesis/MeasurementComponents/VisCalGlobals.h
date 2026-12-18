@@ -43,13 +43,13 @@ class VisSet;
 VisCal* createVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const std::string& type, const Int& nAnt);
+VisCal* createVisCal(const std::string& type, const int& nAnt);
 
 // Create a specialized SolvableVisCal from VisSet
 SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const std::string& type, const Int& nAnt);
+SolvableVisCal* createSolvableVisCal(const std::string& type, const int& nAnt);
 
 } //# NAMESPACE CASACORE - END
 

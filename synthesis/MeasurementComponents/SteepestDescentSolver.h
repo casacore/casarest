@@ -48,31 +48,31 @@ namespace casacore {
   class SteepestDescentSolver: public Iterate
   {
   public:
-    SteepestDescentSolver(Int nParams, Vector<Int> polMap, 
-			  Int nIter=20, Double tol=1E-5);
+    SteepestDescentSolver(int nParams, Vector<int> polMap,
+			  int nIter=20, double tol=1E-5);
     ~SteepestDescentSolver(){};
 
-    void setMaxParams(Int nParams){maxParams=nParams;};
+    void setMaxParams(int nParams){maxParams=nParams;};
     
-    Double solve(VisEquation& ve, EPJones& vj, VisBuffer& vb,
-		 Int nAnt, Int SlotNo);
+    double solve(VisEquation& ve, EPJones& vj, VisBuffer& vb,
+		 int nAnt, int SlotNo);
 
-    Double solve2(VisEquation& ve, VisIter& vi, EPJones& epj, Int nAnt, Int SlotNo);
+    double solve2(VisEquation& ve, VisIter& vi, EPJones& epj, int nAnt, int SlotNo);
 
     LogIO& logIO() {return logIO_p;};
     
   private:
-    Vector<Complex> getVj(const VisBuffer& vb, Int NAnt, Int whichAnt, Int whichPol,
-			  Double& sumWt,Int negate=0, Int weighted=1);
-    Double getGOF(const VisBuffer& residual,Int& whichPol, Double& sumWt,const char *msg="");
+    Vector<Complex> getVj(const VisBuffer& vb, int NAnt, int whichAnt, int whichPol,
+			  double& sumWt,int negate=0, int weighted=1);
+    double getGOF(const VisBuffer& residual,int& whichPol, double& sumWt,const char *msg="");
 
-    Int maxIter,maxParams;
+    int maxIter,maxParams;
     
     VisBuffer residual_p,gradient0_p,gradient1_p;
-    Matrix<Bool> flags;
+    Matrix<bool> flags;
 
     LogIO logIO_p;
-    Vector<Int> polMap_p;
+    Vector<int> polMap_p;
   };
 };
 

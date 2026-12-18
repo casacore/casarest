@@ -70,56 +70,56 @@ SynDataSampling::SynDataSampling(MeasurementSet& ms,
   sort[2] = MS::DATA_DESC_ID;
   sort[3] = MS::TIME;
   
-  Matrix<Int> noselection;
+  Matrix<int> noselection;
   VisSet vs(ms,sort,noselection);
   
   // First get the CoordinateSystem for the image and then find
   // the DirectionCoordinate
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate directionCoord=coords.directionCoordinate(directionIndex);
 
   dx_p.resize(IPosition(2, 2, 2*ms.nrow())); dx_p=-1.0;
   data_p.resize(IPosition(1, 2*ms.nrow()));  data_p=0.0;
   sigma_p.resize(IPosition(1, 2*ms.nrow())); sigma_p=-1.0;
-  Int lastRow = 0;
+  int lastRow = 0;
 
   VisIter& vi=vs.iter();
   VisBuffer vb(vi);
   vi.originChunks();
   vi.origin();
  
-  Int nx = shape(0);
-  Int ny = shape(1);
+  int nx = shape(0);
+  int ny = shape(1);
 
-  Vector<Float> uvScale, uvOffset;
-  uvScale(0)=(Float(nx)*coords.increment()(0)); 
-  uvScale(1)=(Float(ny)*coords.increment()(1)); 
+  Vector<float> uvScale, uvOffset;
+  uvScale(0)=(float(nx)*coords.increment()(0));
+  uvScale(1)=(float(ny)*coords.increment()(1));
   uvOffset(0)=nx/2;
   uvOffset(1)=ny/2;
 
   // Now fill in the data and position columns
-  ProgressMeter pm(1.0, Double(ms.nrow()), "Sampling Data", "", "", "", True);
+  ProgressMeter pm(1.0, double(ms.nrow()), "Sampling Data", "", "", "", true);
 
   // Loop over all visibilities
-  Int cohDone = 0;
-  Float sigmaVal=sigma.getValue();
+  int cohDone = 0;
+  float sigmaVal=sigma.getValue();
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi++) {
 
-      Matrix<Double> uvw(3, vb.uvw().nelements());
+      Matrix<double> uvw(3, vb.uvw().nelements());
       uvw=0.0;
-      Vector<Double> dphase(vb.uvw().nelements());
+      Vector<double> dphase(vb.uvw().nelements());
       dphase=0.0;
-      for (Int i=0;i<=vb.nRow();i++) {
-	for (Int idim=0;idim<3;idim++) uvw(idim,i)=vb.uvw()(i)(idim);
+      for (int i=0;i<=vb.nRow();i++) {
+	for (int idim=0;idim<3;idim++) uvw(idim,i)=vb.uvw()(i)(idim);
       }
       //      rotateUVW(uvw, dphase, vb);
 
-      Vector<Double> worldPos(2);
-      Vector<Double> xyPos(2);
+      Vector<double> worldPos(2);
+      Vector<double> xyPos(2);
 
-      for (Int row=0;row<vb.nRow();row++) {
+      for (int row=0;row<vb.nRow();row++) {
 
 	IPosition irow(1, lastRow);
 	IPosition irow1(1, lastRow+1);
@@ -129,14 +129,14 @@ SynDataSampling::SynDataSampling(MeasurementSet& ms,
 	worldPos(0)=uvw(IPosition(2, 0, row));
 	worldPos(1)=uvw(IPosition(2, 1, row));
 
-	for (Int i=0;i<2;i++) {
+	for (int i=0;i<2;i++) {
 	  xyPos(i) = worldPos(i)*uvScale(i) + uvOffset(i);
 	}
 
-	dx_p(IPosition(2, 0, lastRow)) = Float(xyPos(0));
-	dx_p(IPosition(2, 1, lastRow)) = Float(xyPos(1));
-	dx_p(IPosition(2, 0, lastRow+1)) = Float(xyPos(0));
-	dx_p(IPosition(2, 1, lastRow+1)) = Float(xyPos(1));
+	dx_p(IPosition(2, 0, lastRow)) = float(xyPos(0));
+	dx_p(IPosition(2, 1, lastRow)) = float(xyPos(1));
+	dx_p(IPosition(2, 0, lastRow+1)) = float(xyPos(0));
+	dx_p(IPosition(2, 1, lastRow+1)) = float(xyPos(1));
 	if(sigmaVal>0.0) {
 	  sigma_p(irow)  = sigmaVal;
 	  sigma_p(irow1) = sigmaVal;
@@ -148,7 +148,7 @@ SynDataSampling::SynDataSampling(MeasurementSet& ms,
 	lastRow+=2;
       }
       cohDone+=vb.nRow();
-      pm.update(Double(cohDone));
+      pm.update(double(cohDone));
     }
   }
 }

@@ -133,9 +133,9 @@ public:
   };
 
   // Useful constructor
-  PBMathInterface(Bool isThisVP,
+  PBMathInterface(bool isThisVP,
 		  BeamSquint squint, 
-		  Bool useSymmetricBeam);
+		  bool useSymmetricBeam);
 
   // virtual destructor
   virtual ~PBMathInterface() = 0;
@@ -148,35 +148,35 @@ public:
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Bool inverse = False,
-				   Bool conjugate = False,
-				   Float cutoff = 0.01,
-				   Bool forward=True);
+				   bool inverse = false,
+				   bool conjugate = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
   ImageInterface<Complex>& applyPB(const ImageInterface<Complex>& in,
 				   ImageInterface<Complex>& out,
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Bool inverse = False,
-				   Float cutoff = 0.01,
-				   Bool forward=True);
+				   bool inverse = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
-  ImageInterface<Float>& applyPB(const ImageInterface<Float>& in,
-				   ImageInterface<Float>& out,
+  ImageInterface<float>& applyPB(const ImageInterface<float>& in,
+				   ImageInterface<float>& out,
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Float cutoff = 0.01);
+				   float cutoff = 0.01);
 
   // This has a very specialized role (in SkyEquation) and should
   // not be used elsewhere
-  ImageInterface<Float>& applyPB2(const ImageInterface<Float>& in,
-				  ImageInterface<Float>& out,
+  ImageInterface<float>& applyPB2(const ImageInterface<float>& in,
+				  ImageInterface<float>& out,
 				  const MDirection& sp,
 				  const Quantity parAngle = Quantity(0.0,"deg"),
 				  const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				  Float cutoff=0.01);
+				  float cutoff=0.01);
   // </group>
   
   // Apply Jones matrix to a sky component (and adjoint)
@@ -187,19 +187,19 @@ public:
 			const Quantity frequency,
 			const Quantity parAngle = Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			Bool inverse = False,
-			Bool conjugate = False,
-			Float cutoff = 0.01,
-			Bool forward = True);
+			bool inverse = false,
+			bool conjugate = false,
+			float cutoff = 0.01,
+			bool forward = true);
   SkyComponent& applyPB(SkyComponent& in,
 			SkyComponent& out,
 			const MDirection& sp,
 			const Quantity frequency,
 			const Quantity parAngle = Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			Bool inverse = False,
-			Float cutoff = 0.01,
-			Bool forward = True);
+			bool inverse = false,
+			float cutoff = 0.01,
+			bool forward = true);
   SkyComponent& applyPB2(SkyComponent& in,
 			 SkyComponent& out,
 			 const MDirection& sp,
@@ -219,10 +219,10 @@ public:
 
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for Stokes I?
-  virtual void setUseSymmetric(Bool useSym=True) { useSymmetricBeam_p = useSym; }
+  virtual void setUseSymmetric(bool useSym=true) { useSymmetricBeam_p = useSym; }
 
   // Get value of useSymmetric
-  virtual Bool getUseSymmetric() { return useSymmetricBeam_p; }
+  virtual bool getUseSymmetric() { return useSymmetricBeam_p; }
 
   // Get the ImageRegion of the primary beam on an Image for a given pointing
   // Note: ImageRegion is not necesarily constrained to lie within the
@@ -234,22 +234,22 @@ public:
   // Potential problem: this ImageRegion includes all Stokes and Frequency Channels
   // present in the input image.
   virtual ImageRegion*  extent (const ImageInterface<Complex>& im, const MDirection& pointing,
-				const Int row, const Float fPad,  const Int iChan,  
+				const int row, const float fPad,  const int iChan,
 				const SkyJones::SizeType) = 0;
-  virtual ImageRegion*  extent (const ImageInterface<Float>& im, const MDirection& pointing,
-				const Int row, const Float fPad,  const Int iChan,  
+  virtual ImageRegion*  extent (const ImageInterface<float>& im, const MDirection& pointing,
+				const int row, const float fPad,  const int iChan,
 				const SkyJones::SizeType) = 0;
 
 
 
-  virtual Int support (const CoordinateSystem& cs)=0;
+  virtual int support (const CoordinateSystem& cs)=0;
 
   // Summarize the Voltage Pattern;
   // For PBMath1D, list nValues worth of the PB array
-  virtual void summary(Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath object OK?
-  virtual Bool ok()=0;
+  virtual bool ok()=0;
 
 protected:
  
@@ -266,20 +266,20 @@ protected:
 	const MDirection& sp,
 	const Quantity parAngle,       
 	const BeamSquint::SquintType doSquint,
-	Bool Inverse,
-	Bool Conjugate,
-	Int ipower,  // ie, 1=VP, 2=PB
-	Float cutoff,
-	Bool forward) =0;   
+	bool Inverse,
+	bool Conjugate,
+	int ipower,  // ie, 1=VP, 2=PB
+	float cutoff,
+	bool forward) =0;
 
   virtual 
-  ImageInterface<Float>& 
-  apply(const ImageInterface<Float>& in,
-	ImageInterface<Float>& out,
+  ImageInterface<float>&
+  apply(const ImageInterface<float>& in,
+	ImageInterface<float>& out,
 	const MDirection& sp,
 	const Quantity parAngle,       
 	const BeamSquint::SquintType doSquint,
-	Float cutoff, const Int ipower=4) =0;   
+	float cutoff, const int ipower=4) =0;
 
   virtual SkyComponent& 
   apply(SkyComponent& in,
@@ -288,20 +288,20 @@ protected:
 	const Quantity frequency,
 	const Quantity parAngle,          
 	const BeamSquint::SquintType doSquint,
-	Bool Inverse,
-	Bool Conjugate,
-	Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-	Float cutoff,
-	Bool forward)  =0; 
+	bool Inverse,
+	bool Conjugate,
+	int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+	float cutoff,
+	bool forward)  =0;
   //  </group>
   
 
   // Functions to deal with conversions to Float
   // <group>
-  static Float asFloat(const Complex & value) {return value.real(); }
-  static Float asFloat(const DComplex & value){return (Float) value.real(); }
-  static Float asFloat(const Float & value) {return value; }
-  static Float asFloat(const Double & value) {return (Float) value; }
+  static float asFloat(const Complex & value) {return value.real(); }
+  static float asFloat(const DComplex & value){return (float) value.real(); }
+  static float asFloat(const float & value) {return value; }
+  static float asFloat(const double & value) {return (float) value; }
   // </group>
 
   
@@ -309,7 +309,7 @@ protected:
   // Are the parameters being provided in the derived class constructor
   // describing a Voltage Pattern or a Primary Beam?  The default is Voltage
   // Pattern, and we keep it internally as a voltage pattern
-  Bool isThisVP_p;
+  bool isThisVP_p;
 
   // Beam squint: convention is AZ-EL offset of the
   // Stokes RR beam w.r.t. pointing position 
@@ -319,7 +319,7 @@ protected:
   
   // Should we use the effective az-symmetrical primary beam?
   // Otherwise, use squinted beam; if no squint, no difference
-  Bool useSymmetricBeam_p;
+  bool useSymmetricBeam_p;
 
 private:
 

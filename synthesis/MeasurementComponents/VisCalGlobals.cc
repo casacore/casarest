@@ -64,7 +64,7 @@ VisCal* createVisCal(const std::string& type, VisSet& vs) {
 };
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const std::string& type, const Int& nAnt) {
+VisCal* createVisCal(const std::string& type, const int& nAnt) {
 
   // TBD: handle P w/out an MS?
   //  if (type=="P") 
@@ -177,7 +177,7 @@ SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs) {
 };
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const std::string& type, const Int& nAnt) {
+SolvableVisCal* createSolvableVisCal(const std::string& type, const int& nAnt) {
 
   if      (type=="B") 
     return new BJones(nAnt);

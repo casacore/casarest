@@ -61,21 +61,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     vplist_p=Record();
   }
 
-  Bool VPManager::saveastable(const std::string& tablename){
+  bool VPManager::saveastable(const std::string& tablename){
     
     if (vplist_p.nfields() == 0)
-      return False;
+      return false;
     TableDesc td("vptable", "1", TableDesc::New);
     td.addColumn(ScalarColumnDesc<std::string>("telescope"));
-    td.addColumn(ScalarColumnDesc<Int>("antenna"));
+    td.addColumn(ScalarColumnDesc<int>("antenna"));
     td.addColumn(ScalarRecordColumnDesc("pbdescription"));
     SetupNewTable aTab(tablename, td, Table::New);
 
     Table tb(aTab, Table::Plain, vplist_p.nfields());
     ScalarColumn<std::string> telcol(tb, "telescope");
-    ScalarColumn<Int> antcol(tb, "antenna");
+    ScalarColumn<int> antcol(tb, "antenna");
     ScalarColumn<TableRecord> pbcol(tb, "pbdescription");
-    for (uInt k=0; k < vplist_p.nfields(); ++k){
+    for (unsigned int k=0; k < vplist_p.nfields(); ++k){
       TableRecord antRec(vplist_p.asRecord(k));
       std::string tel=antRec.asString("telescope");
       telcol.put(k, tel);
@@ -84,18 +84,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	 
     }
     tb.flush();
-    return True;
+    return true;
   }
 
-  Bool VPManager::summarizevps(const Bool verbose) {
+  bool VPManager::summarizevps(const bool verbose) {
 
     LogIO os(LogOrigin("vpmanager", "summarizevps"));
 
     os << LogIO::NORMAL << "Voltage patterns in the main CASA repository:"
        << LogIO::POST;
     std::string telName;
-    for(Int pbtype = static_cast<Int>(PBMath::DEFAULT) + 1;
-        pbtype < static_cast<Int>(PBMath::NONE); ++pbtype){
+    for(int pbtype = static_cast<int>(PBMath::DEFAULT) + 1;
+        pbtype < static_cast<int>(PBMath::NONE); ++pbtype){
       PBMath::nameCommonPB(static_cast<PBMath::CommonPB>(pbtype), telName);
       os << LogIO::NORMAL << telName << LogIO::POST;
     }
@@ -103,7 +103,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     os << LogIO::NORMAL << "\nUser defined voltage patterns:" << LogIO::POST;
     if (vplist_p.nfields() > 0) {
       os << "VP#  Tel    VP Type" << LogIO::POST;
-      for (uInt i=0; i < vplist_p.nfields(); ++i){
+      for (unsigned int i=0; i < vplist_p.nfields(); ++i){
 	TableRecord antRec(vplist_p.asRecord(i));
         os << i << "    " + antRec.asString("telescope")
 	  + "    " + antRec.asString("name") << LogIO::POST;
@@ -117,16 +117,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       os << "\tNone" << LogIO::POST;
     }
 
-    return True;
+    return true;
   }
 
-  Bool VPManager::setcannedpb(const std::string& tel,
+  bool VPManager::setcannedpb(const std::string& tel,
 			      const std::string& other,
-			      const Bool dopb,
+			      const bool dopb,
 			      const std::string& commonpb,
-			      const Bool dosquint, 
+			      const bool dosquint,
 			      const Quantity& paincrement, 
-			      const Bool usesymmetricbeam,
+			      const bool usesymmetricbeam,
 			      Record& rec){
     rec = Record();
     rec.define("name", "COMMONPB");
@@ -146,19 +146,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec);
 
-    return True;
+    return true;
   }
 
-  Bool VPManager::setpbairy(const std::string& tel,
+  bool VPManager::setpbairy(const std::string& tel,
 			    const std::string& other,
-			    const Bool dopb, const Quantity& dishdiam, 
+			    const bool dopb, const Quantity& dishdiam,
 			    const Quantity& blockagediam, 
 			    const Quantity& maxrad, 
 			    const Quantity& reffreq, 
 			    MDirection& squintdir, 
-			    const Quantity& squintreffreq,const Bool dosquint, 
+			    const Quantity& squintreffreq,const bool dosquint,
 			    const Quantity& paincrement, 
-			    const Bool usesymmetricbeam,
+			    const bool usesymmetricbeam,
 			    Record& rec){
 
     rec=Record();
@@ -191,22 +191,22 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
   }
 
-  Bool VPManager::setpbcospoly(const std::string& telescope,
+  bool VPManager::setpbcospoly(const std::string& telescope,
 			       const std::string& othertelescope,
-			       const Bool dopb, const Vector<Double>& coeff,
-			       const Vector<Double>& scale,
+			       const bool dopb, const Vector<double>& coeff,
+			       const Vector<double>& scale,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
 			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
-			       const Bool dosquint,
+			       const bool dosquint,
 			       const Quantity& paincrement,
-			       const Bool usesymmetricbeam,
+			       const bool usesymmetricbeam,
 			       Record& rec) {
 
     rec=Record();
@@ -228,10 +228,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     QuantumHolder(reffreq).toRecord(error, tempholder);
     rec.defineRecord("reffreq", tempholder);
     if(isthispb=="PB" || isthispb=="pb"){
-      rec.define("isthisvp", False);
+      rec.define("isthisvp", false);
     }
     else{
-      rec.define("isthisvp", True);
+      rec.define("isthisvp", true);
     }
     MeasureHolder(squintdir).toRecord(error, tempholder);
     rec.defineRecord("squintdir", tempholder);
@@ -243,20 +243,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
   }
 
-  Bool VPManager::setpbgauss(const std::string& tel, const std::string& other,
-			     const Bool dopb,
+  bool VPManager::setpbgauss(const std::string& tel, const std::string& other,
+			     const bool dopb,
 			     const Quantity& halfwidth, const Quantity maxrad, 
 			     const Quantity& reffreq, 
 			     const std::string& isthispb,
 			     MDirection& squintdir, 
 			     const Quantity& squintreffreq,
-			     const Bool dosquint, 
+			     const bool dosquint,
 			     const Quantity& paincrement, 
-			     const Bool usesymmetricbeam,
+			     const bool usesymmetricbeam,
 			     Record& rec){
     rec=Record();
     rec.define("name", "GAUSS");
@@ -282,10 +282,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     QuantumHolder(reffreq).toRecord(error, tempholder);
     rec.defineRecord("reffreq", tempholder);
     if(isthispb=="PB" || isthispb=="pb"){
-      rec.define("isthisvp", False);
+      rec.define("isthisvp", false);
     }
     else{
-      rec.define("isthisvp", True);
+      rec.define("isthisvp", true);
     }
     MeasureHolder(squintdir).toRecord(error, tempholder);
     rec.defineRecord("squintdir", tempholder);
@@ -297,21 +297,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
   }
 
-  Bool VPManager::setpbinvpoly(const std::string& telescope,
+  bool VPManager::setpbinvpoly(const std::string& telescope,
 			       const std::string& othertelescope,
-			       const Bool dopb, const Vector<Double>& coeff,
+			       const bool dopb, const Vector<double>& coeff,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
 			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
-			       const Bool dosquint,
+			       const bool dosquint,
 			       const Quantity& paincrement,
-			       const Bool usesymmetricbeam,
+			       const bool usesymmetricbeam,
 			       Record& rec) {
 
     rec=Record();
@@ -332,10 +332,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     QuantumHolder(reffreq).toRecord(error, tempholder);
     rec.defineRecord("reffreq", tempholder);
     if(isthispb=="PB" || isthispb=="pb"){
-      rec.define("isthisvp", False);
+      rec.define("isthisvp", false);
     }
     else{
-      rec.define("isthisvp", True);
+      rec.define("isthisvp", true);
     }
     MeasureHolder(squintdir).toRecord(error, tempholder);
     rec.defineRecord("squintdir", tempholder);
@@ -347,22 +347,22 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
 
   }
 
-  Bool VPManager::setpbnumeric(const std::string& telescope,
+  bool VPManager::setpbnumeric(const std::string& telescope,
 			       const std::string& othertelescope,
-			       const Bool dopb, const Vector<Double>& vect,
+			       const bool dopb, const Vector<double>& vect,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
 			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
-			       const Bool dosquint,
+			       const bool dosquint,
 			       const Quantity& paincrement,
-			       const Bool usesymmetricbeam,
+			       const bool usesymmetricbeam,
 			       Record &rec) {
 
     rec=Record();
@@ -383,10 +383,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     QuantumHolder(reffreq).toRecord(error, tempholder);
     rec.defineRecord("reffreq", tempholder);
     if(isthispb=="PB" || isthispb=="pb"){
-      rec.define("isthisvp", False);
+      rec.define("isthisvp", false);
     }
     else{
-      rec.define("isthisvp", True);
+      rec.define("isthisvp", true);
     }
     MeasureHolder(squintdir).toRecord(error, tempholder);
     rec.defineRecord("squintdir", tempholder);
@@ -398,13 +398,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
   }
 
-  Bool VPManager::setpbimage(const std::string& tel,
+  bool VPManager::setpbimage(const std::string& tel,
 			     const std::string& other,
-			     const Bool dopb, const std::string& realimage,
+			     const bool dopb, const std::string& realimage,
 			     const std::string& imagimage,
 			     Record& rec){
     rec=Record();
@@ -422,20 +422,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
     
-    return True;
+    return true;
     
   }
 
-  Bool VPManager::setpbpoly(const std::string& telescope,
+  bool VPManager::setpbpoly(const std::string& telescope,
 			    const std::string& othertelescope,
-			    const Bool dopb, const Vector<Double>& coeff,
+			    const bool dopb, const Vector<double>& coeff,
 			    const Quantity& maxrad,
 			    const Quantity& reffreq,
 			    const std::string& isthispb,
 			    MDirection& squintdir,
-			    const Quantity& squintreffreq, const Bool dosquint,
+			    const Quantity& squintreffreq, const bool dosquint,
 			    const Quantity& paincrement,
-			    const Bool usesymmetricbeam,
+			    const bool usesymmetricbeam,
 			    Record &rec) {
 
     rec=Record();
@@ -456,10 +456,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     QuantumHolder(reffreq).toRecord(error, tempholder);
     rec.defineRecord("reffreq", tempholder);
     if(isthispb=="PB" || isthispb=="pb"){
-      rec.define("isthisvp", False);
+      rec.define("isthisvp", false);
     }
     else{
-      rec.define("isthisvp", True);
+      rec.define("isthisvp", true);
     }
     MeasureHolder(squintdir).toRecord(error, tempholder);
     rec.defineRecord("squintdir", tempholder);
@@ -471,7 +471,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     rec.define("usesymmetricbeam", usesymmetricbeam);
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
 
-    return True;
+    return true;
 
 
   }

@@ -75,7 +75,7 @@ class Imager
 
   Imager();
 
-  Imager(MeasurementSet& ms, Bool compress=False, Bool useModel=False);
+  Imager(MeasurementSet& ms, bool compress=false, bool useModel=false);
 
   // Copy constructor and assignment operator
   Imager(const Imager&);
@@ -85,34 +85,34 @@ class Imager
   virtual ~Imager();
   
   // open all the subtables as userNoReadLock
-  virtual Bool openSubTables();
+  virtual bool openSubTables();
 
 
   // Lock the ms and its subtables
-  virtual Bool lock();
+  virtual bool lock();
 
   // Unlock the ms and its subtables
-  virtual Bool unlock();
+  virtual bool unlock();
 
 
   // Utility function to do channel selection
 
-  Bool selectDataChannel(Vector<Int>& spectralwindowids, 
+  bool selectDataChannel(Vector<int>& spectralwindowids,
 				 std::string& dataMode,
-				 Vector<Int>& dataNchan, 
-				 Vector<Int>& dataStart, Vector<Int>& dataStep,
+				 Vector<int>& dataNchan,
+				 Vector<int>& dataStart, Vector<int>& dataStep,
 				 MRadialVelocity& mDataStart, 
 				 MRadialVelocity& mDataStep);
   //Utility function to check coordinate match with existing image
 
-  virtual Bool checkCoord(const CoordinateSystem& coordsys, 
+  virtual bool checkCoord(const CoordinateSystem& coordsys,
 			  const std::string& imageName);
 
-  virtual void setImageParam(Int& nx, Int& ny, Int& npol, Int& nchan); 
+  virtual void setImageParam(int& nx, int& ny, int& npol, int& nchan);
 
   //VisSet and resort 
   virtual void makeVisSet(MeasurementSet& ms, 
-			  Bool compress=False, Bool mosaicOrder=False);
+			  bool compress=false, bool mosaicOrder=false);
   //Just to create the SORTED_TABLE if one can
   //virtual void makeVisSet(MeasurementSet& ms, 
   //			  Bool compress=False, Bool mosaicOrder=False);
@@ -122,34 +122,34 @@ class Imager
   virtual void writeCommand(LogIO& os);
 
   //make an empty image
-  Bool makeEmptyImage(CoordinateSystem& imageCoord, std::string& name, Int fieldID=0);
+  bool makeEmptyImage(CoordinateSystem& imageCoord, std::string& name, int fieldID=0);
 
   //Functions to make Primary beams 
-  Bool makePBImage(ImageInterface<Float>& pbImage, 
-		   Bool useSymmetricBeam=True);
-  Bool makePBImage(const CoordinateSystem& imageCoord, 
+  bool makePBImage(ImageInterface<float>& pbImage,
+		   bool useSymmetricBeam=true);
+  bool makePBImage(const CoordinateSystem& imageCoord,
 		   const std::string& telescopeName, const std::string& diskPBName,
-		   Bool useSymmetricBeam=True, Double dishdiam=-1.0);
+		   bool useSymmetricBeam=true, double dishdiam=-1.0);
   
-  Bool makePBImage(const CoordinateSystem& imageCoord, 
+  bool makePBImage(const CoordinateSystem& imageCoord,
 		   const Table& vpTable, const std::string& diskPBName);
   
-  Bool makePBImage(const Table& vpTable, ImageInterface<Float>& pbImage);
+  bool makePBImage(const Table& vpTable, ImageInterface<float>& pbImage);
   
-  Bool makePBImage(const CoordinateSystem& imageCoord, PBMath& pbMath, const std::string& diskPBName);
+  bool makePBImage(const CoordinateSystem& imageCoord, PBMath& pbMath, const std::string& diskPBName);
   
-  Bool makePBImage(PBMath& pbMath, ImageInterface<Float>& pbImage);
+  bool makePBImage(PBMath& pbMath, ImageInterface<float>& pbImage);
   
   void setObsInfo(ObsInfo& obsinfo);
   ObsInfo& latestObsInfo();
 // Close the current ms, and replace it with the supplied ms.
   // Optionally compress the attached calibration data
   // columns if they are created here.
-  Bool open(MeasurementSet &thems, Bool compress=False, Bool useModel=False);
+  bool open(MeasurementSet &thems, bool compress=false, bool useModel=false);
   
   // Flush the ms to disk and detach from the ms file. All function
   // calls after this will be a no-op.
-  Bool close();
+  bool close();
   
   // Return the name of the MeasurementSet
   std::string name() const;
@@ -157,125 +157,125 @@ class Imager
   // The following setup methods define the state of the imager.
   // <group>
   // Set image construction parameters
-  virtual Bool setimage(const Int nx, const Int ny,
+  virtual bool setimage(const int nx, const int ny,
 		const Quantity& cellx, const Quantity& celly,
 		const std::string& stokes,
-                Bool doShift,
+                bool doShift,
 		const MDirection& phaseCenter, 
                 const Quantity& shiftx, const Quantity& shifty,
-		const std::string& mode, const Int nchan,
-                const Int start, const Int step,
+		const std::string& mode, const int nchan,
+                const int start, const int step,
 		const MRadialVelocity& mStart, const MRadialVelocity& mStep,
-		const Vector<Int>& spectralwindowids, const Int fieldid,
-		const Int facets, const Quantity& distance);
+		const Vector<int>& spectralwindowids, const int fieldid,
+		const int facets, const Quantity& distance);
 
-  virtual Bool defineImage(const Int nx, const Int ny,
+  virtual bool defineImage(const int nx, const int ny,
 			   const Quantity& cellx, const Quantity& celly,
 			   const std::string& stokes,
 			   const MDirection& phaseCenter, 
-			   const Int fieldid,
-			   const std::string& mode, const Int nchan,
-			   const Int start, const Int step,
+			   const int fieldid,
+			   const std::string& mode, const int nchan,
+			   const int start, const int step,
 			   const MFrequency& mFreqStart,
 			   const MRadialVelocity& mStart, 
 			   const Quantity& qStep,
-			   const Vector<Int>& spectralwindowids, 
-			   const Int facets=1, 
+			   const Vector<int>& spectralwindowids,
+			   const int facets=1,
 			   const Quantity& restFreq=Quantity(0,"Hz"),
                            const MFrequency::Types& mFreqFrame=MFrequency::LSRK,
 			   const Quantity& distance=Quantity(0,"m"),
-			   const Bool trackSource=False, const MDirection& 
+			   const bool trackSource=false, const MDirection&
 			   trackDir=MDirection(Quantity(0.0, "deg"), 
 					       Quantity(90.0, "deg")));
   // Set the data selection parameters
  
-  virtual  Bool setDataPerMS(const std::string& msname, const std::string& mode,
-			     const Vector<Int>& nchan, 
-			     const Vector<Int>& start,
-			     const Vector<Int>& step,
-			     const Vector<Int>& spectralwindowids,
-			     const Vector<Int>& fieldid,
+  virtual  bool setDataPerMS(const std::string& msname, const std::string& mode,
+			     const Vector<int>& nchan,
+			     const Vector<int>& start,
+			     const Vector<int>& step,
+			     const Vector<int>& spectralwindowids,
+			     const Vector<int>& fieldid,
 			     const std::string& msSelect="",
                              const std::string& timerng="",
 			     const std::string& fieldnames="",
-			     const Vector<Int>& antIndex=Vector<Int>(),
+			     const Vector<int>& antIndex=Vector<int>(),
 			     const std::string& antnames="",
 			     const std::string& spwstring="",
 			     const std::string& uvdist="",
                              const std::string& scan="",
-                             const Bool useModelCol=False);
+                             const bool useModelCol=false);
 
   // Select some data.
   // Sets nullSelect_p and returns !nullSelect_p.
   // be_calm: lowers the logging level of some messages if True.
-  Bool setdata(const std::string& mode, const Vector<Int>& nchan,
-	       const Vector<Int>& start,
-	       const Vector<Int>& step, const MRadialVelocity& mStart,
+  bool setdata(const std::string& mode, const Vector<int>& nchan,
+	       const Vector<int>& start,
+	       const Vector<int>& step, const MRadialVelocity& mStart,
 	       const MRadialVelocity& mStep,
-	       const Vector<Int>& spectralwindowids,
-	       const Vector<Int>& fieldid,
+	       const Vector<int>& spectralwindowids,
+	       const Vector<int>& fieldid,
 	       const std::string& msSelect="",
 	       const std::string& timerng="",
 	       const std::string& fieldnames="",
-	       const Vector<Int>& antIndex=Vector<Int>(),
+	       const Vector<int>& antIndex=Vector<int>(),
 	       const std::string& antnames="",
 	       const std::string& spwstring="",
 	       const std::string& uvdist="",
                const std::string& scan="",
-               const Bool usemodelCol=False,
-               const Bool be_calm=false);
+               const bool usemodelCol=false,
+               const bool be_calm=false);
   
   // Set the processing options
-  Bool setoptions(const std::string& ftmachine, const Long cache, const Int tile,
+  bool setoptions(const std::string& ftmachine, const long cache, const int tile,
 		  const std::string& gridfunction, const MPosition& mLocation,
-                  const Float padding,
-		  const Int wprojplanes=1,
+                  const float padding,
+		  const int wprojplanes=1,
 		  const std::string& epJTableName="",
-		  const Bool applyPointingOffsets=True,
-		  const Bool doPointingCorrection=True,
+		  const bool applyPointingOffsets=true,
+		  const bool doPointingCorrection=true,
 		  const std::string& cfCacheDirName="",
-		  const Float& pastep=5.0,
-		  const Float& pbLimit=5.0e-2,
+		  const float& pastep=5.0,
+		  const float& pbLimit=5.0e-2,
 		  const std::string& freqinterpmethod="linear",
-		  const Int imageTileSizeInPix=0,
-		  const Bool singleprecisiononly=False);
+		  const int imageTileSizeInPix=0,
+		  const bool singleprecisiononly=false);
 
   // Set the single dish processing options
-  Bool setsdoptions(const Float scale, const Float weight, 
-		    const Int convsupport=-1, std::string pointingColToUse="DIRECTION");
+  bool setsdoptions(const float scale, const float weight,
+		    const int convsupport=-1, std::string pointingColToUse="DIRECTION");
 
   // Set the voltage pattern
-  Bool setvp(const Bool dovp,
-	     const Bool defaultVP,
+  bool setvp(const bool dovp,
+	     const bool defaultVP,
 	     const std::string& vpTable,
-	     const Bool doSquint,
+	     const bool doSquint,
 	     const Quantity &parAngleInc,
 	     const Quantity &skyPosThreshold,
 	     std::string defaultTel="",
-             const Bool verbose=true);
+             const bool verbose=true);
 
   // Set the scales to be searched in Multi Scale clean
-  Bool setscales(const std::string& scaleMethod,          // "nscales"  or  "uservector"
-		 const Int inscales,
-		 const Vector<Float>& userScaleSizes);
+  bool setscales(const std::string& scaleMethod,          // "nscales"  or  "uservector"
+		 const int inscales,
+		 const Vector<float>& userScaleSizes);
   // set bias
-  Bool setSmallScaleBias(const Float inbias);
+  bool setSmallScaleBias(const float inbias);
 
   // Set the number of taylor series terms in the expansion of the
   // image as a function of frequency.
-  Bool settaylorterms(const Int intaylor, 
-		      const Double inreffreq);
+  bool settaylorterms(const int intaylor,
+		      const double inreffreq);
 
   // </group>
   
   // Advise on suitable values
-  Bool advise(const Bool takeAdvice, const Float amplitudeloss,
+  bool advise(const bool takeAdvice, const float amplitudeloss,
               const Quantity& fieldOfView,
-	      Quantity& cell, Int& npixels, Int& facets,
+	      Quantity& cell, int& npixels, int& facets,
 	      MDirection& phaseCenter);
 
   // Output a summary of the state of the object
-  Bool summary();
+  bool summary();
   
   // Return the state of the object as a string
   std::string state();
@@ -283,13 +283,13 @@ class Imager
   // Return the # of visibilities accessible to *rvi, optionally excluding
   // flagged ones (if unflagged_only is true) and/or ones without imaging
   // weights (if must_have_imwt is true).
-  uInt count_visibilities(ROVisibilityIterator *rvi,
-                          const Bool unflagged_only, const Bool must_have_imwt);
+  unsigned int count_visibilities(ROVisibilityIterator *rvi,
+                          const bool unflagged_only, const bool must_have_imwt);
 
   // Return the image coordinates
-  Bool imagecoordinates(CoordinateSystem& coordInfo, const Bool verbose=true);
+  bool imagecoordinates(CoordinateSystem& coordInfo, const bool verbose=true);
   // new version
-  Bool imagecoordinates2(CoordinateSystem& coordInfo, const Bool verbose=true);
+  bool imagecoordinates2(CoordinateSystem& coordInfo, const bool verbose=true);
 
   // Return the image shape
   IPosition imageshape() const;
@@ -298,110 +298,110 @@ class Imager
   //For some time of weighting briggs/uniform ...one can do it on a per field basis to calculate 
   //weight density distribution. If that is what is wanted multiField should be set to True
   //multifield is inoperative for natural, radial weighting
-  Bool weight(const std::string& algorithm, const std::string& rmode,
-	      const Quantity& noise, const Double robust,
-              const Quantity& fieldofview, const Int npixels, const Bool multiField=False);
+  bool weight(const std::string& algorithm, const std::string& rmode,
+	      const Quantity& noise, const double robust,
+              const Quantity& fieldofview, const int npixels, const bool multiField=false);
   
   // Filter the MeasurementSet
-  Bool filter(const std::string& type, const Quantity& bmaj, const Quantity& bmin,
+  bool filter(const std::string& type, const Quantity& bmaj, const Quantity& bmin,
 	      const Quantity& bpa);
   
   // Apply a uvrange
-  Bool uvrange(const Double& uvmin, const Double& uvmax);
+  bool uvrange(const double& uvmin, const double& uvmax);
   
   // Sensitivity
-  Bool sensitivity(Quantity& pointsourcesens, Double& relativesens, Double& sumwt);
+  bool sensitivity(Quantity& pointsourcesens, double& relativesens, double& sumwt);
   
   // Make plain image + keep the complex image as well if complexImageName != "".
-  Bool makeimage(const std::string& type, const std::string& imageName,
-                 const std::string& complexImageName="", const Bool verbose=true);
+  bool makeimage(const std::string& type, const std::string& imageName,
+                 const std::string& complexImageName="", const bool verbose=true);
   
   // Fill in a region of a mask
-  Bool boxmask(const std::string& mask, const Vector<Int>& blc,
-	       const Vector<Int>& trc,const Float value);
+  bool boxmask(const std::string& mask, const Vector<int>& blc,
+	       const Vector<int>& trc,const float value);
 
   //Make a region either from record or array of blc trc 
   //(Matrix(nboxes,4)) into a mask image
   //value is the value of the mask pixels
   //circular masks has form Matrix(ncircles,3)
   //where the 3 values on a row are radius, x, y pixel values 
-  Bool regionmask(const std::string& maskimage, Record* imageRegRec,
-		  Matrix<Quantity>& blctrcs, Matrix<Float>& circles, 
-		  const Float& value=1.0);
+  bool regionmask(const std::string& maskimage, Record* imageRegRec,
+		  Matrix<Quantity>& blctrcs, Matrix<float>& circles,
+		  const float& value=1.0);
 
-  static Bool regionToImageMask(const std::string& maskimage, Record* imageRegRec,
+  static bool regionToImageMask(const std::string& maskimage, Record* imageRegRec,
 				Matrix<Quantity>& blctrcs, 
-				Matrix<Float>& circles, 
-				const Float& value=1.0);
+				Matrix<float>& circles,
+				const float& value=1.0);
   // Clip on Stokes I
-  Bool clipimage(const std::string& image, const Quantity& threshold);
+  bool clipimage(const std::string& image, const Quantity& threshold);
 
   // Make a mask image
-  static Bool mask(const std::string& mask, const std::string& imageName,
+  static bool mask(const std::string& mask, const std::string& imageName,
                    const Quantity& threshold);
   
   // Restore
-  Bool restore(const Vector<std::string>& model, const std::string& complist,
+  bool restore(const Vector<std::string>& model, const std::string& complist,
 	       const Vector<std::string>& image, const Vector<std::string>& residual);
 
   // similar to restore except this is to be called if you fiddle with the model and complist
   // outside of this object (say you clip stuff etc) ...keep the sm_p and se_p state but just calculate new residuals and 
   // restored images. Will throw an exception is se_p or sm_p is not valid (i.e you should have used clean, mem etc before hand).
-  Bool updateresidual(const Vector<std::string>& model, const std::string& complist,
+  bool updateresidual(const Vector<std::string>& model, const std::string& complist,
 	       const Vector<std::string>& image, const Vector<std::string>& residual);
 
   // Setbeam
-  Bool setbeam(const Quantity& bmaj, const Quantity& bmin, const Quantity& bpa);
+  bool setbeam(const Quantity& bmaj, const Quantity& bmin, const Quantity& bpa);
 
   // Residual
-  Bool residual(const Vector<std::string>& model, const std::string& complist,
+  bool residual(const Vector<std::string>& model, const std::string& complist,
 	       const Vector<std::string>& image);
 
   // Approximate PSF
-  Bool approximatepsf(const std::string& psf);
+  bool approximatepsf(const std::string& psf);
 
   // Smooth
-  Bool smooth(const Vector<std::string>& model,
-	      const Vector<std::string>& image, Bool usefit,
+  bool smooth(const Vector<std::string>& model,
+	      const Vector<std::string>& image, bool usefit,
 	      Quantity& bmaj, Quantity& bmin, Quantity& bpa,
-	      Bool normalizeVolume);
+	      bool normalizeVolume);
 
   // Clean algorithm
-  Bool clean(const std::string& algorithm,
-	     const Int niter, 
-	     const Float gain, 
+  bool clean(const std::string& algorithm,
+	     const int niter,
+	     const float gain,
 	     const Quantity& threshold, 
-	     const Bool displayProgress, 
-	     const Vector<std::string>& model, const Vector<Bool>& fixed,
+	     const bool displayProgress,
+	     const Vector<std::string>& model, const Vector<bool>& fixed,
 	     const std::string& complist,
 	     const Vector<std::string>& mask,
 	     const Vector<std::string>& restored,
 	     const Vector<std::string>& residual,
 	     const Vector<std::string>& psf=Vector<std::string>(0),
-             const Bool firstrun=true);
+             const bool firstrun=true);
 
-  Bool iClean(const std::string& algorithm,
-	      const Int niter, 
-	      const Double gain,
+  bool iClean(const std::string& algorithm,
+	      const int niter,
+	      const double gain,
 	      //const String& threshold, 
 	      const Quantity& threshold,
-	      const Bool displayprogress,
+	      const bool displayprogress,
 	      const Vector<std::string>& model,
-	      const Vector<Bool>& keepfixed, const std::string& complist,
+	      const Vector<bool>& keepfixed, const std::string& complist,
 	      const Vector<std::string>& mask,
 	      const Vector<std::string>& image,
 	      const Vector<std::string>& residual,
 	      const Vector<std::string>& psfnames,
-	      const Bool interactive, const Int npercycle,
+	      const bool interactive, const int npercycle,
 	      const std::string& masktemplate);
   
   // MEM algorithm
-  Bool mem(const std::string& algorithm,
-	   const Int niter, const Quantity& sigma, 
+  bool mem(const std::string& algorithm,
+	   const int niter, const Quantity& sigma,
 	   const Quantity& targetflux,
-	   const Bool constrainflux,
-	   const Bool displayProgress, 
-	   const Vector<std::string>& model, const Vector<Bool>& fixed,
+	   const bool constrainflux,
+	   const bool displayProgress,
+	   const Vector<std::string>& model, const Vector<bool>& fixed,
 	   const std::string& complist,
 	   const Vector<std::string>& prior,
 	   const Vector<std::string>& mask,
@@ -409,13 +409,13 @@ class Imager
 	   const Vector<std::string>& residual);
   
   // pixon algorithm
-  Bool pixon(const std::string& algorithm,
+  bool pixon(const std::string& algorithm,
 	     const Quantity& sigma, 
 	     const std::string& model);
   
   // NNLS algorithm
-  Bool nnls(const std::string& algorithm, const Int niter, const Float tolerance,
-	    const Vector<std::string>& model, const Vector<Bool>& fixed,
+  bool nnls(const std::string& algorithm, const int niter, const float tolerance,
+	    const Vector<std::string>& model, const Vector<bool>& fixed,
 	    const std::string& complist,
 	    const Vector<std::string>& fluxMask, const Vector<std::string>& dataMask,
 	    const Vector<std::string>& restored,
@@ -424,25 +424,25 @@ class Imager
   // Multi-field control parameters
   //flat noise is the parameter that control the search of clean components
   //in a flat noise image or an optimum beam^2 image
-  Bool setmfcontrol(const Float cyclefactor,
-		    const Float cyclespeedup,
-		    const Float cyclemaxpsffraction,
-		    const Int stoplargenegatives, 
-		    const Int stoppointmode,
+  bool setmfcontrol(const float cyclefactor,
+		    const float cyclespeedup,
+		    const float cyclemaxpsffraction,
+		    const int stoplargenegatives,
+		    const int stoppointmode,
 		    const std::string& scaleType,
-		    const Float  minPB,
-		    const Float constPB,
+		    const float  minPB,
+		    const float constPB,
 		    const Vector<std::string>& fluxscale,
-		    const Bool flatnoise=True);
+		    const bool flatnoise=true);
   
   // Feathering algorithm
-  Bool feather(const std::string& image,
+  bool feather(const std::string& image,
 	       const std::string& highres,
 	       const std::string& lowres,
 	       const std::string& lowpsf);
   
   // Apply or correct for Primary Beam or Voltage Pattern
-  Bool pb(const std::string& inimage,
+  bool pb(const std::string& inimage,
 	  const std::string& outimage,
 	  const std::string& incomps,
 	  const std::string& outcomps,
@@ -452,82 +452,82 @@ class Imager
 	  const std::string& pborvp);
 
   // Make a linear mosaic of several images
-  Bool linearmosaic(const std::string& mosaic,
+  bool linearmosaic(const std::string& mosaic,
 		    const std::string& fluxscale,
 		    const std::string& sensitivity,
 		    const Vector<std::string>& images,
-		    const Vector<Int>& fieldids);
+		    const Vector<int>& fieldids);
   
   // Fourier transform the model and componentlist
-  Bool ft(const Vector<std::string>& model, const std::string& complist,
-	  Bool incremental=False);
+  bool ft(const Vector<std::string>& model, const std::string& complist,
+	  bool incremental=false);
 
   // Compute the model visibility using specified source flux densities
-  Bool setjy(const Int fieldid, const Int spectralwindowid,
-	     const Vector<Double>& fluxDensity, const std::string& standard);
-  Bool setjy(const Vector<Int>& fieldid, const Vector<Int>& spectralwindowid, 
+  bool setjy(const int fieldid, const int spectralwindowid,
+	     const Vector<double>& fluxDensity, const std::string& standard);
+  bool setjy(const Vector<int>& fieldid, const Vector<int>& spectralwindowid,
 	     const std::string& fieldnames, const std::string& spwstring,
-	     const Vector<Double>& fluxDensity, const std::string& standard);
+	     const Vector<double>& fluxDensity, const std::string& standard);
 
   
   //Setjy with model image. If chanDep=True then the scaling is calulated on a 
   //per channel basis for the model image...otherwise the whole spw get the same scaling
-  Bool setjy(const Vector<Int>& fieldid, 
-	     const Vector<Int>& spectralwindowid, 
+  bool setjy(const Vector<int>& fieldid,
+	     const Vector<int>& spectralwindowid,
 	     const std::string& fieldnames, const std::string& spwstring,
 	     const std::string& model,
-	     const Vector<Double>& fluxDensity, const std::string& standard,
-	     const Bool chanDep=False);
+	     const Vector<double>& fluxDensity, const std::string& standard,
+	     const bool chanDep=false);
 
   // Make an empty image
-  Bool make(const std::string& model);
+  bool make(const std::string& model);
 
   // make a model from a SD image. 
   // This model then can be used as initial clean model to include the 
   // shorter spacing.
-  Bool makemodelfromsd(const std::string& sdImage, const std::string& modelimage,
+  bool makemodelfromsd(const std::string& sdImage, const std::string& modelimage,
 		       const std::string& lowPSF,
 		       std::string& maskImage);
 
   // Clone an image
-  static Bool clone(const std::string& imageName, const std::string& newImageName);
+  static bool clone(const std::string& imageName, const std::string& newImageName);
   
   // Fit the psf
-  Bool fitpsf(const std::string& psf, Quantity& mbmaj, Quantity& mbmin,
+  bool fitpsf(const std::string& psf, Quantity& mbmaj, Quantity& mbmin,
 	      Quantity& mbpa);
 
   // Correct the visibility data (OBSERVED->CORRECTED)
-  Bool correct(const Bool doparallactic, const Quantity& t);
+  bool correct(const bool doparallactic, const Quantity& t);
 
   // Plot the uv plane
-  Bool plotuv(const Bool rotate);
+  bool plotuv(const bool rotate);
 
   // Plot the visibilities
-  Bool plotvis(const std::string& type, const Int increment);
+  bool plotvis(const std::string& type, const int increment);
 
   // Plot the weights
-  Bool plotweights(const Bool gridded, const Int increment);
+  bool plotweights(const bool gridded, const int increment);
 
   // Plot a summary
-  Bool plotsummary();
+  bool plotsummary();
 
   // Clip visibilities
-  Bool clipvis(const Quantity& threshold);
+  bool clipvis(const Quantity& threshold);
 
 
   //Check if can proceed with this object
-  Bool valid() const;
+  bool valid() const;
 
 
   //Interactive mask drawing
   //forceReload..forces the viewer to dump previous image that is being displayed
-  Int interactivemask(const std::string& imagename, const std::string& maskname,
-		      Int& niter, Int& ncycles, std::string& threshold, const Bool forceReload=False);
+  int interactivemask(const std::string& imagename, const std::string& maskname,
+		      int& niter, int& ncycles, std::string& threshold, const bool forceReload=false);
 
 
   //helper function to copy a mask from one image to another
 
-  Bool copyMask(ImageInterface<Float>& out, const ImageInterface<Float>& in, std::string maskname="mask0", Bool setdefault=True);
+  bool copyMask(ImageInterface<float>& out, const ImageInterface<float>& in, std::string maskname="mask0", bool setdefault=true);
 
 
   // Supports the "[] or -1 => everything" convention using the rule:
@@ -535,13 +535,13 @@ class Imager
   //     replace v with 0, 1, ..., nelem - 1.
   // Returns whether or not it modified v.
   //   If so, v is modified in place.
-  static Bool expand_blank_sel(Vector<Int>& v, const uInt nelem);  
+  static bool expand_blank_sel(Vector<int>& v, const unsigned int nelem);
 
   //spectral gridding calculation for output images (use SubMS::calcChanFreqs)
-  Bool calcImFreqs(Vector<Double>& imfreqs, Vector<Double>& imfreqres,
+  bool calcImFreqs(Vector<double>& imfreqs, Vector<double>& imfreqres,
                    const MFrequency::Types& oldRefFrame,
                    const MEpoch& obsEpoch, const MPosition& obsPosition,
-                   const Double& restFreq);
+                   const double& restFreq);
 
   std::string dQuantitytoString(const Quantity& dq);
 
@@ -566,11 +566,11 @@ protected:
   Table sourcetab_p;
   Table syscaltab_p;
   Table weathertab_p;
-  Int lockCounter_p;
-  Int nx_p, ny_p, npol_p, nchan_p;
+  int lockCounter_p;
+  int nx_p, ny_p, npol_p, nchan_p;
   ObsInfo latestObsInfo_p;
   //What should be the tile volume on disk
-  Int imageTileVol_p;
+  int imageTileVol_p;
 
 
 
@@ -586,20 +586,20 @@ protected:
   VPSkyJones* vp_p;
   VPSkyJones* gvp_p;
 
-  Bool setimaged_p, nullSelect_p;
-  Bool redoSkyModel_p;   // if clean is run multiply ..use this to check
+  bool setimaged_p, nullSelect_p;
+  bool redoSkyModel_p;   // if clean is run multiply ..use this to check
                          // if setimage was changed hence redo the skyModel.
-  Float paStep_p, pbLimit_p;
-  Int facets_p;
-  Int wprojPlanes_p;
+  float paStep_p, pbLimit_p;
+  int facets_p;
+  int wprojPlanes_p;
   Quantity mcellx_p, mcelly_p;
   std::string stokes_p;
   std::string dataMode_p;
   std::string imageMode_p;           // channel, (optical)velocity, mfs, or frequency
-  Vector<Int> dataNchan_p;
-  Int imageNchan_p;
-  Vector<Int> dataStart_p, dataStep_p;
-  Int imageStart_p, imageStep_p;
+  Vector<int> dataNchan_p;
+  int imageNchan_p;
+  Vector<int> dataStart_p, dataStep_p;
+  int imageStart_p, imageStep_p;
   MRadialVelocity mDataStart_p, mImageStart_p;
   MRadialVelocity mDataStep_p,  mImageStep_p;
   MFrequency mfImageStart_p, mfImageStep_p;
@@ -607,40 +607,40 @@ protected:
   MDirection phaseCenter_p;
   Quantity restFreq_p;
   Quantity distance_p;
-  Bool doShift_p;
+  bool doShift_p;
   Quantity shiftx_p;
   Quantity shifty_p;
   std::string ftmachine_p, gridfunction_p;
-  Bool wfGridding_p;
-  Long cache_p;
-  Int  tile_p;
+  bool wfGridding_p;
+  long cache_p;
+  int  tile_p;
   MPosition mLocation_p;
-  Bool doVP_p;
+  bool doVP_p;
   Quantity bmaj_p, bmin_p, bpa_p;
-  Bool beamValid_p;
-  Float padding_p;
-  Float sdScale_p;
-  Float sdWeight_p;
-  Int sdConvSupport_p;
+  bool beamValid_p;
+  float padding_p;
+  float sdScale_p;
+  float sdWeight_p;
+  int sdConvSupport_p;
   // special mf control parms, etc
-  Float cyclefactor_p;
-  Float cyclespeedup_p;
-  Float cyclemaxpsffraction_p;
-  Int stoplargenegatives_p;
-  Int stoppointmode_p;
+  float cyclefactor_p;
+  float cyclespeedup_p;
+  float cyclemaxpsffraction_p;
+  int stoplargenegatives_p;
+  int stoppointmode_p;
   Vector<std::string> fluxscale_p;
   std::string scaleType_p;		// type of image-plane scaling: NONE, SAULT
-  Float minPB_p;		// minimum value of generalized-PB pattern
-  Float constPB_p;		// above this level, constant flux-scale
+  float minPB_p;		// minimum value of generalized-PB pattern
+  float constPB_p;		// above this level, constant flux-scale
 
-  Vector<Int> spectralwindowids_p;
-  Int fieldid_p;
+  Vector<int> spectralwindowids_p;
+  int fieldid_p;
 
-  Vector<Int> dataspectralwindowids_p;
-  Vector<Int> datadescids_p;
-  Vector<Int> datafieldids_p;
+  Vector<int> dataspectralwindowids_p;
+  Vector<int> datadescids_p;
+  Vector<int> datafieldids_p;
   //TT
-  Cube<Int> spwchansels_p;
+  Cube<int> spwchansels_p;
 
   std::string telescope_p;
   std::string vpTableStr_p;         // description of voltage patterns for various telescopes
@@ -648,42 +648,42 @@ protected:
   Quantity parAngleInc_p;
   Quantity skyPosThreshold_p;
   BeamSquint::SquintType  squintType_p;
-  Bool doDefaultVP_p;          // make default VPs, rather than reading in a vpTable
+  bool doDefaultVP_p;          // make default VPs, rather than reading in a vpTable
 
 
-  Bool  doMultiFields_p;      // Do multiple fields?
-  Bool  multiFields_p; 	      // multiple fields have been specified in setdata
+  bool  doMultiFields_p;      // Do multiple fields?
+  bool  multiFields_p; 	      // multiple fields have been specified in setdata
 
-  Bool doWideBand_p;          // Do Multi Frequency Synthesis Imaging
+  bool doWideBand_p;          // Do Multi Frequency Synthesis Imaging
   std::string freqInterpMethod_p; //frequency interpolation mode
 
-  Bool flatnoise_p;
+  bool flatnoise_p;
 
   // Set the defaults
   void defaults();
 
   // check if it is  dettahced from ms.
-  Bool detached() const;
+  bool detached() const;
 
   // Create the FTMachines when necessary or when the control parameters
   // have changed. 
-  virtual Bool createFTMachine();
+  virtual bool createFTMachine();
 
-  Bool removeTable(const std::string& tablename);
-  Bool updateSkyModel(const Vector<std::string>& model,
+  bool removeTable(const std::string& tablename);
+  bool updateSkyModel(const Vector<std::string>& model,
 		      const std::string complist);
-  Bool createSkyEquation(const std::string complist="");
-  Bool createSkyEquation(const Vector<std::string>& image,
-			 const Vector<Bool>& fixed,
+  bool createSkyEquation(const std::string complist="");
+  bool createSkyEquation(const Vector<std::string>& image,
+			 const Vector<bool>& fixed,
 			 const std::string complist="");
-  Bool createSkyEquation(const Vector<std::string>& image,
+  bool createSkyEquation(const Vector<std::string>& image,
 			 const std::string complist="");
-  Bool createSkyEquation(const Vector<std::string>& image,
-			 const Vector<Bool>& fixed,
+  bool createSkyEquation(const Vector<std::string>& image,
+			 const Vector<bool>& fixed,
 			 const Vector<std::string>& mask,
 			 const std::string complist="");
-  Bool createSkyEquation(const Vector<std::string>& image,
-			 const Vector<Bool>& fixed,
+  bool createSkyEquation(const Vector<std::string>& image,
+			 const Vector<bool>& fixed,
 			 const Vector<std::string>& mask,
 			 const Vector<std::string>& fluxMask,
 			 const std::string complist="");
@@ -691,39 +691,39 @@ protected:
   void destroySkyEquation();
 
   //add residual to the private vars or create residual images
-  Bool addResiduals(const Vector<std::string>& residual);
+  bool addResiduals(const Vector<std::string>& residual);
   // Add the residuals to the SkyEquation
-  Bool addResidualsToSkyEquation(const Vector<std::string>& residual);
+  bool addResidualsToSkyEquation(const Vector<std::string>& residual);
 
   // Add or replace the masks
-  Bool addMasksToSkyEquation(const Vector<std::string>& mask, const Vector<Bool>& fixed=Vector<Bool>(0));
+  bool addMasksToSkyEquation(const Vector<std::string>& mask, const Vector<bool>& fixed=Vector<bool>(0));
 
   // Get the rest frequency ..returns 1 element in restfreq 
   // if user specified or try to get the info from the SOURCE table 
-  Bool getRestFreq(Vector<Double>& restFreq, const Int& spw);
+  bool getRestFreq(Vector<double>& restFreq, const int& spw);
 
-  Bool restoreImages(const Vector<std::string>& restored);
+  bool restoreImages(const Vector<std::string>& restored);
 
   // names of flux scale images
-  Bool writeFluxScales(const Vector<std::string>& fluxScaleNames);
+  bool writeFluxScales(const Vector<std::string>& fluxScaleNames);
 
   std::string imageName();
 
-  Bool pbguts(ImageInterface<Float>& in,  
-	      ImageInterface<Float>& out, 
+  bool pbguts(ImageInterface<float>& in,
+	      ImageInterface<float>& out,
 	      const MDirection&,
 	      const Quantity&);
 
   // Helper func for printing clean's restoring beam to the logger.  May find
   // the restoring beam as a side effect, so sm_p can't be const.
-  void printbeam(CleanImageSkyModel *sm_p, LogIO &os, const Bool firstrun=true);
+  void printbeam(CleanImageSkyModel *sm_p, LogIO &os, const bool firstrun=true);
 
   // Helper func for createFTMachine().  Returns phaseCenter_p as a String,
   // *assuming* it is set.  It does not check!
   std::string tangentPoint();
   
 
-  Bool assertDefinedImageParameters() const;
+  bool assertDefinedImageParameters() const;
  // Virtual methods to set the ImageSkyModel and SkyEquation.
   // This allows derived class pimager to set parallelized
   // specializations.
@@ -737,51 +737,51 @@ protected:
     
   virtual void savePSF(const Vector<std::string>& psf);
 
-  std::string frmtTime(const Double time);
+  std::string frmtTime(const double time);
 
   //copy imageregion to pixels on image as value given
-  static Bool regionToMask(ImageInterface<Float>& maskImage, ImageRegion& imagreg, const Float& value=1.0);
+  static bool regionToMask(ImageInterface<float>& maskImage, ImageRegion& imagreg, const float& value=1.0);
 
   //set the mosaic ft machine and right convolution function
-  virtual void setMosaicFTMachine(Bool useDoublePrec=False); 
+  virtual void setMosaicFTMachine(bool useDoublePrec=false);
 
   // Makes a component list on disk containing cmp (with fluxval and cspectrum)
   // named msname_p.fieldName.spw<spwid>.tempcl and returns the name.
-  std::string makeComponentList(const std::string& fieldName, const Int spwid,
-                           const Flux<Double>& fluxval,
+  std::string makeComponentList(const std::string& fieldName, const int spwid,
+                           const Flux<double>& fluxval,
                            const ComponentShape& cmp,
                            const ConstantSpectrum& cspectrum) const;
 
-  Vector<Int> decideNPolPlanes(Bool checkwithMS);
+  Vector<int> decideNPolPlanes(bool checkwithMS);
  
   ComponentList* componentList_p;
 
   std::string scaleMethod_p;   // "nscales"   or  "uservector"
-  Int nscales_p;
-  Int ntaylor_p;
-  Double reffreq_p;
-  Vector<Float> userScaleSizes_p;
-  Bool scaleInfoValid_p;  // This means that we have set the information, not the scale beams
-  Float smallScaleBias_p; //ms-clean
-  Int nmodels_p;
+  int nscales_p;
+  int ntaylor_p;
+  double reffreq_p;
+  Vector<float> userScaleSizes_p;
+  bool scaleInfoValid_p;  // This means that we have set the information, not the scale beams
+  float smallScaleBias_p; //ms-clean
+  int nmodels_p;
   // Everything here must be a real class since we make, handle and
   // destroy these.
-  Block<std::shared_ptr<PagedImage<Float> > > images_p;
-  Block<std::shared_ptr<PagedImage<Float> > > masks_p;
-  Block<std::shared_ptr<PagedImage<Float> > > fluxMasks_p;
-  Block<std::shared_ptr<PagedImage<Float> > > residuals_p;
+  Block<std::shared_ptr<PagedImage<float> > > images_p;
+  Block<std::shared_ptr<PagedImage<float> > > masks_p;
+  Block<std::shared_ptr<PagedImage<float> > > fluxMasks_p;
+  Block<std::shared_ptr<PagedImage<float> > > residuals_p;
   
   // Freq frame is good and valid conversions can be done (or not)
-  Bool freqFrameValid_p;
+  bool freqFrameValid_p;
 
   // Preferred complex polarization representation
   SkyModel::PolRep polRep_p;
 
   //Whether to use model column or use it in memory on the fly
-  Bool useModelCol_p;
+  bool useModelCol_p;
 
   //Force single precision always
-  Bool singlePrec_p;
+  bool singlePrec_p;
   //sink used to store history mainly
   LogSink logSink_p;
 
@@ -791,12 +791,12 @@ protected:
   //
   EPJones *epJ;
   std::string epJTableName_p, cfCacheDirName_p;
-  Bool doPointing, doPBCorr;
+  bool doPointing, doPBCorr;
   //SimplePlotterPtr plotter_p;
   Record interactiveState_p;
 
   //Track moving source stuff
-  Bool doTrackSource_p;
+  bool doTrackSource_p;
   MDirection trackDir_p;
   std::string pointingDirCol_p;
   VisImagingWeight imwgt_p;

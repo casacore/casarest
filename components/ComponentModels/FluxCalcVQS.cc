@@ -52,37 +52,37 @@ FluxCalcVQS::FluxCalcVQS() :
 
 // Defined even though it's pure virtual; see http://www.gotw.ca/gotw/031.htm
 FluxCalcVQS::~FluxCalcVQS() { }
-Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
-                            Vector<Flux<Double> >& errors,
+bool FluxCalcVQS::operator()(Vector<Flux<double> >& values,
+                            Vector<Flux<double> >& errors,
                             const Vector<MFrequency>& mfreqs)
 {
-  uInt nfreqs = mfreqs.nelements();
+  unsigned int nfreqs = mfreqs.nelements();
   
   values.resize(nfreqs);
   errors.resize(nfreqs);
   
   if (coeffsmat_p.nelements()) {
       // coeffs have been read from a table.
-      uInt nep=0; // should be a single epoch (single row)
+      unsigned int nep=0; // should be a single epoch (single row)
       setSourceCoeffsfromVec(nep);    
   }
 
-  Bool success = true;
-  for(uInt f = 0; f < nfreqs; ++f)
-    success &= (*this)(values[f], errors[f], mfreqs[f], False);
+  bool success = true;
+  for(unsigned int f = 0; f < nfreqs; ++f)
+    success &= (*this)(values[f], errors[f], mfreqs[f], false);
 
   return success;
 }
 
 //with interpolation over epochs
-Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
-                            Vector<Flux<Double> >& errors,
+bool FluxCalcVQS::operator()(Vector<Flux<double> >& values,
+                            Vector<Flux<double> >& errors,
                             const Vector<MFrequency>& mfreqs,
                             const MEpoch& mtime,
                             const std::string& interpmethod)
 
 {
-  uInt nfreqs = mfreqs.nelements();
+  unsigned int nfreqs = mfreqs.nelements();
 
   values.resize(nfreqs);
   errors.resize(nfreqs);
@@ -93,21 +93,21 @@ Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
   // istimevar_p to determine if the source is variable. If not
   // no interpolation is done, use first row of the coeffs table. 
   
-  Bool success = true;
+  bool success = true;
 
-  Int nep = 1;
+  int nep = 1;
   if (istimevar_p) nep=epochvec_p.nelements();
 
-  Flux<Double> tmpfluxes;
-  Flux<Double> tmperrors;
-  Vector<Double> tmpfluxvec;
-  Vector<Double> tmperrvec;
+  Flux<double> tmpfluxes;
+  Flux<double> tmperrors;
+  Vector<double> tmpfluxvec;
+  Vector<double> tmperrvec;
   
   fluxes_p.resize(nep);
-  for(uInt f = 0; f < nfreqs; ++f){
-    for(uInt iep=0; iep < (uInt)nep; ++iep) {
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    for(unsigned int iep=0; iep < (unsigned int)nep; ++iep) {
       setSourceCoeffsfromVec(iep);    
-      success &= (*this)(tmpfluxes,tmperrors,mfreqs[f],True);
+      success &= (*this)(tmpfluxes,tmperrors,mfreqs[f],true);
       tmpfluxes.value(tmpfluxvec);
       tmperrors.value(tmperrvec);
       // currently only I flux is returned...
@@ -117,9 +117,9 @@ Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
     }   
     if (istimevar_p) {
       //setup interpolator 
-      ScalarSampledFunctional<Double> dts(epochvec_p);
-      ScalarSampledFunctional<Float> flxs(fluxes_p);
-      Interpolate1D<Double, Float> interpolateFlux(dts,flxs);
+      ScalarSampledFunctional<double> dts(epochvec_p);
+      ScalarSampledFunctional<float> flxs(fluxes_p);
+      Interpolate1D<double, float> interpolateFlux(dts,flxs);
       interpolateFlux.setMethod(getInterpMethod_p(interpmethod));
 
       values[f].setValue(interpolateFlux(mtime.get("d").getValue()));
@@ -134,7 +134,7 @@ Bool FluxCalcVQS::operator()(Vector<Flux<Double> >& values,
   return success;
 }
 
-Bool FluxCalcVQS::setSource(const std::string& sourceName, const MDirection& sourceDir)
+bool FluxCalcVQS::setSource(const std::string& sourceName, const MDirection& sourceDir)
 {
   srcEnum_p = srcNameToEnum(sourceName,sourceDir);
   //return srcEnum_p != FCQS::UNKNOWN_SOURCE;
@@ -167,13 +167,13 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
   const ColumnDescSet& cds=Table_p.tableDesc().columnDescSet();
   if (!cds.isDefined(srcCoeffColName)) 
     throw(AipsError(srcName+" does not appears to be in "+fullName));
-  const ScalarColumn<Double> epochCol(Table_p, "Epoch");
-  const ArrayColumn<Float> CoeffCol(Table_p, srcCoeffColName);
-  const ArrayColumn<Float> CoeffErrorCol(Table_p, srcCoeffErrorColName);
-  Vector<Double> tempEpochs;
-  epochCol.getColumn(tempEpochs,True);
-  CoeffCol.getColumn(coeffsmat_p,True);
-  CoeffErrorCol.getColumn(coefferrsmat_p,True);
+  const ScalarColumn<double> epochCol(Table_p, "Epoch");
+  const ArrayColumn<float> CoeffCol(Table_p, srcCoeffColName);
+  const ArrayColumn<float> CoeffErrorCol(Table_p, srcCoeffErrorColName);
+  Vector<double> tempEpochs;
+  epochCol.getColumn(tempEpochs,true);
+  CoeffCol.getColumn(coeffsmat_p,true);
+  CoeffErrorCol.getColumn(coefferrsmat_p,true);
   //convert the epoch (year + fraction) to mjd
   convertYearFracToMjd(tempEpochs,epochvec_p);
   os << LogIO::DEBUG1
@@ -184,43 +184,43 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
 
 void FluxCalcVQS::interpolate(const std::string& interpmethod)
 {
-  ScalarSampledFunctional<Double> dts(epochvec_p);
-  ScalarSampledFunctional<Float> flxs(fluxes_p);
-  Interpolate1D<Double, Float> interpolateFlux(dts,flxs);
+  ScalarSampledFunctional<double> dts(epochvec_p);
+  ScalarSampledFunctional<float> flxs(fluxes_p);
+  Interpolate1D<double, float> interpolateFlux(dts,flxs);
   interpolateFlux.setMethod(getInterpMethod_p(interpmethod));
 }
 
-Interpolate1D<Double,Float>::Method FluxCalcVQS::getInterpMethod_p(const std::string& interpmethod)
+Interpolate1D<double,float>::Method FluxCalcVQS::getInterpMethod_p(const std::string& interpmethod)
 {
   if ((interpmethod.find("nearest") != std::string::npos))
-    return Interpolate1D<Double,Float>::nearestNeighbour;
+    return Interpolate1D<double,float>::nearestNeighbour;
   if ((interpmethod.find("linear") != std::string::npos))
-    return Interpolate1D<Double,Float>::linear;
+    return Interpolate1D<double,float>::linear;
   if ((interpmethod.find("cubic") != std::string::npos))
-    return Interpolate1D<Double,Float>::cubic;
+    return Interpolate1D<double,float>::cubic;
   if ((interpmethod.find("spline") != std::string::npos))
-    return Interpolate1D<Double,Float>::spline;
+    return Interpolate1D<double,float>::spline;
   throw(AipsError("Unknown interpolation method: "+interpmethod));
 }
 
-void FluxCalcVQS::convertYearFracToMjd(const Vector<Double>& yearfrac, Vector<Double>& mjds)
+void FluxCalcVQS::convertYearFracToMjd(const Vector<double>& yearfrac, Vector<double>& mjds)
 {
-  uInt daysintheyr=365;
-  uInt n = yearfrac.nelements();
+  unsigned int daysintheyr=365;
+  unsigned int n = yearfrac.nelements();
   mjds.resize(n);
-  for (uInt i=0; i < n; i++) {
-    if (Time::isLeapYear(uInt(yearfrac(i)))) daysintheyr=366;
-    Double fintyr, fyrfrac;
-    fyrfrac = modf((Double)yearfrac(i),&fintyr);
-    Float days=fyrfrac*daysintheyr;
-    Time time0(Int(yearfrac(i)),1,1);
-    Double mjdtime0 = time0.modifiedJulianDay();
+  for (unsigned int i=0; i < n; i++) {
+    if (Time::isLeapYear(static_cast<unsigned int>(yearfrac(i)))) daysintheyr=366;
+    double fintyr, fyrfrac;
+    fyrfrac = modf((double)yearfrac(i),&fintyr);
+    float days=fyrfrac*daysintheyr;
+    Time time0(int(yearfrac(i)),1,1);
+    double mjdtime0 = time0.modifiedJulianDay();
 
     mjds[i] = mjdtime0 + days;
   }
 }
     
-void FluxCalcVQS::setSourceCoeffsfromVec(uInt& i) 
+void FluxCalcVQS::setSourceCoeffsfromVec(unsigned int& i)
 {
   //cerr<<"i="<<i<<endl;
   //Vector<Float> err(4,0.0);
@@ -230,7 +230,7 @@ void FluxCalcVQS::setSourceCoeffsfromVec(uInt& i)
   tvcoeffs_p(1)=coefferrsmat_p.column(i); 
 }
 
-void FluxCalcVQS::isTimeVar(Bool istimevar) 
+void FluxCalcVQS::isTimeVar(bool istimevar)
 {
   istimevar_p=istimevar;
 }

@@ -39,14 +39,14 @@
 // Test program for class MSCalEnums.
 // </summary>
 
-Bool foundError = False;
+bool foundError = false;
 
 
-void checkField (const Int& calEnum, const std::string& name, const DataType& type)
+void checkField (const int& calEnum, const std::string& name, const DataType& type)
 {
   if (MSC::fieldName(calEnum) != name || MSC::basicType(calEnum) != type) {
     cout << "Mismatch for field name: " << name << endl;
-    foundError = True;
+    foundError = true;
   };
   return;
 };
@@ -69,14 +69,14 @@ void doTest()
   checkField (MSC::SIDEBAND_REF, "SIDEBAND_REF", TpComplex);
 
   // Check the vector field names method
-  Vector<Int> colEnums(5);
+  Vector<int> colEnums(5);
   colEnums(0) = MSC::N_JONES;
   colEnums(1) = MSC::CAL_SELECT;
   colEnums(2) = MSC::ROT_MEASURE;
   colEnums(3) = MSC::PHASE_OFFSET;
   colEnums(4) = MSC::POLY_COEFF_AMP;
   Block<std::string> vecNames = MSC::fieldNames (colEnums);
-  Bool vecError = (vecNames[0] != "N_JONES" || 
+  bool vecError = (vecNames[0] != "N_JONES" ||
 		   vecNames[1] != "CAL_SELECT" || 
 		   vecNames[2] != "ROT_MEASURE" ||
 		   vecNames[3] != "PHASE_OFFSET" || 

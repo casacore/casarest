@@ -33,8 +33,8 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //# Constructors
-SpectralEstimate::SpectralEstimate(const uInt maxpar) :
-  useWindow_p(False), rms_p(0), cutoff_p(0),
+SpectralEstimate::SpectralEstimate(const unsigned int maxpar) :
+  useWindow_p(false), rms_p(0), cutoff_p(0),
   windowLow_p(0), windowEnd_p(0),
   regionLow_p(0), regionEnd_p(0),
   q_p(2), sigmin_p(0),
@@ -42,10 +42,10 @@ SpectralEstimate::SpectralEstimate(const uInt maxpar) :
   setQ();
 }
 
-SpectralEstimate::SpectralEstimate(const Double rms,
-				   const Double cutoff, const Double minsigma,
-				   const uInt maxpar) :
-  useWindow_p(False), rms_p(rms), cutoff_p(cutoff),
+SpectralEstimate::SpectralEstimate(const double rms,
+				   const double cutoff, const double minsigma,
+				   const unsigned int maxpar) :
+  useWindow_p(false), rms_p(rms), cutoff_p(cutoff),
   windowLow_p(0), windowEnd_p(0),
   regionLow_p(0), regionEnd_p(0),
   q_p(2), sigmin_p(minsigma),
@@ -61,8 +61,8 @@ SpectralEstimate::SpectralEstimate(const SpectralEstimate &other) :
   q_p(other.q_p), sigmin_p(other.sigmin_p),
   deriv_p(0), slist_p(other.slist_p), lprof_p(other.lprof_p) {
   setQ(q_p);
-  deriv_p = new Double[lprof_p];
-  for (uInt i=0; i<lprof_p; i++) deriv_p[i] = other.deriv_p[i];
+  deriv_p = new double[lprof_p];
+  for (unsigned int i=0; i<lprof_p; i++) deriv_p[i] = other.deriv_p[i];
 }
 
 SpectralEstimate::~SpectralEstimate() {
@@ -84,31 +84,31 @@ SpectralEstimate &SpectralEstimate::operator=(const SpectralEstimate &other) {
     slist_p = other.slist_p;
     lprof_p = other.lprof_p;
     setQ(q_p);
-    deriv_p = new Double[lprof_p];
-    for (uInt i=0; i<lprof_p; i++) deriv_p[i] = other.deriv_p[i];
+    deriv_p = new double[lprof_p];
+    for (unsigned int i=0; i<lprof_p; i++) deriv_p[i] = other.deriv_p[i];
   };
   return *this;
 }
 
-void SpectralEstimate::setRMS(const Double rms) {
+void SpectralEstimate::setRMS(const double rms) {
   rms_p = abs(rms);
 }
 
-void SpectralEstimate::setCutoff(const Double cutoff) {
+void SpectralEstimate::setCutoff(const double cutoff) {
   cutoff_p = max(0.0, cutoff);
 }
 
-void SpectralEstimate::setMinSigma(const Double minsigma) {
+void SpectralEstimate::setMinSigma(const double minsigma) {
   sigmin_p = max(0.0, minsigma);
 }
 
-void SpectralEstimate::setQ(const uInt q) {
-  q_p = max(1, Int(q));
+void SpectralEstimate::setQ(const unsigned int q) {
+  q_p = max(1, int(q));
   a_p = 90.0/(q_p*(q_p+1)*(4*q_p*q_p-1)*(2*q_p+3));
   b_p = (q_p*(q_p+1))/3.0;
 }
 
-void SpectralEstimate::setRegion(const Int lo, const Int hi) {
+void SpectralEstimate::setRegion(const int lo, const int hi) {
   regionLow_p = regionEnd_p = 0;
   if (hi > lo) {
     regionLow_p = lo;
@@ -116,11 +116,11 @@ void SpectralEstimate::setRegion(const Int lo, const Int hi) {
   };
 }
 
-void SpectralEstimate::setWindowing(const Bool win) {
+void SpectralEstimate::setWindowing(const bool win) {
   useWindow_p = win;
 }
 
-void SpectralEstimate::setMaxN(const uInt maxpar) {
+void SpectralEstimate::setMaxN(const unsigned int maxpar) {
   slist_p.set(maxpar);
 }
 
@@ -132,20 +132,20 @@ void SpectralEstimate::setMaxN(const uInt maxpar) {
 #include <components/SpectralComponents/Spectral2Estimate.tcc>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
-template SpectralList const & SpectralEstimate::estimate<Float>(Vector<Float> const &, Vector<Float> *);
-template SpectralList const & SpectralEstimate::estimate<Float>(Vector<Float> const &, Vector<Float> const &);
-template SpectralElement SpectralEstimate::convertElement<Float>(Vector<Float> const &,
+template SpectralList const & SpectralEstimate::estimate<float>(Vector<float> const &, Vector<float> *);
+template SpectralList const & SpectralEstimate::estimate<float>(Vector<float> const &, Vector<float> const &);
+template SpectralElement SpectralEstimate::convertElement<float>(Vector<float> const &,
                                                                  SpectralElement const &) const;
-template void SpectralEstimate::findga<Float>(Vector<Float> const &); 
-template uInt SpectralEstimate::window<Float>(Vector<Float> const &);
-template void SpectralEstimate::findc2<Float>(Vector<Float> const &); 
+template void SpectralEstimate::findga<float>(Vector<float> const &);
+template unsigned int SpectralEstimate::window<float>(Vector<float> const &);
+template void SpectralEstimate::findc2<float>(Vector<float> const &);
 
-template SpectralList const & SpectralEstimate::estimate<Double>(Vector<Double> const &, Vector<Double> *);
-template SpectralList const & SpectralEstimate::estimate<Double>(Vector<Double> const &, Vector<Double> const &);
-template SpectralElement SpectralEstimate::convertElement<Double>(Vector<Double> const &,
+template SpectralList const & SpectralEstimate::estimate<double>(Vector<double> const &, Vector<double> *);
+template SpectralList const & SpectralEstimate::estimate<double>(Vector<double> const &, Vector<double> const &);
+template SpectralElement SpectralEstimate::convertElement<double>(Vector<double> const &,
                                                                  SpectralElement const &) const;
-template void SpectralEstimate::findga<Double>(Vector<Double> const &);
-template uInt SpectralEstimate::window<Double>(Vector<Double> const &);
-template void SpectralEstimate::findc2<Double>(Vector<Double> const &);
+template void SpectralEstimate::findga<double>(Vector<double> const &);
+template unsigned int SpectralEstimate::window<double>(Vector<double> const &);
+template void SpectralEstimate::findc2<double>(Vector<double> const &);
 } //# NAMESPACE CASACORE - END
 #endif

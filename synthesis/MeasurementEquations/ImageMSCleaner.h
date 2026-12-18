@@ -86,7 +86,7 @@ class ImageMSCleaner
   //Default
   ImageMSCleaner();
   // Create a cleaner with a psf and dirty image
-  ImageMSCleaner(ImageInterface<Float>& psf, ImageInterface<Float>& dirty);
+  ImageMSCleaner(ImageInterface<float>& psf, ImageInterface<float>& dirty);
   //assignmemnt constructor
   ImageMSCleaner(const ImageMSCleaner& other);
   //assignment operator
@@ -96,14 +96,14 @@ class ImageMSCleaner
   ~ImageMSCleaner();
   
   // Update the dirty image only
-  void update(ImageInterface<Float> & dirty);
+  void update(ImageInterface<float> & dirty);
   // Change the psf image 
-  void setPsf(ImageInterface<Float> & psf);
+  void setPsf(ImageInterface<float> & psf);
 
   //// Set a number of scale sizes. The units of the scale are pixels.
-  void setscales(const Int nscales, const Float scaleInc=1.0);
+  void setscales(const int nscales, const float scaleInc=1.0);
   // Set a specific set of scales
-  void  setscales(const Vector<Float> & scales);
+  void  setscales(const Vector<float> & scales);
 
   // Set up control parameters
   // cleanType - type of the cleaning algorithm to use (HOGBOM, MULTISCALE)
@@ -114,20 +114,20 @@ class ImageMSCleaner
   // fThreshold - fractional threshold (i.e. given w.r.t. maximum residual)
   //              to stop iterations. This parameter is specified as
   //              Quantity so it can be given in per cents. 
-  Bool setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& aThreshold,
+  bool setcontrol(CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const Quantity& aThreshold,
 		  const Quantity& fThreshold);
   
   // This version of the method disables stopping on fractional threshold
-  Bool setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& threshold);
+  bool setcontrol(CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const Quantity& threshold);
   
   // return how many iterations we did do
-  Int iteration() const ;
-  Int numberIterations() const ;
+  int iteration() const ;
+  int numberIterations() const ;
   
   // what iteration number to start on
-  void startingIteration(const Int starting = 0);
+  void startingIteration(const int starting = 0);
 
   // Clean an image. 
   //return value gives you a hint of what's happening
@@ -136,10 +136,10 @@ class ImageMSCleaner
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging 
   // -3 = clean is diverging rather than converging 
-  Int clean(ImageInterface<Float> & model, const std::string& algorithm,
-	    const Int niter, const Float gain, const Quantity& threshold, 
+  int clean(ImageInterface<float> & model, const std::string& algorithm,
+	    const int niter, const float gain, const Quantity& threshold,
 	    const Quantity& fthresh=Quantity(0.0, "%"),
-	    Bool doPlotProgress=False);
+	    bool doPlotProgress=false);
   // Set the mask
   // mask - input mask lattice
   // maskThreshold - if positive, the value is treated as a threshold value to determine
@@ -149,12 +149,12 @@ class ImageMSCleaner
   // to implement cleaning based on the signal-to-noise as opposed to the standard cleaning
   // based on the flux. The default threshold value is 0.9, which ensures the behavior of the
   // code is exactly the same as before this parameter has been introduced.
-  void setMask(ImageInterface<Float> & mask, const Float& maskThreshold = 0.9);
+  void setMask(ImageInterface<float> & mask, const float& maskThreshold = 0.9);
   // Tell the algorithm to NOT clean just the inner quarter
   // (This is useful when multiscale clean is being used
   // inside a major cycle for MF or WF algorithms)
   // if True, the full image deconvolution will be attempted
-  void ignoreCenterBox(Bool ign) ;
+  void ignoreCenterBox(bool ign) ;
   // Consider the case of a point source: 
   // the flux on all scales is the same, and the first scale will be chosen.
   // Now, consider the case of a point source with a *little* bit of extended structure:
@@ -163,7 +163,7 @@ class ImageMSCleaner
   // an ad hoc manner, multiplying the maxima found at each scale by
   // 1.0 - itsSmallScaleBias * itsScaleSizes(scale)/itsScaleSizes(nScalesToClean-1);
   // Typical bias values range from 0.2 to 1.0.
-  void setSmallScaleBias(const Float x=0.5);
+  void setSmallScaleBias(const float x=0.5);
    // During early iterations of a cycled MS Clean in mosaicing, it common
   // to come across an ocsilatory pattern going between positive and
   // negative in the large scale.  If this is set, we stop at the first
@@ -172,10 +172,10 @@ class ImageMSCleaner
   // Some algorithms require that the cycles be terminated when the image
   // is dominated by point sources; if we get nStopPointMode of the
   // smallest scale components in a row, we terminate the cycles
-  void stopPointMode(Int nStopPointMode) ;
+  void stopPointMode(int nStopPointMode) ;
    // After completion of cycle, querry this to find out if we stopped because
   // of stopPointMode
-  Bool queryStopPointMode() const ;
+  bool queryStopPointMode() const ;
   // speedup() will speed the clean iteration by raising the
   // threshold.  This may be required if the threshold is
   // accidentally set too low (ie, lower than can be achieved
@@ -184,26 +184,26 @@ class ImageMSCleaner
   // threshold(iteration) = threshold(0) 
   //                        * ( exp( (iteration - startingiteration)/Ndouble )/ 2.718 )
   // If speedup() is NOT invoked, no effect on threshold
-  void speedup(const Float Ndouble);
+  void speedup(const float Ndouble);
 
  private:
   //Helper function to setup some param
-  Bool setupMatCleaner(const std::string& alg, const Int niter, const Float gain,
+  bool setupMatCleaner(const std::string& alg, const int niter, const float gain,
 		       const Quantity& threshold, const Quantity& fthresh=Quantity(0.0, "%"));
   MatrixCleaner matClean_p;
-  ImageInterface<Float>* psf_p;
-  ImageInterface<Float>* dirty_p;
-  ImageInterface<Float>* mask_p;
-  Int nPsfChan_p;
-  Int nImChan_p;
-  Int nPsfPol_p;
-  Int nImPol_p;
-  Int chanAxis_p;
-  Int polAxis_p;
-  Int nMaskChan_p;
-  Int nMaskPol_p;
-  Vector<Float> scales_p;
-  Float maskThresh_p;
+  ImageInterface<float>* psf_p;
+  ImageInterface<float>* dirty_p;
+  ImageInterface<float>* mask_p;
+  int nPsfChan_p;
+  int nImChan_p;
+  int nPsfPol_p;
+  int nImPol_p;
+  int chanAxis_p;
+  int polAxis_p;
+  int nMaskChan_p;
+  int nMaskPol_p;
+  Vector<float> scales_p;
+  float maskThresh_p;
 
 };
 

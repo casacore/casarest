@@ -33,8 +33,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
-VisTimeAverager::VisTimeAverager(const Int& nAnt, const Double& interval,
-				 const Bool& prenorm) 
+VisTimeAverager::VisTimeAverager(const int& nAnt, const double& interval,
+				 const bool& prenorm)
   : nAnt_p(nAnt), interval_p(interval), prenorm_p(prenorm)
 {
 // Construct from the number of antennas and the averaging interval
@@ -72,7 +72,7 @@ void VisTimeAverager::reset()
 //    avBuf_p          VisBuffer     Averaging buffer
 //
   tStart_p = 0.0;
-  firstInterval_p = True;
+  firstInterval_p = true;
   nChan_p = 0;
   avrow_p = 0;
 };
@@ -101,14 +101,14 @@ void VisTimeAverager::accumulate (const VisBuffer& vb)
   };
 
   // Iterate through the current VisBuffer
-  Int row = 0;
+  int row = 0;
   while (row < vb.nRow()) {
     // Find the next unflagged time
     while (row < vb.nRow() && vb.flagRow()(row)) {
       row++;
     };
     if (row < vb.nRow()) {
-      Double thisTime = vb.time()(row);
+      double thisTime = vb.time()(row);
       // Round down to the start of an accumulation interval
       //      if (interval_p > 0) {
       //	thisTime = Int (thisTime / interval_p) * interval_p;
@@ -117,7 +117,7 @@ void VisTimeAverager::accumulate (const VisBuffer& vb)
       // Check for the first accumulation interval
       if (firstInterval_p) {
 	tStart_p = thisTime;
-	firstInterval_p = False;
+	firstInterval_p = false;
 	nChan_p = vb.nChannel();
 	// Initialize the first accumulation interval
 	initialize();
@@ -141,41 +141,41 @@ void VisTimeAverager::accumulate (const VisBuffer& vb)
 	throw(AipsError("VisTimeAverager: frequency channels do not conform"));
       };
 
-      Int ant1 = vb.antenna1()(row);
-      Int ant2 = vb.antenna2()(row);
+      int ant1 = vb.antenna1()(row);
+      int ant2 = vb.antenna2()(row);
       // Calculate row from antenna numbers with the hash function.
-      Int outrow = avrow_p + hashFunction (ant1, ant2);
-      Float wt = vb.weight()(row);
-      avBuf_p.flagRow()(outrow) = False;
+      int outrow = avrow_p + hashFunction (ant1, ant2);
+      float wt = vb.weight()(row);
+      avBuf_p.flagRow()(outrow) = false;
       // Subtract offset to avoid roundoff problems with float weights
       avBuf_p.time()(outrow) += (vb.time()(row)-tStart_p) * wt;
       avBuf_p.weight()(outrow) += wt;
       // UVW (vector average, is this right?)
       // gcc-3.2 needs the multiplication on a separate line; gcc-3.4 can do
       // it as: avBuf_p.uvw()(outrow) += vb.uvw()(row) * Double(wt);
-      RigidVector<Double,3> wtuvw = vb.uvw()(row) * Double(wt);
+      RigidVector<double,3> wtuvw = vb.uvw()(row) * double(wt);
       avBuf_p.uvw()(outrow) += wtuvw;
 
 
       // Compute the pre-normalization (if requested)
       CStokesVector preNormFact = Complex(0,0);
-      Int nPreNorm = 0;
+      int nPreNorm = 0;
       if (prenorm_p) {
-	for (Int chn=0; chn<vb.nChannel(); chn++) {
+	for (int chn=0; chn<vb.nChannel(); chn++) {
 	  if (!vb.flag()(chn,row)) {
 	    preNormFact += vb.visibility()(chn,row);
 	    nPreNorm++;
 	  };
 	};
-	for (uInt k=0; k < 4; k++) {
-	  preNormFact(k) = static_cast<Float>(nPreNorm) / preNormFact(k);
+	for (unsigned int k=0; k < 4; k++) {
+	  preNormFact(k) = static_cast<float>(nPreNorm) / preNormFact(k);
 	};
       };
 
       CStokesVector tmp;
-      for (Int chn=0; chn<vb.nChannel(); chn++) {
+      for (int chn=0; chn<vb.nChannel(); chn++) {
 	if (!vb.flag()(chn,row)) {
-	  avBuf_p.flag()(chn,outrow) = False;
+	  avBuf_p.flag()(chn,outrow) = false;
 	  tmp = vb.visibility()(chn,row);
 	  if (prenorm_p) tmp *= preNormFact;
 	  tmp *= wt;
@@ -212,37 +212,37 @@ void VisTimeAverager::initialize()
 // Output to private data:
 //    avBuf_p          VisBuffer       Averaging buffer
 //    
-  Int nRowAdd = hashFunction (nAnt_p-1, nAnt_p-1) + 1;
+  int nRowAdd = hashFunction (nAnt_p-1, nAnt_p-1) + 1;
   avBuf_p.nRow() += nRowAdd;
   avBuf_p.nChannel() = nChan_p;
 
   // Resize and initialize the VisBuffer columns used here
-  Int nRow = avBuf_p.nRow();
-  avBuf_p.antenna1().resize(nRow, True);
-  avBuf_p.antenna2().resize(nRow, True);
+  int nRow = avBuf_p.nRow();
+  avBuf_p.antenna1().resize(nRow, true);
+  avBuf_p.antenna2().resize(nRow, true);
   // Fill in the antenna numbers for all rows
-  Int row = avrow_p;
-  for (Int ant1=0; ant1 < nAnt_p; ant1++) {
-    for (Int ant2 = ant1; ant2 < nAnt_p; ant2++) {
+  int row = avrow_p;
+  for (int ant1=0; ant1 < nAnt_p; ant1++) {
+    for (int ant2 = ant1; ant2 < nAnt_p; ant2++) {
       avBuf_p.antenna1()(row) = ant1;
       avBuf_p.antenna2()(row) = ant2;
       row++;
     }
   }
 
-  avBuf_p.time().resize(nRow, True); 
-  avBuf_p.uvw().resize(nRow, True); 
+  avBuf_p.time().resize(nRow, true);
+  avBuf_p.uvw().resize(nRow, true);
   Matrix<CStokesVector> tmpVis = avBuf_p.visibility();
   avBuf_p.visibility().resize(nChan_p, nRow);
-  Int chn;
+  int chn;
   for (row = 0; row < nRow-nRowAdd; row++) {
     for (chn = 0; chn < nChan_p; chn++) {
       avBuf_p.visibility()(chn,row) = tmpVis(chn,row);
     };
   };
-  avBuf_p.weight().resize(nRow, True); 
-  avBuf_p.flagRow().resize(nRow, True); 
-  Matrix<Bool> tmpFlag = avBuf_p.flag();
+  avBuf_p.weight().resize(nRow, true);
+  avBuf_p.flagRow().resize(nRow, true);
+  Matrix<bool> tmpFlag = avBuf_p.flag();
   avBuf_p.flag().resize(nChan_p, nRow);
   for (row = 0; row < nRow-nRowAdd; row++) {
     for (chn = 0; chn < nChan_p; chn++) {
@@ -253,12 +253,12 @@ void VisTimeAverager::initialize()
   for (row = avrow_p; row < nRow; row++) {
     avBuf_p.time()(row) = 0.0;
     avBuf_p.uvw()(row) = 0.0;
-    for (Int chn = 0; chn < nChan_p; chn++) {
+    for (int chn = 0; chn < nChan_p; chn++) {
       avBuf_p.visibility()(chn,row) = CStokesVector();
-      avBuf_p.flag()(chn,row) = True;
+      avBuf_p.flag()(chn,row) = true;
     };
     avBuf_p.weight()(row) = 0.0f;
-    avBuf_p.flagRow()(row) = True;
+    avBuf_p.flagRow()(row) = true;
   };
 };
 
@@ -270,14 +270,14 @@ void VisTimeAverager::normalize()
 // Output to private data:
 //    avBuf_p         VisBuffer&       Averaged buffer
 //  
-  for (Int row=avrow_p; row<avBuf_p.nRow(); row++) {
-    Float wt=avBuf_p.weight()(row);
-    if (wt==0.0f) avBuf_p.flagRow()(row)=True;
+  for (int row=avrow_p; row<avBuf_p.nRow(); row++) {
+    float wt=avBuf_p.weight()(row);
+    if (wt==0.0f) avBuf_p.flagRow()(row)=true;
     if (!avBuf_p.flagRow()(row)) {
       avBuf_p.time()(row)/=wt;
       avBuf_p.time()(row)+=tStart_p;
       avBuf_p.uvw()(row)*=1.0f/wt;
-      for (Int chn=0; chn<avBuf_p.nChannel(); chn++) {
+      for (int chn=0; chn<avBuf_p.nChannel(); chn++) {
 	if (!avBuf_p.flag()(chn,row)) {
 	  avBuf_p.visibility()(chn,row)*=1.0f/wt;
 	}
@@ -288,7 +288,7 @@ void VisTimeAverager::normalize()
 
 //----------------------------------------------------------------------------
 
-Int VisTimeAverager::hashFunction (const Int& ant1, const Int& ant2)
+int VisTimeAverager::hashFunction (const int& ant1, const int& ant2)
 {
 // Compute row index in an accumulation interval for an
 // interferometer index (ant1, ant2).
@@ -298,7 +298,7 @@ Int VisTimeAverager::hashFunction (const Int& ant1, const Int& ant2)
 // Output:
 //    hashFunction    Int             Row offset in current accumulation
 //
-  Int index;
+  int index;
   index = nAnt_p * ant1 - (ant1 * (ant1 - 1)) / 2 + ant2 - ant1;
   return index;
 };

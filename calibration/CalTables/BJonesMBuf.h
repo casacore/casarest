@@ -84,8 +84,8 @@ class BJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  BJonesMBuf (const Vector<Int>& calIndices, 
-	      const Block<Vector<Int> >& indexValues);
+  BJonesMBuf (const Vector<int>& calIndices,
+	      const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -143,40 +143,40 @@ class BJonesPolyMBuf : public BJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  BJonesPolyMBuf (const Vector<Int>& calIndices, 
-		  const Block<Vector<Int> >& indexValues);
+  BJonesPolyMBuf (const Vector<int>& calIndices,
+		  const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
   BJonesPolyMBuf (CalIterBase& calIter);
 
   // Write the current buffer at the end of a specified cal table
-  virtual Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution for a given antenna id.
-  virtual Bool putAntGain (const Int& antennaId, const std::string& sFreqGrpName,
+  virtual bool putAntGain (const int& antennaId, const std::string& sFreqGrpName,
 			   const std::string& sPolyType,
 			   const Complex& sScaleFactor, 
-			   const Vector<Double>& sValidDomain,
-			   const Int& sNPolyAmp, const Int& sNPolyPhase, 
-			   const Vector<Double>& sPolyCoeffAmp,
-			   const Vector<Double>& sPolyCoeffPhase,
+			   const Vector<double>& sValidDomain,
+			   const int& sNPolyAmp, const int& sNPolyPhase,
+			   const Vector<double>& sPolyCoeffAmp,
+			   const Vector<double>& sPolyCoeffPhase,
 			   const std::string& sPhaseUnits,
 			   const Complex& sSideBandRef, 
-			   const MFrequency& sRefFreq, const Int& sRefAnt);
+			   const MFrequency& sRefFreq, const int& sRefAnt);
 
   // Data field accessors
   Vector<std::string>& polyType();
   Vector<std::string>& polyMode();
   Vector<Complex>& scaleFactor();
-  Array<Double>& validDomain();
-  Vector<Int>& nPolyAmp();
-  Vector<Int>& nPolyPhase();
-  Array<Double>& polyCoeffAmp();
-  Array<Double>& polyCoeffPhase();
+  Array<double>& validDomain();
+  Vector<int>& nPolyAmp();
+  Vector<int>& nPolyPhase();
+  Array<double>& polyCoeffAmp();
+  Array<double>& polyCoeffPhase();
   Vector<std::string>& phaseUnits();
   Vector<Complex>& sideBandRef();
 
@@ -200,11 +200,11 @@ class BJonesPolyMBuf : public BJonesMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const Vector<Int>& calIndices,
+  virtual void fillAttributes(const Vector<int>& calIndices,
 			      const VisBuffer& vb) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices);
+  virtual void fillAttributes(const Vector<int>& calIndices);
   // </group>
 
  private:
@@ -212,25 +212,25 @@ class BJonesPolyMBuf : public BJonesMBuf
   Vector<std::string> polyType_p;
   Vector<std::string> polyMode_p;
   Vector<Complex> scaleFactor_p;
-  Array<Double> validDomain_p;
-  Vector<Int> nPolyAmp_p;
-  Vector<Int> nPolyPhase_p;
-  Array<Double> polyCoeffAmp_p;
-  Array<Double> polyCoeffPhase_p;
+  Array<double> validDomain_p;
+  Vector<int> nPolyAmp_p;
+  Vector<int> nPolyPhase_p;
+  Array<double> polyCoeffAmp_p;
+  Array<double> polyCoeffPhase_p;
   Vector<std::string> phaseUnits_p;
   Vector<Complex> sideBandRef_p;
 
   // Buffer field status flags
-  Bool polyTypeOK_p;
-  Bool polyModeOK_p;
-  Bool scaleFactorOK_p;
-  Bool validDomainOK_p;
-  Bool nPolyAmpOK_p;
-  Bool nPolyPhaseOK_p;
-  Bool polyCoeffAmpOK_p;
-  Bool polyCoeffPhaseOK_p;
-  Bool phaseUnitsOK_p;
-  Bool sideBandRefOK_p;
+  bool polyTypeOK_p;
+  bool polyModeOK_p;
+  bool scaleFactorOK_p;
+  bool validDomainOK_p;
+  bool nPolyAmpOK_p;
+  bool nPolyPhaseOK_p;
+  bool polyCoeffAmpOK_p;
+  bool polyCoeffPhaseOK_p;
+  bool phaseUnitsOK_p;
+  bool sideBandRefOK_p;
 };
 
 

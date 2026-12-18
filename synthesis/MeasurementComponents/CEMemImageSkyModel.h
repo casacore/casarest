@@ -81,9 +81,9 @@ class CEMemImageSkyModel : public CleanImageSkyModel {
 public:
 
   // constructor
-  CEMemImageSkyModel(Float sigma, 
-		     Float targetFlux,
-		     Bool constrainFlux,
+  CEMemImageSkyModel(float sigma,
+		     float targetFlux,
+		     bool constrainFlux,
 		     const Vector<std::string>& priors,
 		     const std::string& entropy);
 
@@ -91,36 +91,36 @@ public:
   ~CEMemImageSkyModel();
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Set control parameters which are different from Clean:
   //<group>
-  void setSigma(const Float targetSigma) {itsSigma = targetSigma; }
-  void setTargetFlux(const Float targetFlux) {itsTargetFlux = targetFlux; }
-  void setConstrainTargetFlux(const Bool constrainFlux) { itsConstrainFlux = constrainFlux; }
+  void setSigma(const float targetSigma) {itsSigma = targetSigma; }
+  void setTargetFlux(const float targetFlux) {itsTargetFlux = targetFlux; }
+  void setConstrainTargetFlux(const bool constrainFlux) { itsConstrainFlux = constrainFlux; }
   void setPrior(const Vector<std::string>& prior) { itsPrior = prior; }
   void setEntropy(const std::string& ent) { itsEntropy = ent; }
   //</group>
 
   // Get the various control parameters which are different from Clean:
   //<group>
-  Float sigma() { return itsSigma; }
-  Float targetFlux() { return itsTargetFlux; }
-  Bool constrainFlux() { return itsConstrainFlux; }
+  float sigma() { return itsSigma; }
+  float targetFlux() { return itsTargetFlux; }
+  bool constrainFlux() { return itsConstrainFlux; }
   Vector<std::string> prior() { return itsPrior; }
   std::string entropy() { return itsEntropy; }
   //</group>
 
 protected:
 
-  Bool initializeModel() { return itsInitializeModel; }
+  bool initializeModel() { return itsInitializeModel; }
   
-  Float itsSigma;
-  Float itsTargetFlux;
-  Bool itsConstrainFlux;
+  float itsSigma;
+  float itsTargetFlux;
+  bool itsConstrainFlux;
   Vector<std::string> itsPrior;
   std::string itsEntropy;
-  Bool itsInitializeModel;
+  bool itsInitializeModel;
 
   CEMemProgress *itsProgress;
 

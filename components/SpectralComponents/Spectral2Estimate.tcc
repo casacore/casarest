@@ -44,18 +44,18 @@ const SpectralList &SpectralEstimate::estimate(const Vector<MT> &prof,
 	  if (prof.nelements() != lprof_p) {
     delete [] deriv_p; deriv_p = 0; lprof_p = 0;
     lprof_p = prof.nelements();
-    deriv_p = new Double[lprof_p];
+    deriv_p = new double[lprof_p];
   };
   // Check if signal in window
   if (!window(prof)) return slist_p;
   // Limit window
-  windowEnd_p = min(windowEnd_p+q_p , Int(lprof_p)); 
+  windowEnd_p = min(windowEnd_p+q_p , int(lprof_p));
   windowLow_p = max(windowLow_p-q_p , 0 );
   // Get the second derivatives
   findc2(prof);
   // Next for debugging
   if (der) {
-    for (uInt i=0; i<lprof_p; i++) (*der)[i] = deriv_p[i];
+    for (unsigned int i=0; i<lprof_p; i++) (*der)[i] = deriv_p[i];
   };
   // Find the estimates (sorted)
   findga(prof);
@@ -76,7 +76,7 @@ const SpectralList& SpectralEstimate::estimate(const Vector<MT>& x,
   // Get pixel-based estimate (into slist_p)
   estimate(y);
   // Convert
-  for (uInt i=0; i<slist_p.nelements(); i++) {
+  for (unsigned int i=0; i<slist_p.nelements(); i++) {
 	  if (slist_p[i]->getType() != SpectralElement::GAUSSIAN) {
 		  throw AipsError("Non-gaussian spectral types cannot be estimated");
 	  }
@@ -89,21 +89,21 @@ const SpectralList& SpectralEstimate::estimate(const Vector<MT>& x,
 
 
 template <class MT>
-uInt SpectralEstimate::window(const Vector<MT> &prof) {
+unsigned int SpectralEstimate::window(const Vector<MT> &prof) {
   windowLow_p =0;
   windowEnd_p = 0;
   if (!useWindow_p || rms_p <= 0.0 || lprof_p == 0) {
     if (regionEnd_p) {
-      windowLow_p = min(max(0,regionLow_p),Int(lprof_p));
-      windowEnd_p = min(regionEnd_p, Int(lprof_p));
+      windowLow_p = min(max(0,regionLow_p),int(lprof_p));
+      windowEnd_p = min(regionEnd_p, int(lprof_p));
     } else windowEnd_p = lprof_p;
     return windowEnd_p-windowLow_p;
   };
   // Total flux in profile and max position
-  Double flux(0.0);
-  Double pmax(prof(0));
-  uInt imax(0);
-  for (Int i=windowLow_p; i<windowEnd_p; i++) {
+  double flux(0.0);
+  double pmax(prof(0));
+  unsigned int imax(0);
+  for (int i=windowLow_p; i<windowEnd_p; i++) {
     if (prof(i)>pmax) {
       pmax = prof(i);
       imax = i;
@@ -113,20 +113,20 @@ uInt SpectralEstimate::window(const Vector<MT> &prof) {
   // No data
   if (pmax < cutoff_p) return 0;
   // Window boundaries; new/old base and centre; width
-  Int width(-1);
-  Int nw(0);
-  Double bnew(flux), bold;
-  Double cnew(imax), cold;
+  int width(-1);
+  int nw(0);
+  double bnew(flux), bold;
+  double cnew(imax), cold;
   do {
     width++;
     cold = cnew;
     bold = bnew;
-    windowLow_p = max(0, Int(cold-width+0.5));
-    windowEnd_p = min(Int(lprof_p), Int(cold+width+1.5));
+    windowLow_p = max(0, int(cold-width+0.5));
+    windowEnd_p = min(int(lprof_p), int(cold+width+1.5));
     // flux and first moment in window
-    Double s(0);
-    Double c(0);
-    for (Int i=windowLow_p; i<windowEnd_p; i++) {
+    double s(0);
+    double c(0);
+    for (int i=windowLow_p; i<windowEnd_p; i++) {
       s += prof(i);
       c += i*prof(i);
     };
@@ -142,13 +142,13 @@ uInt SpectralEstimate::window(const Vector<MT> &prof) {
 
 template <class MT>
 void SpectralEstimate::findc2(const Vector<MT> &prof) {
-  for (Int i=windowLow_p; i<windowEnd_p; i++) {
+  for (int i=windowLow_p; i<windowEnd_p; i++) {
     // Moments
-    Double m0(0.0); 
-    Double m2(0.0); 
-    for (Int j = -q_p; j <= q_p; j++) {
-      Int k = i+j;
-      if (k >= 0 && k<Int(lprof_p)) {
+    double m0(0.0);
+    double m2(0.0);
+    for (int j = -q_p; j <= q_p; j++) {
+      int k = i+j;
+      if (k >= 0 && k<int(lprof_p)) {
 	// add to moments
 	m0 += prof(k);
 	m2 += prof(k)*j*j;
@@ -161,12 +161,12 @@ void SpectralEstimate::findc2(const Vector<MT> &prof) {
 
 template <class MT>
 void SpectralEstimate::findga(const Vector<MT> &prof) {
-	Int i(windowLow_p-1);
+	int i(windowLow_p-1);
 	// Window on Gaussian
-	Int iclo(windowLow_p);
-	Int ichi(windowLow_p);
+	int iclo(windowLow_p);
+	int ichi(windowLow_p);
 	// Peak counter
-	Int nmax = 0;
+	int nmax = 0;
 	GaussianSpectralElement tspel;
 	while (++i < windowEnd_p) {
         if (deriv_p[i] > 0.0) {
@@ -186,40 +186,40 @@ void SpectralEstimate::findga(const Vector<MT> &prof) {
 			// Found a Gaussian
 		case 2: {
 			// Some moments
-			Double m0m(0);
-			Double m0(0);
-			Double m1(0);
-			Double m2(0);
+			double m0m(0);
+			double m0(0);
+			double m1(0);
+			double m2(0);
 			ichi = i;
 			// Do Schwarz' calculation
-			Double b = deriv_p[iclo];
-			Double a = (deriv_p[ichi] - b) / (ichi-iclo);
-			for (Int ic=iclo; ic<=ichi; ic++) {
+			double b = deriv_p[iclo];
+			double a = (deriv_p[ichi] - b) / (ichi-iclo);
+			for (int ic=iclo; ic<=ichi; ic++) {
 				m0m += min(deriv_p[ic], 0.0);
-				Double wi = deriv_p[ic] - a*(ic-iclo) - b;
+				double wi = deriv_p[ic] - a*(ic-iclo) - b;
 				m0 += wi;
 				m1 += wi*ic;
 				m2 += wi*ic*ic;
 			};
 			// determinant
-			Double det = m2*m0 - m1*m1;
+			double det = m2*m0 - m1*m1;
 			if (det > 0.0 && fabs(m0m) >  FLT_EPSILON) {
-				Double   xm = m1/m0;
-				Double sg = 1.69*sqrt(det) / fabs(m0);
+				double   xm = m1/m0;
+				double sg = 1.69*sqrt(det) / fabs(m0);
 				// Width above critical?
 				if (sg > sigmin_p) {
-					Int is = Int(1.73*sg+0.5);
-					Int im = Int(xm+0.5);
-					Double yl(0);
+					int is = int(1.73*sg+0.5);
+					int im = int(xm+0.5);
+					double yl(0);
 					if ((im-is) >= 0) yl = prof(im-is);
-					Double yh(0);
-					if ((im + is) <= Int(lprof_p-1)) yh = prof(im+is);
-					Double ym = prof(im);
+					double yh(0);
+					if ((im + is) <= int(lprof_p-1)) yh = prof(im+is);
+					double ym = prof(im);
                     // modified by dmehringer 2012apr03 to deal with 0 denominator
                     // 0.0/0.0 produces NaN on Linux but 0 on OSX
-                    Double pg = (ym-0.5*(yh+yl));
+                    double pg = (ym-0.5*(yh+yl));
 					if (pg != 0) {
-						Double denom = (1.0-exp(-0.5*(is*is)/sg/sg));
+						double denom = (1.0-exp(-0.5*(is*is)/sg/sg));
 						if (denom == 0) {
 							throw AipsError("Bailing because division by zero is undefined");
 						}
@@ -255,24 +255,24 @@ GaussianSpectralElement SpectralEstimate::convertElement (const Vector<MT>& x,
                                                   const GaussianSpectralElement& el) const
 {
 	GaussianSpectralElement elOut = el;
-   const Int& idxMax = x.nelements()-1;
+   const int& idxMax = x.nelements()-1;
 
 // Get current (pars are amp, center, width as the SpectralElement
 // will always be a Gaussian)
 
-   Vector<Double> par, err;
+   Vector<double> par, err;
    el.get(par);
    el.getError(err);
 
 // Center
 
-   Int cenIdx = Int(par[1]);
+   int cenIdx = int(par[1]);
 
 // Get the x-increment, local to the center, as best we can from 
 // the abcissa vector.  The following algorithm assumes the X
 // vector is monotonic
 
-   Double incX;
+   double incX;
    if (cenIdx-1<0) {
       incX = x[1] - x[0];
    } else if (cenIdx+1>idxMax) {
@@ -286,7 +286,7 @@ GaussianSpectralElement SpectralEstimate::convertElement (const Vector<MT>& x,
    } else if (cenIdx>idxMax) {
       par[1] = incX*(par[1]-idxMax) + x[idxMax];   // Extrapolate from x[idxMax]
    } else {
-      Double dIdx = par[1] - cenIdx;
+      double dIdx = par[1] - cenIdx;
       par[1] = x[cenIdx] + dIdx*incX;              // Interpolate
    }
    err[1] = abs(err[1] * incX);

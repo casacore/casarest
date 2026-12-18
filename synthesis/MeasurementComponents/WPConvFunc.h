@@ -69,39 +69,39 @@ namespace casacore{
       // visbuffer and number of w conv plane
       void findConvFunction(const ImageInterface<Complex>& iimage, 
 			    const VisBuffer& vb,
-			    const Int& wConvSize,
-			    const Vector<Double>& uvScale,
-			    const Vector<Double>& uvOffset,
-			    const Float& padding, 
-			    Int& convSampling,
+			    const int& wConvSize,
+			    const Vector<double>& uvScale,
+			    const Vector<double>& uvOffset,
+			    const float& padding,
+			    int& convSampling,
 			    Cube<Complex>& convFunc, 
-			    Int& convsize,
-			    Vector<Int>& convSupport,
-			    Double& wScale);
+			    int& convsize,
+			    Vector<int>& convSupport,
+			    double& wScale);
 
-    Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R) 
+    bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
     {throw(AipsError("IlluminationConvFunc::findSupport() not implemented"));};
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     //				     TempImage<Float>& theavgPB,
-				     ImageInterface<Float>& theavgPB,
-				     Bool reset=True)
+				     ImageInterface<float>& theavgPB,
+				     bool reset=true)
     {throw(AipsError("WPConvFunc::makeAverageRes() called"));};
 
     private:
-      Bool checkCenterPix(const ImageInterface<Complex>& image);
+      bool checkCenterPix(const ImageInterface<Complex>& image);
       Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
-      Block <std::shared_ptr<Vector<Int> > > convSupportBlock_p;
-      std::map<std::string, Int> convFunctionMap_p;
-      Vector<Int> convSizes_p;
+      Block <std::shared_ptr<Vector<int> > > convSupportBlock_p;
+      std::map<std::string, int> convFunctionMap_p;
+      Vector<int> convSizes_p;
 
-      Int actualConvIndex_p;
-      Int convSize_p;
-      Vector<Int> convSupport_p;
+      int actualConvIndex_p;
+      int convSize_p;
+      Vector<int> convSupport_p;
       Cube<Complex> convFunc_p;
-      Double wScale_p;
-      Int convSampling_p;
-      Int nx_p, ny_p;
+      double wScale_p;
+      int convSampling_p;
+      int nx_p, ny_p;
 
 
     };

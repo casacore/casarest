@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
+#include <numbers>
 
 #include <casacore/casa/Logging/LogMessage.h>
 #include <casacore/casa/Logging/LogSink.h>
@@ -34,11 +35,11 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
-CalCorruptor::CalCorruptor(const Int nSim) : 
+CalCorruptor::CalCorruptor(const int nSim) :
   nSim_(nSim),
   curr_slot_(-1),
-  times_initialized_(False),
-  freqdep_(False),
+  times_initialized_(false),
+  freqdep_(false),
   nPar_(0),
   curr_time_(0),starttime_(0),stoptime_(0),curr_freq_(1),
   amp_(0),mode_(""),
@@ -49,7 +50,7 @@ CalCorruptor::CalCorruptor(const Int nSim) :
 CalCorruptor::~CalCorruptor() {}
 
 
-Complex CalCorruptor::simPar(const VisIter& vi,VisCal::Type type, Int ipar){  
+Complex CalCorruptor::simPar(const VisIter& vi,VisCal::Type type, int ipar){
   // per par (e.g. for D,G, nPar=2, could have diff gains for diff polns)
   if (prtlev()>2) cout << "   Corruptor::simPar("<<VisCal::nameOfType(type)<<")" << endl;  
 
@@ -63,18 +64,18 @@ Complex CalCorruptor::simPar(const VisIter& vi,VisCal::Type type, Int ipar){
 }
 
 
-void CalCorruptor::setEvenSlots(const Double& dt) {
+void CalCorruptor::setEvenSlots(const double& dt) {
   // set slots to constant intervals dt
-  Int nslots = Int( (stopTime()-startTime())/dt + 1 );
+  int nslots = int( (stopTime()-startTime())/dt + 1 );
 
   if ((stopTime()-startTime())/dt<1) throw(AipsError("logic problem Corruptor::setEvenSlots called before start/stopTime set"));
   if (dt<=0) throw(AipsError("logic problem Corruptor::setEvenSlots called with bad time interval"));
 
   nSim()=nslots;
-  slot_times().resize(nSim(),False);
-  for (uInt i=0;i<nSim();i++) 
-    slot_time(i) = startTime() + (Double(i)+0.5) * dt;   
-  times_initialized()=True;
+  slot_times().resize(nSim(),false);
+  for (unsigned int i=0;i<nSim();i++)
+    slot_time(i) = startTime() + (double(i)+0.5) * dt;
+  times_initialized()=true;
   
   curr_slot()=0;      
   curr_time()=slot_time();  
@@ -82,17 +83,17 @@ void CalCorruptor::setEvenSlots(const Double& dt) {
 
 
 
-void CalCorruptor::setCurrTime(const Double& time) {
+void CalCorruptor::setCurrTime(const double& time) {
   if (prtlev()>4) cout<<"   CalCorruptor::setCurrTime()"<<endl;
 
   // if we need to invalidate aux parms e.g. airmass in atmcorr, override 
   // this and do it here.
   curr_time()=time;
   // find new slot if required
-  Double dt(1e10),dt0(-1);
+  double dt(1e10),dt0(-1);
   dt0 = abs(slot_time() - time);
   
-  for (uInt newslot=0;newslot<nSim();newslot++) {
+  for (unsigned int newslot=0;newslot<nSim();newslot++) {
     dt=abs(slot_time(newslot) - time);
     // is this newslot closer to the current time?
     if (dt<dt0) {
@@ -105,7 +106,7 @@ void CalCorruptor::setCurrTime(const Double& time) {
 
 
 
-Complex ANoiseCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar) {
+Complex ANoiseCorruptor::simPar(const VisIter& vi, VisCal::Type type,int ipar) {
   if (prtlev()>5) cout << "AN::simPar(vi,type,ipar) ";
   if (type==VisCal::ANoise) {
     return Complex((*nDist_p)()*amp(),(*nDist_p)()*amp());
@@ -125,7 +126,7 @@ ANoiseCorruptor::~ANoiseCorruptor() {};
 
 
 
-Complex DJonesCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar) {
+Complex DJonesCorruptor::simPar(const VisIter& vi, VisCal::Type type,int ipar) {
   if (type==VisCal::D) {
     Complex g((*nDist_p)()*camp().real(),(*nDist_p)()*camp().imag());    
     if (prtlev()>5) cout << "D::simPar ";    
@@ -152,14 +153,14 @@ DJonesCorruptor::~DJonesCorruptor() {};
 AtmosCorruptor::AtmosCorruptor() : 
   CalCorruptor(1),  // parent
   mean_pwv_(-1.),
-  airMassValid_(False),airMassTime_(-1000),
+  airMassValid_(false),airMassTime_(-1000),
   screen_p(0),itsatm(0),itsRIP(0),itsSkyStatus(0)
 {}
 
-AtmosCorruptor::AtmosCorruptor(const Int nSim) : 
+AtmosCorruptor::AtmosCorruptor(const int nSim) :
   CalCorruptor(nSim),  // parent
   mean_pwv_(-1.),
-  airMassValid_(False),airMassTime_(-1000),
+  airMassValid_(false),airMassTime_(-1000),
   screen_p(0),itsatm(0),itsRIP(0),itsSkyStatus(0)
 {}
 
@@ -185,14 +186,14 @@ AtmosCorruptor::~AtmosCorruptor() {
 
 
 
-Vector<Float>* AtmosCorruptor::pwv() { 
+Vector<float>* AtmosCorruptor::pwv() {
   if (currAnt()<=pwv_p.nelements())
     return pwv_p[currAnt()];
   else
     return NULL;
 };
  
-Float& AtmosCorruptor::pwv(const Int islot) { 
+float& AtmosCorruptor::pwv(const int islot) {
   if (currAnt()<=pwv_p.nelements())
     return (*pwv_p[currAnt()])(islot);
   else
@@ -203,13 +204,13 @@ Float& AtmosCorruptor::pwv(const Int islot) {
 
 
 
-void AtmosCorruptor::setCurrTime(const Double& time) {
+void AtmosCorruptor::setCurrTime(const double& time) {
   if (prtlev()>4) cout<<"   AtmosCorruptor::setCurrTime()"<<endl;
 
   // if we need to invalidate aux parms e.g. airmass in atmcorr, override 
   // this and do it here:
 
-  Double dt(1e10),dt0(-1);
+  double dt(1e10),dt0(-1);
   
   //dt=abs(curr_time() - time);
   dt=abs(airMassTime_ - time);
@@ -217,13 +218,13 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
   // for airmass, we want to recalculate if it changes by more than 1%
   // if elevation>5 deg, airmass<10, d(airmass)/d(theta)<100, 
   // recalc if dtheta > .1/100 -> 0.06deg.  1deg=4 min so make tolerance 100s
-  if (dt>100.) airMassValid_=False;
+  if (dt>100.) airMassValid_=false;
 
   curr_time()=time;
   // find new slot if required
   dt0 = abs(slot_time() - time);
   
-  for (uInt newslot=0;newslot<nSim();newslot++) {
+  for (unsigned int newslot=0;newslot<nSim();newslot++) {
     dt=abs(slot_time(newslot) - time);
     // is this newslot closer to the current time?
     if (dt<dt0) {
@@ -238,7 +239,7 @@ void AtmosCorruptor::setCurrTime(const Double& time) {
 
 
 
-Complex AtmosCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar){
+Complex AtmosCorruptor::simPar(const VisIter& vi, VisCal::Type type,int ipar){
 
   //  LogIO os(LogOrigin("AtmCorr", "simPar("+VisCal::nameOfType(type)+")", WHERE));
   //  if (prtlev()>5) cout << "  Atm::simPar("<<VisCal::nameOfType(type)<<") ipar=" <<ipar<< endl;
@@ -253,7 +254,7 @@ Complex AtmosCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar){
       int iSpW = vi.spectralWindow();
       double deltaNu = 
 	vi.msColumns().spectralWindow().totalBandwidth()(iSpW) / 
-	Float(vi.msColumns().spectralWindow().numChan()(iSpW));	    
+	float(vi.msColumns().spectralWindow().numChan()(iSpW));
 
 
       // 20100824 getAngle() is very slow: cache airmass
@@ -264,14 +265,14 @@ Complex AtmosCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar){
 	float el(0.);
 
 	if (airMass_.nelements() != nAnt()) airMass_.resize(nAnt());
-	for (uInt iAnt=0;iAnt<nAnt();iAnt++) {
+	for (unsigned int iAnt=0;iAnt<nAnt();iAnt++) {
 	  el = antazel(iAnt).getAngle("rad").getValue()(1);	  
 	  if (el>0)
 	    airMass_(iAnt)= 1./sin(el);
 	  else
 	    airMass_(iAnt)= 1000.;
 	}
-	airMassValid_=True;
+	airMassValid_=true;
 	airMassTime_=curr_time();
 
 	//cout<<"t="<<curr_time()<<" A[0]="<<airMass_(0)<<" A(1)="<<airMass_(1)<<" A(15)="<<airMass_(15)<<" "<<airMass_.nelements()<<endl;
@@ -317,8 +318,8 @@ Complex AtmosCorruptor::simPar(const VisIter& vi, VisCal::Type type,Int ipar){
 	
 	else if (mode()=="2d") {
 	  // RI TODO Atmcorr:simPar  modify x,y by tan(zenith angle)*(layer altitude)
-	  Int ix(Int( antx()(currAnt()) ));
-	  Int iy(Int( anty()(currAnt()) ));
+	  int ix(int( antx()(currAnt()) ));
+	  int iy(int( anty()(currAnt()) ));
 	  if (prtlev()>5) 
 	    cout << " getting gain for antenna ix,iy = " << ix << "," << iy << endl;  
 	  return cphase(ix,iy,focusChan()); // init all elts of gain vector with scalar 
@@ -381,7 +382,7 @@ void AtmosCorruptor::initAtm() {
 				      atm::Frequency(fRefFreq()[0],"Hz"),
 				      atm::Frequency(fRes,"Hz"));
   // any more?
-  for (uInt ispw=1;ispw<nSpw();ispw++) {
+  for (unsigned int ispw=1;ispw<nSpw();ispw++) {
     fRes = fWidth()[ispw]/fnChan()[ispw];
     // CHANINDEX
     itsSpecGrid->add(fnChan()[ispw],1,
@@ -463,12 +464,12 @@ void AtmosCorruptor::initialize() {
   trx() = simpar().asFloat("trx");
   // RI todo AtmCor:init() test is mean_pwv() ever set?
   if (freqDepPar()) initAtm();
-  pwv_p.resize(nAnt(),False,True);
-  for (uInt ia=0;ia<nAnt();++ia) {
-    pwv_p[ia] = new Vector<Float>(nSim());
+  pwv_p.resize(nAnt(),false,true);
+  for (unsigned int ia=0;ia<nAnt();++ia) {
+    pwv_p[ia] = new Vector<float>(nSim());
     // not really pwv, but this is a test mode
-    for (uInt i=0;i<nSim();++i) 
-      (*(pwv_p[ia]))(i) = (Float(i)/Float(nSim()) + Float(ia)/Float(nAnt()))*mean_pwv()*10;  
+    for (unsigned int i=0;i<nSim();++i)
+      (*(pwv_p[ia]))(i) = (float(i)/float(nSim()) + float(ia)/float(nAnt()))*mean_pwv()*10;
   }
 
   if (prtlev()>2) cout << "AtmCorruptor::init [test]" << endl;
@@ -494,7 +495,7 @@ void AtmosCorruptor::initialize(const VisIter& vi, const Record& simpar, VisCal:
   if (simpar.isDefined("mode")) mode()=simpar.asString("mode");  
 
   if (mode()=="simple") {
-    freqDepPar()=False; 
+    freqDepPar()=false;
     if (prtlev()>2) cout << "AtmCorruptor::init [simple scale by " << amp() << "]" << endl;
 
   } else {
@@ -533,7 +534,7 @@ void AtmosCorruptor::initialize(const VisIter& vi, const Record& simpar, VisCal:
 
     // even if not freqdeppar, we need to set this so that tsys and focusFreq work
     currSpw()=0;
-    setFocusChan(Int(floor(nChan()/2)));
+    setFocusChan(int(floor(nChan()/2)));
     
     os << LogIO::NORMAL 
        << "Tsys at center of first Spectral Window = " << tsys(1.0)
@@ -552,9 +553,9 @@ void AtmosCorruptor::initialize(const VisIter& vi, const Record& simpar, VisCal:
    
     // conversion to Jy when divided by D1D2 for an M, 
     // extra sqrt(2) or application to real & imag
-    amp() = 4 * C::sqrt2 * 1.38062e-16 * 1e23 * 1e-4 / 		
+    amp() = 4 * std::numbers::sqrt2 * 1.38062e-16 * 1e23 * 1e-4 /
       ( simpar.asFloat("antefficiency") * 
-	simpar.asFloat("correfficiency") * C::pi );
+	simpar.asFloat("correfficiency") * std::numbers::pi );
     // or divided by D for a T
     os << LogIO::DEBUG1 << " noise ~ " << amp()*1000 << "*Tsys/D^2/sqrt(dnu dt)/Nant" << LogIO::POST;
   }
@@ -564,7 +565,7 @@ void AtmosCorruptor::initialize(const VisIter& vi, const Record& simpar, VisCal:
 }
 
 
-Float AtmosCorruptor::tsys(const Float& airmass) {
+float AtmosCorruptor::tsys(const float& airmass) {
   double tau=0.;
   /* plank=6.6262e-34,boltz=1.3806E-23 */
   double hn_k = 0.04799274551*1e-9*focusFreq(); 
@@ -620,9 +621,9 @@ Float AtmosCorruptor::tsys(const Float& airmass) {
 
 // opacity - for screens, we'll need other versions of this like 
 // the different cphase calls that multiply wetopacity by fluctuation in pwv
-Float AtmosCorruptor::opac(const Int ichan) {
+float AtmosCorruptor::opac(const int ichan) {
   // CHANINDEX
-  Float opac = itsRIP->getDryOpacity(currSpw(),ichan).get() + 
+  float opac = itsRIP->getDryOpacity(currSpw(),ichan).get() +
     //mean_pwv()*(itsRIP->getWetOpacity(currSpw(),ichan).get())  ;
     itsRIP->getWetOpacity(atm::Length(mean_pwv(),"mm"),currSpw(),ichan).get();
   return opac;
@@ -633,7 +634,7 @@ Float AtmosCorruptor::opac(const Int ichan) {
 
 
 
-void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float scale) {
+void AtmosCorruptor::initialize(const int Seed, const float Beta, const float scale) {
   // individual delays for each antenna
 
   mean_pwv() = simpar().asFloat("mean_pwv");
@@ -651,9 +652,9 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
     throw(AipsError("logic error in AtmCorr::init(Seed,Beta,scale) - slot times not initialized."));
 
   fBM* myfbm = new fBM(nSim());
-  pwv_p.resize(nAnt(),False,True);
-  for (uInt iant=0;iant<nAnt();++iant){
-    pwv_p[iant] = new Vector<Float>(nSim());
+  pwv_p.resize(nAnt(),false,true);
+  for (unsigned int iant=0;iant<nAnt();++iant){
+    pwv_p[iant] = new Vector<float>(nSim());
     float pmean(0.),rms(0.);
     do {
       myfbm->initialize(Seed+iant,Beta); // (re)initialize
@@ -666,7 +667,7 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
 	   << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << endl;      
     }
     // scale is RELATIVE ie. pwv_p has rms=scale
-    for (uInt islot=0;islot<nSim();++islot)
+    for (unsigned int islot=0;islot<nSim();++islot)
       (*(pwv_p[iant]))[islot] = (*(pwv_p[iant]))[islot]*scale/rms;  
     if (prtlev()>2 and currAnt()<5) {
       float pmean = mean(*(pwv_p[iant]));
@@ -686,7 +687,7 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
 
 
   
-  void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float scale, const ROMSAntennaColumns& antcols) {
+  void AtmosCorruptor::initialize(const int Seed, const float Beta, const float scale, const ROMSAntennaColumns& antcols) {
   // 2d delay screen
   LogIO os(LogOrigin("AtmCorr", "init(Seed,Beta,Scale,AntCols)", WHERE));
   mean_pwv() = simpar().asFloat("mean_pwv");
@@ -704,13 +705,13 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   
    // figure out where the antennas are, for blowing a phase screen over them
   // and how big they are, to set the pixel scale of the screen
-  Float mindiam = min(antcols.dishDiameter().getColumn()); // units? dDQuant()?
+  float mindiam = min(antcols.dishDiameter().getColumn()); // units? dDQuant()?
   pixsize() = 0.5*mindiam; // RI_TODO temp compensate for lack of screen interpolation
   nAnt()=antcols.nrow();
   antx().resize(nAnt());
   anty().resize(nAnt());
   MVPosition ant;
-  for (uInt i=0;i<nAnt();i++) {	
+  for (unsigned int i=0;i<nAnt();i++) {
     ant = antcols.positionMeas()(i).getValue();
     // have to convert to ENU or WGS84
     // ant = MPosition::Convert(ant,MPosition::WGS84)().getValue();
@@ -725,11 +726,11 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
   //			 Quantity(siteLat_.asdouble(thisRow_), "deg"),
   //			 MPosition::WGS84);
   //obsPos = MPosition::Convert(obsPos, MPosition::ITRF)();
-  Float meanlat=mean(anty())/6371000.;
+  float meanlat=mean(anty())/6371000.;
   antx()=antx()*cos(meanlat);
   if (prtlev()>5) 
     cout << antx() << endl << anty() << endl;
-  Int buffer(2); // # pix border
+  int buffer(2); // # pix border
   //antx()=antx()-mean(antx());
   //anty()=anty()-mean(anty());
   antx()=antx()-min(antx());
@@ -741,29 +742,29 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
     os << anty() << LogIO::POST;
   }
     
-  Int ysize(Int(ceil(max(anty())+buffer)));
+  int ysize(int(ceil(max(anty())+buffer)));
 
-  const Float tracklength = stopTime()-startTime();    
-  const Float blowlength = windspeed()*tracklength*1.05; // 5% margin
+  const float tracklength = stopTime()-startTime();
+  const float blowlength = windspeed()*tracklength*1.05; // 5% margin
   if (prtlev()>3) 
     cout << "blowlength: " << blowlength << " track time = " << tracklength << endl;
   
-  Int xsize(Int(ceil(max(antx())+buffer+blowlength/pixsize()))); 
+  int xsize(int(ceil(max(antx())+buffer+blowlength/pixsize())));
 
   if (prtlev()>3) 
     cout << "xy screen size = " << xsize << "," << ysize << 
       " pixels (" << pixsize() << "m)" << endl;
   // if the array is too elongated, FFT sometimes gets upset;
-  if (Float(xsize)/Float(ysize)>5) ysize=xsize/5;
+  if (float(xsize)/float(ysize)>5) ysize=xsize/5;
   
   if (prtlev()>2) 
     cout << "creating new fBM of size " << xsize << "," << ysize << " (may take a few minutes) ... " << endl;
   os << LogIO::POST << "creating new fBM of size " << xsize << "," << ysize << " (may take a few minutes) ... " << LogIO::POST;
 
   fBM* myfbm = new fBM(xsize,ysize);
-  screen_p = new Matrix<Float>(xsize,ysize);
-  Float pmean(0.),rms(0.);
-  Int ct(0);
+  screen_p = new Matrix<float>(xsize,ysize);
+  float pmean(0.),rms(0.);
+  int ct(0);
   do {
     myfbm->initialize(Seed,Beta); 
     *screen_p=myfbm->data();
@@ -795,7 +796,7 @@ void AtmosCorruptor::initialize(const Int Seed, const Float Beta, const Float sc
 
 
 
-Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
+Complex AtmosCorruptor::cphase(const int ix, const int iy, const int ichan) {
   // this is the complex phase gain for a T
   // expects pixel positions in screen - already converted using the pixscale
   // of the screen, and modified for off-zenith pointing
@@ -806,7 +807,7 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
  
   if (curr_slot()>=0 and curr_slot()<nSim()) {
     // blow
-    Int blown(Int(floor( (slot_time(curr_slot())-slot_time(0)) *
+    int blown(int(floor( (slot_time(curr_slot())-slot_time(0)) *
 			 windspeed()/pixsize() ))); 
     if (prtlev()>4 and currAnt()<2) cout << "blown " << blown << endl;
 
@@ -836,7 +837,7 @@ Complex AtmosCorruptor::cphase(const Int ix, const Int iy, const Int ichan) {
 }
 
 
-Complex AtmosCorruptor::cphase(const Int ichan) {
+Complex AtmosCorruptor::cphase(const int ichan) {
   AlwaysAssert(mode()=="1d" or mode()=="test",AipsError);
   float delay;
   
@@ -878,27 +879,27 @@ Complex AtmosCorruptor::cphase(const Int ichan) {
 //###################################  fractional brownian motion
 
 
-fBM::fBM(uInt i1) :    
-  initialized_(False)
-{ data_ = new Vector<Float>(i1); };
+fBM::fBM(unsigned int i1) :
+  initialized_(false)
+{ data_ = new Vector<float>(i1); };
 
-fBM::fBM(uInt i1, uInt i2) :
-  initialized_(False)
-{ data_ = new Matrix<Float>(i1,i2); };
+fBM::fBM(unsigned int i1, unsigned int i2) :
+  initialized_(false)
+{ data_ = new Matrix<float>(i1,i2); };
 
-fBM::fBM(uInt i1, uInt i2, uInt i3) :
-  initialized_(False)
-{ data_ = new Cube<Float>(i1,i2,i3); };
+fBM::fBM(unsigned int i1, unsigned int i2, unsigned int i3) :
+  initialized_(false)
+{ data_ = new Cube<float>(i1,i2,i3); };
 
-void fBM::initialize(const Int seed, const Float beta) {
+void fBM::initialize(const int seed, const float beta) {
   
   MLCG rndGen_p(seed,seed);
   Normal nDist_p(&rndGen_p, 0.0, 1.0); // sigma=1.
   Uniform uDist_p(&rndGen_p, 0.0, 1.0);
   IPosition s = data_->shape();
-  uInt ndim = s.nelements();
-  Float amp,phase,pi=3.14159265358979;
-  uInt i0,j0;
+  unsigned int ndim = s.nelements();
+  float amp,phase,pi=3.14159265358979;
+  unsigned int i0,j0;
   
   // FFTServer<Float,Complex> server;
   // This class assumes that a Complex array is stored as
@@ -911,7 +912,7 @@ void fBM::initialize(const Int seed, const Float beta) {
   // T * realPtr = (T * ) complexPtr;
   // </srcblock>
 
-  Int stemp(s(0));
+  int stemp(s(0));
   if (ndim>1)
     stemp=s(1);
 
@@ -920,13 +921,13 @@ void fBM::initialize(const Int seed, const Float beta) {
   // takes a lot of thread thrashing to resize the server but I can't
   // figure a great way around the scope issues to just define a 2d one
   // right off the bat
-  FFTServer<Float,Complex> server(size);
+  FFTServer<float,Complex> server(size);
   
   Vector<Complex> F(s(0)/2);
-  Vector<Float> G; // size zero to let FFTServer calc right size  
+  Vector<float> G; // size zero to let FFTServer calc right size
 
   Matrix<Complex> F2(s(0)/2,stemp/2);
-  Matrix<Float> G2;
+  Matrix<float> G2;
   
   // FFTServer C,R assumes that the input is hermitian and only has 
   // half of the elements in each direction
@@ -934,18 +935,18 @@ void fBM::initialize(const Int seed, const Float beta) {
   switch(ndim) {
   case 1:
     // beta = 1+2H = 5-2D
-    for (uInt i=0; i<s(0)/2-1; i++) {
+    for (unsigned int i=0; i<s(0)/2-1; i++) {
       // data_->operator()(IPosition(1,i))=5.;
       phase = 2.*pi*uDist_p(); 
       // RI TODO is this assuming the origin is at 0,0 in which case 
       // we should be using FFTServer::fft0 ? 
-      amp = pow(Float(i+1), -0.5*beta) * nDist_p();
+      amp = pow(float(i+1), -0.5*beta) * nDist_p();
       F(i)=Complex(amp*cos(phase),amp*sin(phase));
       // F(s(0)-i)=Complex(amp*cos(phase),-amp*sin(phase));
     }
-    server.fft(G,F,False);  // complex to real Xform
+    server.fft(G,F,false);  // complex to real Xform
     // G comes out twice length of F 
-    for (uInt i=0; i<s(0); i++)
+    for (unsigned int i=0; i<s(0); i++)
       data_->operator()(IPosition(1,i)) = G(i); // there has to be a better way with strides or something.
     //    cout << endl << F(2) << " -> " << G(2) << " -> " 
     //	 << data_->operator()(IPosition(1,2)) << endl;
@@ -956,14 +957,14 @@ void fBM::initialize(const Int seed, const Float beta) {
     // RI_TODO fBM::init make sure hermitian calc is correct - fftw only doubles first axis.
     // F2.resize(s(0)/2,s(1)/2);
     F2.resize(s(0)/2,s(1));
-    for (uInt i=0; i<s(0)/2; i++)
+    for (unsigned int i=0; i<s(0)/2; i++)
       // for (uInt j=0; j<s(1)/2; j++) {
-      for (uInt j=0; j<s(1); j++) {
+      for (unsigned int j=0; j<s(1); j++) {
 	phase = 2.*pi*uDist_p(); 	  
 	// RI TODO is this assuming the origin is at 0,0 in which case 
 	// we should be using FFTServer::fft0 ? 
 	if (i!=0 or j!=0) {
-	  Float ij2 = sqrt(Float(i)*Float(i) + Float(j)*Float(j));
+	  float ij2 = sqrt(float(i)*float(i) + float(j)*float(j));
 	  // RI_TODO still something not quite right with exponent
 	  // amp = pow(ij2, -0.25*(beta+1)) * nDist_p();
 	  amp = pow(ij2, -0.5*(beta+0.5) ) * nDist_p();
@@ -999,20 +1000,20 @@ void fBM::initialize(const Int seed, const Float beta) {
     // 	  F2(i,s(1)-j) = Complex(amp*cos(phase),amp*sin(phase));
     // 	  F2(s(0)-i,j) = Complex(amp*cos(phase),-amp*sin(phase));
     // 	}
-    server.fft(G2,F2,False);  // complex to real Xform
+    server.fft(G2,F2,false);  // complex to real Xform
     // G2 comes out sized s(0),s(1)/2 i.e. only doubles the first dim.
     // cout << G2.shape() << endl;  
     // there has to be a better way
-    for (uInt i=0; i<s(0); i++)
-      for (uInt j=0; j<s(1); j++) 
+    for (unsigned int i=0; i<s(0); i++)
+      for (unsigned int j=0; j<s(1); j++)
 	data_->operator()(IPosition(2,i,j)) = G2(i,j);       
     break;
   case 3:
     // beta = 1+2H = 9-2D
     throw(AipsError("no 3d fractional Brownian motion yet."));
-    for (uInt i=0; i<s(0); i++)
-      for (uInt j=0; j<s(1); j++)
-	for (uInt k=0; j<s(3); k++)
+    for (unsigned int i=0; i<s(0); i++)
+      for (unsigned int j=0; j<s(1); j++)
+	for (unsigned int k=0; j<s(3); k++)
 	  data_->operator()(IPosition(3,i,j,k))=5.;     
   }
 };
@@ -1028,7 +1029,7 @@ void fBM::initialize(const Int seed, const Float beta) {
 
 //###################################  
 
-Complex GJonesCorruptor::simPar(const VisIter& vi,VisCal::Type type,Int ipar) {    
+Complex GJonesCorruptor::simPar(const VisIter& vi,VisCal::Type type,int ipar) {
   if (type==VisCal::G || type==VisCal::B) {
     if (mode()=="fbm") {
       return gain(ipar,focusChan());
@@ -1039,7 +1040,7 @@ Complex GJonesCorruptor::simPar(const VisIter& vi,VisCal::Type type,Int ipar) {
 }
 
 
-GJonesCorruptor::GJonesCorruptor(const Int nSim) : 
+GJonesCorruptor::GJonesCorruptor(const int nSim) :
   CalCorruptor(nSim),  // parent
   tsys_(0.0)
 {}
@@ -1062,15 +1063,15 @@ void GJonesCorruptor::initialize() {
   if (prtlev()>2) cout << "GCorruptor::init [test]" << endl;
 }
 
-void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float scale) {
+void GJonesCorruptor::initialize(const int Seed, const float Beta, const float scale) {
   // individual delays for each antenna
   if (mode()!="fbm") throw(AipsError("Attempt to use fBM initializer but mode is "+mode()));
 
   fBM* myfbm = new fBM(nSim());
-  drift_p.resize(nAnt(),False,True);
-  for (uInt iant=0;iant<nAnt();++iant) {
+  drift_p.resize(nAnt(),false,true);
+  for (unsigned int iant=0;iant<nAnt();++iant) {
     drift_p[iant] = new Matrix<Complex>(nPar(),nSim());
-    for (uInt icorr=0;icorr<nPar();++icorr){
+    for (unsigned int icorr=0;icorr<nPar();++icorr){
       myfbm->initialize(Seed+iant+icorr,Beta); // (re)initialize
       float pmean = mean(myfbm->data());
       float rms = sqrt(mean( ((myfbm->data())-pmean)*((myfbm->data())-pmean) ));
@@ -1079,8 +1080,8 @@ void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float s
 	     << " = " << rms << " ( " << pmean << " ; beta = " << Beta << " ) " << endl;      
       }
       // amp
-      Vector<Float> amp = (myfbm->data()) * scale/rms;
-      for (uInt i=0;i<nSim();++i)  {
+      Vector<float> amp = (myfbm->data()) * scale/rms;
+      for (unsigned int i=0;i<nSim();++i)  {
 	(*(drift_p[iant]))(icorr,i) = Complex(1.+amp[i],0);
       }
       
@@ -1088,8 +1089,8 @@ void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float s
       myfbm->initialize((Seed+iant+icorr)*100,Beta); // (re)initialize
       pmean = mean(myfbm->data());
       rms = sqrt(mean( ((myfbm->data())-pmean)*((myfbm->data())-pmean) ));
-      Vector<Float> angle = (myfbm->data()) * scale/rms * 3.141592; // *2 ?
-      for (uInt i=0;i<nSim();++i)  {
+      Vector<float> angle = (myfbm->data()) * scale/rms * 3.141592; // *2 ?
+      for (unsigned int i=0;i<nSim();++i)  {
 	(*(drift_p[iant]))(icorr,i) *= exp(Complex(0,angle[i]));
       }
 
@@ -1102,7 +1103,7 @@ void GJonesCorruptor::initialize(const Int Seed, const Float Beta, const Float s
 }
 
 
-Complex GJonesCorruptor::gain(const Int icorr,const Int ichan) {
+Complex GJonesCorruptor::gain(const int icorr,const int ichan) {
   if (curr_slot()>=0 and curr_slot()<nSim() and icorr>=0 and icorr<nPar()) {    
     if (currAnt()>drift_p.nelements())
       throw(AipsError("GJonesCorruptor internal error accessing drift()"));  

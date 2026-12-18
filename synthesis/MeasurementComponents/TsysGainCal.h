@@ -53,7 +53,7 @@ public:
 
   // Constructor
   StandardTsys(VisSet& vs);
-  StandardTsys(const Int& nAnt);
+  StandardTsys(const int& nAnt);
 
   virtual ~StandardTsys();
 
@@ -72,17 +72,17 @@ public:
   virtual void specify(const Record& specify);
 
   // In general, we are freq-dep
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 
 protected:
 
   // The Jones matrix elements are not the parameters
   //  ( j = sqrt(p) )
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Invert doInv for Tsys corrections
-  virtual void syncJones(const Bool& doInv) { BJones::syncJones(!doInv); };
+  virtual void syncJones(const bool& doInv) { BJones::syncJones(!doInv); };
   
   // Calculate Jones matrix elements from Tsys (j = sqrt(p) )
   virtual void calcAllJones();
@@ -108,7 +108,7 @@ public:
 
   // Constructor
   EVLAGainTsys(VisSet& vs);
-  EVLAGainTsys(const Int& nAnt);
+  EVLAGainTsys(const int& nAnt);
 
   virtual ~EVLAGainTsys();
 
@@ -127,16 +127,16 @@ public:
   virtual void specify(const Record& specify);
 
   // In general, we are freq-dep
-  virtual Bool freqDepPar() { return False; };
+  virtual bool freqDepPar() { return false; };
 
 
 protected:
 
   // There are 4 parameters (Gain and Tsys for each pol)
-  virtual Int nPar() { return 4; };  
+  virtual int nPar() { return 4; };
 
   // The parameter array is not (just) the Jones matrix element array
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   
   // Calculate Jones matrix elements (slice out the gains)
@@ -156,7 +156,7 @@ private:
   std::string sysPowTabName_,calDevTabName_;
 
   // Tcal storage
-  Cube<Float> tcals_;
+  Cube<float> tcals_;
 
 };
 

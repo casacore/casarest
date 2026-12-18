@@ -46,13 +46,13 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-LatConvEquation::LatConvEquation(Lattice<Float> & psf, 
-				 Lattice<Float> & dirtyImage)
+LatConvEquation::LatConvEquation(Lattice<float> & psf,
+				 Lattice<float> & dirtyImage)
   :itsMeas(&dirtyImage),
    itsPsf(&psf),
-   itsConv(psf, dirtyImage.shape(), True)
+   itsConv(psf, dirtyImage.shape(), true)
 {
-  itsVirgin = True;
+  itsVirgin = true;
   itsRealPsfSize = psf.shape();
   itsPsfOrigin = itsPsf->shape()/2;  
 }
@@ -64,18 +64,18 @@ LatConvEquation::~LatConvEquation() {
   }
 }
 
-Bool LatConvEquation::evaluate(Lattice<Float> & result, 
-			       const LinearModel<Lattice<Float> > & model){
-  const Lattice<Float> & modelLattice = model.getModel();
+bool LatConvEquation::evaluate(Lattice<float> & result,
+			       const LinearModel<Lattice<float> > & model){
+  const Lattice<float> & modelLattice = model.getModel();
   //  DebugAssert(modelLattice.shape().isEqual(result.shape()), AipsError);
   itsConv.linear(result, modelLattice); 
-  return True;
+  return true;
 }
 
 
-Lattice<Float> * 
+Lattice<float> *
 LatConvEquation::evaluate(const IPosition & position, 
-			  const Float amplitude,
+			  const float amplitude,
 			  const IPosition & modelSize){
   if (itsPsf->nelements() == 0){
     itsConv.getPsf(*itsPsf);
@@ -108,24 +108,24 @@ LatConvEquation::evaluate(const IPosition & position,
       IPosition newSize(itsPsf->ndim(), 0);
       IPosition newtrc(itsPsf->ndim(), 0);
       IPosition newblc(itsPsf->ndim(), 0);
-      for(uInt i = 0; i < itsPsf->ndim(); i++){
+      for(unsigned int i = 0; i < itsPsf->ndim(); i++){
 	newblc(i) = - min(blc(i), 0);
 	newSize(i) = std::max(trc(i)+1, psfSize(i)) + newblc(i);
 	newtrc(i) = newblc(i) + psfSize(i) - 1;
       }
       {
 	// expand/pad itsPsf
-	Lattice<Float> *newPsf;
-	newPsf = new TempLattice<Float>(newSize);
+	Lattice<float> *newPsf;
+	newPsf = new TempLattice<float>(newSize);
 	newPsf->set(0.0);
 	LCBox box(newblc,newtrc,newSize);
-	SubLattice<Float>  newPsfSub (*newPsf, box, True);
+	SubLattice<float>  newPsfSub (*newPsf, box, true);
 	newPsfSub.copyData(*itsPsf);  // fill the old Psf into the larger new one
 
 	if (itsVirgin) {
 	  // just drop old itsPsf; someone else is responcible
 	  itsPsf = newPsf;
-	  itsVirgin = False;
+	  itsVirgin = false;
 	} else {
 	  // we must clean up old itsPsf
 	  delete itsPsf;
@@ -134,82 +134,82 @@ LatConvEquation::evaluate(const IPosition & position,
       }
       itsPsfOrigin = itsPsfOrigin + newblc;
       LCBox box(blc+newblc, trc+newtrc, newSize);
-      Lattice<Float> *result = 0;
-      if (!nearAbs(Double(amplitude),1.0)) {
-	SubLattice<Float>  newPsfSub( *itsPsf, box, True);
-	result = new TempLattice<Float>(newPsfSub.shape());
-	result->copyData((LatticeExpr<Float>)((amplitude) * newPsfSub ));	
+      Lattice<float> *result = 0;
+      if (!nearAbs(double(amplitude),1.0)) {
+	SubLattice<float>  newPsfSub( *itsPsf, box, true);
+	result = new TempLattice<float>(newPsfSub.shape());
+	result->copyData((LatticeExpr<float>)((amplitude) * newPsfSub ));
       } else {
-	result = new  SubLattice<Float>( *itsPsf, box, True);
+	result = new  SubLattice<float>( *itsPsf, box, true);
       }
       return result;
     }  else {
       LCBox box(blc,trc,itsPsf->shape());
-      Lattice<Float> *result = 0;
-      if (!nearAbs(Double(amplitude),1.0)) {
-	SubLattice<Float>  newPsfSub( *itsPsf, box, True);
-	result = new TempLattice<Float>(newPsfSub.shape());
-	result->copyData((LatticeExpr<Float>)((amplitude) * newPsfSub ));	
+      Lattice<float> *result = 0;
+      if (!nearAbs(double(amplitude),1.0)) {
+	SubLattice<float>  newPsfSub( *itsPsf, box, true);
+	result = new TempLattice<float>(newPsfSub.shape());
+	result->copyData((LatticeExpr<float>)((amplitude) * newPsfSub ));
       } else {
-	result = new  SubLattice<Float>( *itsPsf, box, True);
+	result = new  SubLattice<float>( *itsPsf, box, true);
       }
       return result;
     }
 };
 
 
-Bool LatConvEquation::evaluate(Array<Float> & result, 
+bool LatConvEquation::evaluate(Array<float> & result,
 			       const IPosition & position, 
-			       const Float amplitude,
+			       const float amplitude,
 			       const IPosition & modelSize)
 {
-  Lattice<Float> *resultLattice = 0;
+  Lattice<float> *resultLattice = 0;
   resultLattice = evaluate(position, amplitude, modelSize);
   if (resultLattice != 0) {
     result = resultLattice->get();
     delete resultLattice; resultLattice=0;
-    return True;
+    return true;
   } else {
-    return False;
+    return false;
   }
 };
 
 
-Bool LatConvEquation::residual(Lattice<Float> & result, 
-			       const LinearModel< Lattice<Float> > & model) {
+bool LatConvEquation::residual(Lattice<float> & result,
+			       const LinearModel< Lattice<float> > & model) {
 
   if (evaluate(result, model)) {
-    LatticeExpr<Float> expr = *itsMeas - result;
+    LatticeExpr<float> expr = *itsMeas - result;
     result.copyData(expr);
-    return True;
+    return true;
   }
-  return False;
+  return false;
 }
 
 
-Bool LatConvEquation::residual(Lattice<Float> & result, 
-			       Float & chisq,
-			       const LinearModel<Lattice<Float> > & model) {
+bool LatConvEquation::residual(Lattice<float> & result,
+			       float & chisq,
+			       const LinearModel<Lattice<float> > & model) {
   if (residual(result, model)) {
     LatticeExprNode myChisq = sum(result * result);
     chisq = myChisq.getFloat();
-    return True;
+    return true;
   }
-  return False;
+  return false;
 }
 
 
-Bool LatConvEquation::residual(Lattice<Float> & result, 
-			       Float & chisq,
-			       Lattice<Float> & mask,
-			       const LinearModel<Lattice<Float> > & model) {
+bool LatConvEquation::residual(Lattice<float> & result,
+			       float & chisq,
+			       Lattice<float> & mask,
+			       const LinearModel<Lattice<float> > & model) {
   if (residual(result, model)) {
-    result.copyData( (LatticeExpr<Float>) (result * mask) );
+    result.copyData( (LatticeExpr<float>) (result * mask) );
     LatticeExprNode myChisq = sum(result * result);
     chisq = myChisq.getFloat();
-    return True;
+    return true;
   }
-  return False;
+  return false;
 }
 
 IPosition LatConvEquation::psfSize() {

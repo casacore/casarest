@@ -90,11 +90,11 @@ public:
 
 private:
 
-  Int lastIndex_p;
+  int lastIndex_p;
 
-  Int nRows_p;
+  int nRows_p;
 
-  Int getIndex(const MSPointingColumns& mspc, const Double& time);
+  int getIndex(const MSPointingColumns& mspc, const double& time);
 
   void ok();
 

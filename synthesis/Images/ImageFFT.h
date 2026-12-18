@@ -144,19 +144,19 @@ public:
 
 // Do the FFT of the sky plane to the uv plane
 // Masked pixels are set to zero before the FT
-   void fftsky (const ImageInterface<Float>& in);
+   void fftsky (const ImageInterface<float>& in);
 
 // Do the FFT of the specified pixel axes (True to FT).  
 // The rest are iterated over.
 // Masked pixels are set to zero before the FT
-   void fft (const ImageInterface<Float>& in, 
-             const Vector<Bool>& axes);
+   void fft (const ImageInterface<float>& in,
+             const Vector<bool>& axes);
 
 // Do the FFT of the specified pixel axes (True to FT).  
 // The rest are iterated over
 // Masked pixels are set to zero before the FT
    void fft (const ImageInterface<Complex>& in, 
-             const Vector<Bool>& axes);
+             const Vector<bool>& axes);
 
 // Return the FFT (from the last call to fftsky or fft) in the 
 // desired form.    The CoordinateSystem, MiscInfo, ImageInfo,
@@ -167,71 +167,71 @@ public:
 // True before calling these functions.
 // <group>
    void getComplex (ImageInterface<Complex>& out) const;
-   void getReal (ImageInterface<Float>& out) const;
-   void getImaginary (ImageInterface<Float>& out) const;
-   void getAmplitude (ImageInterface<Float>& out) const;
-   void getPhase (ImageInterface<Float>& out) const;
+   void getReal (ImageInterface<float>& out) const;
+   void getImaginary (ImageInterface<float>& out) const;
+   void getAmplitude (ImageInterface<float>& out) const;
+   void getPhase (ImageInterface<float>& out) const;
 // </group>
 
 private:
 
    ImageInterface<Complex>* itsTempImagePtr;
-   ImageInterface<Float>* itsInImagePtrFloat;
+   ImageInterface<float>* itsInImagePtrFloat;
    ImageInterface<Complex>* itsInImagePtrComplex;
-   Bool itsDone;
+   bool itsDone;
 
 // Check axes for multi-dim FFT
-   void checkAxes(const CoordinateSystem& cSys, uInt ndim, 
-                  const Vector<Bool>& axes);
+   void checkAxes(const CoordinateSystem& cSys, unsigned int ndim,
+                  const Vector<bool>& axes);
 
 // Copy the  mask to the output
-   void copyMask (ImageInterface<Float>& out) const;
+   void copyMask (ImageInterface<float>& out) const;
    void copyMask (ImageInterface<Complex>& out) const;
-   void copyMask (ImageInterface<Float>& out,
-                  const ImageInterface<Float>& in) const;
-   void copyMask (ImageInterface<Float>& out,
+   void copyMask (ImageInterface<float>& out,
+                  const ImageInterface<float>& in) const;
+   void copyMask (ImageInterface<float>& out,
                   const ImageInterface<Complex>& in) const;
    void copyMask (ImageInterface<Complex>& out,
-                  const ImageInterface<Float>& in) const;
+                  const ImageInterface<float>& in) const;
    void copyMask (ImageInterface<Complex>& out,
                   const ImageInterface<Complex>& in) const;
 
 // Copy MiscInfo, ImageInfo, Unit, logSInk to output
 // <group>
-   void copyMiscellaneous (ImageInterface<Float>& out) const;
+   void copyMiscellaneous (ImageInterface<float>& out) const;
    void copyMiscellaneous (ImageInterface<Complex>& out) const;
 // </group>
 
 // FFT the sky
    void fftsky2 (ImageInterface<Complex>& out,
-                 const ImageInterface<Float>& in,
-                 const Vector<Int>& pixelAxes);
+                 const ImageInterface<float>& in,
+                 const Vector<int>& pixelAxes);
 
 // FFT (Float) given axes
    void fft2(ImageInterface<Complex>& out,
-             const ImageInterface<Float>& in,
-             const Vector<Bool>& axes);
+             const ImageInterface<float>& in,
+             const Vector<bool>& axes);
 
 // FFT (Complex) given axes
    void fft3(ImageInterface<Complex>& out,
              const ImageInterface<Complex>& in,
-             const Vector<Bool>& axes);
+             const Vector<bool>& axes);
 
 // Find the sky axes in this CoordinateSystem
-   Bool findSky(LogIO& os, Int& dC, Vector<Int>& pixelAxes,
-                Vector<Int>& worldAxes, const CoordinateSystem& cSys,
-                Bool throwIt);
+   bool findSky(LogIO& os, int& dC, Vector<int>& pixelAxes,
+                Vector<int>& worldAxes, const CoordinateSystem& cSys,
+                bool throwIt);
 
 // Overwrite the coordinate system with Fourier coordinates for sky axes only
    void setSkyCoordinates (LogIO& os, ImageInterface<Complex>& out,
-                           const ImageInterface<Float>& in,
-                           uInt dC);
+                           const ImageInterface<float>& in,
+                           unsigned int dC);
 
 // Overwrite the coordinate system with Fourier coordinates for all desginated axes
    void setCoordinates (LogIO& os,
                         ImageInterface<Complex>& out,
                         const CoordinateSystem& cSys,
-                        const Vector<Bool>& axes,
+                        const Vector<bool>& axes,
                         const IPosition& shape);
 };
 

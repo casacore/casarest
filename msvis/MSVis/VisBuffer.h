@@ -104,7 +104,7 @@ public:
     // Assignment, optionally without copying the data across; with copy=True
     // this is identical to normal assignment operator
 
-    virtual VisBuffer & assign(const VisBuffer & vb, Bool copy = True);
+    virtual VisBuffer & assign(const VisBuffer & vb, bool copy = true);
 
     // subtraction: return the difference of the visibilities, flags of
     // this and other are or-ed. An exception is thrown if the number of
@@ -122,59 +122,59 @@ public:
     // <group>
     // Access functions
     //
-    virtual Int & nCorr() {
+    virtual int & nCorr() {
         return nCorrOK_p ? nCorr_p : fillnCorr();
     }
-    virtual Int nCorr() const {
+    virtual int nCorr() const {
         return This->nCorr();
     }
 
-    virtual Int & nChannel() {
+    virtual int & nChannel() {
         return nChannelOK_p ? nChannel_p : fillnChannel();
     }
-    virtual Int nChannel() const {
+    virtual int nChannel() const {
         return This->nChannel();
     }
 
-    virtual Vector<Int>& channel() {
+    virtual Vector<int>& channel() {
         return channelOK_p ? channel_p : fillChannel();
     }
-    virtual const Vector<Int>& channel() const {
+    virtual const Vector<int>& channel() const {
         return This->channel();
     }
 
-    virtual Int & nRow() {
+    virtual int & nRow() {
         return nRowOK_p ? nRow_p : fillnRow();
     }
-    virtual Int nRow() const {
+    virtual int nRow() const {
         return This->nRow();
     }
 
-    virtual Vector<Int>& antenna1() {
+    virtual Vector<int>& antenna1() {
         return antenna1OK_p ? antenna1_p : fillAnt1();
     }
-    virtual const Vector<Int>& antenna1() const {
+    virtual const Vector<int>& antenna1() const {
         return This->antenna1();
     }
 
-    virtual Vector<Int>& antenna2() {
+    virtual Vector<int>& antenna2() {
         return antenna2OK_p ? antenna2_p : fillAnt2();
     }
-    virtual const Vector<Int>& antenna2() const {
+    virtual const Vector<int>& antenna2() const {
         return This->antenna2();
     }
 
-    virtual Vector<Int>& feed1() {
+    virtual Vector<int>& feed1() {
         return feed1OK_p ? feed1_p : fillFeed1();
     }
-    virtual const Vector<Int>& feed1() const {
+    virtual const Vector<int>& feed1() const {
         return This->feed1();
     }
 
-    virtual Vector<Int>& feed2() {
+    virtual Vector<int>& feed2() {
         return feed2OK_p ? feed2_p : fillFeed2();
     }
-    virtual const Vector<Int>& feed2() const {
+    virtual const Vector<int>& feed2() const {
         return This->feed2();
     }
 
@@ -183,17 +183,17 @@ public:
     // row in the current buffer. In contrast, feed_pa() calculates
     // the angles for each antenna. These methods are implemented for
     // VisBuffer only to benefit from caching of the feed and antenna IDs.
-    virtual Vector<Float>& feed1_pa() {
+    virtual Vector<float>& feed1_pa() {
         return feed1_paOK_p ? feed1_pa_p : fillFeed1_pa();
     }
-    virtual const Vector<Float>& feed1_pa() const {
+    virtual const Vector<float>& feed1_pa() const {
         return This->feed1_pa();
     }
 
-    virtual Vector<Float>& feed2_pa() {
+    virtual Vector<float>& feed2_pa() {
         return feed2_paOK_p ? feed2_pa_p : fillFeed2_pa();
     }
-    virtual const Vector<Float>& feed2_pa() const {
+    virtual const Vector<float>& feed2_pa() const {
         return This->feed2_pa();
     }
 
@@ -205,7 +205,7 @@ public:
     }
 
     // Note that feed_pa is a function instead of a cached value
-    virtual Vector<Float> feed_pa(Double time) const;
+    virtual Vector<float> feed_pa(double time) const;
 
     // direction1() and direction2() return arrays of directions where
     // the first and the second antenna/feed are pointed to. One value for
@@ -228,103 +228,103 @@ public:
 
 
     // NOMINAL parallactic angle (feed p.a. offset NOT included)
-    virtual Float parang0(Double time) const;
-    virtual Vector<Float> parang(Double time) const;
+    virtual float parang0(double time) const;
+    virtual Vector<float> parang(double time) const;
 
     // Note that azel is a function instead of a cached value
-    virtual MDirection azel0(Double time) const;
-    virtual Vector<Double>& azel0Vec(Double time, Vector<Double>& azelVec) const;
-    virtual Vector<MDirection> azel(Double time) const;
-    virtual Matrix<Double>& azelMat(Double time, Matrix<Double>& azelMat) const;
+    virtual MDirection azel0(double time) const;
+    virtual Vector<double>& azel0Vec(double time, Vector<double>& azelVec) const;
+    virtual Vector<MDirection> azel(double time) const;
+    virtual Matrix<double>& azelMat(double time, Matrix<double>& azelMat) const;
 
     // Hour angle for specified time
-    virtual Double hourang(Double time) const;
+    virtual double hourang(double time) const;
 
-    virtual Int fieldId() const {
+    virtual int fieldId() const {
         return fieldIdOK_p ? fieldId_p : This->fillFieldId();
     }
 
-    virtual Int arrayId() const {
+    virtual int arrayId() const {
         return arrayIdOK_p ? arrayId_p : This->fillArrayId();
     }
 
     // Return flag for each channel & row
-    virtual Matrix<Bool>& flag() {
+    virtual Matrix<bool>& flag() {
         return flagOK_p ? flag_p : fillFlag();
     }
-    virtual const Matrix<Bool>& flag() const {
+    virtual const Matrix<bool>& flag() const {
         return This->flag();
     }
 
     // Return flag for each polarization, channel and row
-    virtual Cube<Bool>& flagCube() {
+    virtual Cube<bool>& flagCube() {
         return flagCubeOK_p ? flagCube_p : fillFlagCube();
     }
-    virtual const Cube<Bool>& flagCube() const {
+    virtual const Cube<bool>& flagCube() const {
         return This->flagCube();
     }
 
-    virtual Vector<Bool>& flagRow() {
+    virtual Vector<bool>& flagRow() {
         return flagRowOK_p ? flagRow_p : fillFlagRow();
     }
-    virtual const Vector<Bool>& flagRow() const {
+    virtual const Vector<bool>& flagRow() const {
         return This->flagRow();
     }
 
     // Return flags for each polarization, channel, category, and row.
-    virtual Array<Bool>& flagCategory() {
+    virtual Array<bool>& flagCategory() {
         return flagCategoryOK_p ? flagCategory_p : fillFlagCategory();
     }
-    virtual const Array<Bool>& flagCategory() const {
+    virtual const Array<bool>& flagCategory() const {
         return This->flagCategory();
     }
 
-    virtual Vector<Int>& scan() {
+    virtual Vector<int>& scan() {
         return scanOK_p ? scan_p : fillScan();
     }
-    virtual const Vector<Int>& scan() const {
+    virtual const Vector<int>& scan() const {
         return This->scan();
     }
 
     // scalar version for convenience, when scan known constant for
     // entire iteration/buffer.
-    virtual Int scan0() {
+    virtual int scan0() {
         return scan()(0);
     }
 
-    virtual Vector<Int>& processorId() {
+    virtual Vector<int>& processorId() {
         return processorIdOK_p ? processorId_p : fillProcessorId();
     }
-    virtual const Vector<Int>& processorId() const {
+    virtual const Vector<int>& processorId() const {
         return This->processorId();
     }
 
-    virtual Vector<Int>& observationId() {
+    virtual Vector<int>& observationId() {
         return observationIdOK_p ? observationId_p : fillObservationId();
     }
-    virtual const Vector<Int>& observationId() const {
+    virtual const Vector<int>& observationId() const {
         return This->observationId();
     }
 
-    virtual Vector<Int>& stateId() {
+    virtual Vector<int>& stateId() {
         return stateIdOK_p ? stateId_p : fillStateId();
     }
-    virtual const Vector<Int>& stateId() const {
+    virtual const Vector<int>& stateId() const {
         return This->stateId();
     }
 
     // Gets SPECTRAL_WINDOW/CHAN_FREQ (in Hz, acc. to the MS def'n v.2).
-    virtual Vector<Double>& frequency() {
+    virtual Vector<double>& frequency() {
         return frequencyOK_p ? frequency_p : fillFreq();
     }
-    virtual const Vector<Double>& frequency() const {
+    virtual const Vector<double>& frequency() const {
         return This->frequency();
     }
 
-    virtual Vector<Double>& lsrFrequency() {
+    virtual Vector<double>& lsrFrequency() {
         return lsrFrequencyOK_p ? lsrFrequency_p : fillLSRFreq();
     }
-    virtual const Vector<Double>& lsrFrequency() const {
+    virtual const Vector<double>& lsrFrequency() const {
         return This->lsrFrequency();
     }
 
@@ -333,9 +333,9 @@ public:
     // This conversion may not be accurate for some frame
     // conversion like topo to lsr except if the spw is in the actual buffer
 
-    virtual void lsrFrequency(const Int & spw, Vector<Double>& freq, Bool & convert) const;
+    virtual void lsrFrequency(const int & spw, Vector<double>& freq, bool & convert) const;
 
-    virtual Int numberCoh () const;
+    virtual int numberCoh () const;
 
     virtual MDirection & phaseCenter() {
         return phaseCenterOK_p ? phaseCenter_p : fillPhaseCenter();
@@ -344,79 +344,79 @@ public:
         return This->phaseCenter();
     }
 
-    virtual Int polFrame() const {
+    virtual int polFrame() const {
         return polFrameOK_p ? polFrame_p : This->fillPolFrame();
     }
 
-    virtual Vector<Int>& corrType() {
+    virtual Vector<int>& corrType() {
         return corrTypeOK_p ? corrType_p : fillCorrType();
     }
-    virtual const Vector<Int>& corrType() const {
+    virtual const Vector<int>& corrType() const {
         return This->corrType();
     }
 
-    virtual Vector<Float>& sigma() {
+    virtual Vector<float>& sigma() {
         return sigmaOK_p ? sigma_p : fillSigma();
     }
-    virtual const Vector<Float>& sigma() const {
+    virtual const Vector<float>& sigma() const {
         return This->sigma();
     }
 
-    virtual Matrix<Float>& sigmaMat() {
+    virtual Matrix<float>& sigmaMat() {
         return sigmaMatOK_p ? sigmaMat_p : fillSigmaMat();
     }
-    virtual const Matrix<Float>& sigmaMat() const {
+    virtual const Matrix<float>& sigmaMat() const {
         return This->sigmaMat();
     }
 
-    virtual Int & spectralWindow() {
+    virtual int & spectralWindow() {
         return spectralWindowOK_p ? spectralWindow_p : This->fillSpW();
     }
-    virtual Int spectralWindow() const {
+    virtual int spectralWindow() const {
         return spectralWindowOK_p ? spectralWindow_p : This->fillSpW();
     }
-    virtual Int dataDescriptionId() const {
+    virtual int dataDescriptionId() const {
         return visIter_p->dataDescriptionId();
     }
-    virtual Vector<Double>& time() {
+    virtual Vector<double>& time() {
         return timeOK_p ? time_p : fillTime();
     }
-    virtual const Vector<Double>& time() const {
+    virtual const Vector<double>& time() const {
         return This->time();
     }
 
-    virtual Vector<Double>& timeCentroid() {
+    virtual Vector<double>& timeCentroid() {
         return timeCentroidOK_p ? timeCentroid_p : fillTimeCentroid();
     }
-    virtual const Vector<Double>& timeCentroid() const {
+    virtual const Vector<double>& timeCentroid() const {
         return This->timeCentroid();
     }
 
-    virtual Vector<Double>& timeInterval() {
+    virtual Vector<double>& timeInterval() {
         return timeIntervalOK_p ? timeInterval_p : fillTimeInterval();
     }
-    virtual const Vector<Double>& timeInterval() const {
+    virtual const Vector<double>& timeInterval() const {
         return This->timeInterval();
     }
 
-    virtual Vector<Double>& exposure() {
+    virtual Vector<double>& exposure() {
         return exposureOK_p ? exposure_p : fillExposure();
     }
-    virtual const Vector<Double>& exposure() const {
+    virtual const Vector<double>& exposure() const {
         return This->exposure();
     }
 
-    virtual Vector<RigidVector<Double, 3> >& uvw() {
+    virtual Vector<RigidVector<double, 3> >& uvw() {
         return uvwOK_p ? uvw_p : filluvw();
     }
-    virtual const Vector<RigidVector<Double, 3> >& uvw() const {
+    virtual const Vector<RigidVector<double, 3> >& uvw() const {
         return This->uvw();
     }
 
-    virtual Matrix<Double>& uvwMat() {
+    virtual Matrix<double>& uvwMat() {
         return uvwMatOK_p ? uvwMat_p : filluvwMat();
     }
-    virtual const Matrix<Double>& uvwMat() const {
+    virtual const Matrix<double>& uvwMat() const {
         return This->uvwMat();
     }
 
@@ -455,9 +455,9 @@ public:
                fillVisCube(VisibilityIterator::Model);
     }
 
-    virtual Cube<Complex>& modelVisCube(const Bool & matchVisCubeShape) {
+    virtual Cube<Complex>& modelVisCube(const bool & matchVisCubeShape) {
         // Avoids call to fillVisCube(VisIter::Model)
-        modelVisCubeOK_p = True;
+        modelVisCubeOK_p = true;
         if (matchVisCubeShape) {
             // shape it in memory like data
             modelVisCube_p.resize(visCube().shape());
@@ -487,49 +487,49 @@ public:
     const Cube<Complex>& dataCube(const MS::PredefinedColumns
                                   whichcol=MS::DATA) const;
 
-    virtual Cube<Float>& floatDataCube() {
+    virtual Cube<float>& floatDataCube() {
         return floatDataCubeOK_p ? floatDataCube_p : fillFloatDataCube();
     }
-    virtual const Cube<Float>& floatDataCube() const {
+    virtual const Cube<float>& floatDataCube() const {
         return This->floatDataCube();
     }
 
     // Returns the weights for each row averaged over the parallel hand correlations.
-    virtual Vector<Float>& weight() {
+    virtual Vector<float>& weight() {
         return weightOK_p ? weight_p : fillWeight();
     }
-    virtual const Vector<Float>& weight() const {
+    virtual const Vector<float>& weight() const {
         return This->weight();
     }
 
     // Returns the nPol_p x curNumRow_p weight matrix.
-    virtual Matrix<Float>& weightMat() {
+    virtual Matrix<float>& weightMat() {
         return weightMatOK_p ? weightMat_p : fillWeightMat();
     }
-    virtual const Matrix<Float>& weightMat() const {
+    virtual const Matrix<float>& weightMat() const {
         return This->weightMat();
     }
 
     // Is a valid WEIGHT_SPECTRUM available?
-    virtual Bool existsWeightSpectrum() const {
+    virtual bool existsWeightSpectrum() const {
       return visIter_p ? visIter_p->existsWeightSpectrum() : false;
     }
 
-    virtual Cube<Float>& weightSpectrum() {
+    virtual Cube<float>& weightSpectrum() {
         return weightSpectrumOK_p ? weightSpectrum_p : fillWeightSpectrum();
     }
-    virtual const Cube<Float>& weightSpectrum() const {
+    virtual const Cube<float>& weightSpectrum() const {
         return This->weightSpectrum();
     }
 
-    virtual Matrix<Float>& imagingWeight() {
+    virtual Matrix<float>& imagingWeight() {
         return imagingWeightOK_p ? imagingWeight_p : fillImagingWeight();
     }
-    virtual const Matrix<Float>& imagingWeight() const {
+    virtual const Matrix<float>& imagingWeight() const {
         return This->imagingWeight();
     }
 
-    virtual Cube<Float>& weightCube() {
+    virtual Cube<float>& weightCube() {
         return weightCube_p;
     }
     //</group>
@@ -541,13 +541,13 @@ public:
     // Generic accessor to column ranges of integer type, as specified by
     // enumerations defined in class MSCalEnums. Throws an exception
     // if the enum is not for a recognized integer column.
-    virtual Vector<Int> vecIntRange(const MSCalEnums::colDef & calEnum) const;
+    virtual Vector<int> vecIntRange(const MSCalEnums::colDef & calEnum) const;
 
     // Antenna id. range (includes both ANTENNA1 and ANTENNA2 columns)
-    virtual Vector<Int> antIdRange() const;
+    virtual Vector<int> antIdRange() const;
 
     // Time range
-    virtual Bool timeRange(MEpoch & rTime, MVEpoch & rTimeEP, MVEpoch & rInterval) const;
+    virtual bool timeRange(MEpoch & rTime, MVEpoch & rTimeEP, MVEpoch & rInterval) const;
 
     // Return the row Ids from the original ms. If the ms used is a subset of
     // another ms then rowIds() return the row ids of the original ms.
@@ -569,28 +569,28 @@ public:
     // MODEL_DATA, CORRECTED_DATA, FLOAT_DATA, FLAG, and WEIGHT_SPECTRUM are
     // present.  It will only treat the first 5 as present if they have already
     // been loaded into the buffer!
-    void channelAve(const Matrix<Int>& chanavebounds);
+    void channelAve(const Matrix<int>& chanavebounds);
 
     // Average channel axis by factor.
-    template<class T> void chanAveVisCube(Cube<T>& data, Int nChanOut);
+    template<class T> void chanAveVisCube(Cube<T>& data, int nChanOut);
 
     // Accumulate channel axis by factor, without applying WEIGHT_SPECTRUM even
     // if it is present.
     // It is primarily intended for averaging WEIGHT_SPECTRUM itself.
-    template<class T> void chanAccCube(Cube<T>& data, Int nChanOut);
+    template<class T> void chanAccCube(Cube<T>& data, int nChanOut);
 
     // This defaults to no conceptual side effects, but usually it is more
     // efficient to let it leave weightSpectrum() in a channel averaged state.
     // restoreWeightSpectrum has no effect if !existsWeightSpectrum().
-    virtual void chanAveFlagCube(Cube<Bool>& flagcube, const Int nChanOut,
-                         const Bool restoreWeightSpectrum = True);
+    virtual void chanAveFlagCube(Cube<bool>& flagcube, const int nChanOut,
+                         const bool restoreWeightSpectrum = true);
 
     // Form Stokes parameters from correlations
     //  (these are preliminary versions)
     virtual void formStokes();
     virtual void formStokesWeightandFlag();
     virtual void formStokes(Cube<Complex>& vis);
-    virtual void formStokes(Cube<Float>& fcube);    // Will throw up if asked to do all 4.
+    virtual void formStokes(Cube<float>& fcube);    // Will throw up if asked to do all 4.
 
     // Sort/unsort the correlations, if necessary
     //  (Rudimentary handling of non-canonically sorted correlations--use with care!)
@@ -599,13 +599,13 @@ public:
 
     // Normalize the visCube by the modelVisCube
     //   (and optionally also divide visCube_p by its normalized amp)
-    virtual void normalize(const Bool & phaseOnly = False);
+    virtual void normalize(const bool & phaseOnly = false);
 
     // Fill weightMat according to sigma column
     virtual void resetWeightMat();
 
     // Rotate visibility phase for phase center offsets
-    virtual void phaseCenterShift(Double dx, Double dy);
+    virtual void phaseCenterShift(double dx, double dy);
 
     // Update coordinate info - useful for copied VisBuffers that need
     // to retain some state for later reference.
@@ -614,7 +614,7 @@ public:
     // if dirDependent is set to False the expensive direction dependent calculation of parallactic or direction of
     // antenna from pointing table is avoided
     //Add more as needed.
-    virtual void updateCoordInfo(const VisBuffer * vb = NULL, const Bool dirDependent=True);
+    virtual void updateCoordInfo(const VisBuffer * vb = NULL, const bool dirDependent=true);
 
     // Set the visibility to a constant, note that this only changes the buffer,
     // no values are written back to tables from here.
@@ -629,10 +629,10 @@ public:
     virtual void setCorrectedVisCube(const Cube<Complex>& vis);
 
     // Like the above, but for FLOAT_DATA, keeping it as real floats.
-    virtual void setFloatDataCube(const Cube<Float>& fcube);
+    virtual void setFloatDataCube(const Cube<float>& fcube);
 
     // Set model according to a Stokes vector
-    virtual void setModelVisCube(const Vector<Float>& stokes);
+    virtual void setModelVisCube(const Vector<float>& stokes);
 
     // Reference external model visibilities
     virtual void refModelVis(const Matrix<CStokesVector>& mvis);
@@ -645,28 +645,28 @@ public:
         return visIter_p->msColumns();
     }
 
-    virtual  Int numberAnt () const;
+    virtual  int numberAnt () const;
 
 
 
     // Get all selected spectral windows not just the one in the actual buffer
-    virtual void allSelectedSpectralWindows(Vector<Int>& spws, Vector<Int>& nvischan) {
+    virtual void allSelectedSpectralWindows(Vector<int>& spws, Vector<int>& nvischan) {
         visIter_p->allSelectedSpectralWindows(spws, nvischan);
     }
 
-    virtual void allSelectedSpectralWindows(Vector<Int>& spws, Vector<Int>& nvischan) const {
+    virtual void allSelectedSpectralWindows(Vector<int>& spws, Vector<int>& nvischan) const {
         This->allSelectedSpectralWindows(spws, nvischan);
     }
 
     // Return the actual msid, useful if using multiple ms to monitor which
     // ms in the  list is being dealt with
-    virtual Int msId() const {
+    virtual int msId() const {
         This->checkMSId();
         return oldMSId_p;
     }
 
     //checked if the ms has changed since the last chunk processed
-    virtual Bool newMS() const {
+    virtual bool newMS() const {
         This->checkMSId();
         return newMS_p;
     }
@@ -675,7 +675,7 @@ public:
 
 protected:
 
-    virtual Bool checkMSId();
+    virtual bool checkMSId();
     virtual void checkVisIter (const char * func, const char * file, int line) const;
     virtual void copyCache (const VisBuffer & other);
 
@@ -685,7 +685,7 @@ private:
     virtual void validate();
 
     template<typename T>
-    static void cacheCopyArray (Bool & newStatus, Bool oldStatus, T & newCache,
+    static void cacheCopyArray (bool & newStatus, bool oldStatus, T & newCache,
                                 const T & oldCache) {
         // For copying Array<T> derived objects since the assign operator
         // doesn't work for these.
@@ -697,7 +697,7 @@ private:
     }
 
     template<typename T>
-    static void cacheCopyNormal (Bool & newStatus, Bool oldStatus, T & newCache, const T & oldCache) {
+    static void cacheCopyNormal (bool & newStatus, bool oldStatus, T & newCache, const T & oldCache) {
         // For copying "normal" cache status and values.  Normal means
         // the assign operator works (which it doesn't for classes based on Array<T>)
         newStatus = oldStatus;
@@ -709,16 +709,16 @@ private:
     virtual void setAllCacheStatuses (bool status);
 
 
-    virtual Bool nonCanonCorr(); // Are correlations in non-canonical order?
+    virtual bool nonCanonCorr(); // Are correlations in non-canonical order?
 
     // Filter index arrays for unique elements
-    virtual Vector<Int> unique(const Vector<Int>& indices) const;
+    virtual Vector<int> unique(const Vector<int>& indices) const;
 
-    Bool corrSorted_p; // Have correlations been sorted by sortCorr?
-    Int lastPointTableRow_p;
-    Int oldMSId_p;
+    bool corrSorted_p; // Have correlations been sorted by sortCorr?
+    int lastPointTableRow_p;
+    int oldMSId_p;
     VisBuffer * This;
-    Bool twoWayConnection_p;
+    bool twoWayConnection_p;
     ROVisibilityIterator * visIter_p;
 
     // +-------------------------------------------------+
@@ -745,159 +745,159 @@ private:
     // attached.  The filler must also set the cache status variable to True during
     // its execution.
 
-    virtual Vector<Int>& fillAnt1();
-    virtual Vector<Int>& fillAnt2();
-    virtual Int & fillArrayId();
+    virtual Vector<int>& fillAnt1();
+    virtual Vector<int>& fillAnt2();
+    virtual int & fillArrayId();
     //virtual Matrix<Int>& fillChanAveBounds();
-    virtual Vector<Int>& fillChannel();
+    virtual Vector<int>& fillChannel();
     virtual Vector<SquareMatrix<Complex, 2> >& fillCjones();
-    virtual Vector<Int>& fillCorrType();
+    virtual Vector<int>& fillCorrType();
     virtual Vector<MDirection>& fillDirection1();
     virtual Vector<MDirection>& fillDirection2();
-    virtual Vector<Double>& fillExposure();
-    virtual Vector<Int>& fillFeed1();
-    virtual Vector<Float>& fillFeed1_pa();
-    virtual Vector<Int>& fillFeed2();
-    virtual Vector<Float>& fillFeed2_pa();
-    virtual Int & fillFieldId();
-    virtual Matrix<Bool>& fillFlag();
-    virtual Array<Bool>& fillFlagCategory();
-    virtual Cube<Bool>& fillFlagCube();
-    virtual Vector<Bool> & fillFlagRow();
-    virtual Cube<Float>& fillFloatDataCube();
-    virtual Vector<Double>& fillFreq();         // Puts SPECTRAL_WINDOW/CHAN_FREQ in frequency_p.
-    virtual Matrix<Float>& fillImagingWeight();
-    virtual Vector<Double>& fillLSRFreq();
-    virtual Int & fillnChannel();
-    virtual Int & fillnCorr();
-    virtual Int & fillnRow();
-    virtual Vector<Int> & fillObservationId();
+    virtual Vector<double>& fillExposure();
+    virtual Vector<int>& fillFeed1();
+    virtual Vector<float>& fillFeed1_pa();
+    virtual Vector<int>& fillFeed2();
+    virtual Vector<float>& fillFeed2_pa();
+    virtual int & fillFieldId();
+    virtual Matrix<bool>& fillFlag();
+    virtual Array<bool>& fillFlagCategory();
+    virtual Cube<bool>& fillFlagCube();
+    virtual Vector<bool> & fillFlagRow();
+    virtual Cube<float>& fillFloatDataCube();
+    virtual Vector<double>& fillFreq();         // Puts SPECTRAL_WINDOW/CHAN_FREQ in frequency_p.
+    virtual Matrix<float>& fillImagingWeight();
+    virtual Vector<double>& fillLSRFreq();
+    virtual int & fillnChannel();
+    virtual int & fillnCorr();
+    virtual int & fillnRow();
+    virtual Vector<int> & fillObservationId();
     virtual MDirection & fillPhaseCenter();
-    virtual Int & fillPolFrame();
-    virtual Vector<Int> & fillProcessorId();
-    virtual Vector<Int> & fillScan();
-    virtual Vector<Float>& fillSigma();
-    virtual Matrix<Float>& fillSigmaMat();
-    virtual Int & fillSpW();
-    virtual Vector<Int> & fillStateId();
-    virtual Vector<Double>& fillTime();
-    virtual Vector<Double>& fillTimeCentroid();
-    virtual Vector<Double>& fillTimeInterval();
-    virtual Vector<RigidVector<Double, 3> >& filluvw();
-    virtual Matrix<Double>& filluvwMat();
+    virtual int & fillPolFrame();
+    virtual Vector<int> & fillProcessorId();
+    virtual Vector<int> & fillScan();
+    virtual Vector<float>& fillSigma();
+    virtual Matrix<float>& fillSigmaMat();
+    virtual int & fillSpW();
+    virtual Vector<int> & fillStateId();
+    virtual Vector<double>& fillTime();
+    virtual Vector<double>& fillTimeCentroid();
+    virtual Vector<double>& fillTimeInterval();
+    virtual Vector<RigidVector<double, 3> >& filluvw();
+    virtual Matrix<double>& filluvwMat();
     virtual Matrix<CStokesVector>& fillVis(VisibilityIterator::DataColumn whichOne);
     virtual Cube<Complex>& fillVisCube(VisibilityIterator::DataColumn whichOne);
-    virtual Vector<Float>& fillWeight();
-    virtual Matrix<Float>& fillWeightMat();
-    virtual Cube<Float>& fillWeightSpectrum();
+    virtual Vector<float>& fillWeight();
+    virtual Matrix<float>& fillWeightMat();
+    virtual Cube<float>& fillWeightSpectrum();
 
     // Variables to track validity of cache (alphabetical order)
 
-    Bool antenna1OK_p;
-    Bool antenna2OK_p;
-    Bool arrayIdOK_p;
-    Bool channelOK_p;
-    Bool cjonesOK_p;
-    Bool correctedVisCubeOK_p;
-    Bool correctedVisibilityOK_p;
-    Bool corrTypeOK_p;
-    Bool direction1OK_p;
-    Bool direction2OK_p;
-    Bool exposureOK_p;
-    Bool feed1_paOK_p;
-    Bool feed1OK_p;
-    Bool feed2_paOK_p;
-    Bool feed2OK_p;
-    Bool fieldIdOK_p;
-    Bool flagCategoryOK_p;
-    Bool flagCubeOK_p;
-    Bool flagOK_p;
-    Bool flagRowOK_p;
-    Bool floatDataCubeOK_p;
-    Bool frequencyOK_p;
-    Bool imagingWeightOK_p;
-    Bool lsrFrequencyOK_p;
-    Bool modelVisCubeOK_p;
-    Bool modelVisibilityOK_p;
-    Bool msOK_p;
-    Bool nChannelOK_p;
-    Bool nCorrOK_p;
-    Bool newMS_p;
-    Bool nRowOK_p;
-    Bool observationIdOK_p;
-    Bool phaseCenterOK_p;
-    Bool polFrameOK_p;
-    Bool processorIdOK_p;
-    Bool rowIdsOK_p;
-    Bool scanOK_p;
-    Bool sigmaMatOK_p;
-    Bool sigmaOK_p;
-    Bool spectralWindowOK_p;
-    Bool stateIdOK_p;
-    Bool timeCentroidOK_p;
-    Bool timeIntervalOK_p;
-    Bool timeOK_p;
-    Bool uvwMatOK_p;
-    Bool uvwOK_p;
-    Bool visCubeOK_p;
-    Bool visibilityOK_p;
-    Bool weightMatOK_p;
-    Bool weightOK_p;
-    Bool weightSpectrumOK_p;
+    bool antenna1OK_p;
+    bool antenna2OK_p;
+    bool arrayIdOK_p;
+    bool channelOK_p;
+    bool cjonesOK_p;
+    bool correctedVisCubeOK_p;
+    bool correctedVisibilityOK_p;
+    bool corrTypeOK_p;
+    bool direction1OK_p;
+    bool direction2OK_p;
+    bool exposureOK_p;
+    bool feed1_paOK_p;
+    bool feed1OK_p;
+    bool feed2_paOK_p;
+    bool feed2OK_p;
+    bool fieldIdOK_p;
+    bool flagCategoryOK_p;
+    bool flagCubeOK_p;
+    bool flagOK_p;
+    bool flagRowOK_p;
+    bool floatDataCubeOK_p;
+    bool frequencyOK_p;
+    bool imagingWeightOK_p;
+    bool lsrFrequencyOK_p;
+    bool modelVisCubeOK_p;
+    bool modelVisibilityOK_p;
+    bool msOK_p;
+    bool nChannelOK_p;
+    bool nCorrOK_p;
+    bool newMS_p;
+    bool nRowOK_p;
+    bool observationIdOK_p;
+    bool phaseCenterOK_p;
+    bool polFrameOK_p;
+    bool processorIdOK_p;
+    bool rowIdsOK_p;
+    bool scanOK_p;
+    bool sigmaMatOK_p;
+    bool sigmaOK_p;
+    bool spectralWindowOK_p;
+    bool stateIdOK_p;
+    bool timeCentroidOK_p;
+    bool timeIntervalOK_p;
+    bool timeOK_p;
+    bool uvwMatOK_p;
+    bool uvwOK_p;
+    bool visCubeOK_p;
+    bool visibilityOK_p;
+    bool weightMatOK_p;
+    bool weightOK_p;
+    bool weightSpectrumOK_p;
 
     // Cached values (alphabetical order)
 
-    Vector<Int> antenna1_p;
-    Vector<Int> antenna2_p;
-    Int arrayId_p;
-    Matrix<Int> chanAveBounds_p;
-    Vector<Int> channel_p;
+    Vector<int> antenna1_p;
+    Vector<int> antenna2_p;
+    int arrayId_p;
+    Matrix<int> chanAveBounds_p;
+    Vector<int> channel_p;
     Vector<SquareMatrix<Complex, 2> > cjones_p;
     Cube<Complex> correctedVisCube_p;
     Matrix<CStokesVector> correctedVisibility_p;
-    Vector<Int> corrType_p;
+    Vector<int> corrType_p;
     Vector<MDirection> direction1_p; //where the first antenna/feed is pointed to
     Vector<MDirection> direction2_p; //where the second antenna/feed is pointed to
-    Vector<Double> exposure_p;
-    Vector<Int> feed1_p;
-    Vector<Float> feed1_pa_p;
-    Vector<Int> feed2_p;
-    Vector<Float> feed2_pa_p;
-    Int fieldId_p;
-    Matrix<Bool> flag_p;
-    Array<Bool> flagCategory_p;
-    Cube<Bool> flagCube_p;
-    Vector<Bool> flagRow_p;
-    Cube<Float> floatDataCube_p;
-    Vector<Double> frequency_p;
-    Matrix<Float> imagingWeight_p;
-    Vector<Double> lsrFrequency_p;
+    Vector<double> exposure_p;
+    Vector<int> feed1_p;
+    Vector<float> feed1_pa_p;
+    Vector<int> feed2_p;
+    Vector<float> feed2_pa_p;
+    int fieldId_p;
+    Matrix<bool> flag_p;
+    Array<bool> flagCategory_p;
+    Cube<bool> flagCube_p;
+    Vector<bool> flagRow_p;
+    Cube<float> floatDataCube_p;
+    Vector<double> frequency_p;
+    Matrix<float> imagingWeight_p;
+    Vector<double> lsrFrequency_p;
     Cube<Complex> modelVisCube_p;
     Matrix<CStokesVector> modelVisibility_p;
-    Int nChannel_p;
-    Int nCorr_p;
-    Int nRow_p;
-    Vector<Int> observationId_p;
+    int nChannel_p;
+    int nCorr_p;
+    int nRow_p;
+    Vector<int> observationId_p;
     MDirection phaseCenter_p;
-    Int polFrame_p;
-    Vector<Int> processorId_p;
+    int polFrame_p;
+    Vector<int> processorId_p;
     Vector<rownr_t> rowIds_p;
-    Vector<Int> scan_p;
-    Vector<Float> sigma_p;
-    Matrix<Float> sigmaMat_p;
-    Int spectralWindow_p;
-    Vector<Int> stateId_p;
-    Vector<Double> time_p;
-    Vector<Double> timeCentroid_p;
-    Vector<Double> timeInterval_p;
-    Vector<RigidVector<Double, 3> > uvw_p;
-    Matrix<Double> uvwMat_p;
+    Vector<int> scan_p;
+    Vector<float> sigma_p;
+    Matrix<float> sigmaMat_p;
+    int spectralWindow_p;
+    Vector<int> stateId_p;
+    Vector<double> time_p;
+    Vector<double> timeCentroid_p;
+    Vector<double> timeInterval_p;
+    Vector<RigidVector<double, 3> > uvw_p;
+    Matrix<double> uvwMat_p;
     Cube<Complex> visCube_p;
     Matrix<CStokesVector> visibility_p;
-    Vector<Float> weight_p;
-    Cube<Float> weightCube_p;
-    Matrix<Float> weightMat_p;
-    Cube<Float> weightSpectrum_p;
+    Vector<float> weight_p;
+    Cube<float> weightCube_p;
+    Matrix<float> weightMat_p;
+    Cube<float> weightSpectrum_p;
 };
 
 

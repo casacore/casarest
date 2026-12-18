@@ -29,6 +29,7 @@
 
 #define USETABLES 1
 #include <synthesis/MeasurementComponents/VLAIlluminationConvFunc.h>
+#include <numbers>
 #include <string>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
@@ -63,29 +64,29 @@ namespace casacore{
   VLAIlluminationConvFunc::VLAIlluminationConvFunc(std::string fileName):
     IlluminationConvFunc(),convFunc_p(),resolution()
   {
-    pbRead_p=False;
+    pbRead_p=false;
     std::string parts="Re"+fileName;
-    PagedImage<Float> reApp(parts);
+    PagedImage<float> reApp(parts);
     parts="Im"+fileName;
-    PagedImage<Float> imApp(parts);
+    PagedImage<float> imApp(parts);
   }
   //
   //------------------------------------------------------------------------
   //
   void VLAIlluminationConvFunc::load(std::string& fileName,
-				     Vector<Int>& whichStokes,
-				     Float overSampling,
-				     Bool putCoords)
+				     Vector<int>& whichStokes,
+				     float overSampling,
+				     bool putCoords)
   {
-    Int Nx,Ny,NPol, NCol;
-    Vector<Int> origin(2);
+    int Nx,Ny,NPol, NCol;
+    Vector<int> origin(2);
     ifstream inp(fileName.c_str());
-    Vector<Float> line;
-    Float Freq, Dia;
+    Vector<float> line;
+    float Freq, Dia;
     
-    Int nStokes=whichStokes.nelements();
-    Vector<Int> polnMap(nStokes);
-    for(Int i=0;i<nStokes;i++)
+    int nStokes=whichStokes.nelements();
+    Vector<int> polnMap(nStokes);
+    for(int i=0;i<nStokes;i++)
       {
 	switch(whichStokes(i))
 	  {
@@ -115,8 +116,8 @@ namespace casacore{
     Freq = freq_p*1E9;
     line.resize(NCol);
     IPosition shape(4);
-    shape(0)=(Int)(Nx*overSampling);
-    shape(1)=(Int)(Ny*overSampling);
+    shape(0)=(int)(Nx*overSampling);
+    shape(1)=(int)(Ny*overSampling);
     shape(0)=shape(1)=512;
     shape(2)=nStokes;
     shape(3)=1;
@@ -133,9 +134,9 @@ namespace casacore{
     //     reAperture_p.set(0.0);
     //     imAperture_p.set(0.0);
     
-    Double rx,ry,blockage;
-    Double re,im;
-    Double dx0,dy0,dx1,dy1,dx,dy;
+    double rx,ry,blockage;
+    double re,im;
+    double dx0,dy0,dx1,dy1,dx,dy;
     IPosition ndx(4);
     dx0 = dy0 = dx1 = dy1 = dx = dy = 0;
     ndx(3)=0;
@@ -144,7 +145,7 @@ namespace casacore{
       for(ndx(1)=0;ndx(1)<Ny;ndx(1)++)
 	{
 	  IPosition ndx1(ndx);
-	  Int i;
+	  int i;
 	  for(i=0;i<NCol;i++) inp >> line(i);
 	  rx = line(0);ry=line(1); blockage=line(2);
 	  
@@ -156,7 +157,7 @@ namespace casacore{
 	  if ((ndx(0) < Nx-1) && (ndx(1) < Ny-1))
 	    for(ndx(2)=0;ndx(2)<shape(2);ndx(2)++)
 	      {
-		Float reVal, imVal;
+		float reVal, imVal;
 		i = polnMap(ndx(2));
 		re = line(i);
 		im = line(i+1);
@@ -195,13 +196,13 @@ namespace casacore{
     // Make coordinate systems: 2 Linear, 1 Full Stokes, and 1 spectral 
     // axis.
     //
-    Int nAxis = 2;
+    int nAxis = 2;
     Vector<std::string> axisNames(nAxis), axisUnits(nAxis);
-    Vector<Double> refPixel(nAxis), increment(nAxis);
-    Vector<Double> refValue(nAxis);
+    Vector<double> refPixel(nAxis), increment(nAxis);
+    Vector<double> refValue(nAxis);
     axisNames(0)="UU"; axisNames(1)="VV";
     axisUnits(0)=axisUnits(1)="lambda";
-    Double Lambda = C::c/(Freq), R=Dia/2;
+    double Lambda = C::c/(Freq), R=Dia/2;
     increment(0)=dx*R;
     increment(1)=dy*R;
     resolution.resize(2);
@@ -214,16 +215,16 @@ namespace casacore{
     //
     // Probably a silly way of making a co-ordinate system for UV-plane.
     //
-    Matrix<Double> xform(2,2);                   
+    Matrix<double> xform(2,2);
     xform = 0.0; xform.diagonal() = 1.0;     
     DirectionCoordinate dirCoords(MDirection::J2000,
 				  Projection(Projection::SIN),  
-				  135*C::pi/180.0, 60*C::pi/180.0,
-				  -1*C::pi/180.0, 1*C::pi/180,    
+				  135*std::numbers::pi/180.0, 60*std::numbers::pi/180.0,
+				  -1*std::numbers::pi/180.0, 1*std::numbers::pi/180,
 				  xform,                          
 				  128, 128); 
-    Vector<Bool> diraxes(2); diraxes=True;
-    Vector<Int> dirShape(2); 
+    Vector<bool> diraxes(2); diraxes=true;
+    Vector<int> dirShape(2);
     dirShape(0)=convFunc_p.shape()(0);
     dirShape(1)=convFunc_p.shape()(1);
     Coordinate* FTdc=dirCoords.makeFourierCoordinate(diraxes,dirShape);
@@ -239,7 +240,7 @@ namespace casacore{
     */
     
     
-    Vector<Int> stokes(4);
+    Vector<int> stokes(4);
     stokes(0)=Stokes::RR;
     stokes(1)=Stokes::RL;
     stokes(2)=Stokes::LR;
@@ -269,10 +270,10 @@ namespace casacore{
   {
     CoordinateSystem FTCoords = imageCoordSys;
     
-    Int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=imageCoordSys.directionCoordinate(dirIndex);
-    Vector<Bool> axes(2); axes=True;
-    Vector<Int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
+    Vector<bool> axes(2); axes=true;
+    Vector<int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
     Coordinate* FTdc=dc.makeFourierCoordinate(axes,dirShape);
     FTCoords.replaceCoordinate(*FTdc,dirIndex);
     delete FTdc;
@@ -280,13 +281,13 @@ namespace casacore{
     return FTCoords;
   }
   
-  void VLAIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
+  void VLAIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
 					const VisBuffer& vb)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
     TempImage<Complex> uvGrid(skyShape, skyCS);
-    regridApeture(skyCS, skyShape, uvGrid, vb,False);
+    regridApeture(skyCS, skyShape, uvGrid, vb,false);
     fillPB(uvGrid,pbImage);
   }
   
@@ -304,13 +305,13 @@ namespace casacore{
 					      IPosition& skyShape,
 					      TempImage<Complex>& uvGrid,
 					      const VisBuffer& vb,
-					      Bool doSquint)
+					      bool doSquint)
   {
     CoordinateSystem skyCoords(skyCS);
     
-    Int index;
-    Double timeValue = getCurrentTimeStamp(vb);
-    Float pa = vb.feed_pa(timeValue)(0);
+    int index;
+    double timeValue = getCurrentTimeStamp(vb);
+    float pa = vb.feed_pa(timeValue)(0);
     
     IPosition imsize(skyShape);
     CoordinateSystem uvCoords = makeUVCoords(skyCoords,imsize);
@@ -320,7 +321,7 @@ namespace casacore{
     index=appCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate appLC=appCoords.linearCoordinate(index);
     
-    Vector<Double> incrUVGrid(2), incrApp(2), ratio(2);
+    Vector<double> incrUVGrid(2), incrApp(2), ratio(2);
     incrApp = appLC.increment();
     incrUVGrid = uvLC.increment();
     ratio = incrUVGrid/incrApp;
@@ -334,11 +335,11 @@ namespace casacore{
     // Extract the linear axes from the UV-coordinate system.  Make 
     // co-ordinate system with only two Linear axes with +PA rotation.
     //
-    Matrix<Double> paRot(2,2);                   
+    Matrix<double> paRot(2,2);
     paRot(0,0) = cos(pa);  paRot(1,0) = +sin(pa);
     paRot(0,1) = -sin(pa); paRot(1,1) = cos(pa);
     
-    Vector<Double> refVal(2);refVal = 0.0;
+    Vector<double> refVal(2);refVal = 0.0;
     
     uvLC.setReferenceValue(refVal);
     CoordinateSystem onlyUVLinCoords;
@@ -361,12 +362,12 @@ namespace casacore{
     // big temp. mem. (regriddedUVGrid) is released.
     //
     {
-      TempImage<Float> regriddedUVGrid(uvSize, onlyUVLinCoords);
+      TempImage<float> regriddedUVGrid(uvSize, onlyUVLinCoords);
       //
       // Make a TempImage to hold the real or imag parts of the
       // aperture function for this polarization product.
       //
-      TempImage<Float> theApp(appSize, onlyAppLinCoords);
+      TempImage<float> theApp(appSize, onlyAppLinCoords);
       //
       // Re-grid convFunc_p on uvGrid one polarization axis at a time.
       //
@@ -377,17 +378,17 @@ namespace casacore{
       
       index = uvCoords.findCoordinate(Coordinate::STOKES);
       StokesCoordinate skyStokesCo=uvCoords.stokesCoordinate(index);
-      Vector<Int> skyStokes = skyStokesCo.stokes();
+      Vector<int> skyStokes = skyStokesCo.stokes();
       //      cout << "Sky stokes = " << skyStokes << endl;
       
       index = appCoords.findCoordinate(Coordinate::STOKES);
       StokesCoordinate appStokesCo=appCoords.stokesCoordinate(index);
-      Vector<Int> appStokes = appStokesCo.stokes();
+      Vector<int> appStokes = appStokesCo.stokes();
       //      cout << "Aperture stokes = " << appStokes << endl;
       
       
       std::complex<double> aperture;
-      ImageRegrid<Float> ir;
+      ImageRegrid<float> ir;
       IPosition ndx2d(2,0,0);
       //char Roter[6] = {'-','|','/','-','\\','|'};
       //int RotNdx=0;
@@ -397,7 +398,7 @@ namespace casacore{
 	  // Extract the real and imag parts of the aperture function
 	  // for this Poln.
 	  //
-	  for(Int F=0;F<2;F++) 
+	  for(int F=0;F<2;F++)
 	    {
 	      //	      cerr << Roter[RotNdx%6] << "\b"; RotNdx++;
 	      theApp.set(0);
@@ -472,7 +473,7 @@ namespace casacore{
   }
   
   void VLAIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
-				       ImageInterface<Float>& outImg)
+				       ImageInterface<float>& outImg)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
@@ -495,15 +496,15 @@ namespace casacore{
   }
   
   void VLAIlluminationConvFunc::ftAperture(std::string& fileName,
-					   Vector<Int>& whichStokes,
-					   Float& overSampling,
+					   Vector<int>& whichStokes,
+					   float& overSampling,
 					   const CoordinateSystem& coordSys)
   {
-    load(fileName,whichStokes,overSampling,False);
+    load(fileName,whichStokes,overSampling,false);
     CoordinateSystem pbCoords(coordSys);
-    Int dirIndex=pbCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirIndex=pbCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=coordSys.directionCoordinate(dirIndex);
-    Double Lambda=C::c/(freq_p*1E9);
+    double Lambda=C::c/(freq_p*1E9);
     IPosition shape(convFunc_p.shape());
     
     resolution(0) = (Lambda/(resolution(0)*shape(0)));
@@ -511,7 +512,7 @@ namespace casacore{
     
     dc.setIncrement(resolution);
     
-    Vector<Double> refPix(2),refValue(2);
+    Vector<double> refPix(2),refValue(2);
     refPix(0)=shape(0)/2+1;
     refPix(1)=shape(1)/2+1;
     refValue(0)=refValue(1)=0;
@@ -552,21 +553,21 @@ namespace casacore{
     reName << "re" << fileName;
     imName << "im" << fileName;
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
-      LatticeExpr<Float> le(abs(theImg));
+      PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
+      LatticeExpr<float> le(abs(theImg));
       tmp.copyData(le);
     }
     {
-      PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
-      LatticeExpr<Float> le(arg(theImg));
+      PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
+      LatticeExpr<float> le(arg(theImg));
       tmp.copyData(le);
     }
   }
   
-  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<Float>& theImg)
+  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<float>& theImg)
   {
-    PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
+    PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
+    LatticeExpr<float> le(theImg);
     tmp.copyData(le);
   }
   
@@ -577,9 +578,9 @@ namespace casacore{
       Name << "re" << fileName;
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
+      PagedImage<float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name.str());
-      LatticeExpr<Float> le(real(convFunc_p));
+      LatticeExpr<float> le(real(convFunc_p));
       tmp.copyData(le);
     }
     {
@@ -588,9 +589,9 @@ namespace casacore{
       
       IPosition newShape(convFunc_p.shape());
       newShape(0)=newShape(1)=200;
-      PagedImage<Float> tmp(newShape, convFunc_p.coordinates(), Name.str());
+      PagedImage<float> tmp(newShape, convFunc_p.coordinates(), Name.str());
       //    PagedImage<Float> tmp(convFunc_p.shape(), FTCoords, Name.str());
-      LatticeExpr<Float> le(imag(convFunc_p));
+      LatticeExpr<float> le(imag(convFunc_p));
       tmp.copyData(le);
     }
   }

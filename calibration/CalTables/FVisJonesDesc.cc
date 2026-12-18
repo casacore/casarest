@@ -58,9 +58,9 @@ TableDesc FVisJonesDesc::calMainDesc()
   td.add (TimeVarVisJonesDesc::calMainDesc());
 
   // Add rotation measure and error
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::ROT_MEASURE), ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::ROT_MEASURE_ERROR), ColumnDesc::Direct));
 
   return td;
@@ -89,9 +89,9 @@ TableDesc FVisJonesIonoDesc::calMainDesc()
   td.add (FVisJonesDesc::calMainDesc());
 
   // Add ionospheric TEC and error
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::IONOSPH_TEC), ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::IONOSPH_TEC_ERROR), ColumnDesc::Direct));
 
   return td;

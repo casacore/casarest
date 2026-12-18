@@ -26,6 +26,7 @@
 //# $Id: tLimbDarkenedDiskShape.cc 23184 2013-03-11 22:00:47Z tak.tsutsumi $
 
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
@@ -62,12 +63,12 @@ int main() {
       const LimbDarkenedDiskShape defDisk;
       AlwaysAssert(defDisk.ok(), AipsError);
       AlwaysAssert(defDisk.type() == ComponentType::LDISK, AipsError);
-      AlwaysAssert(defDisk.isSymmetric() == True, AipsError);
+      AlwaysAssert(defDisk.isSymmetric() == true, AipsError);
       const MVAngle pixelSize(Quantity(1.0,"''"));
       // Sample the Disk at the Maximum and a bit more ands a bit less than
       // half an arc-min on either side.
-      const Double peak = square(pixelSize.radian())/
-	(C::pi*square(Quantity(1, "arcmin").getValue("rad")));
+      const double peak = square(pixelSize.radian())/
+	(std::numbers::pi*square(Quantity(1, "arcmin").getValue("rad")));
       {
 	MVDirection sampleDirVal(Quantity(0,"deg"), 
 				 Quantity(90, "deg") - Quantity(.5001, "'"));
@@ -106,10 +107,10 @@ int main() {
       const Quantity majorAxis(4, "deg");
       const Quantity minorAxis(2, "deg");
       const Quantity pa(1, "deg");
-      const Float nfactor = 0.0;
+      const float nfactor = 0.0;
       const MVAngle pixelSize(Quantity(1.0,"''"));
-      const Double peak = square(pixelSize.radian())/
-	(C::pi*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
+      const double peak = square(pixelSize.radian())/
+	(std::numbers::pi*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
       LimbDarkenedDiskShape ds(dir, majorAxis, minorAxis, pa, nfactor);
       Vector<MDirection::MVType> dirs(8);
       dirs(0) = MVDirection(Quantity(0,"deg"), Quantity(-2.001, "deg"));
@@ -120,7 +121,7 @@ int main() {
       dirs(5) = MVDirection(Quantity(-0.999,"deg"), Quantity(0.0, "deg"));
       dirs(6) = MVDirection(Quantity(1.001,"deg"), Quantity(0.0, "deg"));
       dirs(7) = MVDirection(Quantity(0.999,"deg"), Quantity(0.0, "deg"));
-      Vector<Double> results(8, -1.0);
+      Vector<double> results(8, -1.0);
       ds.sample(results, dirs, MeasRef<MDirection>(MDirection::J2000),
 		pixelSize, pixelSize);
       AlwaysAssert(nearAbs(results(0), 0.0), AipsError);
@@ -211,22 +212,22 @@ int main() {
 	AlwaysAssert(shapePtr->positionAngle().getFullUnit().getName() =="deg",
 		     AipsError);
 	AlwaysAssert(shapePtr->type() == ComponentType::LDISK, AipsError);
-	AlwaysAssert(shapePtr->isSymmetric() == True, AipsError);
+	AlwaysAssert(shapePtr->isSymmetric() == true, AipsError);
       }
       cout << "Passed the copy semantics test" << endl;
     }
     {
       MDirection dir(MVDirection(0.0, 0.0), MDirection::J2000);
       // n=0.0 -> uniform disk case
-      LimbDarkenedDiskShape ds(dir, Quantity(1, "deg"), 0.5, Quantity(90, "deg"),Float(0.0));
+      LimbDarkenedDiskShape ds(dir, Quantity(1, "deg"), 0.5, Quantity(90, "deg"),float(0.0));
       //cerr<<"ds.majorAxisInRad()="<<ds.majorAxisInRad()<<endl;
       //cerr<<"ds.minorAxisInRad()="<<ds.minorAxisInRad()<<endl;
  
-      Vector<Double> uvw(3,0.0);
-      Double freq = 1E6;
+      Vector<double> uvw(3,0.0);
+      double freq = 1E6;
       AlwaysAssert(near(ds.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
-      uvw(1) = 3.8317 / C::pi * C::c / freq / ds.minorAxisInRad();
+      uvw(1) = 3.8317 / std::numbers::pi * C::c / freq / ds.minorAxisInRad();
       cerr<<"uvw(0)="<<uvw(0)<<" uvw(1)="<<uvw(1)<<endl;
       cerr<<"ds.vis="<<ds.visibility(uvw,freq).real()<<endl;
       AlwaysAssert(nearAbs(ds.visibility(uvw, freq).real(), 0.0, 2E-6),
@@ -237,7 +238,7 @@ int main() {
 		   AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
       
-      Matrix<Double> uvws(3, 2);
+      Matrix<double> uvws(3, 2);
       uvws = 0.0; 
       uvws(1,0) = -uvw(0)*2;
       uvws(0,1) = -uvw(0);

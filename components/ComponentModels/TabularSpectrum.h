@@ -156,7 +156,7 @@ public:
   // Construct a Tabular  values with I and f specified
   // exponent.
   TabularSpectrum(const MFrequency& refFreq, const Vector<MFrequency::MVType>& freq,
-                  const Vector<Flux<Double> >& flux, const MFrequency::Ref& refFrame);
+                  const Vector<Flux<double> >& flux, const MFrequency::Ref& refFrame);
 
   // The copy constructor uses copy semantics
   TabularSpectrum(const TabularSpectrum& other);
@@ -173,24 +173,24 @@ public:
   virtual void setRefFrequency(const MFrequency& newRefFreq);
   // set/get the Tabular values
   // <group>
-  void values(Vector<MFrequency::MVType>& freq, Vector<Flux<Double> >& flux) const;
-  void setValues(const Vector<MFrequency::MVType>& frequencies, const Vector<Flux<Double> >& flux, const MFrequency::Ref& refFrame);
+  void values(Vector<MFrequency::MVType>& freq, Vector<Flux<double> >& flux) const;
+  void setValues(const Vector<MFrequency::MVType>& frequencies, const Vector<Flux<double> >& flux, const MFrequency::Ref& refFrame);
   // </group>
 
   // Return the scaling factor that indicates what proportion of the flux is at
   // the specified frequency. ie. if the centreFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual Double sample(const MFrequency& centerFrequency) const;
-  virtual void  sampleStokes(const MFrequency& centerFrequency, Vector<Double>& iquv) const;
+  virtual double sample(const MFrequency& centerFrequency) const;
+  virtual void  sampleStokes(const MFrequency& centerFrequency, Vector<double>& iquv) const;
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. Uses a customised implementation for improved speed.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
                       const Vector<MFrequency::MVType>& frequencies, 
                       const MFrequency::Ref& refFrame) const;
 
-  virtual void sampleStokes(Vector<Vector<Double> >& iquv, 
+  virtual void sampleStokes(Vector<Vector<double> >& iquv,
                       const Vector<MFrequency::MVType>& frequencies, 
 			    const MFrequency::Ref& refFrame) const;
 
@@ -203,11 +203,11 @@ public:
   // model, namely the spectral index. So you supply a unit length vector when
   // using these functions. Otherwise an exception (AipsError) may be thrown.
   // <group>
-  virtual uInt nParameters() const;
-  virtual void setParameters(const Vector<Double>& newSpectralParms);
-  virtual Vector<Double> parameters() const;
-  virtual void setErrors(const Vector<Double>& newSpectralErrs);
-  virtual Vector<Double> errors() const;
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const Vector<double>& newSpectralParms);
+  virtual Vector<double> parameters() const;
+  virtual void setErrors(const Vector<double>& newSpectralErrs);
+  virtual Vector<double> errors() const;
   // </group>
 
   // These functions convert between a Record and a SpectralIndex. These
@@ -216,8 +216,8 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual Bool fromRecord(std::string& errorMessage, const RecordInterface& record);
-  virtual Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
+  virtual bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  virtual bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectral index object to the specified
@@ -226,23 +226,23 @@ public:
   // index field is specified it must have the empty string as its value.  This
   // function always returns True unless the index field is specified and does
   // not contain an empty string.
-  virtual Bool convertUnit(std::string& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record);
 
   // Function which checks the internal data of this class for consistant
   // values. Returns True if everything is fine otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
 private:
   
   MFrequency::Ref freqRef_p;
-  Vector<Double> tabFreqVal_p;
-  Vector<Flux<Double> > flux_p;
-  Vector<Double> ival_p, qval_p, uval_p, vval_p;
-  Vector<Double> refVal_p;
-  Double referenceFreq_p;
-  Double maxFreq_p;
-  Double minFreq_p;
+  Vector<double> tabFreqVal_p;
+  Vector<Flux<double> > flux_p;
+  Vector<double> ival_p, qval_p, uval_p, vval_p;
+  Vector<double> refVal_p;
+  double referenceFreq_p;
+  double maxFreq_p;
+  double minFreq_p;
   
 };
 

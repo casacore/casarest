@@ -52,7 +52,7 @@ ComponentType::Shape ComponentType::shape(const std::string & shapeName) {
   canonicalCase = casacore::capitalize(canonicalCase);
   ComponentType::Shape s;
   std::string s2;
-  for (uInt i = 0; i < NUMBER_SHAPES; i++) {
+  for (unsigned int i = 0; i < NUMBER_SHAPES; i++) {
     s = static_cast<ComponentType::Shape>(i);
     s2 = ComponentType::name(s);
     if ((s2.find(canonicalCase) != std::string::npos)) {
@@ -81,7 +81,7 @@ ComponentType::Polarisation ComponentType::polarisation(const std::string &
   canonicalCase = casacore::capitalize(canonicalCase);
   ComponentType::Polarisation s;
   std::string s2;
-  for (uInt i = 0; i < NUMBER_POLARISATIONS; i++) {
+  for (unsigned int i = 0; i < NUMBER_POLARISATIONS; i++) {
     s = static_cast<ComponentType::Polarisation>(i);
     s2 = ComponentType::name(s);
     if ((s2 == canonicalCase)) {
@@ -110,7 +110,7 @@ ComponentType::SpectralShape ComponentType::spectralShape(const std::string &
   canonicalCase = casacore::capitalize(canonicalCase);
   ComponentType::SpectralShape s;
   std::string s2;
-  for (uInt i = 0; i < NUMBER_SPECTRAL_SHAPES; i++) {
+  for (unsigned int i = 0; i < NUMBER_SPECTRAL_SHAPES; i++) {
     s = static_cast<ComponentType::SpectralShape>(i);
     s2 = ComponentType::name(s);
     if ((s2 == canonicalCase)) {

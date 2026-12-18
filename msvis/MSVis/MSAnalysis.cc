@@ -116,26 +116,26 @@ void MSAnalysis::cleanup()
   }
   if ( tableName_ != "" && tableName_ != tableIn_ ) {
     File tableDir( tableName_ ) ;
-    if ( tableDir.exists() && Table::canDeleteTable( tableName_, True ) ) {
-      Table::deleteTable( tableName_, True ) ;
+    if ( tableDir.exists() && Table::canDeleteTable( tableName_, true ) ) {
+      Table::deleteTable( tableName_, true ) ;
     }
   }
 }
 
 // moment calculation
-MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
+MeasurementSet* MSAnalysis::moments( const Vector<int> &whichmoments,
                                      //const String &mask,
                                      const std::string &antenna,
                                      const std::string &field,
                                      const std::string &spw,
                                      const Vector<std::string> &method,
-                                     const Vector<Int> &smoothAxes,
+                                     const Vector<int> &smoothAxes,
                                      const Vector<std::string> &kernels,
                                      const Vector<Quantity> &kernelWidths,
-                                     const Vector<Float> &includepix,
-                                     const Vector<Float> &excludepix,
-                                     const Double peaksnr,
-                                     const Double stddev,
+                                     const Vector<float> &includepix,
+                                     const Vector<float> &excludepix,
+                                     const double peaksnr,
+                                     const double stddev,
                                      const std::string &velocityType,
                                      const std::string &out,
                                      const std::string &smoothOut,
@@ -143,16 +143,16 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
                                      //const Int nx,
                                      //const Int ny,
                                      //const Bool yind,
-                                     const Bool overwrite
+                                     const bool overwrite
                                      ) 
 {
   *itsLog << LogOrigin( "MSMoments", "moments" ) ;
-  uInt numMoments = whichmoments.nelements() ;
-  PtrBlock<MeasurementSet *> moments ;
+  unsigned int numMoments = whichmoments.nelements() ;
+  Block<MeasurementSet *> moments ;
   moments.resize( numMoments ) ;
-  for ( uInt i = 0 ; i < numMoments ; i++ )
+  for ( unsigned int i = 0 ; i < numMoments ; i++ )
     moments[i] = 0 ;
-  PtrBlock<MeasurementSet *> msMoments ;
+  Block<MeasurementSet *> msMoments ;
 
   try {
     // check if ms_p is not empty
@@ -164,7 +164,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     selectMS( antenna, field, spw ) ;
     
     // smoothing is not implemented yet
-    Bool doSmooth = False ;
+    bool doSmooth = false ;
     if ( !smoothOut.empty() or ( smoothAxes.nelements() != 0 ) 
          or ( kernels.nelements() != 0 ) or ( kernelWidths.nelements() != 0 ) ) {
       *itsLog << LogIO::WARN << "Smoothing is not implemented yet. Disabled." << LogIO::POST ;
@@ -184,7 +184,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     }
 
     // doTemp
-    Bool doTemp = True ;
+    bool doTemp = true ;
 
     //
     // loop on FIELD_ID, DATA_DESC_ID, ANTENNA1
@@ -193,35 +193,35 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
 //     sortCol[0] = MeasurementSet::ANTENNA1 ;
 //     sortCol[1] = MeasurementSet::DATA_DESC_ID ;
 //     sortCol[2] = MeasurementSet::FIELD_ID ;
-    Block<Int> sortCol( 1 ) ;
+    Block<int> sortCol( 1 ) ;
     sortCol[0] = MeasurementSet::DATA_DESC_ID ;
-    MSIter iter( *ms_p, sortCol, 0.0, False ) ;
+    MSIter iter( *ms_p, sortCol, 0.0, false ) ;
     vector<std::string> selList ;
 //     *itsLog << LogIO::NORMAL 
 //             << "Split MS by FIELD_ID, DATA_DESC_ID, and ANTENNA1"  
 //             << LogIO::POST ;
-    Bool done = False ;
-    uInt numIter = 0 ;
+    bool done = false ;
+    unsigned int numIter = 0 ;
     for ( iter.origin() ; iter.more() ; iter++ ) {
-      PtrBlock<MeasurementSet *> tmpMoments ;
+      Block<MeasurementSet *> tmpMoments ;
       MeasurementSet tmpMS( iter.table() ) ;
 
       // if NUM_CHAN is 1, skip
-      ArrayColumn<Float> floatDataCol( tmpMS, "FLOAT_DATA" ) ;
+      ArrayColumn<float> floatDataCol( tmpMS, "FLOAT_DATA" ) ;
       if ( (floatDataCol.shape( 0 ))[1] == 1 ) {
         *itsLog << "NUM_CHAN is 1. Nothing to do." << LogIO::POST ;
         continue ;
       }
 
       // if all FLAG_ROW is True, skip
-      ScalarColumn<Bool> rowFlagCol( tmpMS, "FLAG_ROW" ) ;
-      if ( allEQ( rowFlagCol.getColumn(), True ) ) {
+      ScalarColumn<bool> rowFlagCol( tmpMS, "FLAG_ROW" ) ;
+      if ( allEQ( rowFlagCol.getColumn(), true ) ) {
         *itsLog << "All rows are flagged. Skip." << LogIO::POST ;
         continue ;
       }
       
       // create MSMoments object 
-      MSMoments<Float> *momentMaker = new MSMoments<Float>( tmpMS, *itsLog, True, False ) ; 
+      MSMoments<float> *momentMaker = new MSMoments<float>( tmpMS, *itsLog, true, false ) ;
 
       // Set which moments to output
       if (!momentMaker->setMoments(whichmoments + 1)) {
@@ -231,7 +231,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       // Set moment axis
       // fixed to SpectralCoordinate axis
       const CoordinateSystem cSys = momentMaker->coordinates() ;
-      Int spectralAxis = CoordinateUtil::findSpectralAxis( cSys ) ;
+      int spectralAxis = CoordinateUtil::findSpectralAxis( cSys ) ;
       if ( !momentMaker->setMomentAxis( spectralAxis ) ) {
         *itsLog << momentMaker->errorMessage() << LogIO::EXCEPTION;
       }
@@ -239,10 +239,10 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       // Set moment methods
       if (method.nelements() > 0 && method(0) != "") {
         std::string tmp;
-        for (uInt i = 0; i < method.nelements(); i++) {
+        for (unsigned int i = 0; i < method.nelements(); i++) {
           tmp += method(i) + " ";
         }
-        Vector<Int> intmethods = MomentsBase<Float>::toMethodTypes(tmp);
+        Vector<int> intmethods = MomentsBase<float>::toMethodTypes(tmp);
         if (!momentMaker->setWinFitMethod(intmethods)) {
           *itsLog << momentMaker->errorMessage() << LogIO::EXCEPTION;
         }
@@ -252,11 +252,11 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       if (kernels.nelements() >= 1 && kernels(0) != "" && smoothAxes.size() >= 1
           && kernelWidths.nelements() >= 1 && doSmooth ) {
         std::string tmp;
-        for (uInt i = 0; i < kernels.nelements(); i++) {
+        for (unsigned int i = 0; i < kernels.nelements(); i++) {
           tmp += kernels(i) + " ";
         }
-        Vector<Int> intkernels = VectorKernel::toKernelTypes(kernels);
-        Vector<Int> intaxes(smoothAxes);
+        Vector<int> intkernels = VectorKernel::toKernelTypes(kernels);
+        Vector<int> intaxes(smoothAxes);
         if (!momentMaker->setSmoothMethod(intaxes, intkernels, kernelWidths)) {
           *itsLog << momentMaker->errorMessage() << LogIO::EXCEPTION;
         }
@@ -289,9 +289,9 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       }
       delete momentMaker ;
       momentMaker = 0 ;
-      uInt oldSize = msMoments.size() ;
+      unsigned int oldSize = msMoments.size() ;
       msMoments.resize( oldSize+tmpMoments.size() ) ;
-      for ( uInt j = 0 ; j < tmpMoments.size() ; j++ ) {
+      for ( unsigned int j = 0 ; j < tmpMoments.size() ; j++ ) {
         msMoments[oldSize+j] = tmpMoments[j] ;
         tmpMoments[j] = 0 ;
       }
@@ -305,11 +305,11 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     }
     else if ( msMoments.size() > numMoments ) {
       *itsLog << LogIO::NORMAL << "Concatenate output MS" << LogIO::POST ;
-      for ( uInt i = 0 ; i < numMoments ; i++ ) {
+      for ( unsigned int i = 0 ; i < numMoments ; i++ ) {
         //MSConcat msconcat( *(msMoments[i]) ) ;
         MSConcat *msconcat = 0 ;
-        Int idx = -1 ;
-        for ( uInt j = 0 ; j < numIter ; j++ ) {
+        int idx = -1 ;
+        for ( unsigned int j = 0 ; j < numIter ; j++ ) {
           if ( msMoments[i+j*numMoments] == 0 ) {
             continue ;
           }
@@ -348,7 +348,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
             throw AipsError( outTable + " exists." ) ;
           }
         }          
-        msMoments[i]->deepCopy( outTable, Table::New, True ) ;
+        msMoments[i]->deepCopy( outTable, Table::New, true ) ;
         addHistory( outTable, suffix.substr(1,suffix.size()-1) ) ;
         if ( i == 0 )
           moments[i] = new MeasurementSet( outTable ) ;
@@ -356,7 +356,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
       }
     }
     else {
-      for ( uInt i = 0 ; i < numMoments ; i++ ) {
+      for ( unsigned int i = 0 ; i < numMoments ; i++ ) {
         if ( msMoments[i] == 0 ) {
           //*itsLog << LogIO::SEVERE << "Failed to generate moments." << LogIO::EXCEPTION ;
           throw AipsError( "Failed to generate moments." ) ;
@@ -382,7 +382,7 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
             throw AipsError( outTable + " exists." ) ;
           }
         }          
-        msMoments[i]->deepCopy( outTable, Table::New, True ) ;
+        msMoments[i]->deepCopy( outTable, Table::New, true ) ;
         addHistory( outTable, suffix.substr(1,suffix.size()-1) ) ;
         if ( i == 0 ) 
           moments[i] = new MeasurementSet( outTable ) ;
@@ -391,11 +391,11 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
     }
   }
   catch ( AipsError e ) {
-    for ( uInt i = 0 ; i < msMoments.size() ; i++ ) {
+    for ( unsigned int i = 0 ; i < msMoments.size() ; i++ ) {
       if ( msMoments[i] != 0 ) {
         File f( msMoments[i]->tableName() ) ;
         if ( f.exists() && Table::canDeleteTable( msMoments[i]->tableName() ) ) 
-          Table::deleteTable( msMoments[i]->tableName(), True ) ;
+          Table::deleteTable( msMoments[i]->tableName(), true ) ;
       }
     }
     cleanup() ;
@@ -403,13 +403,13 @@ MeasurementSet* MSAnalysis::moments( const Vector<Int> &whichmoments,
   }
 
   // clean up
-  for ( uInt i = 0 ; i < msMoments.size() ; i++ ) {
+  for ( unsigned int i = 0 ; i < msMoments.size() ; i++ ) {
     if ( msMoments[i] != 0 ) {
       std::string tabName = msMoments[i]->tableName() ;
       delete msMoments[i] ;
       msMoments[i] = 0 ;
       if ( Table::canDeleteTable( tabName ) ) {
-        Table::deleteTable( tabName, True ) ;
+        Table::deleteTable( tabName, true ) ;
       }
     }
   }
@@ -421,22 +421,22 @@ void MSAnalysis::selectMS( const std::string antenna, const std::string field, c
 {
   // Parse antenna, field, spw
   MSSelection sel ;
-  Bool doAntenna = False ;
-  Bool doField = False ;
-  Bool doSpw = False ;
+  bool doAntenna = false ;
+  bool doField = false ;
+  bool doSpw = false ;
 //   *itsLog << "antenna = " << antenna << "(" << antenna.size() 
 //           << "), field = " << field << "(" << field.size() 
 //           << "), spw = " << spw << "(" << spw.size() << ")" << LogIO::POST ; 
   if ( antenna.size() != 0 ) {
-    doAntenna = True ;
+    doAntenna = true ;
     sel.setAntennaExpr( antenna ) ;
   }
   if ( field.size() != 0 ) {
-    doField = True ;
+    doField = true ;
     sel.setFieldExpr( field ) ;
   }
   if ( spw.size() != 0 ) {
-    doSpw = True ;
+    doSpw = true ;
     sel.setSpwExpr( spw ) ;
   }
 
@@ -456,7 +456,7 @@ void MSAnalysis::selectMS( const std::string antenna, const std::string field, c
     //*itsLog << "node.nrow() = " << node.nrow() << LogIO::POST ;
     Table subtable = (*ms_p)( node, node.nrow() ) ;
     //*itsLog << "subtable.nrow() = " << subtable.nrow() << LogIO::POST ; 
-    subtable.deepCopy( tableSel, Table::New, True ) ;
+    subtable.deepCopy( tableSel, Table::New, true ) ;
     
     // replace ms_p and tableName
     setMS( tableSel ) ;
@@ -472,7 +472,7 @@ void MSAnalysis::addHistory( std::string tableName, std::string suffix )
   casacore::ToUpperCaseInPlace(suffix) ;
   Table hisTable( tableName+"/HISTORY", Table::Update ) ;
   //MSHistory history = ms.history() ;
-  hisTable.addRow( 1, True ) ;
+  hisTable.addRow( 1, true ) ;
   ScalarColumn<std::string> commentCol( hisTable, "MESSAGE" ) ;
   std::string message = "FLOAT_DATA contains moment of type " + suffix ;
   commentCol.put( commentCol.nrow()-1, message ) ;

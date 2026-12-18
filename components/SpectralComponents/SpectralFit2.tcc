@@ -48,28 +48,28 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //# Templated member functions
 
 template <class MT>
-Bool SpectralFit::fit(const Vector<MT> &y,
+bool SpectralFit::fit(const Vector<MT> &y,
 		      const Vector<MT> &x,
-		      const Vector<Bool> *mask) {
+		      const Vector<bool> *mask) {
   Vector<MT> sigma(x.nelements());
   sigma = 1.0;
   return fit(sigma, y, x, mask);
 }
 
 template <class MT>
-Bool SpectralFit::fit(
+bool SpectralFit::fit(
 	const Vector<MT> &sigma, const Vector<MT> &y,
-	const Vector<MT> &x, const Vector<Bool> *mask
+	const Vector<MT> &x, const Vector<bool> *mask
 ) {
 	NonLinearFitLM<MT> fitter;
 	iter_p = 0;
 	// The functions to fit
 	CompoundFunction<AutoDiff<MT> > func;
-	uInt ncomps = slist_p.nelements();
+	unsigned int ncomps = slist_p.nelements();
 	std::unique_ptr<Function<AutoDiff<MT> > > autodiff;
-	for (uInt i=0; i<ncomps; i++) {
+	for (unsigned int i=0; i<ncomps; i++) {
 		SpectralElement *elem = slist_p[i];
-		uInt nparms = elem->getOrder();
+		unsigned int nparms = elem->getOrder();
 		SpectralElement::Types type = slist_p[i]->getType();
 		switch(type) {
 		case SpectralElement::GAUSSIAN: {
@@ -96,7 +96,7 @@ Bool SpectralFit::fit(
 		}
 		break;
 		case SpectralElement::POWERLOGPOLY: {
-			Vector<Double> parms = elem->get();
+			Vector<double> parms = elem->get();
 			autodiff.reset(new PowerLogarithmicPolynomial<AutoDiff<MT> > (nparms));
 		}
 		break;
@@ -112,9 +112,9 @@ Bool SpectralFit::fit(
 		default:
 			throw AipsError("SpectralFit::fit(): Logic Error: Unhandled SpectralElement type");
 		}
-		Vector<Double> parms = elem->get();
-		Vector<Bool> fixed = elem->fixed();
-		for (uInt j=0; j<nparms; j++) {
+		Vector<double> parms = elem->get();
+		Vector<bool> fixed = elem->fixed();
+		for (unsigned int j=0; j<nparms; j++) {
 			(*autodiff)[j] = AutoDiff<MT>(parms[j], nparms, j);
 			if (j == PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN) {
 				(*autodiff)[j] *= GaussianSpectralElement::SigmaToFWHM;
@@ -136,16 +136,16 @@ Bool SpectralFit::fit(
 	// Number of iterations
 	iter_p = fitter.currentIteration();
 	chiSq_p = fitter.getChi2();
-	uInt j = 0;
-	Vector<Double> tmp, terr;
-	for (uInt i=0; i<ncomps; i++) {
+	unsigned int j = 0;
+	Vector<double> tmp, terr;
+	for (unsigned int i=0; i<ncomps; i++) {
 		SpectralElement *element = slist_p[i];
-		uInt nparms = element->getOrder();
+		unsigned int nparms = element->getOrder();
 		tmp.resize(nparms);
 		terr.resize(nparms);
 		SpectralElement::Types type = element->getType();
-		for (uInt k=0; k<nparms; k++) {
-			Bool convertGaussWidth = k==PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN;
+		for (unsigned int k=0; k<nparms; k++) {
+			bool convertGaussWidth = k==PCFSpectralElement::WIDTH && type == SpectralElement::GAUSSIAN;
 			tmp(k) = convertGaussWidth
 				? sol(j) / GaussianSpectralElement::SigmaToFWHM
 				: sol(j);

@@ -28,6 +28,7 @@
 #ifndef SYNTHESIS_HETARRAYCONVFUNC_H
 #define SYNTHESIS_HETARRAYCONVFUNC_H
 
+#include <cstdint>
 #include <synthesis/MeasurementComponents/SimplePBConvFunc.h>
 #include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -69,50 +70,50 @@ namespace casacore{
 
     virtual void findConvFunction(const ImageInterface<Complex>& iimage, 
 				  const VisBuffer& vb,
-				  const Int& convSampling,
+				  const int& convSampling,
 				  Cube<Complex>& convFunc, 
 				  Cube<Complex>& weightConvFunc, 
-				  Vector<Int>& convsize,
-				  Vector<Int>& convSupport,
-				  Vector<Int>& rowMap);
+				  Vector<int>& convsize,
+				  Vector<int>& convSupport,
+				  Vector<int>& rowMap);
 
-    virtual ImageInterface<Float>&  getFluxScaleImage();
+    virtual ImageInterface<float>&  getFluxScaleImage();
     // slice flux scale images 
-    virtual void sliceFluxScale(const Int npol);
+    virtual void sliceFluxScale(const int npol);
     
     //----------------------------------------------
 
     private:
       
-      Int factorial(Int n);
+      int factorial(int n);
       // the return value are -1 or False for not in cache yet but pointing direction 
       //seems to be inside image
       // 1 if value is cached
       // 2 pointing is off image ...thus valid but not useful
-      Int checkPBOfField(const VisBuffer& vb, Vector<Int>& rowMap);
+      int checkPBOfField(const VisBuffer& vb, Vector<int>& rowMap);
       void findAntennaSizes(const VisBuffer& vb);
-      void supportAndNormalize(Int plane, Int convSampling);
+      void supportAndNormalize(int plane, int convSampling);
       void init(const PBMathInterface::PBClass typeToUse);
-      void makerowmap(const VisBuffer& vb, Vector<Int>& rowMap);
+      void makerowmap(const VisBuffer& vb, Vector<int>& rowMap);
       PBMathInterface::PBClass pbClass_p;
       //SimpleOrderedMap <String, Int> convFunctionMap_p;
-      Vector<Int64> convFunctionMap_p;
-      Int64 nDefined_p;
-      std::map <Double, Int> antDiam2IndexMap_p;
-      Vector<Int> antIndexToDiamIndex_p;
+      Vector<std::int64_t> convFunctionMap_p;
+      std::int64_t nDefined_p;
+      std::map <double, int> antDiam2IndexMap_p;
+      Vector<int> antIndexToDiamIndex_p;
       Block<std::shared_ptr<PBMathInterface> > antMath_p;
-      Int msId_p;
-      Int actualConvIndex_p;
+      int msId_p;
+      int actualConvIndex_p;
       Cube<Complex> convFunc_p;
       Cube<Complex> weightConvFunc_p;
       Cube<Complex> convSave_p;
       Cube<Complex> weightSave_p;
-      Int convSize_p; 
-      Vector<Int> convSupport_p;
+      int convSize_p;
+      Vector<int> convSupport_p;
       Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
       Block <std::shared_ptr<Cube<Complex> > > convWeights_p;
-      Block<std::shared_ptr<Vector<Int> > > convSizes_p;
-      Block <std::shared_ptr<Vector<Int> > > convSupportBlock_p;
+      Block<std::shared_ptr<Vector<int> > > convSizes_p;
+      Block <std::shared_ptr<Vector<int> > > convSupportBlock_p;
 
     };
 }; // end of namespace casacore

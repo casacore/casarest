@@ -85,31 +85,31 @@ template <class T> class RO_LatticeIterator;
 class MFCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
-  virtual Int add(ImageInterface<Float>& image, const Int maxNumXfr=100);
+  virtual int add(ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual Bool addResidual(Int image, ImageInterface<Float>& residual);
+  virtual bool addResidual(int image, ImageInterface<float>& residual);
 
-  virtual Bool addMask(Int image, ImageInterface<Float>& mask);
+  virtual bool addMask(int image, ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 
   // Make mask and locate bounding boxes
 
-Matrix<Float>* makeMaskMatrix(const Int& nx, 
-			      const Int& ny, 
-			      RO_LatticeIterator<Float>& maskIter,
-			      Int& xbeg,
-			      Int& xend,
-			      Int& ybeg,
-			      Int& yend); 
+Matrix<float>* makeMaskMatrix(const int& nx,
+			      const int& ny,
+			      RO_LatticeIterator<float>& maskIter,
+			      int& xbeg,
+			      int& xend,
+			      int& ybeg,
+			      int& yend);
 
 protected:
   // Return the maximum absolute value per field
-  Float maxField(Vector<Float>& imagemax, Vector<Float>& imagemin);
+  float maxField(Vector<float>& imagemax, Vector<float>& imagemin);
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  Float maxOuter(Lattice<Float> & lat, const uInt nCenter );
+  float maxOuter(Lattice<float> & lat, const unsigned int nCenter );
   // Pointer to the progress display object
   ClarkCleanProgress *progress_p;
   //Allow only one model to be valid in overlapping regions

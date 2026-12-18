@@ -71,7 +71,7 @@ Calibrater::Calibrater():
   mssel_p(0), 
   vs_p(0), 
   ve_p(0),
-  scrOk_p(False),
+  scrOk_p(false),
   vc_p(),
   svc_p(0),
   histLockCounter_p(), 
@@ -117,9 +117,9 @@ std::string Calibrater::timerString() {
   return o.str();
 };
 
-Bool Calibrater::initialize(MeasurementSet& inputMS, 
-			    Bool compress,
-			    Bool addScratch)  {
+bool Calibrater::initialize(MeasurementSet& inputMS,
+			    bool compress,
+			    bool addScratch)  {
   
   logSink() << LogOrigin("Calibrater","") << LogIO::NORMAL3;
   
@@ -169,9 +169,9 @@ Bool Calibrater::initialize(MeasurementSet& inputMS,
       delete vs_p;
       vs_p=0;
     };
-    Block<Int> nosort(0);
-    Matrix<Int> noselection;
-    Double timeInterval=0;
+    Block<int> nosort(0);
+    Matrix<int> noselection;
+    double timeInterval=0;
     vs_p=new VisSet(*ms_p,nosort,noselection,addScratch,timeInterval,compress);
 
     // Size-up the chanmask PB
@@ -186,12 +186,12 @@ Bool Calibrater::initialize(MeasurementSet& inputMS,
     ve_p=new VisEquation();
 
     // Reset the apply/solve VisCals
-    reset(True,True);
+    reset(true,true);
 
     // Do we have the scratch columns (either previously, or created here)?
     scrOk_p = addScratch || ms_p->tableDesc().isColumn("CORRECTED_DATA");
 
-    return True;
+    return true;
 
   } catch (AipsError x) {
     logSink() << LogOrigin("Calibrater","initialize",WHERE) 
@@ -202,20 +202,20 @@ Bool Calibrater::initialize(MeasurementSet& inputMS,
     if (hist_p) delete hist_p; hist_p=NULL;
 
     throw(AipsError("Error in Calibrater::initialize()"));
-    return False;
+    return false;
   } 
-  return False;
+  return false;
 }
 
 
-Bool Calibrater::initCalSet(const Int& calSet) 
+bool Calibrater::initCalSet(const int& calSet)
 {
 
   //  logSink() << LogOrigin("Calibrater","initCalSet") << LogIO::NORMAL3;
 
   if (vs_p) {
 
-    Block<Int> columns;
+    Block<int> columns;
     // include scan iteration, for more optimal iteration
     columns.resize(5);
     columns[0]=MS::ARRAY_ID;
@@ -226,11 +226,11 @@ Bool Calibrater::initCalSet(const Int& calSet)
     vs_p->resetVisIter(columns,0.0);
 
     vs_p->initCalSet(calSet);
-    return True;
+    return true;
   }
   else {
     throw(AipsError("Calibrater cannot initCalSet"));
-    return False;
+    return false;
   }
 }
 
@@ -244,9 +244,9 @@ void Calibrater::selectvis(const std::string& time,
 			   const std::string& baseline,
 			   const std::string& uvrange,
 			   const std::string& chanmode,
-			   const Int& nchan,
-			   const Int& start, 
-			   const Int& step,
+			   const int& nchan,
+			   const int& start,
+			   const int& step,
 			   const MRadialVelocity& mStart,
 			   const MRadialVelocity& mStep,
 			   const std::string& msSelect)
@@ -310,7 +310,7 @@ void Calibrater::selectvis(const std::string& time,
     // Re-make the sorted table as necessary
     if (!ms_p->keywordSet().isDefined("SORTED_TABLE")) {
       Block<int> sort(0);
-      Matrix<Int> noselection;
+      Matrix<int> noselection;
       VisSet vs(*ms_p,sort,noselection);
     }
     Table sorted=ms_p->keywordSet().asTable("SORTED_TABLE");
@@ -339,7 +339,7 @@ void Calibrater::selectvis(const std::string& time,
     mssel_p = new MeasurementSet(sorted);
 
     // Apply user-supplied selection
-    Bool nontrivsel=False;
+    bool nontrivsel=false;
     nontrivsel= mssSetData(MeasurementSet(sorted),
 			   *mssel_p,"",
 			   time,baseline,
@@ -367,7 +367,7 @@ void Calibrater::selectvis(const std::string& time,
     // Now, re-create the associated VisSet
     if(vs_p) delete vs_p; vs_p=0;
     Block<int> sort(0);
-    Matrix<Int> noselection;
+    Matrix<int> noselection;
     vs_p = new VisSet(*mssel_p,sort,noselection);
     AlwaysAssert(vs_p, AipsError);
 
@@ -393,7 +393,7 @@ void Calibrater::selectvis(const std::string& time,
     logSink() << LogOrigin("Calibrater","selectvis",WHERE) 
 	      << LogIO::SEVERE << "Caught exception: " << x.getMesg()
 	      << LogIO::POST;
-    initialize(*ms_p,False);
+    initialize(*ms_p,false);
     throw(AipsError("Error in data selection specification."));
   } 
   catch (AipsError x) {
@@ -401,7 +401,7 @@ void Calibrater::selectvis(const std::string& time,
     logSink() << LogOrigin("Calibrater","selectvis",WHERE) 
 	      << LogIO::SEVERE << "Caught exception: " << x.getMesg()
 	      << LogIO::POST;
-    initialize(*ms_p,False);
+    initialize(*ms_p,false);
     throw(AipsError("Error in Calibrater::selectvis()"));
   } 
 };
@@ -409,14 +409,14 @@ void Calibrater::selectvis(const std::string& time,
 
 
 
-Bool Calibrater::setapply(const std::string& type,
-			  const Double& t,
+bool Calibrater::setapply(const std::string& type,
+			  const double& t,
 			  const std::string& table,
 			  const std::string& interp,
 			  const std::string& select,
-			  const Bool& calwt,
-			  const Vector<Int>& spwmap,
-			  const Float& opacity) 
+			  const bool& calwt,
+			  const Vector<int>& spwmap,
+			  const float& opacity)
 {
   //                           const Vector<Int>& rawspw)
 
@@ -454,15 +454,15 @@ Bool Calibrater::setapply(const std::string& type,
 
 }
 
-Bool Calibrater::setapply(const std::string& type,
-			  const Double& t,
+bool Calibrater::setapply(const std::string& type,
+			  const double& t,
 			  const std::string& table,
 			  const std::string& spw,
 			  const std::string& field,
 			  const std::string& interp,
-			  const Bool& calwt,
-			  const Vector<Int>& spwmap,
-			  const Float& opacity) 
+			  const bool& calwt,
+			  const Vector<int>& spwmap,
+			  const float& opacity)
 {
   //                           const Vector<Int>& rawspw)
 
@@ -504,7 +504,7 @@ Bool Calibrater::setapply(const std::string& type,
 
 }
 
-Bool Calibrater::setapply (const std::string& type,
+bool Calibrater::setapply (const std::string& type,
 			   const Record& applypar)
 {
   logSink() << LogOrigin("Calibrater", "setapply(type, applypar)");
@@ -539,72 +539,72 @@ Bool Calibrater::setapply (const std::string& type,
 	      << LogIO::POST;
     if (vc) delete vc;
     throw(AipsError("Error in Calibrater::setapply."));
-    return False;
+    return false;
   }
 
   // Creation apparently successful, so add to the apply list
   // TBD: consolidate with above?
   try {
 
-    uInt napp=vc_p.nelements();
-    vc_p.resize(napp+1,False,True);      
+    unsigned int napp=vc_p.nelements();
+    vc_p.resize(napp+1,false,true);
     vc_p[napp] = vc;
     vc=NULL;
    
     // Maintain sort of apply list
     ve_p->setapply(vc_p);
     
-    return True;
+    return true;
 
   } catch (AipsError x) {
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg() 
 	      << LogIO::POST;
     if (vc) delete vc;
     throw(AipsError("Error in Calibrater::setapply."));
-    return False;
+    return false;
   } 
-  return False;
+  return false;
 }
 
-Bool Calibrater::setmodel(const std::string& modelImage)
+bool Calibrater::setmodel(const std::string& modelImage)
 {
   if (!svc_p)
     throw(AipsError("Calibrater::setmodel() called before Calibrater::setsolve()"));
   svc_p->setModel(modelImage);
-  return True;
+  return true;
 }
 
-Bool Calibrater::setModel(const Vector<Double>& stokes) {
+bool Calibrater::setModel(const Vector<double>& stokes) {
 
   if (ve_p) {
-    Vector<Float> fstokes(stokes.shape());
+    Vector<float> fstokes(stokes.shape());
     convertArray(fstokes,stokes);
     ve_p->setModel(fstokes);
   }
   else
     throw(AipsError("Error in Calibrater::setModel: no VisEquation."));
 
-  return True;
+  return true;
 
 }
 
 
-Bool Calibrater::setsolve (const std::string& type,
-			   const Double& t,
-                           const Double& preavg, 
-			   const Bool& phaseonly,
-                           const Int& refant, 
+bool Calibrater::setsolve (const std::string& type,
+			   const double& t,
+                           const double& preavg,
+			   const bool& phaseonly,
+                           const int& refant,
 			   const std::string& table,
-                           const Bool& append,
+                           const bool& append,
 			   const std::string& cfCache,
-			   const Float& paInc)
+			   const float& paInc)
 {
   
   logSink() << LogOrigin("Calibrater","setsolve") << LogIO::NORMAL;
   
   // Create a record description containing the solver parameters
   RecordDesc solveparDesc;
-  Double dPAInc = paInc;
+  double dPAInc = paInc;
   solveparDesc.addField ("t", TpDouble);
   solveparDesc.addField ("preavg", TpDouble);
   solveparDesc.addField ("phaseonly", TpBool);
@@ -629,21 +629,21 @@ Bool Calibrater::setsolve (const std::string& type,
 
 }
 
-Bool Calibrater::setsolve (const std::string& type,
+bool Calibrater::setsolve (const std::string& type,
 			   const std::string& solint,
 			   const std::string& table,
-                           const Bool append,
-                           const Double preavg, 
+                           const bool append,
+                           const double preavg,
 			   const std::string& apmode,
-			   const Int minblperant,
+			   const int minblperant,
                            const std::string& refant,
-			   const Bool solnorm,
-			   const Float minsnr,
+			   const bool solnorm,
+			   const float minsnr,
 			   const std::string& combine,
-			   const Int fillgaps,
+			   const int fillgaps,
 			   const std::string& cfcache,
-			   const Double painc,
-                           const Int fitorder)
+			   const double painc,
+                           const int fitorder)
 {
   
   logSink() << LogOrigin("Calibrater","setsolve") << LogIO::NORMAL3;
@@ -694,14 +694,14 @@ Bool Calibrater::setsolve (const std::string& type,
   return setsolve(type,solvepar);
 }
 
-Bool Calibrater::setsolvebandpoly(const std::string& table,
-				  const Bool& append,
-				  const Vector<Int>& degree,
-				  const Bool& visnorm,
-				  const Bool& bpnorm,
-				  const Int& maskcenter,
-				  const Float& maskedge,
-				  const Int& refant) {
+bool Calibrater::setsolvebandpoly(const std::string& table,
+				  const bool& append,
+				  const Vector<int>& degree,
+				  const bool& visnorm,
+				  const bool& bpnorm,
+				  const int& maskcenter,
+				  const float& maskedge,
+				  const int& refant) {
 
   logSink() << LogOrigin("Calibrater","setsolvebandpoly") << LogIO::NORMAL3;
 
@@ -744,15 +744,15 @@ Bool Calibrater::setsolvebandpoly(const std::string& table,
 
 }
 
-Bool Calibrater::setsolvebandpoly(const std::string& table,
-				  const Bool& append,
+bool Calibrater::setsolvebandpoly(const std::string& table,
+				  const bool& append,
 				  const std::string& solint,
 				  const std::string& combine,
-				  const Vector<Int>& degree,
-				  const Bool& visnorm,
-				  const Bool& solnorm,
-				  const Int& maskcenter,
-				  const Float& maskedge,
+				  const Vector<int>& degree,
+				  const bool& visnorm,
+				  const bool& solnorm,
+				  const int& maskcenter,
+				  const float& maskedge,
 				  const std::string& refant) {
 
   logSink() << LogOrigin("Calibrater","setsolvebandpoly") << LogIO::NORMAL3;
@@ -800,14 +800,14 @@ Bool Calibrater::setsolvebandpoly(const std::string& table,
 
 }
 
-Bool Calibrater::setsolvegainspline(const std::string& table,
-				    const Bool& append,
+bool Calibrater::setsolvegainspline(const std::string& table,
+				    const bool& append,
 				    const std::string& mode,
-				    const Double& splinetime,
-				    const Double& preavg,
-				    const Int& refant,
-				    const Int& numpoint,
-				    const Double& phasewrap) {
+				    const double& splinetime,
+				    const double& preavg,
+				    const int& refant,
+				    const int& numpoint,
+				    const double& phasewrap) {
   
   logSink() << LogOrigin("Calibrater","setsolvegainspline") << LogIO::NORMAL3;
 
@@ -839,13 +839,13 @@ Bool Calibrater::setsolvegainspline(const std::string& table,
   
 }
 
-Bool Calibrater::setsolvegainspline(const std::string& table,
-				    const Bool&   append,
+bool Calibrater::setsolvegainspline(const std::string& table,
+				    const bool&   append,
 				    const std::string& apmode,
-				    const Double& splinetime,
-				    const Double& preavg,
-				    const Int&    numpoint,
-				    const Double& phasewrap,
+				    const double& splinetime,
+				    const double& preavg,
+				    const int&    numpoint,
+				    const double& phasewrap,
 				    const std::string& refant) {
   
   logSink() << LogOrigin("Calibrater","setsolvegainspline") << LogIO::NORMAL3;
@@ -878,7 +878,7 @@ Bool Calibrater::setsolvegainspline(const std::string& table,
   
 }
 
-Bool Calibrater::setsolve (const std::string& type,
+bool Calibrater::setsolve (const std::string& type,
 			   const Record& solvepar) {
 
   // Attempt to create the solvable object
@@ -910,7 +910,7 @@ Bool Calibrater::setsolve (const std::string& type,
     svc_p=svc;
     svc=NULL;
 
-    return True;
+    return true;
 
   } catch (AipsError x) {
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg() 
@@ -918,23 +918,23 @@ Bool Calibrater::setsolve (const std::string& type,
     unsetsolve();
     if (svc) delete svc;
     throw(AipsError("Error in Calibrater::setsolve."));
-    return False;
+    return false;
   } 
-  return False;
+  return false;
 }
 
-Bool Calibrater::state() {
+bool Calibrater::state() {
 
   logSink() << LogOrigin("Calibrater","state") << LogIO::NORMAL3;
 
   applystate();
   solvestate();
 
-  return True;
+  return true;
 
 }
 
-Bool Calibrater::applystate() {
+bool Calibrater::applystate() {
 
 
   //  logSink() << LogOrigin("Calibrater","applystate") << LogIO::NORMAL;
@@ -943,9 +943,9 @@ Bool Calibrater::applystate() {
 	    << "The following calibration terms are arranged for apply:"
 	    << LogIO::POST;
 
-  Int napp(vc_p.nelements());
+  int napp(vc_p.nelements());
   if (napp>0)
-    for (Int iapp=0;iapp<napp;++iapp)
+    for (int iapp=0;iapp<napp;++iapp)
       logSink() << LogIO::NORMAL << ".   "
 		<< vc_p[iapp]->applyinfo()
 		<< LogIO::POST;
@@ -954,12 +954,12 @@ Bool Calibrater::applystate() {
 	      << "(None)"
 	      << LogIO::POST;
 
-  return True;
+  return true;
 
 }
 
 
-Bool Calibrater::solvestate() {
+bool Calibrater::solvestate() {
 
   //  logSink() << LogOrigin("Calibrater","solvestate") << LogIO::NORMAL;
 
@@ -976,11 +976,11 @@ Bool Calibrater::solvestate() {
 	      << "(None)"
 	      << LogIO::POST;
 
-  return True;
+  return true;
 }
 
 
-Bool Calibrater::cleanup() {
+bool Calibrater::cleanup() {
 
   //  logSink() << LogOrigin("Calibrater","cleanup") << LogIO::NORMAL;
 
@@ -997,11 +997,11 @@ Bool Calibrater::cleanup() {
   // Delete the current VisEquation
   if(ve_p) delete ve_p; ve_p=0;
 
-  return True;
+  return true;
 
 }
 
-Bool Calibrater::reset(const Bool& apply, const Bool& solve) {
+bool Calibrater::reset(const bool& apply, const bool& solve) {
 
   //  logSink() << LogOrigin("Calibrater","reset") << LogIO::NORMAL;
 
@@ -1013,19 +1013,19 @@ Bool Calibrater::reset(const Bool& apply, const Bool& solve) {
   if (solve)
     unsetsolve();
         
-  return True;
+  return true;
 }
 
 // Delete all (default) or one VisCal in apply list
-Bool Calibrater::unsetapply(const Int& which) {
+bool Calibrater::unsetapply(const int& which) {
 
   //  logSink() << LogOrigin("Calibrater","unsetapply") << LogIO::NORMAL;
   
   try {
     if (which<0) {
-      for (uInt i=0;i<vc_p.nelements();i++)
+      for (unsigned int i=0;i<vc_p.nelements();i++)
 	if (vc_p[i]) delete vc_p[i];
-      vc_p.resize(0,True);
+      vc_p.resize(0,true);
     } else {
       if (vc_p[which]) delete vc_p[which];
       vc_p.remove(which);
@@ -1034,19 +1034,19 @@ Bool Calibrater::unsetapply(const Int& which) {
     // Maintain size/sort of apply list
     if(ve_p) ve_p->setapply(vc_p);
 
-    return True;
+    return true;
   } catch (AipsError x) {
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg() 
 	      << LogIO::POST;
     throw(AipsError("Error in Calibrater::unsetapply."));
 
-    return False;
+    return false;
   }
-  return False;
+  return false;
 }
 
   // Delete solve VisCal
-Bool Calibrater::unsetsolve() {
+bool Calibrater::unsetsolve() {
 
   //  logSink() << LogOrigin("Calibrater","unsetsolve") << LogIO::NORMAL;
 
@@ -1056,23 +1056,23 @@ Bool Calibrater::unsetsolve() {
     
     if(ve_p) ve_p->setsolve(*svc_p);
 
-    return True;
+    return true;
 
   } catch (AipsError x) {
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg() 
 	      << LogIO::POST;
     throw(AipsError("Error in Calibrater::unsetsolve."));
-    return False;
+    return false;
   }
-  return False;
+  return false;
 }
 
 
-Bool Calibrater::correct() {
+bool Calibrater::correct() {
   
   logSink() << LogOrigin("Calibrater","correct") << LogIO::NORMAL;
   
-  Bool retval = true;
+  bool retval = true;
 
   try {
 
@@ -1092,7 +1092,7 @@ Bool Calibrater::correct() {
     applystate();
 
     // Arrange for iteration over data
-    Block<Int> columns;
+    Block<int> columns;
     // include scan iteration
     columns.resize(5);
     columns[0]=MS::ARRAY_ID;
@@ -1105,12 +1105,12 @@ Bool Calibrater::correct() {
     VisBuffer vb(vi);
     
     // Pass each timestamp (VisBuffer) to VisEquation for correction
-    Bool calwt(calWt());
-    Vector<Bool> uncalspw(vi.numberSpw());	// Used to accumulate error messages
-    uncalspw.set(False);		        // instead of bombing the user
+    bool calwt(calWt());
+    Vector<bool> uncalspw(vi.numberSpw());	// Used to accumulate error messages
+    uncalspw.set(false);		        // instead of bombing the user
 						// in a loop.
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
-      uInt spw = vi.spectralWindow();
+      unsigned int spw = vi.spectralWindow();
       //      Vector<Int> scans;
       //      vi.scan(scans);
       //      cout << " scan = " << scans(0)
@@ -1151,15 +1151,15 @@ Bool Calibrater::correct() {
     unsetapply();
 
     throw(AipsError("Error in Calibrater::correct."));
-    retval = False;         // Not that it ever gets here...
+    retval = false;         // Not that it ever gets here...
   } 
   return retval;
 }
 
-Bool Calibrater::corrupt() {
+bool Calibrater::corrupt() {
   
   logSink() << LogOrigin("Calibrater","corrupt") << LogIO::NORMAL;
-  Bool retval = true;
+  bool retval = true;
 
   try {
 
@@ -1180,7 +1180,7 @@ Bool Calibrater::corrupt() {
     applystate();
 
     // Arrange for iteration over data
-    Block<Int> columns;
+    Block<int> columns;
     // include scan iteration
     columns.resize(5);
     columns[0]=MS::ARRAY_ID;
@@ -1193,11 +1193,11 @@ Bool Calibrater::corrupt() {
     VisBuffer vb(vi);
     
     // Pass each timestamp (VisBuffer) to VisEquation for corruption.
-    Vector<Bool> uncalspw(vi.numberSpw());	// Used to accumulate error messages
-    uncalspw.set(False);		        // instead of bombing the user
+    Vector<bool> uncalspw(vi.numberSpw());	// Used to accumulate error messages
+    uncalspw.set(false);		        // instead of bombing the user
 						// in a loop.
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
-      Int spw = vi.spectralWindow();
+      int spw = vi.spectralWindow();
 
       // Only proceed if spw can be calibrated
       if (ve_p->spwOK(spw)) {
@@ -1228,18 +1228,18 @@ Bool Calibrater::corrupt() {
     unsetapply();
 
     throw(AipsError("Error in Calibrater::corrupt."));
-    retval = False;  // Not that it ever gets here...
+    retval = false;  // Not that it ever gets here...
   } 
   return retval;
 }
 
-Bool Calibrater::summarize_uncalspws(const Vector<Bool>& uncalspw,
+bool Calibrater::summarize_uncalspws(const Vector<bool>& uncalspw,
 				     const std::string& origin)
 {
-  Bool hadprob = false;
-  uInt totNspw = uncalspw.nelements();
+  bool hadprob = false;
+  unsigned int totNspw = uncalspw.nelements();
 
-  for(uInt i = 0; i < totNspw; ++i){
+  for(unsigned int i = 0; i < totNspw; ++i){
     if(uncalspw[i]){
       hadprob = true;
       break;
@@ -1248,7 +1248,7 @@ Bool Calibrater::summarize_uncalspws(const Vector<Bool>& uncalspw,
   if(hadprob){
     logSink() << LogIO::WARN
 	      << "Spectral window(s) ";
-    for(uInt i = 0; i < totNspw; ++i){
+    for(unsigned int i = 0; i < totNspw; ++i){
       if(uncalspw[i]){
 	logSink() << i << ", ";
       }
@@ -1259,7 +1259,7 @@ Bool Calibrater::summarize_uncalspws(const Vector<Bool>& uncalspw,
   return !hadprob;
 }
 
-Bool Calibrater::solve() {
+bool Calibrater::solve() {
 
   logSink() << LogOrigin("Calibrater","solve") << LogIO::NORMAL3;
 
@@ -1273,7 +1273,7 @@ Bool Calibrater::solve() {
       throw(AipsError("Please run setsolve before attempting to solve."));
 
     // Handle specified caltable
-    if (False && svc_p) {
+    if (false && svc_p) {
       
       /*      
       cout << "name: " << svc_p->calTableName() << endl;
@@ -1332,14 +1332,14 @@ Bool Calibrater::solve() {
     reset();
 
     throw(AipsError("Error in Calibrater::solve."));
-    return False;
+    return false;
   } 
 
-  return True;
+  return true;
 
 }
 
-Bool Calibrater::genericGatherAndSolve() {
+bool Calibrater::genericGatherAndSolve() {
 
   //cout << "Generic gather and solve." << endl;
 
@@ -1352,27 +1352,27 @@ Bool Calibrater::genericGatherAndSolve() {
   
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = svc_p->sizeUpSolve(*vs_p,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = svc_p->sizeUpSolve(*vs_p,nChunkPerSol);
 
   // The iterator, VisBuffer
   VisIter& vi(vs_p->iter());
   VisBuffer vb(vi);
   
-  Vector<Int> slotidx(vs_p->numberSpw(),-1);
+  Vector<int> slotidx(vs_p->numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate 
     //    VisBuffAccumulator vba(vs_p->numberAnt(),svc_p->preavg(),False); 
     VisBuffGroupAcc vbga(vs_p->numberAnt(),vs_p->numberSpw(),vs_p->numberFld(),svc_p->preavg()); 
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
     
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
     
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve_p->spwOK(spw)) 
@@ -1425,7 +1425,7 @@ Bool Calibrater::genericGatherAndSolve() {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=(vbga.nBuf()>0 && svc_p->syncSolveMeta(vbga));
+    bool vbOk=(vbga.nBuf()>0 && svc_p->syncSolveMeta(vbga));
 
 
     if (vbOk) {
@@ -1433,7 +1433,7 @@ Bool Calibrater::genericGatherAndSolve() {
 
       // Use spw of first VB in vbga
       // TBD: (currSpw==thisSpw) here??  (I.e., use svc_p->currSpw()?  currSpw is prot!)
-      Int thisSpw=svc_p->spwMap()(vbga(0).spectralWindow());
+      int thisSpw=svc_p->spwMap()(vbga(0).spectralWindow());
       slotidx(thisSpw)++;
       
       // Make data amp- or phase-only, if needed
@@ -1454,8 +1454,8 @@ Bool Calibrater::genericGatherAndSolve() {
 	
 	// (NB: force const version of nChanPar()  [why?])
 	//	for (Int ich=0;ich<((const SolvableVisCal*)svc_p)->nChanPar();++ich) {
-	Bool totalGoodSol(False);
-	for (Int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
+	bool totalGoodSol(false);
+	for (int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
 	  // for (Int ich=0;ich<((const SolvableVisCal*)svc_p)->nChanPar();++ich) {
 	  
 	  // If pars chan-dep, SVC mechanisms for only one channel at a time
@@ -1463,18 +1463,18 @@ Bool Calibrater::genericGatherAndSolve() {
 	  svc_p->focusChan()=ich;
 	  
 	  // Pass VE, SVC, VB to solver
-	  Bool goodSoln=vcs.solve(*ve_p,*svc_p,vbga);
+	  bool goodSoln=vcs.solve(*ve_p,*svc_p,vbga);
 	  
 	  // If good... 
 	  if (goodSoln) {
-	    totalGoodSol=True;
+	    totalGoodSol=true;
 	    
 	    svc_p->formSolveSNR();
 	    svc_p->applySNRThreshold();
 	    
 	    // ..and file this solution in the correct slot
 	    svc_p->keep(slotidx(thisSpw));
-	    Int n=svc_p->nSlots(thisSpw);
+	    int n=svc_p->nSlots(thisSpw);
 	    svc_p->printActivity(n,slotidx(thisSpw),vi.fieldId(),thisSpw,nGood);	      
 	    
 	  }
@@ -1526,10 +1526,10 @@ Bool Calibrater::genericGatherAndSolve() {
     }
   }
 
-  return True;
+  return true;
 
 }
-Bool Calibrater::standardSolve2() {
+bool Calibrater::standardSolve2() {
 
   // Create the solver
   VisCalSolver vcs;
@@ -1540,26 +1540,26 @@ Bool Calibrater::standardSolve2() {
   
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = svc_p->sizeUpSolve(*vs_p,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = svc_p->sizeUpSolve(*vs_p,nChunkPerSol);
 
   // The iterator, VisBuffer
   VisIter& vi(vs_p->iter());
   VisBuffer vb(vi);
   
-  Vector<Int> slotidx(vs_p->numberSpw(),-1);
+  Vector<int> slotidx(vs_p->numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate 
-    VisBuffAccumulator vba(vs_p->numberAnt(),svc_p->preavg(),False); 
+    VisBuffAccumulator vba(vs_p->numberAnt(),svc_p->preavg(),false);
 
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
     
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
     
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve_p->spwOK(spw)) 
@@ -1604,9 +1604,9 @@ Bool Calibrater::standardSolve2() {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=svc_p->syncSolveMeta(svb,-1);
+    bool vbOk=svc_p->syncSolveMeta(svb,-1);
 
-    Int thisSpw=svc_p->spwMap()(svb.spectralWindow());
+    int thisSpw=svc_p->spwMap()(svb.spectralWindow());
     slotidx(thisSpw)++;
 
     if (vbOk) {
@@ -1620,18 +1620,18 @@ Bool Calibrater::standardSolve2() {
       
       // (NB: force const version of nChanPar()  [why?])
       //	for (Int ich=0;ich<((const SolvableVisCal*)svc_p)->nChanPar();++ich) {
-      Bool totalGoodSol(False);
-      for (Int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
+      bool totalGoodSol(false);
+      for (int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
 
 	// If pars chan-dep, SVC mechanisms for only one channel at a time
 	svc_p->focusChan()=ich;
 
 	// Pass VE, SVC, VB to solver
-	Bool goodSoln=vcs.solve(*ve_p,*svc_p,svb);
+	bool goodSoln=vcs.solve(*ve_p,*svc_p,svb);
 
 	// If good... 
 	if (goodSoln) {
-	  totalGoodSol=True;
+	  totalGoodSol=true;
 
 	  svc_p->formSolveSNR();
 	  svc_p->applySNRThreshold();
@@ -1671,11 +1671,11 @@ Bool Calibrater::standardSolve2() {
     svc_p->store();
   }
 
-  return True;
+  return true;
 
 }
 
-Bool Calibrater::standardSolve() {
+bool Calibrater::standardSolve() {
   
   // Create the solver
   VisCalSolver vcs;
@@ -1685,7 +1685,7 @@ Bool Calibrater::standardSolve() {
 	    << LogIO::POST;
   
   // Arrange for iteration over data
-  Block<Int> columns;
+  Block<int> columns;
   if (svc_p->interval()==0.0) {
     // include scan iteration
     columns.resize(5);
@@ -1711,18 +1711,18 @@ Bool Calibrater::standardSolve() {
   svc_p->initSolve(*vs_p);
   
   // Solve each solution interval (chunk)
-  Vector<Int> islot(vs_p->numberSpw(),0);
-  Int nGood(0);
+  Vector<int> islot(vs_p->numberSpw(),0);
+  int nGood(0);
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     
-    Int spw(vi.spectralWindow());
+    int spw(vi.spectralWindow());
     
     // Abort if we encounter a spw for which a priori cal not available
     if (!ve_p->spwOK(spw)) 
       throw(AipsError("Pre-applied calibration not available for at least 1 spw. Check spw selection carefully."));
 
     // Arrange to accumulate 
-    VisBuffAccumulator vba(vs_p->numberAnt(),svc_p->preavg(),False); 
+    VisBuffAccumulator vba(vs_p->numberAnt(),svc_p->preavg(),false);
     
     // Collapse each timestamp in this chunk according to VisEq
     //  with calibration and averaging
@@ -1754,7 +1754,7 @@ Bool Calibrater::standardSolve() {
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
     //  (TBD: handle fieldId better)
-    Bool vbOk=svc_p->syncSolveMeta(svb,vi.fieldId());
+    bool vbOk=svc_p->syncSolveMeta(svb,vi.fieldId());
     
     if (vbOk) {
 
@@ -1763,8 +1763,8 @@ Bool Calibrater::standardSolve() {
       //      svc_p->solveCPar()=Complex(0.3);
       //      svc_p->solveParOK()=True;
 
-      if (False) {
-	for (Int irow=0;irow<svb.nRow();++irow) {
+      if (false) {
+	for (int irow=0;irow<svb.nRow();++irow) {
 	  if (!svb.flagRow()(irow)) {
 	    cout << irow << " "
 		 << svb.antenna1()(irow) << "-"
@@ -1786,18 +1786,18 @@ Bool Calibrater::standardSolve() {
       
       // (NB: force const version of nChanPar()  [why?])
       //	for (Int ich=0;ich<((const SolvableVisCal*)svc_p)->nChanPar();++ich) {
-      Bool totalGoodSol(False);
-      for (Int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
+      bool totalGoodSol(false);
+      for (int ich=((const SolvableVisCal*)svc_p)->nChanPar()-1;ich>-1;--ich) {
 
 	// If pars chan-dep, SVC mechanisms for only one channel at a time
 	svc_p->focusChan()=ich;
 
 	// Pass VE, SVC, VB to solver
-	Bool goodSoln=vcs.solve(*ve_p,*svc_p,svb);
+	bool goodSoln=vcs.solve(*ve_p,*svc_p,svb);
 
 	// If good... 
 	if (goodSoln) {
-	  totalGoodSol=True;
+	  totalGoodSol=true;
 	  // ...consider referencing to refant...
 	  //	  if (svc_p->refant()>-1)
 	  //	    svc_p->reReference();
@@ -1843,17 +1843,17 @@ Bool Calibrater::standardSolve() {
     svc_p->store();
   }
 
-  return True;
+  return true;
 
 }
 
 
 
 
-Vector<Double> Calibrater::modelfit(const Int& niter,
+Vector<double> Calibrater::modelfit(const int& niter,
 				    const std::string& stype,
-				    const Vector<Double>& par,
-				    const Vector<Bool>& vary,
+				    const Vector<double>& par,
+				    const Vector<bool>& vary,
 			            const std::string& file) {
 
  /*
@@ -1891,7 +1891,7 @@ Vector<Double> Calibrater::modelfit(const Int& niter,
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
     throw(AipsError("Error in Calibrater::modelfit."));
     
-    return Vector<Double>();
+    return Vector<double>();
   } 
 
 }
@@ -1899,10 +1899,10 @@ Vector<Double> Calibrater::modelfit(const Int& niter,
 void Calibrater::fluxscale(const std::string& infile,
 			   const std::string& outfile,
 			   const Vector<std::string>& refFields,
-			   const Vector<Int>& refSpwMap, 
+			   const Vector<int>& refSpwMap,
 			   const Vector<std::string>& tranFields,
-			   const Bool& append,
-			   Matrix<Double>& fluxScaleFactor) {
+			   const bool& append,
+			   Matrix<double>& fluxScaleFactor) {
 
   // TBD:  Permit more flexible matching on specified field names
   //  (Currently, exact matches are required.)
@@ -1910,19 +1910,19 @@ void Calibrater::fluxscale(const std::string& infile,
   logSink() << LogOrigin("Calibrater","fluxscale") << LogIO::NORMAL3;
 
   // Convert refFields/transFields to index lists
-  Vector<Int> refidx(0);
-  Vector<Int> tranidx(0);
+  Vector<int> refidx(0);
+  Vector<int> tranidx(0);
 
   // Field name->index matcher
   MSFieldIndex msfldidx(ms_p->field());
 
-  Int nf;
+  int nf;
   { 
     nf=refFields.nelements();
     if (nf>0) {
       refidx.resize(nf);
-      for (Int i=0;i<nf;++i) {
-	Vector<Int> idx=msfldidx.matchFieldName(refFields(i));
+      for (int i=0;i<nf;++i) {
+	Vector<int> idx=msfldidx.matchFieldName(refFields(i));
 	if (idx.nelements()>0)
 	  refidx(i)=idx(0);
 	else
@@ -1935,8 +1935,8 @@ void Calibrater::fluxscale(const std::string& infile,
     nf=tranFields.nelements();
     if (nf>0) {
       tranidx.resize(nf);
-      for (Int i=0;i<nf;++i) {
-	Vector<Int> idx=msfldidx.matchFieldName(tranFields(i));
+      for (int i=0;i<nf;++i) {
+	Vector<int> idx=msfldidx.matchFieldName(tranFields(i));
 	if (idx.nelements()>0)
 	  tranidx(i)=idx(0);
 	else
@@ -1954,10 +1954,10 @@ void Calibrater::fluxscale(const std::string& infile,
 void Calibrater::fluxscale(const std::string& infile,
 			   const std::string& outfile,
 			   const std::string& refFields,
-			   const Vector<Int>& refSpwMap, 
+			   const Vector<int>& refSpwMap,
 			   const std::string& tranFields,
-			   const Bool& append,
-			   Matrix<Double>& fluxScaleFactor) {
+			   const bool& append,
+			   Matrix<double>& fluxScaleFactor) {
 
   // TBD:  Permit more flexible matching on specified field names
   //  (Currently, exact matches are required.)
@@ -1965,8 +1965,8 @@ void Calibrater::fluxscale(const std::string& infile,
   logSink() << LogOrigin("Calibrater","fluxscale") << LogIO::NORMAL3;
 
   // Convert refFields/transFields to index lists
-  Vector<Int> refidx(0);
-  Vector<Int> tranidx(0);
+  Vector<int> refidx(0);
+  Vector<int> tranidx(0);
 
   if (refFields.length()>0)
     refidx=getFieldIdx(refFields);
@@ -1983,11 +1983,11 @@ void Calibrater::fluxscale(const std::string& infile,
 
 void Calibrater::fluxscale(const std::string& infile,
 			   const std::string& outfile,
-			   const Vector<Int>& refField, 
-			   const Vector<Int>& refSpwMap, 
-			   const Vector<Int>& tranField,
-			   const Bool& append,
-			   Matrix<Double>& fluxScaleFactor) {
+			   const Vector<int>& refField,
+			   const Vector<int>& refSpwMap,
+			   const Vector<int>& tranField,
+			   const bool& append,
+			   Matrix<double>& fluxScaleFactor) {
 
   //  throw(AipsError("Method 'fluxscale' is temporarily disabled."));
 
@@ -2014,12 +2014,12 @@ void Calibrater::fluxscale(const std::string& infile,
       if (tranField.nelements()>0) {
 	
 	// All selected fields
-	Vector<Int> allflds = concatenateArray(refField,tranField);
+	Vector<int> allflds = concatenateArray(refField,tranField);
 	
 	// Assemble TaQL
 	ostringstream selectstr;
 	selectstr << "FIELD_ID IN [";
-	for (Int iFld=0; iFld<allflds.shape(); iFld++) {
+	for (int iFld=0; iFld<allflds.shape(); iFld++) {
 	  if (iFld>0) selectstr << ", ";
 	  selectstr << allflds(iFld);
 	}
@@ -2111,25 +2111,25 @@ void Calibrater::accumulate(const std::string& intab,
 			    const Vector<std::string>& fields,
 			    const Vector<std::string>& calFields,
 			    const std::string& interp,
-			    const Double& t,
-			    const Vector<Int>& spwmap) {
+			    const double& t,
+			    const Vector<int>& spwmap) {
 
   logSink() << LogOrigin("Calibrater","accumulate") << LogIO::NORMAL3;
 
   // Convert refFields/transFields to index lists
-  Vector<Int> fldidx(0);
-  Vector<Int> cfldidx(0);
+  Vector<int> fldidx(0);
+  Vector<int> cfldidx(0);
 
   // Field name->index matcher
   MSFieldIndex msfldidx(ms_p->field());
 
-  Int nfld;
+  int nfld;
   { 
     nfld=fields.nelements();
     if (nfld>0) {
       fldidx.resize(nfld);
-      for (Int i=0;i<nfld;++i) {
-	Vector<Int> idx=msfldidx.matchFieldName(fields(i));
+      for (int i=0;i<nfld;++i) {
+	Vector<int> idx=msfldidx.matchFieldName(fields(i));
 	if (idx.nelements()>0)
 	  fldidx(i)=idx(0);
 	else
@@ -2141,8 +2141,8 @@ void Calibrater::accumulate(const std::string& intab,
     nfld=calFields.nelements();
     if (nfld>0) {
       cfldidx.resize(nfld);
-      for (Int i=0;i<nfld;++i) {
-	Vector<Int> idx=msfldidx.matchFieldName(calFields(i));
+      for (int i=0;i<nfld;++i) {
+	Vector<int> idx=msfldidx.matchFieldName(calFields(i));
 	if (idx.nelements()>0)
 	  cfldidx(i)=idx(0);
 	else
@@ -2163,15 +2163,15 @@ void Calibrater::accumulate(const std::string& intab,
 			    const std::string& fields,
 			    const std::string& calFields,
 			    const std::string& interp,
-			    const Double& t,
-			    const Vector<Int>& spwmap) {
+			    const double& t,
+			    const Vector<int>& spwmap) {
 
   logSink() << LogOrigin("Calibrater","accumulate") << LogIO::NORMAL;
 
   // Convert refFields/transFields to index lists
   // These are empty vectors by default
-  Vector<Int> fldidx(0);
-  Vector<Int> cfldidx(0);
+  Vector<int> fldidx(0);
+  Vector<int> cfldidx(0);
 
   if (fields.length()>0)
     fldidx=getFieldIdx(fields);
@@ -2187,11 +2187,11 @@ void Calibrater::accumulate(const std::string& intab,
 void Calibrater::accumulate(const std::string& intab,
 			    const std::string& incrtab,
 			    const std::string& outtab,
-			    const Vector<Int>& fields,
-			    const Vector<Int>& calFields,
+			    const Vector<int>& fields,
+			    const Vector<int>& calFields,
 			    const std::string& interp,
-			    const Double& t,
-			    const Vector<Int>& spwmap) {
+			    const double& t,
+			    const Vector<int>& spwmap) {
 
   //  throw(AipsError("Method 'accumulate' is temporarily disabled."));
   
@@ -2241,7 +2241,7 @@ void Calibrater::accumulate(const std::string& intab,
     //   so reset data selection to whole MS, and setup iterator
     if (t>0.0) {
       selectvis();
-      Block<Int> columns;
+      Block<int> columns;
       columns.resize(4);
       columns[0]=MS::ARRAY_ID;
       columns[1]=MS::TIME;
@@ -2278,7 +2278,7 @@ void Calibrater::accumulate(const std::string& intab,
       // Assemble TaQL
       ostringstream selectstr;
       selectstr << "FIELD_ID IN [";
-      for (Int iFld=0; iFld<calFields.shape(); iFld++) {
+      for (int iFld=0; iFld<calFields.shape(); iFld++) {
 	if (iFld>0) selectstr << ", ";
 	selectstr << calFields(iFld);
       }
@@ -2350,7 +2350,7 @@ void Calibrater::specifycal(const std::string& type,
 			    const std::string& spw,
 			    const std::string& antenna,
 			    const std::string& pol,
-			    const Vector<Double>& parameter) {
+			    const Vector<double>& parameter) {
 
   logSink() << LogOrigin("Calibrater","specifycal") << LogIO::NORMAL;
 
@@ -2374,11 +2374,11 @@ void Calibrater::specifycal(const std::string& type,
     specify.define ("caltable", caltable);
     specify.define ("time", time);
     if (spw=="*")
-      specify.define ("spw",Vector<Int>(1,-1));
+      specify.define ("spw",Vector<int>(1,-1));
     else
       specify.define ("spw",getSpwIdx(spw));
     if (antenna=="*")
-      specify.define ("antenna",Vector<Int>(1,-1) );
+      specify.define ("antenna",Vector<int>(1,-1) );
     else
       specify.define ("antenna",getAntIdx(antenna));
     specify.define ("pol",pol);
@@ -2429,10 +2429,10 @@ void Calibrater::specifycal(const std::string& type,
 }
 
 
-Bool Calibrater::smooth(const std::string& infile,
+bool Calibrater::smooth(const std::string& infile,
 			std::string& outfile,  // const Bool& append,
                         const std::string& smoothtype,
-			const Double& smoothtime,
+			const double& smoothtime,
                         const Vector<std::string>& fields)
 {
 
@@ -2483,18 +2483,18 @@ Bool Calibrater::smooth(const std::string& infile,
       svc->setApply(applypar);
 
       // Convert refFields/transFields to index lists
-      Vector<Int> fldidx(0);
+      Vector<int> fldidx(0);
 
       // Field name->index matcher
       MSFieldIndex msfldidx(ms_p->field());
       
-      Int nfld;
+      int nfld;
       { 
 	nfld=fields.nelements();
 	if (nfld>0) {
 	  fldidx.resize(nfld);
-	  for (Int i=0;i<nfld;++i) {
-	    Vector<Int> idx=msfldidx.matchFieldName(fields(i));
+	  for (int i=0;i<nfld;++i) {
+	    Vector<int> idx=msfldidx.matchFieldName(fields(i));
 	    if (idx.nelements()>0)
 	      fldidx(i)=idx(0);
 	    else
@@ -2522,7 +2522,7 @@ Bool Calibrater::smooth(const std::string& infile,
       if (svc) delete svc; svc=NULL;
       
       // Apparently, it worked
-      return True;
+      return true;
 
     }
     else
@@ -2539,15 +2539,15 @@ Bool Calibrater::smooth(const std::string& infile,
 
     throw(AipsError("Error in Calibrater::smooth."));
 
-    return False;
+    return false;
   }
-  return False;
+  return false;
 }
 
-Bool Calibrater::smooth(const std::string& infile,
+bool Calibrater::smooth(const std::string& infile,
 			std::string& outfile,  // const Bool& append,
                         const std::string& smoothtype,
-			const Double& smoothtime,
+			const double& smoothtime,
                         const std::string& fields)
 {
 
@@ -2598,7 +2598,7 @@ Bool Calibrater::smooth(const std::string& infile,
       svc->setApply(applypar);
 
       // Convert refFields/transFields to index lists
-      Vector<Int> fldidx(0);
+      Vector<int> fldidx(0);
       if (fields.length()>0)
 	fldidx=getFieldIdx(fields);
 
@@ -2621,7 +2621,7 @@ Bool Calibrater::smooth(const std::string& infile,
       if (svc) delete svc; svc=NULL;
       
       // Apparently, it worked
-      return True;
+      return true;
 
     }
     else
@@ -2638,19 +2638,19 @@ Bool Calibrater::smooth(const std::string& infile,
 
     throw(AipsError("Error in Calibrater::smooth."));
 
-    return False;
+    return false;
   }
-  return False;
+  return false;
 }
 
 
   // List a calibration table
-Bool Calibrater::listCal(const std::string& infile,
+bool Calibrater::listCal(const std::string& infile,
 			 const std::string& field,
 			 const std::string& antenna,
 			 const std::string& spw,
 			 const std::string& listfile,
-             const Int& pagerows) {
+             const int& pagerows) {
     
     SolvableVisCal *svc(NULL);
     logSink() << LogOrigin("Calibrater","listCal");
@@ -2663,20 +2663,20 @@ Bool Calibrater::listCal(const std::string& infile,
             throw(AipsError("GSPLINE and BPOLY tables cannot currently be listed."));
         
         // Get user's selected fields, ants
-        Vector<Int> ufldids=getFieldIdx(field);
-        Vector<Int> uantids=getAntIdx(antenna);
+        Vector<int> ufldids=getFieldIdx(field);
+        Vector<int> uantids=getAntIdx(antenna);
         
         std::string newSpw = spw;
-        Bool defaultSelect = False;
+        bool defaultSelect = false;
         if (spw.empty()) { // list all channels (default)
-            defaultSelect = True;
+            defaultSelect = true;
             newSpw = "*"; 
             logSink() << LogIO::NORMAL1 << "Spws selected: ALL" << endl
                       << "Channels selected: ALL" << LogIO::POST;
         }
         // Get user's selected spw and channels
-        Vector<Int> uspwids=getSpwIdx(newSpw);
-        Matrix<Int> uchanids=getChanIdx(newSpw);
+        Vector<int> uspwids=getSpwIdx(newSpw);
+        Matrix<int> uchanids=getChanIdx(newSpw);
         if (!defaultSelect) {
             logSink() << LogIO::NORMAL1 << "Spw and Channel selection matrix: "
                       << endl << "Each rows shows: [ Spw , Start Chan , Stop Chan , Chan Step ]"
@@ -2710,7 +2710,7 @@ Bool Calibrater::listCal(const std::string& infile,
         
         if (svc) delete svc; svc=NULL;
         
-        return True;
+        return true;
         
     } catch (AipsError x) {
         
@@ -2723,9 +2723,9 @@ Bool Calibrater::listCal(const std::string& infile,
         
         throw(AipsError("Error in Calibrater::listCal."));
         
-        return False;
+        return false;
     }
-    return False;
+    return false;
     
 }
 
@@ -2734,8 +2734,8 @@ void Calibrater::selectChannel(const std::string& spw) {
   // Initialize the chanmask_
   initChanMask();
 
-  Matrix<Int> chansel = getChanIdx(spw);
-  uInt nselspw=chansel.nrow();
+  Matrix<int> chansel = getChanIdx(spw);
+  unsigned int nselspw=chansel.nrow();
 
   if (nselspw==0)
     logSink() << "Frequency selection: Selecting all channels in all spws." 
@@ -2753,36 +2753,36 @@ void Calibrater::selectChannel(const std::string& spw) {
       chansel.column(3)=1;
     }
 
-    Int nspw=vs_p->numberSpw();
-    Vector<Int> nChan0;
+    int nspw=vs_p->numberSpw();
+    Vector<int> nChan0;
     nChan0 = vs_p->numberChan();
 
-    Vector<Int> uspw(chansel.column(0));
-    Vector<Int> ustart(chansel.column(1));
-    Vector<Int> uend(chansel.column(2));
+    Vector<int> uspw(chansel.column(0));
+    Vector<int> ustart(chansel.column(1));
+    Vector<int> uend(chansel.column(2));
 
-    Vector<Int> start(nspw,INT_MAX);
-    Vector<Int> end(nspw,-INT_MAX);
+    Vector<int> start(nspw,INT_MAX);
+    Vector<int> end(nspw,-INT_MAX);
     logSink() << LogIO::NORMAL;
-    for (uInt i=0;i<nselspw;++i) {
+    for (unsigned int i=0;i<nselspw;++i) {
       
-      Int& spw=uspw(i);
+      int& spw=uspw(i);
 
       // Initialize this spw mask, if necessary (def = masked)
       if (!chanmask_[spw])
-      	chanmask_[spw]=new Vector<Bool>(nChan0(spw),True);
+        chanmask_[spw]=new Vector<bool>(nChan0(spw),true);
 
       // revise net start/end/nchan
       start(spw)=min(start(spw),ustart(i));
       end(spw)=max(end(spw),uend(i));
-      Int nchan=end(spw)-start(spw)+1;  // net inclusive nchan
+      int nchan=end(spw)-start(spw)+1;  // net inclusive nchan
 
       // User's 
-      Int step=chansel(i,3);
-      Int unchan=uend(i)-ustart(i)+1;
+      int step=chansel(i,3);
+      int unchan=uend(i)-ustart(i)+1;
       
       // Update the mask (False = valid)
-      (*chanmask_[spw])(Slice(ustart(i),unchan))=False;
+      (*chanmask_[spw])(Slice(ustart(i),unchan))=false;
 
 
       logSink() << ".  Spw " << spw << ":"
@@ -2801,7 +2801,7 @@ void Calibrater::selectChannel(const std::string& spw) {
   */
 	
       // Call via VisSet (avoid call to VisIter::origin)
-      vs_p->selectChannel(1,start(spw),nchan,step,spw,False);
+      vs_p->selectChannel(1,start(spw),nchan,step,spw,false);
 	
     } // i
     logSink() << LogIO::POST;
@@ -2809,7 +2809,7 @@ void Calibrater::selectChannel(const std::string& spw) {
   } // non-triv spw selection
 
   // For testing:
-  if (False) {
+  if (false) {
 
     VisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
@@ -2830,25 +2830,25 @@ void Calibrater::selectChannel(const std::string& spw) {
 
 void Calibrater::initChanMask() {
 
-  for (uInt i=0;i<chanmask_.nelements();++i) 
+  for (unsigned int i=0;i<chanmask_.nelements();++i)
     if (chanmask_[i])
       delete chanmask_[i];
   if (vs_p) {
-    chanmask_.resize(vs_p->numberSpw(),True);
+    chanmask_.resize(vs_p->numberSpw(),true);
     chanmask_=NULL;
   }
   else {
     //    throw(AipsError("Trouble sizing chanmask!"));
     // just don't support channel masking:
-    chanmask_.resize(0,True);
+    chanmask_.resize(0,true);
   }
 
 }
 
 // Select on channel in the VisSet
 void Calibrater::selectChannel(const std::string& mode,
-			       const Int& nchan, 
-			       const Int& start, const Int& step,
+			       const int& nchan,
+			       const int& start, const int& step,
 			       const MRadialVelocity& mStart,
 			       const MRadialVelocity& mStep) {
   
@@ -2869,17 +2869,17 @@ void Calibrater::selectChannel(const std::string& mode,
     // *** this bit here is temporary till we unifomize data selection
     //Getting the selected SPWs
     ROMSMainColumns msc(*mssel_p);
-    Vector<Int> dataDescID = msc.dataDescId().getColumn();
-    Bool dum;
-    Sort sort( dataDescID.getStorage(dum),sizeof(Int) );
-    sort.sortKey((uInt)0,TpInt);
-    Vector<uInt> index,uniq;
+    Vector<int> dataDescID = msc.dataDescId().getColumn();
+    bool dum;
+    Sort sort( dataDescID.getStorage(dum),sizeof(int) );
+    sort.sortKey((unsigned int)0,TpInt);
+    Vector<unsigned int> index,uniq;
     sort.sort(index,dataDescID.nelements());
-    uInt nSpw = sort.unique(uniq,index);
+    unsigned int nSpw = sort.unique(uniq,index);
     
-    Vector<Int> selectedSpw(nSpw);
-    Vector<Int> nChan(nSpw);
-    for (uInt k=0; k < nSpw; ++k) {
+    Vector<int> selectedSpw(nSpw);
+    Vector<int> nChan(nSpw);
+    for (unsigned int k=0; k < nSpw; ++k) {
       selectedSpw[k]=dataDescID[index[uniq[k]]];
       nChan[k]=vs_p->numberChan()(selectedSpw[k]);
       
@@ -2889,8 +2889,8 @@ void Calibrater::selectChannel(const std::string& mode,
       logSink() << LogIO::SEVERE << "Illegal start pixel = " 
 		<< dataStart_p << LogIO::POST;
     }
-    Int end = Int(dataStart_p) + Int(dataNchan_p) * Int(dataStep_p);
-    for (uInt k=0; k < selectedSpw.nelements() ; ++k){
+    int end = int(dataStart_p) + int(dataNchan_p) * int(dataStep_p);
+    for (unsigned int k=0; k < selectedSpw.nelements() ; ++k){
       if(end < 1 || end > nChan[k]) {
 	logSink() << LogIO::SEVERE << "Illegal step pixel = " << dataStep_p
 		  << " in Spw " << selectedSpw[k]
@@ -2902,7 +2902,7 @@ void Calibrater::selectChannel(const std::string& mode,
 		<< dataStep_p << " in Spw " << selectedSpw[k] << LogIO::POST;
       
       // Set frequency channel selection for all spectral window id's
-      Int nch;
+      int nch;
       //Vector<Int> nChan=vs_p->numberChan();
       //Int nSpw=vs_p->numberSpw();
       if (dataNchan_p==0) {
@@ -2924,7 +2924,7 @@ void Calibrater::selectChannel(const std::string& mode,
 	      << " channels, starting at radio velocity " << mvStart
 	      << " stepped by " << mvStep << ", reference frame is "
 	      << MRadialVelocity::showType(vType) << LogIO::POST;
-    vs_p->iter().selectVelocity(Int(dataNchan_p), mvStart, mvStep,
+    vs_p->iter().selectVelocity(int(dataNchan_p), mvStart, mvStep,
 				vType, MDoppler::RADIO);
   }
   
@@ -2938,7 +2938,7 @@ void Calibrater::selectChannel(const std::string& mode,
 	      << " channels, starting at optical velocity " << mvStart
 	      << " stepped by " << mvStep << ", reference frame is "
 	      << MRadialVelocity::showType(vType) << LogIO::POST;
-    vs_p->iter().selectVelocity(Int(dataNchan_p), mvStart, mvStep,
+    vs_p->iter().selectVelocity(int(dataNchan_p), mvStart, mvStep,
 				vType, MDoppler::OPTICAL);
   }
   
@@ -2947,19 +2947,19 @@ void Calibrater::selectChannel(const std::string& mode,
 
 
 // Interpret refant *index*
-Int Calibrater::getRefantIdx(const std::string& refant) {
-  Int irefant(-1);
+int Calibrater::getRefantIdx(const std::string& refant) {
+  int irefant(-1);
   if (refant.length()!=0) {
     MSSelection msselect;
     msselect.setAntennaExpr(refant);
-    Vector<Int> ant1list=msselect.getAntenna1List(mssel_p);
+    Vector<int> ant1list=msselect.getAntenna1List(mssel_p);
     irefant= max(ant1list);  // is this right?
   }
   return irefant;
 }
 
 // Interpret refant *index*
-Vector<Int> Calibrater::getAntIdx(const std::string& antenna) {
+Vector<int> Calibrater::getAntIdx(const std::string& antenna) {
 
     MSSelection msselect;
     msselect.setAntennaExpr(antenna);
@@ -2968,7 +2968,7 @@ Vector<Int> Calibrater::getAntIdx(const std::string& antenna) {
 }
 
 // Interpret field indices (MSSelection)
-Vector<Int> Calibrater::getFieldIdx(const std::string& fields) {
+Vector<int> Calibrater::getFieldIdx(const std::string& fields) {
 
   MSSelection mssel;
   mssel.setFieldExpr(fields);
@@ -2977,7 +2977,7 @@ Vector<Int> Calibrater::getFieldIdx(const std::string& fields) {
 }
 
 // Interpret spw indices (MSSelection)
-Vector<Int> Calibrater::getSpwIdx(const std::string& spws) {
+Vector<int> Calibrater::getSpwIdx(const std::string& spws) {
 
   MSSelection mssel;
   mssel.setSpwExpr(spws);
@@ -2985,7 +2985,7 @@ Vector<Int> Calibrater::getSpwIdx(const std::string& spws) {
 
 }
 
-Matrix<Int> Calibrater::getChanIdx(const std::string& spw) {
+Matrix<int> Calibrater::getChanIdx(const std::string& spw) {
 
   MSSelection mssel;
   mssel.setSpwExpr(spw);
@@ -2996,35 +2996,35 @@ Matrix<Int> Calibrater::getChanIdx(const std::string& spw) {
 
 
 // Query apply types if we are calibrating the weights
-Bool Calibrater::calWt() {
+bool Calibrater::calWt() {
 
-  Int napp(vc_p.nelements());
+  int napp(vc_p.nelements());
   // Return True as soon as we find a type which is cal'ing wts
-  for (Int iapp=0;iapp<napp;++iapp)
+  for (int iapp=0;iapp<napp;++iapp)
     if (vc_p[iapp] && vc_p[iapp]->calWt())
-      return True;
+      return true;
 
   // None cal'd weights, so return False
-  return False;
+  return false;
 
 }
 
-Bool Calibrater::ok() {
+bool Calibrater::ok() {
 
   if(vs_p && ms_p && mssel_p && ve_p) {
-    return True;
+    return true;
   }
   else {
     logSink() << "Calibrater is not yet initialized" << LogIO::POST;
-    return False;
+    return false;
   }
 }
 
-void Calibrater::writeHistory(LogIO& os, Bool cliCommand)
+void Calibrater::writeHistory(LogIO& os, bool cliCommand)
 {
   if (!historytab_p.isNull()) {
     if (histLockCounter_p == 0) {
-      historytab_p.lock(False);
+      historytab_p.lock(false);
     }
     ++histLockCounter_p;
 

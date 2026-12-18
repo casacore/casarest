@@ -195,11 +195,11 @@ class ROBJonesPolyMCol : public ROBJonesMCol
   const ScalarColumn<std::string>& polyType() const {return polyType_p;};
   const ScalarColumn<std::string>& polyMode() const {return polyMode_p;};
   const ScalarColumn<Complex>& scaleFactor() const {return scaleFactor_p;};
-  const ArrayColumn<Double>& validDomain() const {return validDomain_p;};
-  const ScalarColumn<Int>& nPolyAmp() const {return nPolyAmp_p;};
-  const ScalarColumn<Int>& nPolyPhase() const {return nPolyPhase_p;};
-  const ArrayColumn<Double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
-  const ArrayColumn<Double>& polyCoeffPhase() const 
+  const ArrayColumn<double>& validDomain() const {return validDomain_p;};
+  const ScalarColumn<int>& nPolyAmp() const {return nPolyAmp_p;};
+  const ScalarColumn<int>& nPolyPhase() const {return nPolyPhase_p;};
+  const ArrayColumn<double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
+  const ArrayColumn<double>& polyCoeffPhase() const
     {return polyCoeffPhase_p;};
   const ScalarColumn<std::string>& phaseUnits() const {return phaseUnits_p;};
   const ScalarColumn<Complex>& sideBandRef() const {return sideBandRef_p;};
@@ -218,11 +218,11 @@ class ROBJonesPolyMCol : public ROBJonesMCol
   ScalarColumn<std::string> polyType_p;
   ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
-  ArrayColumn<Double> validDomain_p;
-  ScalarColumn<Int> nPolyAmp_p;
-  ScalarColumn<Int> nPolyPhase_p;
-  ArrayColumn<Double> polyCoeffAmp_p;
-  ArrayColumn<Double> polyCoeffPhase_p;
+  ArrayColumn<double> validDomain_p;
+  ScalarColumn<int> nPolyAmp_p;
+  ScalarColumn<int> nPolyPhase_p;
+  ArrayColumn<double> polyCoeffAmp_p;
+  ArrayColumn<double> polyCoeffPhase_p;
   ScalarColumn<std::string> phaseUnits_p;
   ScalarColumn<Complex> sideBandRef_p;
 };
@@ -276,11 +276,11 @@ class BJonesPolyMCol : public BJonesMCol
   ScalarColumn<std::string>& polyType() {return polyType_p;};
   ScalarColumn<std::string>& polyMode() {return polyMode_p;};
   ScalarColumn<Complex>& scaleFactor() {return scaleFactor_p;};
-  ArrayColumn<Double>& validDomain() {return validDomain_p;};
-  ScalarColumn<Int>& nPolyAmp() {return nPolyAmp_p;};
-  ScalarColumn<Int>& nPolyPhase() {return nPolyPhase_p;};
-  ArrayColumn<Double>& polyCoeffAmp() {return polyCoeffAmp_p;};
-  ArrayColumn<Double>& polyCoeffPhase() {return polyCoeffPhase_p;};
+  ArrayColumn<double>& validDomain() {return validDomain_p;};
+  ScalarColumn<int>& nPolyAmp() {return nPolyAmp_p;};
+  ScalarColumn<int>& nPolyPhase() {return nPolyPhase_p;};
+  ArrayColumn<double>& polyCoeffAmp() {return polyCoeffAmp_p;};
+  ArrayColumn<double>& polyCoeffPhase() {return polyCoeffPhase_p;};
   ScalarColumn<std::string>& phaseUnits() {return phaseUnits_p;};
   ScalarColumn<Complex>& sideBandRef() {return sideBandRef_p;};
 
@@ -298,11 +298,11 @@ class BJonesPolyMCol : public BJonesMCol
   ScalarColumn<std::string> polyType_p;
   ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
-  ArrayColumn<Double> validDomain_p;
-  ScalarColumn<Int> nPolyAmp_p;
-  ScalarColumn<Int> nPolyPhase_p;
-  ArrayColumn<Double> polyCoeffAmp_p;
-  ArrayColumn<Double> polyCoeffPhase_p;
+  ArrayColumn<double> validDomain_p;
+  ScalarColumn<int> nPolyAmp_p;
+  ScalarColumn<int> nPolyPhase_p;
+  ArrayColumn<double> polyCoeffAmp_p;
+  ArrayColumn<double> polyCoeffPhase_p;
   ScalarColumn<std::string> phaseUnits_p;
   ScalarColumn<Complex> sideBandRef_p;
 };

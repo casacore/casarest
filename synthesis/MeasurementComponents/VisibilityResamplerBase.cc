@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <numbers>
 #include <synthesis/MeasurementComponents/VisibilityResamplerBase.h>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <msvis/MSVis/AsynchronousTools.h>
@@ -62,35 +63,35 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------------------
   //
-  void VisibilityResamplerBase::sgrid(Int& uvwDim,
-				      Double* __restrict__ pos, 
-				      Int* __restrict__ loc, 
-				      Int* __restrict__ off, 
-				      Complex& phasor, const Int& irow,
+  void VisibilityResamplerBase::sgrid(int& uvwDim,
+				      double* __restrict__ pos,
+				      int* __restrict__ loc,
+				      int* __restrict__ off,
+				      Complex& phasor, const int& irow,
 				      // const Matrix<Double>& __restrict__ uvw, 
-				      const Double* __restrict__ uvw, 
-				      const Double&  dphase, 
-				      const Double&  freq, 
-				      const Double* __restrict__ scale, 
-				      const Double* __restrict__ offset,
-				      const Float* __restrict__ sampling) __restrict__ 
+				      const double* __restrict__ uvw,
+				      const double&  dphase,
+				      const double&  freq,
+				      const double* __restrict__ scale,
+				      const double* __restrict__ offset,
+				      const float* __restrict__ sampling) __restrict__
 				  // const Vector<Double>& __restrict__ scale, 
 				  // const Vector<Double>& __restrict__ offset,
 				  // const Vector<Float>& __restrict__ sampling) __restrict__ 
   {
-    Double phase;
-    Int ndim=2;
+    double phase;
+    int ndim=2;
 
-    for(Int idim=0;idim<ndim;idim++)
+    for(int idim=0;idim<ndim;idim++)
       {
 	pos[idim]=scale[idim]*uvw[idim+irow*uvwDim]*freq/C::c+offset[idim];
-	loc[idim]=(Int)std::floor(pos[idim]+0.5);
-	off[idim]=(Int)std::floor(((loc[idim]-pos[idim])*sampling[idim])+0.5);
+	loc[idim]=(int)std::floor(pos[idim]+0.5);
+	off[idim]=(int)std::floor(((loc[idim]-pos[idim])*sampling[idim])+0.5);
       }
 
     if (dphase != 0.0)
       {
-	phase=-2.0*C::pi*dphase*freq/C::c;
+	phase=-2.0*std::numbers::pi*dphase*freq/C::c;
 	phasor=Complex(cos(phase), sin(phase));
       }
     else

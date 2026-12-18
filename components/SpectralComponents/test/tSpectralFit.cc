@@ -63,11 +63,11 @@ int main() {
 		if (!list2.fromRecord(errMsg, rec)) {
 			throw(AipsError(errMsg));
 		}
-		Double tol(1.0e-6);
+		double tol(1.0e-6);
 		AlwaysAssert(list.nelements()==list.nelements(),AipsError);
-		for (uInt i=0; i<list.nelements(); i++) {
+		for (unsigned int i=0; i<list.nelements(); i++) {
 			AlwaysAssert (list[i]->getType()==list2[i]->getType(), AipsError);
-			Vector<Double> p1,p2;
+			Vector<double> p1,p2;
 			list[i]->get(p1);
 			list2[i]->get(p2);
 			AlwaysAssert(allNear(p1,p2,tol),AipsError);
@@ -79,73 +79,73 @@ int main() {
 	{
 		cout << "Test SpectralEstimate" << endl;
 		cout << "---------------------------------------------------" << endl;
-		const Int NPAR = 9;
-		const Int NPTS = 100;
-		uInt q = 2;
-		Int r;
-		Int n = NPTS;
-		Int np = NPAR;
-		Double rms = 0.5;
-		Double cutoff= 1.0;
-		Double minsig = 0.5;
-		Double par[NPAR];
-		Vector<Float> y(NPTS);
-		Vector<Float> xy(NPTS);
+		const int NPAR = 9;
+		const int NPTS = 100;
+		unsigned int q = 2;
+		int r;
+		int n = NPTS;
+		int np = NPAR;
+		double rms = 0.5;
+		double cutoff= 1.0;
+		double minsig = 0.5;
+		double par[NPAR];
+		Vector<float> y(NPTS);
+		Vector<float> xy(NPTS);
 
 		par[0] = 5.0; par[1] = 45.0; par[2] = 1.1;
 		par[3] = 4.0; par[4] = 50.0; par[5] = 1.1;
 		par[6] = 6.0; par[7] = 55.0; par[8] = 1.1;
-		for (Int i = 0; i<n; i++) {
+		for (int i = 0; i<n; i++) {
 			y(i) = 0.0;
 			xy(i) = i;
-			for (Int j = 0; j < np; j += 3) {
+			for (int j = 0; j < np; j += 3) {
 				if (par[j] != 0.0) {
-					Double a = par[j];
-					Double c = (par[j+1] - Double(i));
-					Double s = par[j+2];
+					double a = par[j];
+					double c = (par[j+1] - double(i));
+					double s = par[j+2];
 					y(i) += a * exp( -0.5 * c / s * c / s );
 				};
 			};
 		};
 		cout << "Made spectrum with components: " << endl;
-		for (uInt i=0; i<3; i++) {
+		for (unsigned int i=0; i<3; i++) {
 			cout << GaussianSpectralElement(
 					par[3*i+0], par[3*i+1], par[3*i+2]) << endl;
 		};
 		{
 			SpectralEstimate est(rms, cutoff, minsig);
 			cout << "*** n " << n << endl;
-			Vector<Float> deriv(n);
+			Vector<float> deriv(n);
 			const SpectralList &slist = est.estimate(y, &deriv);
 			cout << "*** y " << y << endl;
 			r = slist.nelements();
 			cout << "Found (using rms, cutoff, minsig, q): (" <<
 					rms << ", " << cutoff << ", " << minsig << ", " << q << ") " <<
 					r << " estimates" << endl;
-			for (Int i=0; i<r; i++) {
+			for (int i=0; i<r; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
-			Vector<Float> res(NPTS);
+			Vector<float> res(NPTS);
 			res = y;
 			cout << "*** res " << res << endl;
 			slist.residual(res);
 			cout << "Minimum, Maximum residuals: " << min(res) << ", " <<
 					max(res) << endl;
-			for (Int j=0; j<r; j++) {
-				for (Int i = 0; i<n; i++) {
+			for (int j=0; j<r; j++) {
+				for (int i = 0; i<n; i++) {
 					res(i) = slist[j]->operator()(i);
 				}
 			}
 		}
 		{
 			SpectralEstimate est(rms, cutoff, minsig);
-			est.setWindowing(True);
+			est.setWindowing(true);
 			const SpectralList &slist = est.estimate(xy, y);
 			r = slist.nelements();
 			cout << "Window (using rms, cutoff, minsig, q): (" <<
 					rms << ", " << cutoff << ", " << minsig << ", " << q << ") " <<
 					r << " estimates" << endl;
-			for (Int i=0; i<r; i++) {
+			for (int i=0; i<r; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
 		}
@@ -158,7 +158,7 @@ int main() {
 			cout << "Found (using rms, cutoff, minsig, q): (" <<
 					rms << ", " << cutoff << ", " << minsig << ", " << q << ") " <<
 					r << " estimates" << endl;
-			for (Int i=0; i<r; i++) {
+			for (int i=0; i<r; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
 		}
@@ -172,7 +172,7 @@ int main() {
 			cout << "Found (using rms, cutoff, minsig, q): (" <<
 					rms << ", " << cutoff << ", " << minsig << ", " << q << ") " <<
 					r << " estimates" << endl;
-			for (Int i=0; i<r; i++) {
+			for (int i=0; i<r; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
 		}
@@ -186,7 +186,7 @@ int main() {
 			cout << "Found (using rms, cutoff, minsig, q): (" <<
 					rms << ", " << cutoff << ", " << minsig << ", " << q << ") " <<
 					r << " estimates" << endl;
-			for (Int i=0; i<r; i++) {
+			for (int i=0; i<r; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
 		}
@@ -195,16 +195,16 @@ int main() {
 	// test fitter
 	{
 		// Number of components
-		const uInt ncomp = 4;
+		const unsigned int ncomp = 4;
 		// Component data
-		Double ampl[ncomp] = { 1, 2.5, 0.5, 5 };
-		Double center[ncomp] = { 0.25, 0.5, 0.75, 0.3 };
-		Double sigma[ncomp] = { 2, 4, 8, 3 };
+		double ampl[ncomp] = { 1, 2.5, 0.5, 5 };
+		double center[ncomp] = { 0.25, 0.5, 0.75, 0.3 };
+		double sigma[ncomp] = { 2, 4, 8, 3 };
 		MLCG genit;
 		Normal noise(&genit, 0.0, 0.1);
-		Vector<Double> freq(1024);
-		Vector<Float> ffreq(1024);
-		for (uInt i=0; i<1024; i++) {
+		Vector<double> freq(1024);
+		Vector<float> ffreq(1024);
+		for (unsigned int i=0; i<1024; i++) {
 			freq(i) = 1400 + i*10.0/1024.0;
 			ffreq(i) = freq(i);
 		};
@@ -224,14 +224,14 @@ int main() {
 													center[3]*10.+1400., sigma[3]*10./1024.) };
 
 			cout << "Spectral elements: " << endl;
-			for (uInt j=0; j<ncomp; j++) cout << el[j] << endl;
+			for (unsigned int j=0; j<ncomp; j++) cout << el[j] << endl;
 			cout << "---------------------------------------------------" << endl;
 
-			Vector<Double> dat(1024);
-			Vector<Float> fdat(1024);
-			for (uInt i=0; i<1024; i++) {
+			Vector<double> dat(1024);
+			Vector<float> fdat(1024);
+			for (unsigned int i=0; i<1024; i++) {
 				dat(i) = 0;
-				for (uInt j=0; j<ncomp; j++) {
+				for (unsigned int j=0; j<ncomp; j++) {
 					dat(i) += el[j].getAmpl()*exp(-(freq(i)-el[j].getCenter())*
 							(freq(i)-el[j].getCenter())*log(16.0)/
 							el[j].getSigma()/
@@ -242,13 +242,13 @@ int main() {
 			};
 			cout << "Data for frequencies " << freq(300) << " - " << freq(315) <<
 					endl;
-			for (uInt i=300; i<316; i++) cout << freq(i) << ": " << dat(i) << endl;
+			for (unsigned int i=300; i<316; i++) cout << freq(i) << ": " << dat(i) << endl;
 			cout << "---------------------------------------------------" << endl;
 
 			cout << "Specify fitter on the 4 gaussians:" << endl;
 			SpectralFit fitter;
-			for (uInt i=0; i<ncomp; i++) fitter.addFitElement(el[i]);
-			for (uInt i=0; i<fitter.list().nelements(); i++) {
+			for (unsigned int i=0; i<ncomp; i++) fitter.addFitElement(el[i]);
+			for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 				cout << *fitter.list()[i] << endl;
 			};
 
@@ -256,8 +256,8 @@ int main() {
 			cout << "Execute the fitter, can do (1:Y): " <<
 					fitter.fit(dat,freq) << endl;
 			cout << "The results: " << endl;
-			Vector<Double> tmp;
-			for (uInt i=0; i<fitter.list().nelements(); i++) {
+			Vector<double> tmp;
+			for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 				cout << *fitter.list()[i];
 				fitter.list()[i]->get(tmp);
 				cout << "Parameters: " << tmp << endl;
@@ -272,8 +272,8 @@ int main() {
 			{
 				el[3].fixAmpl();
 				SpectralFit fitter;
-				for (uInt i=0; i<ncomp; i++) fitter.addFitElement(el[i]);
-				for (uInt i=0; i<fitter.list().nelements(); i++) {
+				for (unsigned int i=0; i<ncomp; i++) fitter.addFitElement(el[i]);
+				for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 					cout << *fitter.list()[i] << endl;
 				};
 
@@ -281,8 +281,8 @@ int main() {
 				cout << "Execute the fitter again with a fixed ampl, can do (1:Y): " <<
 						fitter.fit(dat,freq) << endl;
 				cout << "The results: " << endl;
-				Vector<Double> tmp;
-				for (uInt i=0; i<fitter.list().nelements(); i++) {
+				Vector<double> tmp;
+				for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 					cout << *fitter.list()[i];
 					fitter.list()[i]->get(tmp);
 					cout << "Parameters: " << tmp << endl;
@@ -292,23 +292,23 @@ int main() {
 				cout << ">>>" << endl;
 				cout << "Number of iterations: " << fitter.nIterations() << endl;
 				cout << "<<<" << endl;
-				el[3].fixAmpl(False);
+				el[3].fixAmpl(false);
 			}
 			cout << "---------------------------------------------------" << endl;
 
 			cout << "Different start values: " << endl;
-			for (uInt i=0; i<ncomp; i++) {
+			for (unsigned int i=0; i<ncomp; i++) {
 				el[i].setAmpl(0.9*el[i].getAmpl());
 				el[i].setSigma(0.95*el[i].getSigma());
 				fitter.setFitElement(i, el[i]);
 			};
-			for (uInt i=0; i<fitter.list().nelements(); i++) {
+			for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 				cout << *fitter.list()[i] << endl;
 			};
 			cout << "Execute the fitter, can do (1:Y): " <<
 					fitter.fit(dat, freq) << endl;
 			cout << "The results: " << endl;
-			for (uInt i=0; i<fitter.list().nelements(); i++) {
+			for (unsigned int i=0; i<fitter.list().nelements(); i++) {
 				cout << *fitter.list()[i] << endl;
 			};
 			cout << ">>>" << endl;
@@ -317,12 +317,12 @@ int main() {
 
 			cout << "---------------------------------------------------" << endl;
 			cout << "Differences: " << endl;
-			Vector<Double> xdat(1024);
-			Vector<Float> fxdat(1024);
-			Double mx(-1e6);
-			Double mn(1e6);
-			Double avg(0);
-			Double sg(0);
+			Vector<double> xdat(1024);
+			Vector<float> fxdat(1024);
+			double mx(-1e6);
+			double mn(1e6);
+			double avg(0);
+			double sg(0);
 			xdat = dat;
 			fitter.list().residual(xdat, freq);
 			convertArray(fxdat, xdat);
@@ -342,14 +342,14 @@ int main() {
 			SpectralEstimate mest(0.1, 0.5);
 			mest.setQ(5);
 			const SpectralList &slist = mest.estimate(fdat);
-			Int mr = slist.nelements();
+			int mr = slist.nelements();
 			cout << "Found " << mr << " estimates" << endl;
-			for (Int i=0; i<mr; i++) {
+			for (int i=0; i<mr; i++) {
 				cout << "Estimate " << i << ": " << *slist[i] << endl;
 			};
 			fxdat= fdat;
 			slist.residual(fxdat);
-			for (Int j=0; j<mr; j++) {
+			for (int j=0; j<mr; j++) {
 				slist.evaluate(fxdat);
 			};
 
@@ -359,14 +359,14 @@ int main() {
 				SpectralEstimate mest(0.1, 0.5, 0.0, 4);
 				mest.setQ(5);
 				const SpectralList &slist = mest.estimate(fdat);
-				Int mr = slist.nelements();
+				int mr = slist.nelements();
 				cout << "Found " << mr << " estimates" << endl;
-				for (Int i=0; i<mr; i++) {
+				for (int i=0; i<mr; i++) {
 					cout << "Estimate " << i << ": " << *slist[i] << endl;
 				};
 				fxdat= fdat;
 				slist.residual(fxdat);
-				for (Int j=0; j<mr; j++) {
+				for (int j=0; j<mr; j++) {
 					slist.evaluate(fxdat);
 				};
 			}

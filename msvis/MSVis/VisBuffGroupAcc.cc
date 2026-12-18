@@ -34,16 +34,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
   
-VisBuffGroupAcc::VisBuffGroupAcc(const Int& nAnt, 
-				 const Int& nSpw,
-				 const Int& nFld,
-				 const Double& subinterval)
+VisBuffGroupAcc::VisBuffGroupAcc(const int& nAnt,
+				 const int& nSpw,
+				 const int& nFld,
+				 const double& subinterval)
   : nAnt_p(nAnt), 
     nSpw_p(nSpw),
     nFld_p(nFld),
     nBuf_p(0),
     subinterval_p(subinterval), 
-    prenorm_p(False),
+    prenorm_p(false),
     globalTimeStamp_p(0.0),
     VBA_p(),
     spwfldids_p(nSpw,nFld,-1)
@@ -67,7 +67,7 @@ VisBuffGroupAcc::~VisBuffGroupAcc()
 
   // Delete all VBAs.
   // TBD: encapsulate this for more general use?
-  for (Int i=0;i<nBuf_p;++i)
+  for (int i=0;i<nBuf_p;++i)
     if (VBA_p[i]) delete VBA_p[i];
 
   VBA_p.resize(0);
@@ -79,15 +79,15 @@ VisBuffGroupAcc::~VisBuffGroupAcc()
 void VisBuffGroupAcc::accumulate (const VisBuffer& vb)
 {
 
-  Int spw=vb.spectralWindow();
-  Int fld=vb.fieldId();
-  Int ibuf=spwfldids_p(spw,fld);
+  int spw=vb.spectralWindow();
+  int fld=vb.fieldId();
+  int ibuf=spwfldids_p(spw,fld);
 
   // Create the new VisBuffAccumulator, if needed
   if (ibuf<0) {
     ibuf=nBuf_p;
     ++nBuf_p;
-    VBA_p.resize(nBuf_p,False,True);
+    VBA_p.resize(nBuf_p,false,true);
     spwfldids_p(spw,fld)=ibuf;
     VBA_p[ibuf]= new VisBuffAccumulator(nAnt_p,subinterval_p,prenorm_p);
   }
@@ -107,18 +107,18 @@ void VisBuffGroupAcc::accumulate (const VisBuffer& vb)
 void VisBuffGroupAcc::finalizeAverage()
 {
   globalTimeStamp_p=0.0;
-  Double globalTimeStampWt(0.0);
-  Double t0(-1.0);  // avoid round-off problems in time average
+  double globalTimeStampWt(0.0);
+  double t0(-1.0);  // avoid round-off problems in time average
 
-  for (Int ibuf=0;ibuf<nBuf_p;++ibuf) {
+  for (int ibuf=0;ibuf<nBuf_p;++ibuf) {
     // tell a VBA to finalize itself
     VBA_p[ibuf]->finalizeAverage();
 
     // Accumulate weighted timestamps
-    Double& thistimewt(VBA_p[ibuf]->timeStampWt());
+    double& thistimewt(VBA_p[ibuf]->timeStampWt());
     if (thistimewt>0.0) {
       globalTimeStampWt+=(thistimewt);
-      Double& thistime(VBA_p[ibuf]->timeStamp());
+      double& thistime(VBA_p[ibuf]->timeStamp());
       if (t0<0.0) 
 	t0=thistime;
       else
@@ -143,18 +143,18 @@ void VisBuffGroupAcc::enforceAPonData(const std::string& apmode)
 {
 
   // Delegate to each CalVisBuffer in turn
-  for (Int ibuf=0;ibuf<nBuf_p;++ibuf)
+  for (int ibuf=0;ibuf<nBuf_p;++ibuf)
     if (VBA_p[ibuf])
       this->operator()(ibuf).enforceAPonData(apmode);
 
 }
 
-void VisBuffGroupAcc::enforceSolveCorrWeights(const Bool phandonly)
+void VisBuffGroupAcc::enforceSolveCorrWeights(const bool phandonly)
 {
 
   // If requested set cross-hand weights to zero (if they exist):
   if (phandonly)
-    for (Int ibuf=0;ibuf<nBuf_p;++ibuf)
+    for (int ibuf=0;ibuf<nBuf_p;++ibuf)
       if (VBA_p[ibuf]) {
 	CalVisBuffer& cvb(this->operator()(ibuf));
 	if (cvb.nCorr()>2)
@@ -164,7 +164,7 @@ void VisBuffGroupAcc::enforceSolveCorrWeights(const Bool phandonly)
 }
 
 
-CalVisBuffer& VisBuffGroupAcc::operator()(const Int& buf) 
+CalVisBuffer& VisBuffGroupAcc::operator()(const int& buf)
 {
   if (buf > -1 && buf < nBuf_p)
     return VBA_p[buf]->aveCalVisBuff();
@@ -172,7 +172,7 @@ CalVisBuffer& VisBuffGroupAcc::operator()(const Int& buf)
     throw(AipsError("VisBuffGroupAcc: operator(buf) index out-of-range."));
 }
 
-CalVisBuffer& VisBuffGroupAcc::operator()(const Int& spw,const Int& fld) 
+CalVisBuffer& VisBuffGroupAcc::operator()(const int& spw,const int& fld)
 {
   if (spw>-1 && fld > -1 && spwfldids_p(spw,fld) > 0)
     return this->operator()(spwfldids_p(spw,fld));
@@ -180,8 +180,8 @@ CalVisBuffer& VisBuffGroupAcc::operator()(const Int& spw,const Int& fld)
     throw(AipsError("VisBuffGroupAcc: operator(spw,fld) index out-of-range."));
 }
 
-const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int buf,
-                                               const Bool hurl) const
+const Vector<int>& VisBuffGroupAcc::outToInRow(const int buf,
+                                               const bool hurl) const
 {
   if (buf > -1 && buf < nBuf_p)
     return VBA_p[buf]->outToInRow(hurl);
@@ -189,9 +189,9 @@ const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int buf,
     throw(AipsError("VisBuffGroupAcc outToInRow: buf index out of range."));
 }
 
-const Vector<Int>& VisBuffGroupAcc::outToInRow(const Int spw,
-                                               const Int fld,
-                                               const Bool hurl) const
+const Vector<int>& VisBuffGroupAcc::outToInRow(const int spw,
+                                               const int fld,
+                                               const bool hurl) const
 {
   if (spw > -1 && fld > -1 && spwfldids_p(spw, fld) > 0)
     return outToInRow(spwfldids_p(spw, fld), hurl);

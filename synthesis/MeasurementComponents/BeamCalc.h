@@ -61,17 +61,17 @@ namespace casacore
   struct BeamCalcGeometry	/* all dimensions in meters, GHz */
   {
     char name[16];	/* name of antenna, e.g., VLA */
-    Double sub_h;	/* subreflector vertex height above primary vertex */
-    Double feedpos[3];	/* position of feed */
-    Double subangle;	/* angle subtended by the subreflector */
-    Double legwidth;	/* strut width */
-    Double legfoot;		/* distance from optic axis of leg foot */
-    Double legapex;		/* hight of leg intersection */
-    Double Rhole;		/* radius of central hole */
-    Double Rant;		/* antenna radius */
-    Double reffreq;		/* a reference frequency */
-    Double taperpoly[5];	/* polynomial expanded about reffreq */
-    Int ntaperpoly;		/* number of terms in polynomial */
+    double sub_h;	/* subreflector vertex height above primary vertex */
+    double feedpos[3];	/* position of feed */
+    double subangle;	/* angle subtended by the subreflector */
+    double legwidth;	/* strut width */
+    double legfoot;		/* distance from optic axis of leg foot */
+    double legapex;		/* hight of leg intersection */
+    double Rhole;		/* radius of central hole */
+    double Rant;		/* antenna radius */
+    double reffreq;		/* a reference frequency */
+    double taperpoly[5];	/* polynomial expanded about reffreq */
+    int ntaperpoly;		/* number of terms in polynomial */
     
     /* to be added later
        Double focus;
@@ -82,23 +82,23 @@ namespace casacore
   
   struct ApertureCalcParams
   {
-    Int oversamp;			/* average this many points per cell */
+    int oversamp;			/* average this many points per cell */
     TempImage<Complex> *aperture;	/* Jones planes [Nx,Ny,NStokes,NFreq]*/
-    Double x0, y0;			/* center of cell 0, 0, meters */
-    Double dx, dy;			/* increment in meters */
-    Int nx, ny;			/* calculation plane size in cells */
+    double x0, y0;			/* center of cell 0, 0, meters */
+    double dx, dy;			/* increment in meters */
+    int nx, ny;			/* calculation plane size in cells */
     /* last cell is at coordinates:
        X = x0 + (nx-1)*dx
        Y = y0 + (ny-1)*dy
     */
-    Double pa;			/* Parallactic angle, radians */
-    Double freq;			/* GHz */
+    double pa;			/* Parallactic angle, radians */
+    double freq;			/* GHz */
     enum BeamCalcBandCode band;
   };
   
   extern struct BeamCalcGeometry BeamCalcGeometryDefaults[BeamCalc_NumBandCodes];
   
-  Int calculateAperture(struct ApertureCalcParams *ap);
+  int calculateAperture(struct ApertureCalcParams *ap);
 };
 
 #endif

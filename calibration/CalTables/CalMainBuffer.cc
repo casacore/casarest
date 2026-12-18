@@ -42,7 +42,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //----------------------------------------------------------------------------
 
 CalMainBuffer::CalMainBuffer() :
-  connectedToIter_p(False), calIter_p(NULL), calMainCol_p(NULL)
+  connectedToIter_p(false), calIter_p(NULL), calMainCol_p(NULL)
 {
 // Null constructor
 // Output to private data:
@@ -124,9 +124,9 @@ CalMainBuffer::CalMainBuffer() :
 
 //----------------------------------------------------------------------------
 
-CalMainBuffer::CalMainBuffer (const Vector<Int>& calIndices, 
-			      const Block<Vector<Int> >& indexValues) :
-  connectedToIter_p(False), calIter_p(NULL), calMainCol_p(NULL)
+CalMainBuffer::CalMainBuffer (const Vector<int>& calIndices,
+			      const Block<Vector<int> >& indexValues) :
+  connectedToIter_p(false), calIter_p(NULL), calMainCol_p(NULL)
 {
 // Construct from a set of cal buffer indices and specified index values
 // Input:
@@ -157,7 +157,7 @@ CalMainBuffer::CalMainBuffer (const Vector<Int>& calIndices,
 //----------------------------------------------------------------------------
 
 CalMainBuffer::CalMainBuffer (CalIterBase& calIter) :
-  connectedToIter_p(True), calIter_p(&calIter), calMainCol_p(NULL)
+  connectedToIter_p(true), calIter_p(&calIter), calMainCol_p(NULL)
 {
 // Construct from a calibration table iterator
 // Input:
@@ -346,7 +346,7 @@ void CalMainBuffer::fillCache()
 
 //----------------------------------------------------------------------------
 
-Int CalMainBuffer::append (CalTable& calTable)
+int CalMainBuffer::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
@@ -363,9 +363,9 @@ Int CalMainBuffer::append (CalTable& calTable)
   };
 
   // Extend the cal table by the number of rows in the current cal buffer
-  uInt startRow = calTable.nRowMain();
+  unsigned int startRow = calTable.nRowMain();
   calTable.addRowMain(nRow());
-  uInt endRow = calTable.nRowMain() - 1;
+  unsigned int endRow = calTable.nRowMain() - 1;
   
   // Attach a cal table columns accessor
   CalMainColumns calMainCol(calTable);
@@ -406,10 +406,10 @@ Int CalMainBuffer::append (CalTable& calTable)
   IPosition blcRefDir(refDirMeas().shape());
   blcRefDir = 0;
   IPosition trcRefDir = refDirMeas().shape() - 1;
-  uInt lastAxis = trcRefDir.nelements() - 1;
+  unsigned int lastAxis = trcRefDir.nelements() - 1;
 
-  for (uInt row=startRow; row <= endRow; row++) {
-    Int indx = row - startRow;
+  for (unsigned int row=startRow; row <= endRow; row++) {
+    int indx = row - startRow;
     calMainCol.timeMeas().put(row, timeMeas()(indx));
     calMainCol.timeEPQuant().put(row, timeEPQuant()(indx));
     calMainCol.intervalQuant().put(row, intervalQuant()(indx));
@@ -431,7 +431,7 @@ Int CalMainBuffer::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int CalMainBuffer::nRow()
+int CalMainBuffer::nRow()
 {
 // Return the maximum number of rows in the calibration buffer
 // Input from private data:
@@ -468,8 +468,8 @@ Int CalMainBuffer::nRow()
 //    calHistoryId_p     Vector<Int>          CAL_HISTORY id.
 //
   // Process each column individually
-  Vector<Int> colLength(31, 0);
-  Int n = 0;
+  Vector<int> colLength(31, 0);
+  int n = 0;
   colLength(n++) = timeMeas().nelements();
   colLength(n++) = timeEPQuant().nelements();
   colLength(n++) = intervalQuant().nelements();
@@ -523,12 +523,12 @@ Vector<MEpoch>& CalMainBuffer::timeMeas()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!timeMeasOK_p) {
-      Int nrow = calMainCol()->time().nrow();
+      int nrow = calMainCol()->time().nrow();
       timeMeas_p.resize(nrow);
-      for (Int row=0; row < nrow; row++) {
+      for (int row=0; row < nrow; row++) {
 	calMainCol()->timeMeas().get (row, timeMeas_p(row));
       };
-      timeMeasOK_p = True;
+      timeMeasOK_p = true;
     };
   };
   return timeMeas_p;
@@ -546,12 +546,12 @@ Vector<Quantity>& CalMainBuffer::timeEPQuant()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!timeEPQuantOK_p) {
-      uInt nrow = calMainCol()->time().nrow();
+      unsigned int nrow = calMainCol()->time().nrow();
       timeEPQuant_p.resize(nrow);
-      for (uInt row=0; row < nrow; row++) {
+      for (unsigned int row=0; row < nrow; row++) {
 	calMainCol()->timeEPQuant().get (row, timeEPQuant_p(row));
       };
-      timeEPQuantOK_p = True;
+      timeEPQuantOK_p = true;
     };
   };
   return timeEPQuant_p;
@@ -569,12 +569,12 @@ Vector<Quantity>& CalMainBuffer::intervalQuant()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!intervalQuantOK_p) {
-      uInt nrow = calMainCol()->time().nrow();
+      unsigned int nrow = calMainCol()->time().nrow();
       intervalQuant_p.resize(nrow);
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	calMainCol()->intervalQuant().get (row, intervalQuant_p(row));
       };
-      intervalQuantOK_p = True;
+      intervalQuantOK_p = true;
     };
   };
   return intervalQuant_p;
@@ -582,7 +582,7 @@ Vector<Quantity>& CalMainBuffer::intervalQuant()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::antenna1()
+Vector<int>& CalMainBuffer::antenna1()
 {
 // ANTENNA1 data field accessor
 // Input from private data:
@@ -593,7 +593,7 @@ Vector<Int>& CalMainBuffer::antenna1()
   if (connectedToIter()) {
     if (!antenna1OK_p) {
       calMainCol()->antenna1().getColumn (antenna1_p);
-      antenna1OK_p = True;
+      antenna1OK_p = true;
     };
   };
   return antenna1_p;
@@ -601,7 +601,7 @@ Vector<Int>& CalMainBuffer::antenna1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::feed1()
+Vector<int>& CalMainBuffer::feed1()
 {
 // FEED1 data field accessor
 // Input from private data:
@@ -612,7 +612,7 @@ Vector<Int>& CalMainBuffer::feed1()
   if (connectedToIter()) {
     if (!feed1OK_p) {
       calMainCol()->feed1().getColumn (feed1_p);
-      feed1OK_p = True;
+      feed1OK_p = true;
     };
   };
   return feed1_p;
@@ -620,7 +620,7 @@ Vector<Int>& CalMainBuffer::feed1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::fieldId()
+Vector<int>& CalMainBuffer::fieldId()
 {
 // FIELD_ID data field accessor
 // Input from private data:
@@ -631,7 +631,7 @@ Vector<Int>& CalMainBuffer::fieldId()
   if (connectedToIter()) {
     if (!fieldIdOK_p) {
       calMainCol()->fieldId().getColumn (fieldId_p);
-      fieldIdOK_p = True;
+      fieldIdOK_p = true;
     };
   };
   return fieldId_p;
@@ -639,7 +639,7 @@ Vector<Int>& CalMainBuffer::fieldId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::arrayId()
+Vector<int>& CalMainBuffer::arrayId()
 {
 // ARRAY_ID data field accessor
 // Input from private data:
@@ -650,7 +650,7 @@ Vector<Int>& CalMainBuffer::arrayId()
   if (connectedToIter()) {
     if (!arrayIdOK_p) {
       calMainCol()->arrayId().getColumn (arrayId_p);
-      arrayIdOK_p = True;
+      arrayIdOK_p = true;
     };
   };
   return arrayId_p;
@@ -658,7 +658,7 @@ Vector<Int>& CalMainBuffer::arrayId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::obsId()
+Vector<int>& CalMainBuffer::obsId()
 {
 // OBSERVATION_ID data field accessor
 // Input from private data:
@@ -669,7 +669,7 @@ Vector<Int>& CalMainBuffer::obsId()
   if (connectedToIter()) {
     if (!obsIdOK_p) {
       calMainCol()->obsId().getColumn (obsId_p);
-      obsIdOK_p = True;
+      obsIdOK_p = true;
     };
   };
   return obsId_p;
@@ -677,7 +677,7 @@ Vector<Int>& CalMainBuffer::obsId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::scanNo()
+Vector<int>& CalMainBuffer::scanNo()
 {
 // SCAN_NUMBER data field accessor
 // Input from private data:
@@ -688,7 +688,7 @@ Vector<Int>& CalMainBuffer::scanNo()
   if (connectedToIter()) {
     if (!scanNoOK_p) {
       calMainCol()->scanNo().getColumn (scanNo_p);
-      scanNoOK_p = True;
+      scanNoOK_p = true;
     };
   };
   return scanNo_p;
@@ -696,7 +696,7 @@ Vector<Int>& CalMainBuffer::scanNo()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::processorId()
+Vector<int>& CalMainBuffer::processorId()
 {
 // PROCESSOR_ID data field accessor
 // Input from private data:
@@ -707,7 +707,7 @@ Vector<Int>& CalMainBuffer::processorId()
   if (connectedToIter()) {
     if (!processorIdOK_p) {
       calMainCol()->processorId().getColumn (processorId_p);
-      processorIdOK_p = True;
+      processorIdOK_p = true;
     };
   };
   return processorId_p;
@@ -715,7 +715,7 @@ Vector<Int>& CalMainBuffer::processorId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::stateId()
+Vector<int>& CalMainBuffer::stateId()
 {
 // STATE_ID data field accessor
 // Input from private data:
@@ -726,7 +726,7 @@ Vector<Int>& CalMainBuffer::stateId()
   if (connectedToIter()) {
     if (!stateIdOK_p) {
       calMainCol()->stateId().getColumn (stateId_p);
-      stateIdOK_p = True;
+      stateIdOK_p = true;
     };
   };
   return stateId_p;
@@ -734,7 +734,7 @@ Vector<Int>& CalMainBuffer::stateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::phaseId()
+Vector<int>& CalMainBuffer::phaseId()
 {
 // PHASE_ID data field accessor
 // Input from private data:
@@ -745,7 +745,7 @@ Vector<Int>& CalMainBuffer::phaseId()
   if (connectedToIter()) {
     if (!phaseIdOK_p) {
       calMainCol()->phaseId().getColumn (phaseId_p);
-      phaseIdOK_p = True;
+      phaseIdOK_p = true;
     };
   };
   return phaseId_p;
@@ -753,7 +753,7 @@ Vector<Int>& CalMainBuffer::phaseId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::pulsarBin()
+Vector<int>& CalMainBuffer::pulsarBin()
 {
 // PULSAR_BIN data field accessor
 // Input from private data:
@@ -764,7 +764,7 @@ Vector<Int>& CalMainBuffer::pulsarBin()
   if (connectedToIter()) {
     if (!pulsarBinOK_p) {
       calMainCol()->pulsarBin().getColumn (pulsarBin_p);
-      pulsarBinOK_p = True;
+      pulsarBinOK_p = true;
     };
   };
   return pulsarBin_p;
@@ -772,7 +772,7 @@ Vector<Int>& CalMainBuffer::pulsarBin()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::pulsarGateId()
+Vector<int>& CalMainBuffer::pulsarGateId()
 {
 // PULSAR_GATE_ID data field accessor
 // Input from private data:
@@ -783,7 +783,7 @@ Vector<Int>& CalMainBuffer::pulsarGateId()
   if (connectedToIter()) {
     if (!pulsarGateIdOK_p) {
       calMainCol()->pulsarGateId().getColumn (pulsarGateId_p);
-      pulsarGateIdOK_p = True;
+      pulsarGateIdOK_p = true;
     };
   };
   return pulsarGateId_p;
@@ -791,7 +791,7 @@ Vector<Int>& CalMainBuffer::pulsarGateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::freqGrp()
+Vector<int>& CalMainBuffer::freqGrp()
 {
 // FREQ_GROUP data field accessor
 // Input from private data:
@@ -802,7 +802,7 @@ Vector<Int>& CalMainBuffer::freqGrp()
   if (connectedToIter()) {
     if (!freqGrpOK_p) {
       calMainCol()->freqGrp().getColumn (freqGrp_p);
-      freqGrpOK_p = True;
+      freqGrpOK_p = true;
     };
   };
   return freqGrp_p;
@@ -821,7 +821,7 @@ Vector<std::string>& CalMainBuffer::freqGrpName()
   if (connectedToIter()) {
     if (!freqGrpNameOK_p) {
       calMainCol()->freqGrpName().getColumn (freqGrpName_p);
-      freqGrpNameOK_p = True;
+      freqGrpNameOK_p = true;
     };
   };
   return freqGrpName_p;
@@ -840,7 +840,7 @@ Vector<std::string>& CalMainBuffer::fieldName()
   if (connectedToIter()) {
     if (!fieldNameOK_p) {
       calMainCol()->fieldName().getColumn (fieldName_p);
-      fieldNameOK_p = True;
+      fieldNameOK_p = true;
     };
   };
   return fieldName_p;
@@ -859,7 +859,7 @@ Vector<std::string>& CalMainBuffer::fieldCode()
   if (connectedToIter()) {
     if (!fieldCodeOK_p) {
       calMainCol()->fieldCode().getColumn (fieldCode_p);
-      fieldCodeOK_p = True;
+      fieldCodeOK_p = true;
     };
   };
   return fieldCode_p;
@@ -878,7 +878,7 @@ Vector<std::string>& CalMainBuffer::sourceName()
   if (connectedToIter()) {
     if (!sourceNameOK_p) {
       calMainCol()->sourceName().getColumn (sourceName_p);
-      sourceNameOK_p = True;
+      sourceNameOK_p = true;
     };
   };
   return sourceName_p;
@@ -897,7 +897,7 @@ Vector<std::string>& CalMainBuffer::sourceCode()
   if (connectedToIter()) {
     if (!sourceCodeOK_p) {
       calMainCol()->sourceCode().getColumn (sourceCode_p);
-      sourceCodeOK_p = True;
+      sourceCodeOK_p = true;
     };
   };
   return sourceCode_p;
@@ -905,7 +905,7 @@ Vector<std::string>& CalMainBuffer::sourceCode()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::calGrp()
+Vector<int>& CalMainBuffer::calGrp()
 {
 // CALIBRATION_GROUP data field accessor
 // Input from private data:
@@ -916,7 +916,7 @@ Vector<Int>& CalMainBuffer::calGrp()
   if (connectedToIter()) {
     if (!calGrpOK_p) {
       calMainCol()->calGrp().getColumn (calGrp_p);
-      calGrpOK_p = True;
+      calGrpOK_p = true;
     };
   };
   return calGrp_p;
@@ -935,7 +935,7 @@ Array<Complex>& CalMainBuffer::gain()
   if (connectedToIter()) {
     if (!gainOK_p) {
       calMainCol()->gain().getColumn (gain_p);
-      gainOK_p = True;
+      gainOK_p = true;
     };
   };
   return gain_p;
@@ -943,7 +943,7 @@ Array<Complex>& CalMainBuffer::gain()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalMainBuffer::refAnt()
+Array<int>& CalMainBuffer::refAnt()
 {
 // REF_ANT data field accessor
 // Input from private data:
@@ -954,7 +954,7 @@ Array<Int>& CalMainBuffer::refAnt()
   if (connectedToIter()) {
     if (!refAntOK_p) {
       calMainCol()->refAnt().getColumn (refAnt_p);
-      refAntOK_p = True;
+      refAntOK_p = true;
     };
   };
   return refAnt_p;
@@ -962,7 +962,7 @@ Array<Int>& CalMainBuffer::refAnt()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalMainBuffer::refFeed()
+Array<int>& CalMainBuffer::refFeed()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -973,7 +973,7 @@ Array<Int>& CalMainBuffer::refFeed()
   if (connectedToIter()) {
     if (!refFeedOK_p) {
       calMainCol()->refFeed().getColumn (refFeed_p);
-      refFeedOK_p = True;
+      refFeedOK_p = true;
     };
   };
   return refFeed_p;
@@ -981,7 +981,7 @@ Array<Int>& CalMainBuffer::refFeed()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalMainBuffer::refReceptor()
+Array<int>& CalMainBuffer::refReceptor()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -992,7 +992,7 @@ Array<Int>& CalMainBuffer::refReceptor()
   if (connectedToIter()) {
     if (!refReceptorOK_p) {
       calMainCol()->refReceptor().getColumn (refReceptor_p);
-      refReceptorOK_p = True;
+      refReceptorOK_p = true;
     };
   };
   return refReceptor_p;
@@ -1010,7 +1010,7 @@ Array<MFrequency>& CalMainBuffer::refFreqMeas()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!refFreqMeasOK_p) {
-      uInt nrow = calMainCol()->time().nrow();
+      unsigned int nrow = calMainCol()->time().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<MFrequency> rowRefFreq;
@@ -1022,13 +1022,13 @@ Array<MFrequency>& CalMainBuffer::refFreqMeas()
       blc = 0;
       IPosition trc = rowShape - 1;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	calMainCol()->refFreqMeas().get (row, rowRefFreq);
 	blc.setLast(IPosition(1,row));
 	trc.setLast(IPosition(1,row));
 	refFreqMeas_p(blc,trc) = rowRefFreq.addDegenerate(1).copy();
       };
-      refFreqMeasOK_p = True;
+      refFreqMeasOK_p = true;
     };
   };
   return refFreqMeas_p;
@@ -1036,7 +1036,7 @@ Array<MFrequency>& CalMainBuffer::refFreqMeas()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::measFreqRef()
+Vector<int>& CalMainBuffer::measFreqRef()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -1047,7 +1047,7 @@ Vector<Int>& CalMainBuffer::measFreqRef()
   if (connectedToIter()) {
     if (!measFreqRefOK_p) {
       calMainCol()->measFreqRef().getColumn (measFreqRef_p);
-      measFreqRefOK_p = True;
+      measFreqRefOK_p = true;
     };
   };
   return measFreqRef_p;
@@ -1065,7 +1065,7 @@ Array<MDirection>& CalMainBuffer::refDirMeas()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!refDirMeasOK_p) {
-      uInt nrow = calMainCol()->time().nrow();
+      unsigned int nrow = calMainCol()->time().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<MDirection> rowRefDir;
@@ -1077,13 +1077,13 @@ Array<MDirection>& CalMainBuffer::refDirMeas()
       blc = 0;
       IPosition trc = rowShape - 1;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	calMainCol()->refDirMeas().get (row, rowRefDir);
 	blc.setLast(IPosition(1,row));
 	trc.setLast(IPosition(1,row));
 	refDirMeas_p(blc,trc) = rowRefDir.addDegenerate(1).copy();
       };
-      refDirMeasOK_p = True;
+      refDirMeasOK_p = true;
     };
   };
   return refDirMeas_p;
@@ -1091,7 +1091,7 @@ Array<MDirection>& CalMainBuffer::refDirMeas()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::measDirRef()
+Vector<int>& CalMainBuffer::measDirRef()
 {
 // REF_DIRECTION data field accessor
 // Input from private data:
@@ -1102,7 +1102,7 @@ Vector<Int>& CalMainBuffer::measDirRef()
   if (connectedToIter()) {
     if (!measDirRefOK_p) {
       calMainCol()->measDirRef().getColumn (measDirRef_p);
-      measDirRefOK_p = True;
+      measDirRefOK_p = true;
     };
   };
   return measDirRef_p;
@@ -1110,7 +1110,7 @@ Vector<Int>& CalMainBuffer::measDirRef()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::calDescId()
+Vector<int>& CalMainBuffer::calDescId()
 {
 // CAL_DESC_ID data field accessor
 // Input from private data:
@@ -1121,7 +1121,7 @@ Vector<Int>& CalMainBuffer::calDescId()
   if (connectedToIter()) {
     if (!calDescIdOK_p) {
       calMainCol()->calDescId().getColumn (calDescId_p);
-      calDescIdOK_p = True;
+      calDescIdOK_p = true;
     };
   };
   return calDescId_p;
@@ -1129,7 +1129,7 @@ Vector<Int>& CalMainBuffer::calDescId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::calHistoryId()
+Vector<int>& CalMainBuffer::calHistoryId()
 {
 // CAL_HISTORY_ID data field accessor
 // Input from private data:
@@ -1140,7 +1140,7 @@ Vector<Int>& CalMainBuffer::calHistoryId()
   if (connectedToIter()) {
     if (!calHistoryIdOK_p) {
       calMainCol()->calHistoryId().getColumn (calHistoryId_p);
-      calHistoryIdOK_p = True;
+      calHistoryIdOK_p = true;
     };
   };
   return calHistoryId_p;
@@ -1148,7 +1148,7 @@ Vector<Int>& CalMainBuffer::calHistoryId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalMainBuffer::asVecInt (const MSCalEnums::colDef& calEnum)
+Vector<int>& CalMainBuffer::asVecInt (const MSCalEnums::colDef& calEnum)
 {
 // Generic access to integer-type cal buffer columns
 // Input:
@@ -1323,7 +1323,7 @@ Vector<std::string>& CalMainBuffer::asVecString (const MSCalEnums::colDef& calEn
 
 //----------------------------------------------------------------------------
 
-Vector<Int> CalMainBuffer::matchAntenna1 (const Int& antennaId)
+Vector<int> CalMainBuffer::matchAntenna1 (const int& antennaId)
 {
 // Find matching rows for a given antenna 1 id.
 // Input:
@@ -1333,17 +1333,17 @@ Vector<Int> CalMainBuffer::matchAntenna1 (const Int& antennaId)
 //
   // Do the match
   LogicalArray maskArray = (antenna1() == antennaId);
-  Vector<Int> rowNo(nRow());
+  Vector<int> rowNo(nRow());
   indgen(rowNo);
-  MaskedArray<Int> maskRowNo(rowNo, maskArray);
+  MaskedArray<int> maskRowNo(rowNo, maskArray);
   return maskRowNo.getCompressedArray();
 };
 
 
 //----------------------------------------------------------------------------
 
-Vector<Int> CalMainBuffer::matchAntenna1AndFieldId (const Int& antennaId,
-						    const Int& fldId)
+Vector<int> CalMainBuffer::matchAntenna1AndFieldId (const int& antennaId,
+						    const int& fldId)
 {
 // Find matching rows for a given antenna 1 id. and field id. pair
 // Input:
@@ -1354,16 +1354,16 @@ Vector<Int> CalMainBuffer::matchAntenna1AndFieldId (const Int& antennaId,
 //
   // Do the match
   LogicalArray maskArray = (antenna1() == antennaId && fieldId() == fldId);
-  Vector<Int> rowNo(nRow());
+  Vector<int> rowNo(nRow());
   indgen(rowNo);
-  MaskedArray<Int> maskRowNo(rowNo, maskArray);
-  Vector<Int> tmp(maskRowNo.getCompressedArray());
+  MaskedArray<int> maskRowNo(rowNo, maskArray);
+  Vector<int> tmp(maskRowNo.getCompressedArray());
   return tmp;
 };
 
 //----------------------------------------------------------------------------
 
-Vector<Int> CalMainBuffer::matchAntenna1AndFreqGrp (const Int& antennaId,
+Vector<int> CalMainBuffer::matchAntenna1AndFreqGrp (const int& antennaId,
 						    const std::string& frqGrpName)
 {
 // Find matching rows for a given antenna 1 id. and freq. group name
@@ -1376,9 +1376,9 @@ Vector<Int> CalMainBuffer::matchAntenna1AndFreqGrp (const Int& antennaId,
   // Do the match
   LogicalArray maskArray = (antenna1() == antennaId && 
 			    freqGrpName() == frqGrpName);
-  Vector<Int> rowNo(nRow());
+  Vector<int> rowNo(nRow());
   indgen(rowNo);
-  MaskedArray<Int> maskRowNo(rowNo, maskArray);
+  MaskedArray<int> maskRowNo(rowNo, maskArray);
   return maskRowNo.getCompressedArray();
 };
 
@@ -1421,42 +1421,42 @@ void CalMainBuffer::invalidate()
 //    calHistoryIdOK_p   Bool                 CAL_HISTORY id. cache ok
 //
   // Set all cache flags to false
-  timeMeasOK_p = False;
-  timeEPQuantOK_p = False;
-  intervalQuantOK_p = False;
-  antenna1OK_p = False;
-  feed1OK_p = False;
-  fieldIdOK_p = False;
-  arrayIdOK_p = False;
-  obsIdOK_p = False;
-  scanNoOK_p = False;
-  processorIdOK_p = False;
-  stateIdOK_p = False;
-  phaseIdOK_p = False;
-  pulsarBinOK_p = False;
-  pulsarGateIdOK_p = False;
-  freqGrpOK_p = False;
-  freqGrpNameOK_p = False;
-  fieldNameOK_p = False;
-  fieldCodeOK_p = False;
-  sourceNameOK_p = False;
-  sourceCodeOK_p = False;
-  calGrpOK_p = False;
-  gainOK_p = False;
-  refAntOK_p = False;
-  refFeedOK_p = False;
-  refReceptorOK_p = False;
-  refFreqMeasOK_p = False;
-  measFreqRefOK_p = False;
-  refDirMeasOK_p = False;
-  measDirRefOK_p = False;
-  calDescIdOK_p = False;
-  calHistoryIdOK_p = False;
+  timeMeasOK_p = false;
+  timeEPQuantOK_p = false;
+  intervalQuantOK_p = false;
+  antenna1OK_p = false;
+  feed1OK_p = false;
+  fieldIdOK_p = false;
+  arrayIdOK_p = false;
+  obsIdOK_p = false;
+  scanNoOK_p = false;
+  processorIdOK_p = false;
+  stateIdOK_p = false;
+  phaseIdOK_p = false;
+  pulsarBinOK_p = false;
+  pulsarGateIdOK_p = false;
+  freqGrpOK_p = false;
+  freqGrpNameOK_p = false;
+  fieldNameOK_p = false;
+  fieldCodeOK_p = false;
+  sourceNameOK_p = false;
+  sourceCodeOK_p = false;
+  calGrpOK_p = false;
+  gainOK_p = false;
+  refAntOK_p = false;
+  refFeedOK_p = false;
+  refReceptorOK_p = false;
+  refFreqMeasOK_p = false;
+  measFreqRefOK_p = false;
+  refDirMeasOK_p = false;
+  measDirRefOK_p = false;
+  calDescIdOK_p = false;
+  calHistoryIdOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
+void CalMainBuffer::fillIndices (const Vector<int>& calIndices,
 				 const VisBuffer& vb)
 {
 // 
@@ -1466,12 +1466,12 @@ void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
 //    vb                 const VisBuffer&     Visibility data buffer
 //
   // Number of input cal indices
-  Int nCalIndices = calIndices.nelements();
+  int nCalIndices = calIndices.nelements();
 
   if (nCalIndices > 0) {
     // Extract the index ranges from the visibility buffer for each index
-    Block <Vector<Int> > indexValues(nCalIndices);
-    for (Int i=0; i < nCalIndices; i++) {
+    Block <Vector<int> > indexValues(nCalIndices);
+    for (int i=0; i < nCalIndices; i++) {
       MSC::colDef calEnum = static_cast<MSCalEnums::colDef> (calIndices(i));
       // This method requires indices of integer type
       if (MSC::basicType(calEnum) == TpInt) {
@@ -1501,8 +1501,8 @@ void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
 
 //----------------------------------------------------------------------------
 
-void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
-				 const Block<Vector<Int> >& indexValues)
+void CalMainBuffer::fillIndices (const Vector<int>& calIndices,
+				 const Block<Vector<int> >& indexValues)
 {
 // 
 // Input:
@@ -1514,31 +1514,31 @@ void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
 //    Possibly several integer columns (via CalMainBuffer::asVecInt()).
 //
   // Number of mapped cal indices
-  Int nMap = indexValues.nelements();
+  int nMap = indexValues.nelements();
   if (nMap > 0) {
 
     // Fill the cal buffer index columns with all permutations of
     // the cal indices. First compute the product of all index
     // vector lengths up to each index number (minus one)
-    Vector<Int> nProd(nMap+1);
+    Vector<int> nProd(nMap+1);
     nProd(0) = 1;
-    for (Int i=1; i < (nMap+1); i++) {
+    for (int i=1; i < (nMap+1); i++) {
       nProd(i) = nProd(i-1) * indexValues[i-1].nelements();
     };
 
     // Determine the permuted indices for this row, and update
     // each one in the cal buffer
-    for (Int row=0; row < nProd(nMap); row++) {
-      Int reduce = row;
-      for (Int j=nMap-1; j >= 0; j--) {
-	Int index = reduce / nProd(j);
+    for (int row=0; row < nProd(nMap); row++) {
+      int reduce = row;
+      for (int j=nMap-1; j >= 0; j--) {
+	int index = reduce / nProd(j);
 	reduce = reduce - index * nProd(j);
 	// Update this index in the cal buffer
 	MSCalEnums::colDef calEnum = 
 	  static_cast<MSCalEnums::colDef> (calIndices(j));
-	Vector<Int>& ref = asVecInt(calEnum);
-	if (ref.nelements() < static_cast<uInt>(row+1)) {
-	  ref.resize (row+1, True);
+	Vector<int>& ref = asVecInt(calEnum);
+	if (ref.nelements() < static_cast<unsigned int>(row+1)) {
+	  ref.resize (row+1, true);
 	};
 	asVecInt(calEnum)(row) = indexValues[j](index);
       };
@@ -1549,7 +1549,7 @@ void CalMainBuffer::fillIndices (const Vector<Int>& calIndices,
 
 //----------------------------------------------------------------------------
 
-void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices,
+void CalMainBuffer::fillAttributes (const Vector<int>& calIndices,
 				    const VisBuffer& vb)
 {
 // 
@@ -1616,7 +1616,7 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices,
   // ANTENNA1, FEED1, FIELD_ID, ARRAY_ID, OBSERVATION_ID, SCAN_NUMBER,
   // PROCESSOR_ID, PHASE_ID, STATE_ID, PULSAR_BIN, PULSAR_GATE_ID
   // (all of Int type)
-  Vector<Int> colInt(13);
+  Vector<int> colInt(13);
   colInt(0) = MSC::ANTENNA1;
   colInt(1) = MSC::FEED1;
   colInt(2) = MSC::FIELD_ID;
@@ -1631,10 +1631,10 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices,
   colInt(11) = MSC::FREQ_GROUP;
   colInt(12) = MSC::CALIBRATION_GROUP;
   
-  for (uInt i=0; i < colInt.nelements(); i++) {
+  for (unsigned int i=0; i < colInt.nelements(); i++) {
     MSCalEnums::colDef calEnum = static_cast<MSCalEnums::colDef>(colInt(i));
     if (!excluded(calEnum, calIndices)) {
-      Vector<Int> range = vb.vecIntRange(calEnum);
+      Vector<int> range = vb.vecIntRange(calEnum);
       if (range.nelements() == 1) {
 	// Single unique value found
 	asVecInt(calEnum) = range(0);
@@ -1650,7 +1650,7 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices,
 
 //----------------------------------------------------------------------------
 
-void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
+void CalMainBuffer::fillAttributes (const Vector<int>& calIndices)
 {
 // Resize all attribute columns and set to their default values
 // Input:
@@ -1661,7 +1661,7 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
 //    Possibly several integer columns (via CalMainBuffer::asVecInt()).
 //
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // Process each cal buffer column separately
   //
@@ -1681,7 +1681,7 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
   // PROCESSOR_ID, PHASE_ID, STATE_ID, PULSAR_BIN, PULSAR_GATE_ID, 
   // FREQ_GROUP, CALIBRATION_GROUP, CAL_DESC_ID and CAL_HISTORY_ID
   // (all of Int type)
-  Vector<Int> colInt(15);
+  Vector<int> colInt(15);
   colInt(0) = MSC::ANTENNA1;
   colInt(1) = MSC::FEED1;
   colInt(2) = MSC::FIELD_ID;
@@ -1698,7 +1698,7 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
   colInt(13) = MSC::CAL_DESC_ID;
   colInt(14) = MSC::CAL_HISTORY_ID;
   
-  for (uInt i=0; i < colInt.nelements(); i++) {
+  for (unsigned int i=0; i < colInt.nelements(); i++) {
     MSCalEnums::colDef calEnum = static_cast<MSCalEnums::colDef>(colInt(i));
     if (!excluded(calEnum, calIndices)) {
       asVecInt(calEnum).resize(nrow);
@@ -1708,14 +1708,14 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
 
   // FREQ_GROUP_NAME, FIELD_NAME, FIELD_CODE, SOURCE_NAME and SOURCE_CODE
   // (all of String type)
-  Vector<Int> colString(5);
+  Vector<int> colString(5);
   colString(0) = MSC::FREQ_GROUP_NAME;
   colString(1) = MSC::FIELD_NAME;
   colString(2) = MSC::FIELD_CODE;
   colString(3) = MSC::SOURCE_NAME;
   colString(4) = MSC::SOURCE_CODE;
 
-  for (uInt i=0; i < colString.nelements(); i++) {
+  for (unsigned int i=0; i < colString.nelements(); i++) {
     MSCalEnums::colDef calEnum = static_cast<MSCalEnums::colDef>(colString(i));
     if (!excluded(calEnum, calIndices)) {
       asVecString(calEnum).resize(nrow);
@@ -1724,10 +1724,10 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
   };
 
   // Array-based columns (set to default unit length in each dimension)
-  uInt numSpw = 1;
-  uInt numChan = 1;
-  uInt numReceptors = 1;
-  uInt nJones = 1;
+  unsigned int numSpw = 1;
+  unsigned int numChan = 1;
+  unsigned int numReceptors = 1;
+  unsigned int nJones = 1;
   IPosition sizeA(5, nJones, nJones, numSpw, numChan, nrow);
   IPosition sizeB(4, numReceptors, numSpw, numChan, nrow);
 
@@ -1764,8 +1764,8 @@ void CalMainBuffer::fillAttributes (const Vector<Int>& calIndices)
 
 //----------------------------------------------------------------------------
 
-Bool CalMainBuffer::excluded (const MSCalEnums::colDef& calEnum, 
-			      const Vector<Int>& excludeIndices)
+bool CalMainBuffer::excluded (const MSCalEnums::colDef& calEnum,
+			      const Vector<int>& excludeIndices)
 {
 // 
 // Input:
@@ -1777,7 +1777,7 @@ Bool CalMainBuffer::excluded (const MSCalEnums::colDef& calEnum,
 //                                           list of excluded enums
 //
   // Check for membership
-  Int calEnumInt = static_cast<Int>(calEnum);
+  int calEnumInt = static_cast<int>(calEnum);
   return anyEQ(excludeIndices, calEnumInt);
 };
 

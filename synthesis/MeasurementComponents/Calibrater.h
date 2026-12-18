@@ -70,169 +70,169 @@ class Calibrater
 		 const std::string& baseline="",
 		 const std::string& uvrange="",
 		 const std::string& chanmode="none",
-		 const Int& nchan=1,
-		 const Int& start=0, 
-		 const Int& step=1,
+		 const int& nchan=1,
+		 const int& start=0,
+		 const int& step=1,
 		 const MRadialVelocity& mStart=MRadialVelocity(),
 		 const MRadialVelocity& mStep=MRadialVelocity(),
 		 const std::string& msSelect="");
 
   // Initialize calibration components to be apply or solved for
   //  Bool setapply(const String& type, const Record& applypar);
-  Bool setapply (const std::string& type,
-		 const Double& t,
+  bool setapply (const std::string& type,
+		 const double& t,
 		 const std::string& table,
 		 const std::string& interp,
 		 const std::string& select,
-		 const Bool& calwt,
-		 const Vector<Int>& spwmap,
-		 const Float& opacity);
+		 const bool& calwt,
+		 const Vector<int>& spwmap,
+		 const float& opacity);
 
   // Set up to apply calibration (using MSSelection syntax)
-  Bool setapply (const std::string& type,
-		 const Double& t,
+  bool setapply (const std::string& type,
+		 const double& t,
 		 const std::string& table,
 		 const std::string& spw,
 		 const std::string& field,
 		 const std::string& interp,
-		 const Bool& calwt,
-		 const Vector<Int>& spwmap,
-		 const Float& opacity);
+		 const bool& calwt,
+		 const Vector<int>& spwmap,
+		 const float& opacity);
 
-  Bool setapply (const std::string& type,
+  bool setapply (const std::string& type,
 		 const Record& applypar);
 
-  Bool setmodel(const std::string& modelImage);
-  Bool setModel(const Vector<Double>& stokes);
+  bool setmodel(const std::string& modelImage);
+  bool setModel(const Vector<double>& stokes);
 
   //  Arrange to solve
-  Bool setsolve (const std::string& type,
-		 const Double& t,
-		 const Double& preavg, 
-		 const Bool& phaseonly,
-		 const Int& refant, 
+  bool setsolve (const std::string& type,
+		 const double& t,
+		 const double& preavg,
+		 const bool& phaseonly,
+		 const int& refant,
 		 const std::string& table,
-		 const Bool& append,
+		 const bool& append,
 		 const std::string& cfCache="",
-		 const Float& paInc=360.0f);
+		 const float& paInc=360.0f);
 
   // Arrange to solve (using MSSelection syntax)
-  Bool setsolve (const std::string& type,
+  bool setsolve (const std::string& type,
 		 const std::string& solint,
 		 const std::string& table,
-		 const Bool append,
-		 const Double preavg, 
+		 const bool append,
+		 const double preavg,
 		 const std::string& apmode="AP",
-		 const Int minblperant=4,
+		 const int minblperant=4,
 		 const std::string& refant="",
-		 const Bool solnorm=False,
-		 const Float minsnr=0.0f,
+		 const bool solnorm=false,
+		 const float minsnr=0.0f,
 		 const std::string& combine="",
-		 const Int fillgaps=0,
+		 const int fillgaps=0,
 		 const std::string& cfcache="",
-		 const Double painc=360.0,
-                 const Int fitorder=0);
+		 const double painc=360.0,
+                 const int fitorder=0);
 
   // Arrange to solve for BPOLY
-  Bool setsolvebandpoly(const std::string& table,
-			const Bool& append,
-			const Vector<Int>& degree,
-			const Bool& visnorm,
-			const Bool& bpnorm,
-			const Int& maskcenter,
-			const Float& maskedge,
-			const Int& refant);
+  bool setsolvebandpoly(const std::string& table,
+			const bool& append,
+			const Vector<int>& degree,
+			const bool& visnorm,
+			const bool& bpnorm,
+			const int& maskcenter,
+			const float& maskedge,
+			const int& refant);
 
   // Arrange to solve for BPOLY (using MSSelection syntax)
-  Bool setsolvebandpoly(const std::string& table,
-			const Bool& append,
+  bool setsolvebandpoly(const std::string& table,
+			const bool& append,
 			const std::string& solint,
 			const std::string& combine,
-			const Vector<Int>& degree,
-			const Bool& visnorm,
-			const Bool& solnorm,
-			const Int& maskcenter,
-			const Float& maskedge,
+			const Vector<int>& degree,
+			const bool& visnorm,
+			const bool& solnorm,
+			const int& maskcenter,
+			const float& maskedge,
 			const std::string& refant);
 
   // Arrange to solve for GSPLINE 
-  Bool setsolvegainspline(const std::string& table,
-			  const Bool& append,
+  bool setsolvegainspline(const std::string& table,
+			  const bool& append,
 			  const std::string& mode,
-			  const Double& splinetime,
-			  const Double& preavg,
-			  const Int& refant,
-			  const Int& numpoint,
-			  const Double& phasewrap);
+			  const double& splinetime,
+			  const double& preavg,
+			  const int& refant,
+			  const int& numpoint,
+			  const double& phasewrap);
 
   // Arrange to solve for GSPLINE (using MSSelection syntax)
-  Bool setsolvegainspline(const std::string& table,
-			  const Bool& append,
+  bool setsolvegainspline(const std::string& table,
+			  const bool& append,
 			  const std::string& mode,
-			  const Double& splinetime,
-			  const Double& preavg,
-			  const Int& numpoint,
-			  const Double& phasewrap,
+			  const double& splinetime,
+			  const double& preavg,
+			  const int& numpoint,
+			  const double& phasewrap,
 			  const std::string& refant);
 
-  Bool setsolve (const std::string& type,
+  bool setsolve (const std::string& type,
 		 const Record& solvepar);
 
   // Unset all (default) or one apply calibration component
-  Bool unsetapply(const Int& which=-1);
+  bool unsetapply(const int& which=-1);
   // TBD:   Bool unsetapply(const String& type);  // by type?
 
   // Unset the solved-for calibration component
-  Bool unsetsolve();
+  bool unsetsolve();
 
   // Reset the calibrator object
-  Bool reset(const Bool& apply=True, 
-	     const Bool& solve=True);
+  bool reset(const bool& apply=true,
+	     const bool& solve=true);
 
   // Apply all setapply'd calibration components to DATA and
   //  deposit in the CORRECTED_DATA column
-  Bool correct();
+  bool correct();
 
   // Apply all setapply'd calibration components to MODEL_DATA and
   //  deposit in the MODEL_DATA column
-  Bool corrupt();
+  bool corrupt();
 
   // Solve for a given calibration component
-  Bool solve();
+  bool solve();
 
   // Modelfit
-  Vector<Double> modelfit(const Int& iter,
+  Vector<double> modelfit(const int& iter,
 			  const std::string& stype,
-			  const Vector<Double>& par,
-			  const Vector<Bool>& vary,
+			  const Vector<double>& par,
+			  const Vector<bool>& vary,
 			  const std::string& file);
 
   // Fluxscale
   void fluxscale(const std::string& infile,
 		 const std::string& outfile,
 		 const Vector<std::string>& refFields,
-		 const Vector<Int>& refSpwMap,
+		 const Vector<int>& refSpwMap,
 		 const Vector<std::string>& tranFields,
-		 const Bool& append,
-		 Matrix<Double>& fluxScaleFactor);
+		 const bool& append,
+		 Matrix<double>& fluxScaleFactor);
 
   // Fluxscale (using MSSelection syntax for fields)
   void fluxscale(const std::string& infile,
 		 const std::string& outfile,
 		 const std::string& refFields,
-		 const Vector<Int>& refSpwMap,
+		 const Vector<int>& refSpwMap,
 		 const std::string& tranFields,
-		 const Bool& append,
-		 Matrix<Double>& fluxScaleFactor);
+		 const bool& append,
+		 Matrix<double>& fluxScaleFactor);
 
   // Fluxscale (via field indices)
   void fluxscale(const std::string& infile,
 		 const std::string& outfile,
-		 const Vector<Int>& refField, 
-		 const Vector<Int>& refSpwMap,
-		 const Vector<Int>& tranField,
-		 const Bool& append,
-		 Matrix<Double>& fluxScaleFactor);
+		 const Vector<int>& refField,
+		 const Vector<int>& refSpwMap,
+		 const Vector<int>& tranField,
+		 const bool& append,
+		 Matrix<double>& fluxScaleFactor);
 
   // Accumulate (incremental)
   void accumulate(const std::string& intab,
@@ -241,8 +241,8 @@ class Calibrater
 		  const Vector<std::string>& fields,
 		  const Vector<std::string>& calFields,
 		  const std::string& interp="linear",
-		  const Double& t=-1.0,
-		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
+		  const double& t=-1.0,
+		  const Vector<int>& spwmap=Vector<int>(1,-1));
 
   // Accumulate (using MSSelection syntax)
   void accumulate(const std::string& intab,
@@ -251,18 +251,18 @@ class Calibrater
 		  const std::string& fields,
 		  const std::string& calFields,
 		  const std::string& interp="linear",
-		  const Double& t=-1.0,
-		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
+		  const double& t=-1.0,
+		  const Vector<int>& spwmap=Vector<int>(1,-1));
 
   // Accumululate (via field indices)
   void accumulate(const std::string& intab,
 		  const std::string& incrtab,
 		  const std::string& outtab,
-		  const Vector<Int>& fields,
-		  const Vector<Int>& calFields,
+		  const Vector<int>& fields,
+		  const Vector<int>& calFields,
 		  const std::string& interp="linear",
-		  const Double& t=-1.0,
-		  const Vector<Int>& spwmap=Vector<Int>(1,-1));
+		  const double& t=-1.0,
+		  const Vector<int>& spwmap=Vector<int>(1,-1));
   
   // Generate cal table from specified values
   void specifycal(const std::string& type,
@@ -271,51 +271,51 @@ class Calibrater
 		  const std::string& spw,
 		  const std::string& antenna,
 		  const std::string& pol,
-		  const Vector<Double>& parameter);
+		  const Vector<double>& parameter);
 
   // Smooth  calibration
-  Bool smooth(const std::string& infile,
+  bool smooth(const std::string& infile,
               std::string& outfile,
 	      const std::string& smoothtype,
-	      const Double& smoothtime,
+	      const double& smoothtime,
 	      const Vector<std::string>& fields);
 
   // Smooth  calibration (using MSSelection syntax
-  Bool smooth(const std::string& infile,
+  bool smooth(const std::string& infile,
               std::string& outfile,
 	      const std::string& smoothtype,
-	      const Double& smoothtime,
+	      const double& smoothtime,
 	      const std::string& fields);
 
 
   // List a calibration table
-  Bool listCal(const std::string& infile,
+  bool listCal(const std::string& infile,
 	       const std::string& field,
 	       const std::string& antenna,
 	       const std::string& spw,
 	       const std::string& listfile="",
-	       const Int& pagerows=50);
+	       const int& pagerows=50);
 
   // Initialize the calibrator object from an input MeasurementSet.
   // Optional compression of the calibration columns (MODEL_DATA,
   // and CORRECTED_DATA) is supported.
-  Bool initialize(MeasurementSet& inputMS, 
-		  Bool compress=True,
-		  Bool addScratch=True);
+  bool initialize(MeasurementSet& inputMS,
+		  bool compress=true,
+		  bool addScratch=true);
 
   // Re-initialize the calibration scratch columns
-  Bool initCalSet(const Int& calSet);
+  bool initCalSet(const int& calSet);
 
   // Report apply/solve state
-  Bool state();
-  Bool applystate();
-  Bool solvestate();
+  bool state();
+  bool applystate();
+  bool solvestate();
 
-  Bool cleanup();
+  bool cleanup();
 
   // Method to update MS HISTORY Table
   void writeHistory(LogIO& os, 
-		    Bool cliCommand=False);
+		    bool cliCommand=false);
 
   
  private:
@@ -335,41 +335,41 @@ class Calibrater
 
   // Select on channel in the VisSet
   void selectChannel(const std::string& mode,
-		     const Int& nchan, const Int& start, const Int& step,
+		     const int& nchan, const int& start, const int& step,
 		     const MRadialVelocity& mStart,
 		     const MRadialVelocity& mStep);
   
   // Interpret refant index
-  Int getRefantIdx(const std::string& refant);
+  int getRefantIdx(const std::string& refant);
   
-  Vector<Int> getAntIdx(const std::string& antenna);
+  Vector<int> getAntIdx(const std::string& antenna);
 
   // Interpret field indices (MSSelection)
-  Vector<Int> getFieldIdx(const std::string& fields);
+  Vector<int> getFieldIdx(const std::string& fields);
 
   // Interpret spw indices (MSSelection)
-  Vector<Int> getSpwIdx(const std::string& spws);
+  Vector<int> getSpwIdx(const std::string& spws);
 
   // Interpret spw indices (MSSelection)
-  Matrix<Int> getChanIdx(const std::string& spws);
+  Matrix<int> getChanIdx(const std::string& spws);
   
   // Query apply types to see if we need to calibrate the weights
-  Bool calWt();
+  bool calWt();
 
   // Returns True if calibrator object is in a valid state
-  Bool ok();
+  bool ok();
 
   // Given a (supplied) list of uncalibrated spws, determines and returns if there were
   // any, and if so sends them as a warning message to the logger.
-  Bool summarize_uncalspws(const Vector<Bool>& uncalspw, const std::string& origin);
+  bool summarize_uncalspws(const Vector<bool>& uncalspw, const std::string& origin);
 
   // Create a VisSet for raw phase transfer if needed
-  void getRawPhaseVisSet(Vector<Int>& spwid); 
+  void getRawPhaseVisSet(Vector<int>& spwid);
 
   // The standard solving mechanism
-  Bool standardSolve();
-  Bool standardSolve2();
-  Bool genericGatherAndSolve();
+  bool standardSolve();
+  bool standardSolve2();
+  bool genericGatherAndSolve();
 
   // Input MeasurementSet and derived selected MeasurementSet
   std::string msname_p;
@@ -383,28 +383,28 @@ class Calibrater
   VisEquation* ve_p;
 
   // Do we have scr cols to work with?
-  Bool scrOk_p;
+  bool scrOk_p;
 
   // VisCals for applying and solving:
-  PtrBlock<VisCal*> vc_p;
+  Block<VisCal*> vc_p;
   SolvableVisCal* svc_p;
 
   // MeasurementSet selection parameters
   std::string dataMode_p;
-  Int dataNchan_p, dataStart_p, dataStep_p;
+  int dataNchan_p, dataStart_p, dataStep_p;
   MRadialVelocity mDataStart_p, mDataStep_p;
 
   //Spline phase wrapping helper params
-  Double phasewrap_p;
-  Int splinepoint_p;
+  double phasewrap_p;
+  int splinepoint_p;
 
   //Used to update the MS HISTORY Table
-  Int histLockCounter_p;
+  int histLockCounter_p;
   MSHistoryHandler *hist_p;
   Table historytab_p;
 
   // channel masking 
-  PtrBlock<Vector<Bool>*> chanmask_;
+  Block<Vector<bool>*> chanmask_;
 
 };
 

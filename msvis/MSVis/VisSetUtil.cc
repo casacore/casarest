@@ -81,32 +81,32 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // </todo>
 // Calculate sensitivity
 void VisSetUtil::Sensitivity(VisSet &vs, Quantity& pointsourcesens, 
-			     Double& relativesens, Double& sumwt)
+			     double& relativesens, double& sumwt)
 {
   ROVisIter& vi(vs.iter());
    VisSetUtil::Sensitivity(vi, pointsourcesens, relativesens,sumwt);
 
 }
 void VisSetUtil::Sensitivity(ROVisIter &vi, Quantity& pointsourcesens, 
-			     Double& relativesens, Double& sumwt)
+			     double& relativesens, double& sumwt)
 {
   LogIO os(LogOrigin("VisSetUtil", "Sensitivity()", WHERE));
   
   sumwt=0.0;
-  Double sumwtsq=0.0;
-  Double sumInverseVariance=0.0;
+  double sumwtsq=0.0;
+  double sumInverseVariance=0.0;
   
   VisBuffer vb(vi);
 
   // Now iterate through the data
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
-      Int nRow=vb.nRow();
-      Int nChan=vb.nChannel();
-      for (Int row=0; row<nRow; row++) {
+      int nRow=vb.nRow();
+      int nChan=vb.nChannel();
+      for (int row=0; row<nRow; row++) {
 	// TBD: Should probably use weight() here, which updates with calibration
-        Double variance=square(vb.sigma()(row));
-	for (Int chn=0; chn<nChan; chn++) {
+        double variance=square(vb.sigma()(row));
+	for (int chn=0; chn<nChan; chn++) {
 	  if(!vb.flag()(chn,row)&&variance>0.0) {
 	    sumwt+=vb.imagingWeight()(chn,row);
 	    sumwtsq+=square(vb.imagingWeight()(chn,row))*variance;
@@ -126,21 +126,21 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Quantity& pointsourcesens,
        << "Perhaps you need to weight the data" << LogIO::EXCEPTION;
   }
 
-  Double naturalsens=1.0/sqrt(sumInverseVariance);
+  double naturalsens=1.0/sqrt(sumInverseVariance);
   pointsourcesens=Quantity(sqrt(sumwtsq)/sumwt, "Jy");
   relativesens=sqrt(sumwtsq)/sumwt/naturalsens;
 }
-void VisSetUtil::HanningSmooth(VisSet &vs, const std::string& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisSet &vs, const std::string& dataCol, const bool& doFlagAndWeight)
 {
   VisIter& vi(vs.iter());
   VisSetUtil::HanningSmooth(vi, dataCol, doFlagAndWeight);
 }
-void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const bool& doFlagAndWeight)
 {
   LogIO os(LogOrigin("VisSetUtil", "HanningSmooth()"));
 
   VisBuffer vb(vi);
-  Int row, chn, pol;
+  int row, chn, pol;
 
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     if (vi.existsWeightSpectrum()) {
@@ -148,22 +148,22 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bo
 
 	Cube<Complex>& vc = ( dataCol=="data" ? vb.visCube() : vb.correctedVisCube());
 
-	Cube<Bool>& fc= vb.flagCube();
-	Cube<Float>& wc= vb.weightSpectrum();
+	Cube<bool>& fc= vb.flagCube();
+	Cube<float>& wc= vb.weightSpectrum();
 
-	Int nRow=vb.nRow();
-	Int nChan=vb.nChannel();
+	int nRow=vb.nRow();
+	int nChan=vb.nChannel();
 	if (nChan < 3) break;
-	Int nPol=vi.visibilityShape()(0);
+	int nPol=vi.visibilityShape()(0);
 	Cube<Complex> smoothedData(nPol,nChan,nRow);
-	Cube<Bool> newFlag(nPol,nChan,nRow);
-	Cube<Float> newWeight(nPol,nChan,nRow);
+	Cube<bool> newFlag(nPol,nChan,nRow);
+	Cube<float> newWeight(nPol,nChan,nRow);
 	for (row=0; row<nRow; row++) {
 	  for (pol=0; pol<nPol; pol++) {
 	    ///Handle first channel and flag it
 	    smoothedData(pol,0,row) = vc(pol,0,row)*0.5 + vc(pol,1,row)*0.5;
 	    newWeight(pol,0,row) = 0.0;
-	    newFlag(pol,0,row) = True;
+	    newFlag(pol,0,row) = true;
 	    for (chn=1; chn<nChan-1; chn++) {
 	      smoothedData(pol,chn,row) =
 		vc(pol,chn-1,row)*0.25 + vc(pol,chn,row)*0.50 +
@@ -183,7 +183,7 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bo
 	    smoothedData(pol,nChan-1,row) =
 	      vc(pol,nChan-2,row)*0.5+vc(pol,nChan-1,row)*0.5;
 	    newWeight(pol,nChan-1,row) = 0.0;
-	    newFlag(pol,nChan-1,row) = True;  // flag last channel
+	    newFlag(pol,nChan-1,row) = true;  // flag last channel
 	  }
 	}
 
@@ -212,21 +212,21 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bo
 
 	Cube<Complex>& vc = (dataCol=="data" ? vb.visCube() : vb.correctedVisCube());
 
-	Cube<Bool>& fc= vb.flagCube();
-	Matrix<Float>& wm = vb.weightMat();
+	Cube<bool>& fc= vb.flagCube();
+	Matrix<float>& wm = vb.weightMat();
 
-	Int nRow=vb.nRow();
-	Int nChan=vb.nChannel();
+	int nRow=vb.nRow();
+	int nChan=vb.nChannel();
 	if (nChan < 3) break;
-	Int nPol=vi.visibilityShape()(0);
+	int nPol=vi.visibilityShape()(0);
 	Cube<Complex> smoothedData(nPol,nChan,nRow);
-	Cube<Bool> newFlag(nPol,nChan,nRow);
-	Matrix<Float> newWeight(nPol, nRow);
+	Cube<bool> newFlag(nPol,nChan,nRow);
+	Matrix<float> newWeight(nPol, nRow);
 	for (row=0; row<nRow; row++) {
 	  for (pol=0; pol<nPol; pol++) {
 	    ///Handle first channel and flag it
 	    smoothedData(pol,0,row) = vc(pol,0,row)*0.5 + vc(pol,1,row)*0.5;
-	    newFlag(pol,0,row) = True;
+	    newFlag(pol,0,row) = true;
 	    ///Handle chan-independent weights
 	    newWeight(pol, row) = 8.0*wm(pol, row)/3.0;
 	    for (chn=1; chn<nChan-1; chn++) {
@@ -239,7 +239,7 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bo
 	    //Handle last channel and flag it
 	    smoothedData(pol,nChan-1,row) =
 	      vc(pol,nChan-2,row)*0.5+vc(pol,nChan-1,row)*0.5;
-	    newFlag(pol,nChan-1,row) = True;  // flag last channel
+	    newFlag(pol,nChan-1,row) = true;  // flag last channel
 	  }
 	}
 
@@ -265,19 +265,19 @@ void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const Bo
     }
   }
 }
-void VisSetUtil::UVSub(VisSet &vs, Bool reverse)
+void VisSetUtil::UVSub(VisSet &vs, bool reverse)
 {
   VisIter& vi(vs.iter());
   VisSetUtil::UVSub(vi, reverse);
 }
-void VisSetUtil::UVSub(VisIter &vi, Bool reverse)
+void VisSetUtil::UVSub(VisIter &vi, bool reverse)
 {
   LogIO os(LogOrigin("VisSetUtil", "UVSub()"));
 
 
   VisBuffer vb(vi);
 
-  Int row, chn, pol;
+  int row, chn, pol;
 
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
@@ -285,9 +285,9 @@ void VisSetUtil::UVSub(VisIter &vi, Bool reverse)
       Cube<Complex>& vc= vb.correctedVisCube();
       Cube<Complex>& mc= vb.modelVisCube();
 
-      Int nRow=vb.nRow();
-      Int nChan=vb.nChannel();
-      Int nPol=vi.visibilityShape()(0);
+      int nRow=vb.nRow();
+      int nChan=vb.nChannel();
+      int nPol=vi.visibilityShape()(0);
       Cube<Complex> residualData(nPol,nChan,nRow);
       if (reverse) {
 	for (row=0; row<nRow; row++) {

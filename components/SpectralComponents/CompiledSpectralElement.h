@@ -69,7 +69,7 @@ public:
 
 	// Construct a compiled string
 	explicit CompiledSpectralElement(
-		const std::string& function, const Vector<Double>& param
+		const std::string& function, const Vector<double>& param
 	);
 
 	CompiledSpectralElement(const CompiledSpectralElement& other);
@@ -97,7 +97,7 @@ public:
 	// </group>
 
 	// Save to a record.
-	virtual Bool toRecord(RecordInterface& out) const;
+	virtual bool toRecord(RecordInterface& out) const;
 
 protected:
 
@@ -105,11 +105,11 @@ protected:
 
 	// For subclasses. Parameters and function must be set after construction.
 	explicit CompiledSpectralElement(
-		SpectralElement::Types type, const Vector<Double>& param=Vector<Double>(0)
+		SpectralElement::Types type, const Vector<double>& param=Vector<double>(0)
 	);
 
 	CompiledSpectralElement(
-		SpectralElement::Types type, uInt nParam
+		SpectralElement::Types type, unsigned int nParam
 	);
 
 	virtual void _setFunction(const std::string& function);

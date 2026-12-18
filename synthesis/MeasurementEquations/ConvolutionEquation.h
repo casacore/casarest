@@ -121,7 +121,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // </todo>
 
 class ConvolutionEquation: 
-  public LinearEquation< Array<Float>, Array<Float> >
+  public LinearEquation< Array<float>, Array<float> >
 {
 public:
   // Construct the ConvolutionEquation. Until I write some functions for
@@ -129,14 +129,14 @@ public:
   ConvolutionEquation();
 
   // Construct the ConvolutionEquation setting the psf and measured data
-  ConvolutionEquation(const Array<Float> & psf, 
-		      const Array<Float> & dirtyImage);
+  ConvolutionEquation(const Array<float> & psf,
+		      const Array<float> & dirtyImage);
 
   // Construct the ConvolutionEquation setting the psf and measured data
   // Even though a MaskedArray is used as an arguement the mask is discarded
   // internally and hence not used by residual().
-  ConvolutionEquation(const Array<Float> & psf, 
-		      const MaskedArray<Float> & dirtyImage);
+  ConvolutionEquation(const Array<float> & psf,
+		      const MaskedArray<float> & dirtyImage);
 
   // Somewhere I read that a destructor should alway be defined even if it
   // does nothing (as this one does).
@@ -144,64 +144,64 @@ public:
   
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result .
-  virtual Bool evaluate(Array<Float> & result, 
-			const LinearModel< Array<Float> > & model);
+  virtual bool evaluate(Array<float> & result,
+			const LinearModel< Array<float> > & model);
 
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result. This version 
   // uses Masked arrays. but the mask is currently discarded internally. 
-  Bool evaluate(Array<Float> & result, 
-		const LinearModel< MaskedArray<Float> > & model);
+  bool evaluate(Array<float> & result,
+		const LinearModel< MaskedArray<float> > & model);
 
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result. This version 
   // uses MaskedArrays,  but the mask is not currently used. However
   // the model mask is transfered to the result unchanged.
-  Bool evaluate(MaskedArray<Float> & result, 
-		const LinearModel< MaskedArray<Float> > & model);
+  bool evaluate(MaskedArray<float> & result,
+		const LinearModel< MaskedArray<float> > & model);
 
   // Do the convolution of the a point source model at position 'position'
   // with amplitude 'amplitude' and the internal psf. Return the answer in
   // result. 
-  Bool evaluate(Array<Float> & result, const IPosition & position, 
-		const Float amplitude, 
+  bool evaluate(Array<float> & result, const IPosition & position,
+		const float amplitude,
 		const IPosition & modelShape);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual Bool residual(Array<Float> & result, 
-			const LinearModel< Array<Float> > & model);
+  virtual bool residual(Array<float> & result,
+			const LinearModel< Array<float> > & model);
 
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual Bool residual( Array<Float> & result, Float & chisq, 
-                        const LinearModel< Array<Float> > & model);
+  virtual bool residual( Array<float> & result, float & chisq,
+                        const LinearModel< Array<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq,
   // considering a mask image
-  virtual Bool residual( Array<Float> & result, Float & chisq, 
-			 Array<Float> & mask,
-			 const LinearModel< Array<Float> > & model);
+  virtual bool residual( Array<float> & result, float & chisq,
+			 Array<float> & mask,
+			 const LinearModel< Array<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution. This version 
   // uses Masked arrays. but the mask is currently discarded internally.
-  Bool residual(Array<Float> & result, 
-		const LinearModel< MaskedArray<Float> > & model);
+  bool residual(Array<float> & result,
+		const LinearModel< MaskedArray<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution. This version 
   // uses Masked arrays. but the mask is currently discarded in the
   // calculations and transfered unchanged from the model to the result.
-  Bool residual(MaskedArray<Float> & result, 
-		const LinearModel< MaskedArray<Float> > & model);
+  bool residual(MaskedArray<float> & result,
+		const LinearModel< MaskedArray<float> > & model);
 
   // return the psf size used in the convolution. The returned size does not
   // include any zero padding  
@@ -211,11 +211,11 @@ public:
   void flushPsf();
 
 private:
-  Array<Float> theMeas;
-  Array<Float> thePsf;
+  Array<float> theMeas;
+  Array<float> thePsf;
   IPosition theRealPsfSize;
   IPosition thePsfOrigin;
-  Convolver<Float> theConv;
+  Convolver<float> theConv;
 };
 
 

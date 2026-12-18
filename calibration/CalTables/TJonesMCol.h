@@ -85,10 +85,10 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   const ScalarColumn<std::string>& polyType() const {return polyType_p;};
   const ScalarColumn<std::string>& polyMode() const {return polyMode_p;};
   const ScalarColumn<Complex>& scaleFactor() const {return scaleFactor_p;};
-  const ScalarColumn<Int>& nPolyAmp() const {return nPolyAmp_p;};
-  const ScalarColumn<Int>& nPolyPhase() const {return nPolyPhase_p;};
-  const ArrayColumn<Double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
-  const ArrayColumn<Double>& polyCoeffPhase() const 
+  const ScalarColumn<int>& nPolyAmp() const {return nPolyAmp_p;};
+  const ScalarColumn<int>& nPolyPhase() const {return nPolyPhase_p;};
+  const ArrayColumn<double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
+  const ArrayColumn<double>& polyCoeffPhase() const
     {return polyCoeffPhase_p;};
   const ScalarColumn<std::string>& phaseUnits() const {return phaseUnits_p;};
 
@@ -106,10 +106,10 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   ScalarColumn<std::string> polyType_p;
   ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
-  ScalarColumn<Int> nPolyAmp_p;
-  ScalarColumn<Int> nPolyPhase_p;
-  ArrayColumn<Double> polyCoeffAmp_p;
-  ArrayColumn<Double> polyCoeffPhase_p;
+  ScalarColumn<int> nPolyAmp_p;
+  ScalarColumn<int> nPolyPhase_p;
+  ArrayColumn<double> polyCoeffAmp_p;
+  ArrayColumn<double> polyCoeffPhase_p;
   ScalarColumn<std::string> phaseUnits_p;
 };
 
@@ -162,10 +162,10 @@ class TJonesPolyMCol : public TJonesMCol
   ScalarColumn<std::string>& polyType() {return polyType_p;};
   ScalarColumn<std::string>& polyMode() {return polyMode_p;};
   ScalarColumn<Complex>& scaleFactor() {return scaleFactor_p;};
-  ScalarColumn<Int>& nPolyAmp() {return nPolyAmp_p;};
-  ScalarColumn<Int>& nPolyPhase() {return nPolyPhase_p;};
-  ArrayColumn<Double>& polyCoeffAmp() {return polyCoeffAmp_p;};
-  ArrayColumn<Double>& polyCoeffPhase() {return polyCoeffPhase_p;};
+  ScalarColumn<int>& nPolyAmp() {return nPolyAmp_p;};
+  ScalarColumn<int>& nPolyPhase() {return nPolyPhase_p;};
+  ArrayColumn<double>& polyCoeffAmp() {return polyCoeffAmp_p;};
+  ArrayColumn<double>& polyCoeffPhase() {return polyCoeffPhase_p;};
   ScalarColumn<std::string>& phaseUnits() {return phaseUnits_p;};
 
  protected:
@@ -182,10 +182,10 @@ class TJonesPolyMCol : public TJonesMCol
   ScalarColumn<std::string> polyType_p;
   ScalarColumn<std::string> polyMode_p;
   ScalarColumn<Complex> scaleFactor_p;
-  ScalarColumn<Int> nPolyAmp_p;
-  ScalarColumn<Int> nPolyPhase_p;
-  ArrayColumn<Double> polyCoeffAmp_p;
-  ArrayColumn<Double> polyCoeffPhase_p;
+  ScalarColumn<int> nPolyAmp_p;
+  ScalarColumn<int> nPolyPhase_p;
+  ArrayColumn<double> polyCoeffAmp_p;
+  ArrayColumn<double> polyCoeffPhase_p;
   ScalarColumn<std::string> phaseUnits_p;
 };
 
@@ -236,11 +236,11 @@ class ROTJonesSplineMCol : public ROTJonesPolyMCol
   virtual ~ROTJonesSplineMCol() {};
 
   // Read-only column accessors
-  const ScalarColumn<Int>& nKnotsAmp() const {return nKnotsAmp_p;};
-  const ScalarColumn<Int>& nKnotsPhase() const {return nKnotsPhase_p;};
-  const ArrayColumn<Double>& splineKnotsAmp() const 
+  const ScalarColumn<int>& nKnotsAmp() const {return nKnotsAmp_p;};
+  const ScalarColumn<int>& nKnotsPhase() const {return nKnotsPhase_p;};
+  const ArrayColumn<double>& splineKnotsAmp() const
     {return splineKnotsAmp_p;};
-  const ArrayColumn<Double>& splineKnotsPhase() const
+  const ArrayColumn<double>& splineKnotsPhase() const
     {return splineKnotsPhase_p;};
 
  protected:
@@ -254,10 +254,10 @@ class ROTJonesSplineMCol : public ROTJonesPolyMCol
   ROTJonesSplineMCol& operator= (const ROTJonesSplineMCol&);
 
   // Private column accessors
-  ScalarColumn<Int> nKnotsAmp_p;
-  ScalarColumn<Int> nKnotsPhase_p;
-  ArrayColumn<Double> splineKnotsAmp_p;
-  ArrayColumn<Double> splineKnotsPhase_p;
+  ScalarColumn<int> nKnotsAmp_p;
+  ScalarColumn<int> nKnotsPhase_p;
+  ArrayColumn<double> splineKnotsAmp_p;
+  ArrayColumn<double> splineKnotsPhase_p;
 };
 
 // <summary> 
@@ -306,10 +306,10 @@ class TJonesSplineMCol : public TJonesPolyMCol
   virtual ~TJonesSplineMCol() {};
 
   // Read-write column accessors
-  ScalarColumn<Int>& nKnotsAmp() {return nKnotsAmp_p;};
-  ScalarColumn<Int>& nKnotsPhase() {return nKnotsPhase_p;};
-  ArrayColumn<Double>& splineKnotsAmp() {return splineKnotsAmp_p;};
-  ArrayColumn<Double>& splineKnotsPhase() {return splineKnotsPhase_p;};
+  ScalarColumn<int>& nKnotsAmp() {return nKnotsAmp_p;};
+  ScalarColumn<int>& nKnotsPhase() {return nKnotsPhase_p;};
+  ArrayColumn<double>& splineKnotsAmp() {return splineKnotsAmp_p;};
+  ArrayColumn<double>& splineKnotsPhase() {return splineKnotsPhase_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -322,10 +322,10 @@ class TJonesSplineMCol : public TJonesPolyMCol
   TJonesSplineMCol& operator= (const TJonesSplineMCol&);
 
   // Private column accessors
-  ScalarColumn<Int> nKnotsAmp_p;
-  ScalarColumn<Int> nKnotsPhase_p;
-  ArrayColumn<Double> splineKnotsAmp_p;
-  ArrayColumn<Double> splineKnotsPhase_p;
+  ScalarColumn<int> nKnotsAmp_p;
+  ScalarColumn<int> nKnotsPhase_p;
+  ArrayColumn<double> splineKnotsAmp_p;
+  ArrayColumn<double> splineKnotsPhase_p;
 };
 
 

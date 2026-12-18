@@ -83,7 +83,7 @@ void CalMainRecord::addRec (const Record& newRec)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineTime (const Double& time)
+void CalMainRecord::defineTime (const double& time)
 {
 // Define the TIME field value (expressed as a Double)
 // Input:
@@ -113,7 +113,7 @@ void CalMainRecord::defineTime (const MEpoch& time)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineTimeEP (const Double& timeEP)
+void CalMainRecord::defineTimeEP (const double& timeEP)
 {
 // Define the TIME_EXTRA_PREC field value
 // Input:
@@ -128,7 +128,7 @@ void CalMainRecord::defineTimeEP (const Double& timeEP)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineInterval (const Double& interval)
+void CalMainRecord::defineInterval (const double& interval)
 {
 // Define the INTERVAL field value
 // Input:
@@ -143,7 +143,7 @@ void CalMainRecord::defineInterval (const Double& interval)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineAntenna1 (const Int& antenna1)
+void CalMainRecord::defineAntenna1 (const int& antenna1)
 {
 // Define the ANTENNA1 field value
 // Input:
@@ -158,7 +158,7 @@ void CalMainRecord::defineAntenna1 (const Int& antenna1)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFeed1 (const Int& feed1)
+void CalMainRecord::defineFeed1 (const int& feed1)
 {
 // Define the FEED1 field value
 // Input:
@@ -173,7 +173,7 @@ void CalMainRecord::defineFeed1 (const Int& feed1)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFieldId (const Int& fieldId)
+void CalMainRecord::defineFieldId (const int& fieldId)
 {
 // Define the FIELD_ID field value
 // Input:
@@ -188,7 +188,7 @@ void CalMainRecord::defineFieldId (const Int& fieldId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineArrayId (const Int& arrayId)
+void CalMainRecord::defineArrayId (const int& arrayId)
 {
 // Define the ARRAY_ID field value
 // Input:
@@ -203,7 +203,7 @@ void CalMainRecord::defineArrayId (const Int& arrayId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineObsId (const Int& obsId)
+void CalMainRecord::defineObsId (const int& obsId)
 {
 // Define the OBSERVATION_ID field value
 // Input:
@@ -218,7 +218,7 @@ void CalMainRecord::defineObsId (const Int& obsId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineScanNo (const Int& scanNo)
+void CalMainRecord::defineScanNo (const int& scanNo)
 {
 // Define the SCAN_NUMBER field value
 // Input:
@@ -233,7 +233,7 @@ void CalMainRecord::defineScanNo (const Int& scanNo)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineProcessorId (const Int& processorId)
+void CalMainRecord::defineProcessorId (const int& processorId)
 {
 // Define the PROCESSOR_ID field value
 // Input:
@@ -248,7 +248,7 @@ void CalMainRecord::defineProcessorId (const Int& processorId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineStateId (const Int& stateId)
+void CalMainRecord::defineStateId (const int& stateId)
 {
 // Define the STATE_ID field value
 // Input:
@@ -263,7 +263,7 @@ void CalMainRecord::defineStateId (const Int& stateId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::definePhaseId (const Int& phaseId)
+void CalMainRecord::definePhaseId (const int& phaseId)
 {
 // Define the PHASE_ID field value
 // Input:
@@ -278,7 +278,7 @@ void CalMainRecord::definePhaseId (const Int& phaseId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::definePulsarBin (const Int& pulsarBin)
+void CalMainRecord::definePulsarBin (const int& pulsarBin)
 {
 // Define the PULSAR_BIN field value
 // Input:
@@ -293,7 +293,7 @@ void CalMainRecord::definePulsarBin (const Int& pulsarBin)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::definePulsarGateId (const Int& pulsarGateId)
+void CalMainRecord::definePulsarGateId (const int& pulsarGateId)
 {
 // Define the PULSAR_GATE_ID field value
 // Input:
@@ -308,7 +308,7 @@ void CalMainRecord::definePulsarGateId (const Int& pulsarGateId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFreqGrp (const Int& freqGrp)
+void CalMainRecord::defineFreqGrp (const int& freqGrp)
 {
 // Define the FREQ_GROUP field value
 // Input:
@@ -398,7 +398,7 @@ void CalMainRecord::defineSourceCode (const std::string& sourceCode)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineCalGrp (const Int& calGrp)
+void CalMainRecord::defineCalGrp (const int& calGrp)
 {
 // Define the CALIBRATION_GROUP field value
 // Input:
@@ -428,7 +428,7 @@ void CalMainRecord::defineGain (const Array <Complex>& gain)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineRefAnt (const Array<Int>& refAnt)
+void CalMainRecord::defineRefAnt (const Array<int>& refAnt)
 {
 // Define the REF_ANT field value
 // Input:
@@ -443,7 +443,7 @@ void CalMainRecord::defineRefAnt (const Array<Int>& refAnt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineRefFeed (const Array<Int>& refFeed)
+void CalMainRecord::defineRefFeed (const Array<int>& refFeed)
 {
 // Define the REF_FEED field value
 // Input:
@@ -458,7 +458,7 @@ void CalMainRecord::defineRefFeed (const Array<Int>& refFeed)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineRefReceptor (const Array<Int>& refReceptor)
+void CalMainRecord::defineRefReceptor (const Array<int>& refReceptor)
 {
 // Define the REF_RECEPTOR field value
 // Input:
@@ -473,7 +473,7 @@ void CalMainRecord::defineRefReceptor (const Array<Int>& refReceptor)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineRefFreq (const Array<Double>& refFreq)
+void CalMainRecord::defineRefFreq (const Array<double>& refFreq)
 {
 // Define the REF_FREQUENCY field value
 // Input:
@@ -488,7 +488,7 @@ void CalMainRecord::defineRefFreq (const Array<Double>& refFreq)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineMeasFreqRef (const Int& measFreqRef)
+void CalMainRecord::defineMeasFreqRef (const int& measFreqRef)
 {
 // Define the MEAS_FREQ_REF field value
 // Input:
@@ -503,7 +503,7 @@ void CalMainRecord::defineMeasFreqRef (const Int& measFreqRef)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineRefDir (const Array <Double>& refDir)
+void CalMainRecord::defineRefDir (const Array <double>& refDir)
 {
 // Define the REF_DIRECTION field value
 // Input:
@@ -518,7 +518,7 @@ void CalMainRecord::defineRefDir (const Array <Double>& refDir)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineMeasDirRef (const Int& measDirRef)
+void CalMainRecord::defineMeasDirRef (const int& measDirRef)
 {
 // Define the MEAS_DIR_REF field value
 // Input:
@@ -533,7 +533,7 @@ void CalMainRecord::defineMeasDirRef (const Int& measDirRef)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineCalDescId (const Int& calDescId)
+void CalMainRecord::defineCalDescId (const int& calDescId)
 {
 // Define the CAL_DESC_ID field value
 // Input:
@@ -548,7 +548,7 @@ void CalMainRecord::defineCalDescId (const Int& calDescId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineCalHistoryId (const Int& calHistoryId)
+void CalMainRecord::defineCalHistoryId (const int& calHistoryId)
 {
 // Define the CAL_HISTORY_ID field value
 // Input:
@@ -563,7 +563,7 @@ void CalMainRecord::defineCalHistoryId (const Int& calHistoryId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getTime (Double& time)
+void CalMainRecord::getTime (double& time)
 {
 // Get the TIME field value
 // Output:
@@ -576,7 +576,7 @@ void CalMainRecord::getTime (Double& time)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getTimeEP (Double& timeEP)
+void CalMainRecord::getTimeEP (double& timeEP)
 {
 // Get the TIME_EXTRA_PREC field value
 // Output:
@@ -589,7 +589,7 @@ void CalMainRecord::getTimeEP (Double& timeEP)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getInterval (Double& interval)
+void CalMainRecord::getInterval (double& interval)
 {
 // Get the INTERVAL field value
 // Output:
@@ -602,7 +602,7 @@ void CalMainRecord::getInterval (Double& interval)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getAntenna1 (Int& antenna1)
+void CalMainRecord::getAntenna1 (int& antenna1)
 {
 // Get the ANTENNA1 field value
 // Output:
@@ -615,7 +615,7 @@ void CalMainRecord::getAntenna1 (Int& antenna1)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFeed1 (Int& feed1)
+void CalMainRecord::getFeed1 (int& feed1)
 {
 // Get the FEED1 field value
 // Output:
@@ -628,7 +628,7 @@ void CalMainRecord::getFeed1 (Int& feed1)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFieldId (Int& fieldId)
+void CalMainRecord::getFieldId (int& fieldId)
 {
 // Get the FIELD_ID field value
 // Output:
@@ -641,7 +641,7 @@ void CalMainRecord::getFieldId (Int& fieldId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getArrayId (Int& arrayId)
+void CalMainRecord::getArrayId (int& arrayId)
 {
 // Get the ARRAY_ID field value
 // Output:
@@ -654,7 +654,7 @@ void CalMainRecord::getArrayId (Int& arrayId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getObsId (Int& obsId)
+void CalMainRecord::getObsId (int& obsId)
 {
 // Get the OBSERVATION_ID field value
 // Output:
@@ -667,7 +667,7 @@ void CalMainRecord::getObsId (Int& obsId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getScanNo (Int& scanNo)
+void CalMainRecord::getScanNo (int& scanNo)
 {
 // Get the SCAN_NUMBER field value
 // Output:
@@ -680,7 +680,7 @@ void CalMainRecord::getScanNo (Int& scanNo)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getProcessorId (Int& processorId)
+void CalMainRecord::getProcessorId (int& processorId)
 {
 // Get the PROCESSOR_ID field value
 // Output:
@@ -693,7 +693,7 @@ void CalMainRecord::getProcessorId (Int& processorId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getStateId (Int& stateId)
+void CalMainRecord::getStateId (int& stateId)
 {
 // Get the STATE_ID field value
 // Output:
@@ -706,7 +706,7 @@ void CalMainRecord::getStateId (Int& stateId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getPhaseId (Int& phaseId)
+void CalMainRecord::getPhaseId (int& phaseId)
 {
 // Get the PHASE_ID field value
 // Output:
@@ -719,7 +719,7 @@ void CalMainRecord::getPhaseId (Int& phaseId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getPulsarBin (Int& pulsarBin)
+void CalMainRecord::getPulsarBin (int& pulsarBin)
 {
 // Get the PULSAR_BIN field value
 // Output:
@@ -732,7 +732,7 @@ void CalMainRecord::getPulsarBin (Int& pulsarBin)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getPulsarGateId (Int& pulsarGateId)
+void CalMainRecord::getPulsarGateId (int& pulsarGateId)
 {
 // Get the PULSAR_GATE_ID field value
 // Output:
@@ -745,7 +745,7 @@ void CalMainRecord::getPulsarGateId (Int& pulsarGateId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFreqGrp (Int& freqGrp)
+void CalMainRecord::getFreqGrp (int& freqGrp)
 {
 // Get the FREQUENCY_GROUP field value
 // Output:
@@ -823,7 +823,7 @@ void CalMainRecord::getSourceCode (std::string& sourceCode)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getCalGrp (Int& calGrp)
+void CalMainRecord::getCalGrp (int& calGrp)
 {
 // Get the CALIBRATION_GROUP field value
 // Output:
@@ -849,7 +849,7 @@ void CalMainRecord::getGain (Array <Complex>& gain)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getRefAnt (Array<Int>& refAnt)
+void CalMainRecord::getRefAnt (Array<int>& refAnt)
 {
 // Get the REF_ANT field value
 // Output:
@@ -862,7 +862,7 @@ void CalMainRecord::getRefAnt (Array<Int>& refAnt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getRefFeed (Array<Int>& refFeed)
+void CalMainRecord::getRefFeed (Array<int>& refFeed)
 {
 // Get the REF_FEED field value
 // Output:
@@ -875,7 +875,7 @@ void CalMainRecord::getRefFeed (Array<Int>& refFeed)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getRefReceptor (Array<Int>& refReceptor)
+void CalMainRecord::getRefReceptor (Array<int>& refReceptor)
 {
 // Get the REF_RECEPTOR field value
 // Output:
@@ -888,7 +888,7 @@ void CalMainRecord::getRefReceptor (Array<Int>& refReceptor)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getRefFreq (Array<Double>& refFreq)
+void CalMainRecord::getRefFreq (Array<double>& refFreq)
 {
 // Get the REF_FREQUENCY field value
 // Output:
@@ -901,7 +901,7 @@ void CalMainRecord::getRefFreq (Array<Double>& refFreq)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getMeasFreqRef (Int& measFreqRef)
+void CalMainRecord::getMeasFreqRef (int& measFreqRef)
 {
 // Get the MEAS_FREQ_REF field value
 // Output:
@@ -914,7 +914,7 @@ void CalMainRecord::getMeasFreqRef (Int& measFreqRef)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getRefDir (Array <Double>& refDir)
+void CalMainRecord::getRefDir (Array <double>& refDir)
 {
 // Get the REF_DIRECTION field value
 // Output:
@@ -927,7 +927,7 @@ void CalMainRecord::getRefDir (Array <Double>& refDir)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getMeasDirRef (Int& measDirRef)
+void CalMainRecord::getMeasDirRef (int& measDirRef)
 {
 // Get the MEAS_DIR_REF field value
 // Output:
@@ -940,7 +940,7 @@ void CalMainRecord::getMeasDirRef (Int& measDirRef)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getCalDescId (Int& calDescId)
+void CalMainRecord::getCalDescId (int& calDescId)
 {
 // Get the CAL_DESC_ID field value
 // Output:
@@ -953,7 +953,7 @@ void CalMainRecord::getCalDescId (Int& calDescId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getCalHistoryId (Int& calHistoryId)
+void CalMainRecord::getCalHistoryId (int& calHistoryId)
 {
 // Get the CAL_HISTORY_ID field value
 // Output:
@@ -966,7 +966,7 @@ void CalMainRecord::getCalHistoryId (Int& calHistoryId)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dTotalSolnOk (const Bool& totalSolnOk)
+void CalMainRecord::dTotalSolnOk (const bool& totalSolnOk)
 {
 // Define the TOTAL_SOLUTION_OK field value
 // Input:
@@ -981,7 +981,7 @@ void CalMainRecord::dTotalSolnOk (const Bool& totalSolnOk)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dTotalFit (const Float& totalFit)
+void CalMainRecord::dTotalFit (const float& totalFit)
 {
 // Define the TOTAL_FIT field value
 // Input:
@@ -996,7 +996,7 @@ void CalMainRecord::dTotalFit (const Float& totalFit)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dTotalFitWgt (const Float& totalFitWgt)
+void CalMainRecord::dTotalFitWgt (const float& totalFitWgt)
 {
 // Define the TOTAL_FIT_WEIGHT field value
 // Input:
@@ -1011,7 +1011,7 @@ void CalMainRecord::dTotalFitWgt (const Float& totalFitWgt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dSolnOk (const Array <Bool>& solnOk)
+void CalMainRecord::dSolnOk (const Array <bool>& solnOk)
 {
 // Define the SOLUTION_OK field value
 // Input:
@@ -1026,7 +1026,7 @@ void CalMainRecord::dSolnOk (const Array <Bool>& solnOk)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dFit (const Array <Float>& fit)
+void CalMainRecord::dFit (const Array <float>& fit)
 {
 // Define the FIT field value
 // Input:
@@ -1041,7 +1041,7 @@ void CalMainRecord::dFit (const Array <Float>& fit)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dFitWgt (const Array <Float>& fitWgt)
+void CalMainRecord::dFitWgt (const Array <float>& fitWgt)
 {
 // Define the FIT_WEIGHT field value
 // Input:
@@ -1056,7 +1056,7 @@ void CalMainRecord::dFitWgt (const Array <Float>& fitWgt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::dFlag (const Array <Bool>& flag)
+void CalMainRecord::dFlag (const Array <bool>& flag)
 {
 // Define the Flag field value
 // Input:
@@ -1070,7 +1070,7 @@ void CalMainRecord::dFlag (const Array <Bool>& flag)
 };
 
 //----------------------------------------------------------------------------
-void CalMainRecord::dSnr (const Array <Float>& snr)
+void CalMainRecord::dSnr (const Array <float>& snr)
 {
 // Define the SNR field value
 // Input:
@@ -1086,7 +1086,7 @@ void CalMainRecord::dSnr (const Array <Float>& snr)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gTotalSolnOk (Bool& totalSolnOk)
+void CalMainRecord::gTotalSolnOk (bool& totalSolnOk)
 {
 // Get the TOTAL_SOLUTION_OK field value
 // Output:
@@ -1099,7 +1099,7 @@ void CalMainRecord::gTotalSolnOk (Bool& totalSolnOk)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gTotalFit (Float& totalFit)
+void CalMainRecord::gTotalFit (float& totalFit)
 {
 // Get the TOTAL_FIT field value
 // Output:
@@ -1112,7 +1112,7 @@ void CalMainRecord::gTotalFit (Float& totalFit)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gTotalFitWgt (Float& totalFitWgt)
+void CalMainRecord::gTotalFitWgt (float& totalFitWgt)
 {
 // Get the TOTAL_FIT_WEIGHT field value
 // Output:
@@ -1125,7 +1125,7 @@ void CalMainRecord::gTotalFitWgt (Float& totalFitWgt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gSolnOk (Array <Bool>& solnOk)
+void CalMainRecord::gSolnOk (Array <bool>& solnOk)
 {
 // Get the SOLUTION_OK field value
 // Output:
@@ -1138,7 +1138,7 @@ void CalMainRecord::gSolnOk (Array <Bool>& solnOk)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gFit (Array <Float>& fit)
+void CalMainRecord::gFit (Array <float>& fit)
 {
 // Get the FIT field value
 // Output:
@@ -1151,7 +1151,7 @@ void CalMainRecord::gFit (Array <Float>& fit)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gFitWgt (Array <Float>& fitWgt)
+void CalMainRecord::gFitWgt (Array <float>& fitWgt)
 {
 // Get the FIT_WEIGHT field value
 // Output:
@@ -1164,7 +1164,7 @@ void CalMainRecord::gFitWgt (Array <Float>& fitWgt)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::gFlag (Array <Bool>& flag)
+void CalMainRecord::gFlag (Array <bool>& flag)
 {
 // Get the Flag field value
 // Output:
@@ -1176,7 +1176,7 @@ void CalMainRecord::gFlag (Array <Bool>& flag)
 };
 
 //----------------------------------------------------------------------------
-void CalMainRecord::gSnr (Array <Float>& snr)
+void CalMainRecord::gSnr (Array <float>& snr)
 {
 // Define the SNR field value
 // Output:

@@ -266,9 +266,9 @@ class MSCalEnums
   };
 
   // Access functions for column/keyword description data
-  static std::string fieldName (Int enumField);
-  static Block<std::string> fieldNames (const Vector<Int>& enumFields);
-  static DataType basicType (Int enumField);
+  static std::string fieldName (int enumField);
+  static Block<std::string> fieldNames (const Vector<int>& enumFields);
+  static DataType basicType (int enumField);
  
  private:
   // Initialize the static maps
@@ -276,9 +276,9 @@ class MSCalEnums
   
   // Static ordered maps containing field descriptions
   // Enum => Field Name
-  static std::map <Int, std::string> theirFieldMap;
+  static std::map <int, std::string> theirFieldMap;
   // Enum => Basic data type
-  static std::map <Int, DataType> theirTypeMap;
+  static std::map <int, DataType> theirTypeMap;
 };
 
 

@@ -66,22 +66,22 @@ DataSampling::DataSampling(const DataSampling& other)
 DataSampling::~DataSampling() {
 }
 
-const Array<Float>& DataSampling::getPRF() const
+const Array<float>& DataSampling::getPRF() const
 {
   return prf_p;
 }
 
-const Array<Float>& DataSampling::getData() const
+const Array<float>& DataSampling::getData() const
 {
   return data_p;
 }
 
-const Array<Float>& DataSampling::getSigma() const
+const Array<float>& DataSampling::getSigma() const
 {
   return sigma_p;
 }
 
-const Array<Float>& DataSampling::getDX() const
+const Array<float>& DataSampling::getDX() const
 {
   return dx_p;
 }

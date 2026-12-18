@@ -74,11 +74,11 @@ try{
 	sort[1] = MS::ARRAY_ID;
 	sort[2] = MS::DATA_DESC_ID
 	sort[3] = MS::TIME; */
-        Block<Int> sort(0);
-	Matrix<Int> noselection;
+        Block<int> sort(0);
+	Matrix<int> noselection;
 
 
-Double interval=10.0;
+double interval=10.0;
 //        ms.lock();
 VisSet vs(ms, sort, noselection, interval);
 
@@ -89,20 +89,20 @@ VisBuffer vb(vi);
 
 vi.origin(); 
 
-Int nchunk=0; 
+int nchunk=0;
 
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin();vi.more();vi++) {
-	Int nRow=vb.nRow();
-	Int nChan=vb.nChannel();
-	for (Int row=0; row<nRow; row++) {
-	  for (Int chn=0; chn<nChan; chn++) {
+	int nRow=vb.nRow();
+	int nChan=vb.nChannel();
+	for (int row=0; row<nRow; row++) {
+	  for (int chn=0; chn<nChan; chn++) {
 	    if(!vb.flag()(chn,row)) {
-	      Float f=vb.frequency()(chn)/C::c;
-	      Float u=vb.uvw()(row)(0)*f;
-	      Float v=vb.uvw()(row)(1)*f;
-	      Float w=vb.uvw()(row)(2)*f;
-              Double wt=vb.imagingWeight()(chn,row);
+	      float f=vb.frequency()(chn)/C::c;
+	      float u=vb.uvw()(row)(0)*f;
+	      float v=vb.uvw()(row)(1)*f;
+	      float w=vb.uvw()(row)(2)*f;
+              double wt=vb.imagingWeight()(chn,row);
 	    }
 	  } 
 	}

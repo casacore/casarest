@@ -42,7 +42,7 @@ public:
 
   // Constructor
   KJones(VisSet& vs);
-  KJones(const Int& nAnt);
+  KJones(const int& nAnt);
 
   virtual ~KJones();
 
@@ -65,8 +65,8 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
 
   // Freq dependence (delays)
-  virtual Bool freqDepPar() { return False; };
-  virtual Bool freqDepMat() { return True; };
+  virtual bool freqDepPar() { return false; };
+  virtual bool freqDepMat() { return true; };
 
   // Default parameter value
   virtual Complex defaultPar() { return Complex(0.0); };
@@ -75,10 +75,10 @@ public:
   virtual void specify(const Record& specify);
 
   // This type is not yet accumulatable
-  virtual Bool accumulatable() { return False; };
+  virtual bool accumulatable() { return false; };
 
   // This type is not yet smoothable
-  virtual Bool smoothable() { return False; };
+  virtual bool smoothable() { return false; };
 
   // Calculate phase(chan) from delay
   virtual void calcAllJones();
@@ -92,8 +92,8 @@ public:
   virtual void guessPar(VisBuffer& vb) {};
 
   // K now uses generic gather, but solves for itself per solution
-  virtual Bool useGenericGatherForSolve() { return True; };
-  virtual Bool useGenericSolveOne() { return False; }
+  virtual bool useGenericGatherForSolve() { return true; };
+  virtual bool useGenericSolveOne() { return false; }
 
   // This is the old self-directed gather/solve
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve);
@@ -105,13 +105,13 @@ public:
 protected:
 
   // K has two "real" parameters
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // dG/dp are trivial
-  virtual Bool trivialDJ() { return False; };
+  virtual bool trivialDJ() { return false; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ() {};
@@ -123,7 +123,7 @@ protected:
   virtual void solveOneVB(const VisBuffer& vb);
 
   // Reference frequencies
-  Vector<Double> KrefFreqs_;
+  Vector<double> KrefFreqs_;
 
 private:
 
@@ -136,7 +136,7 @@ public:
 
   // Constructor
   KcrossJones(VisSet& vs);
-  KcrossJones(const Int& nAnt);
+  KcrossJones(const int& nAnt);
 
   virtual ~KcrossJones();
 
@@ -145,7 +145,7 @@ public:
   virtual std::string longTypeName() { return "Kcross Jones (single-band cross delay)"; };
 
   // By definition, we consider cross-hands
-  virtual Bool phandonly() { return False; };
+  virtual bool phandonly() { return false; };
 
 protected:
 
@@ -161,7 +161,7 @@ public:
 
   // Constructor
   KMBDJones(VisSet& vs);
-  KMBDJones(const Int& nAnt);
+  KMBDJones(const int& nAnt);
 
   virtual ~KMBDJones();
 
@@ -182,7 +182,7 @@ public:
 
   // Constructor
   KAntPosJones(VisSet& vs);
-  KAntPosJones(const Int& nAnt);
+  KAntPosJones(const int& nAnt);
 
   virtual ~KAntPosJones();
 
@@ -196,7 +196,7 @@ public:
   // This is a scalar Jones matrix
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
 
-  virtual Bool timeDepMat() { return True; };
+  virtual bool timeDepMat() { return true; };
 
   // Local setApply to enforce spwmap=0 for all spw
   virtual void setApply(const Record& apply);
@@ -211,13 +211,13 @@ public:
 protected:
 
   // AntPos has three "real" parameters (dBx, dBy, dBz)
-  virtual Int nPar() { return 3; };
+  virtual int nPar() { return 3; };
 
   // Jones matrix elements are not trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // dG/dp are not trivial
-  virtual Bool trivialDJ() { return False; };
+  virtual bool trivialDJ() { return false; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ() {};

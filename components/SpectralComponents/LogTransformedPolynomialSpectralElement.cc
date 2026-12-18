@@ -39,7 +39,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement(
-	uInt order
+	unsigned int order
 ) : PolynomialSpectralElement(order) {
 	ThrowIf(
 		order == 0,
@@ -49,7 +49,7 @@ LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement
 }
 
 LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement(
-	const Vector<Double>& param
+	const Vector<double>& param
 ) : PolynomialSpectralElement(param) {
 	set(param);
 	_setType(SpectralElement::LOGTRANSPOLY);
@@ -78,13 +78,13 @@ ostream &operator<<(
 	ostream &os, const LogTransformedPolynomialSpectralElement &elem
 ) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	uInt degree = elem.getDegree();
+	unsigned int degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: ln(y) = ln(c0) ";
     std::ostringstream ss;
-    Vector<Double> c = elem.get();
+    Vector<double> c = elem.get();
     ss << "c0: " << exp(c[0]) << endl;
-    for (uInt i=1; i<=degree; i++) {
+    for (unsigned int i=1; i<=degree; i++) {
     	os << " + c" << i << "*ln(x)";
     	if (i > 1) {
     		os << "**" << i;

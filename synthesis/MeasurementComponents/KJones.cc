@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/KJones.h>
+#include <numbers>
 #include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -77,12 +78,12 @@ KJones::KJones(VisSet& vs) :
   //  TBD: these should be in the caltable!!
   MSSpectralWindow msSpw(vs.msName()+"/SPECTRAL_WINDOW");
   MSSpWindowColumns msCol(msSpw);
-  msCol.refFrequency().getColumn(KrefFreqs_,True);
+  msCol.refFrequency().getColumn(KrefFreqs_,true);
   KrefFreqs_/=1.0e9;  // in GHz
 
 }
 
-KJones::KJones(const Int& nAnt) :
+KJones::KJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt)
@@ -103,7 +104,7 @@ void KJones::setApply(const Record& apply) {
     logSink() << " (" << this->typeName() << ": Enforcing calWt()=False for phase/delay-like terms)" << LogIO::POST;
 
   // Enforce calWt() = False for delays
-  calWt()=False;
+  calWt()=false;
 
 }
 
@@ -124,17 +125,17 @@ void KJones::specify(const Record& specify) {
 
   LogMessage message(LogOrigin("SolvableVisCal","specify"));
 
-  Vector<Int> spws;
-  Vector<Int> antennas;
-  Vector<Int> pols;
-  Vector<Double> parameters;
+  Vector<int> spws;
+  Vector<int> antennas;
+  Vector<int> pols;
+  Vector<double> parameters;
 
-  Int Nspw(1);
-  Int Ntime(1);
-  Int Nant(0);
-  Int Npol(1);
+  int Nspw(1);
+  int Ntime(1);
+  int Nant(0);
+  int Npol(1);
   
-  Bool repspw(False);
+  bool repspw(false);
   
   IPosition ip0(4,0,0,0,0);
   IPosition ip1(4,0,0,0,0);
@@ -156,7 +157,7 @@ void KJones::specify(const Record& specify) {
       // None specified, so loop over all, repetitively
       //  (We need to optimize this...)
       cout << "Specified parameters repeated on all spws." << endl;
-      repspw=True;
+      repspw=true;
       Nspw=nSpw();
       spws.resize(Nspw);
       indgen(spws);
@@ -187,23 +188,23 @@ void KJones::specify(const Record& specify) {
     cout << "pol = " << polstr << endl;
     if (polstr=="R" || polstr=="X") 
       // Fill in only first pol
-      pols=Vector<Int>(1,0);
+      pols=Vector<int>(1,0);
     else if (polstr=="L" || polstr=="Y") 
       // Fill in only second pol
-      pols=Vector<Int>(1,1);
+      pols=Vector<int>(1,1);
     else if (polstr=="R,L" || polstr=="X,Y") {
       // Fill in both pols explicity
-      pols=Vector<Int>(2,0);
+      pols=Vector<int>(2,0);
       pols(1)=1;
     }
     else if (polstr=="L,R" || polstr=="Y,X") {
       // Fill in both pols explicity
-      pols=Vector<Int>(2,0);
+      pols=Vector<int>(2,0);
       pols(0)=1;
     }
     else if (polstr=="")
       // Fill in both pols implicitly
-      pols=Vector<Int>();
+      pols=Vector<int>();
     else
       throw(AipsError("Invalid pol specification"));
     
@@ -228,7 +229,7 @@ void KJones::specify(const Record& specify) {
 
   }
 
-  Int nparam=parameters.nelements();
+  int nparam=parameters.nelements();
 
   // Test for correct number of specified parameters
   //  Either all params are enumerated, or one is specified
@@ -239,22 +240,22 @@ void KJones::specify(const Record& specify) {
     //      (Npol==2 && nparam%2!=0) )  // poln pair for all
     throw(AipsError("Inconsistent number of parameters specified."));
 
-  Int ipar(0);
-  for (Int ispw=0;ispw<Nspw;++ispw) {
+  int ipar(0);
+  for (int ispw=0;ispw<Nspw;++ispw) {
     // reset par index if we are repeating for all spws
     if (repspw) ipar=0;
     
     // Loop over specified timestamps
-    for (Int itime=0;itime<Ntime;++itime) {
+    for (int itime=0;itime<Ntime;++itime) {
       ip1(3)=ip0(3)=itime;
       
       // Loop over specified antennas
-      for (Int iant=0;iant<Nant;++iant) {
+      for (int iant=0;iant<Nant;++iant) {
 	if (Nant>1)
 	  ip1(2)=ip0(2)=antennas(iant);
 	
 	// Loop over specified polarizations
-	for (Int ipol=0;ipol<Npol;++ipol) {
+	for (int ipol=0;ipol<Npol;++ipol) {
 	  if (Npol>1)
 	    ip1(0)=ip0(0)=pols(ipol);
 	  
@@ -277,32 +278,32 @@ void KJones::calcAllJones() {
   //  do Jones calc if OK
 
   Vector<Complex> oneJones;
-  Vector<Bool> oneJOK;
+  Vector<bool> oneJOK;
   Vector<Complex> onePar;
-  Vector<Bool> onePOK;
+  Vector<bool> onePOK;
 
   ArrayIterator<Complex> Jiter(currJElem(),1);
-  ArrayIterator<Bool>    JOKiter(currJElemOK(),1);
+  ArrayIterator<bool>    JOKiter(currJElemOK(),1);
   ArrayIterator<Complex> Piter(currCPar(),1);
-  ArrayIterator<Bool>    POKiter(currParOK(),1);
+  ArrayIterator<bool>    POKiter(currParOK(),1);
 
-  Double phase(0.0);
-  for (Int iant=0; iant<nAnt(); iant++) {
+  double phase(0.0);
+  for (int iant=0; iant<nAnt(); iant++) {
 
-    for (Int ich=0; ich<nChanMat(); ich++) {
+    for (int ich=0; ich<nChanMat(); ich++) {
       
       oneJones.reference(Jiter.array());
       oneJOK.reference(JOKiter.array());
       onePar.reference(Piter.array());
       onePOK.reference(POKiter.array());
 
-      for (Int ipar=0;ipar<nPar();++ipar) {
+      for (int ipar=0;ipar<nPar();++ipar) {
 	if (onePOK(ipar)) { 
 	  
 
-	  phase=2.0*C::pi*real(onePar(ipar))*(currFreq()(ich)-KrefFreqs_(currSpw()));
+	  phase=2.0*std::numbers::pi*real(onePar(ipar))*(currFreq()(ich)-KrefFreqs_(currSpw()));
 	  oneJones(ipar)=Complex(cos(phase),sin(phase));
-	  oneJOK(ipar)=True;
+	  oneJOK(ipar)=true;
 	}
       }
       
@@ -334,8 +335,8 @@ void KJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
 
   // Initialize the svc according to current VisSet
   //  (this counts intervals, sizes CalSet)
-  Vector<Int> nChunkPerSol;
-  Int nSol = sizeUpSolve(vs,nChunkPerSol);
+  Vector<int> nChunkPerSol;
+  int nSol = sizeUpSolve(vs,nChunkPerSol);
 
   // The iterator, VisBuffer
   VisIter& vi(vs.iter());
@@ -344,19 +345,19 @@ void KJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
   //  cout << "nSol = " << nSol << endl;
   //  cout << "nChunkPerSol = " << nChunkPerSol << endl;
 
-  Vector<Int> slotidx(vs.numberSpw(),-1);
+  Vector<int> slotidx(vs.numberSpw(),-1);
 
-  Int nGood(0);
+  int nGood(0);
   vi.originChunks();
-  for (Int isol=0;isol<nSol && vi.moreChunks();++isol) {
+  for (int isol=0;isol<nSol && vi.moreChunks();++isol) {
 
     // Arrange to accumulate
-    VisBuffAccumulator vba(nAnt(),preavg(),False);
+    VisBuffAccumulator vba(nAnt(),preavg(),false);
     
-    for (Int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
+    for (int ichunk=0;ichunk<nChunkPerSol(isol);++ichunk) {
 
       // Current _chunk_'s spw
-      Int spw(vi.spectralWindow());
+      int spw(vi.spectralWindow());
 
       // Abort if we encounter a spw for which a priori cal not available
       if (!ve.spwOK(spw))
@@ -399,14 +400,14 @@ void KJones::selfGatherAndSolve(VisSet& vs, VisEquation& ve) {
     // Establish meta-data for this interval
     //  (some of this may be used _during_ solve)
     //  (this sets currSpw() in the SVC)
-    Bool vbOk=syncSolveMeta(svb,-1);
+    bool vbOk=syncSolveMeta(svb,-1);
 
-    Int thisSpw=spwMap()(svb.spectralWindow());
+    int thisSpw=spwMap()(svb.spectralWindow());
     slotidx(thisSpw)++;
 
     // Fill solveCPar() with 1, nominally, and flagged
     solveCPar()=Complex(1.0);
-    solveParOK()=False;
+    solveParOK()=false;
     
     if (vbOk && svb.nRow()>0) {
 
@@ -458,22 +459,22 @@ void KJones::selfSolveOne(VisBuffGroupAcc& vbga) {
 // Do the FFTs
 void KJones::solveOneVB(const VisBuffer& vb) {
 
-  Int nChan=vb.nChannel();
+  int nChan=vb.nChannel();
 
   solveCPar()=Complex(0.0);
-  solveParOK()=False;
+  solveParOK()=false;
 
   //  cout << "solveCPar().shape() = " << solveCPar().shape() << endl;
   //  cout << "vb.nCorr() = " << vb.nCorr() << endl;
   //  cout << "vb.corrType() = " << vb.corrType() << endl;
 
   // FFT parallel-hands only
-  Int nC= (vb.nCorr()>1 ? 2 : 1);  // number of parallel hands
-  Int sC= (vb.nCorr()>2 ? 3 : 1);  // step by 3 for full pol data
+  int nC= (vb.nCorr()>1 ? 2 : 1);  // number of parallel hands
+  int sC= (vb.nCorr()>2 ? 3 : 1);  // step by 3 for full pol data
 
   // I/O shapes
-  Int fact(8);
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nPadChan=nChan*fact;
 
   IPosition ip0=vb.visCube().shape();
   IPosition ip1=ip0;
@@ -497,23 +498,23 @@ void KJones::solveOneVB(const VisBuffer& vb) {
 
   //  cout << "Starting ffts..." << flush;
 
-  if (False) {
+  if (false) {
     Vector<Complex> testf(64,Complex(1.0));
-    FFTServer<Float,Complex> ffts;
+    FFTServer<float,Complex> ffts;
     cout << "FFTServer..." << flush;
-    ffts.fft(testf,True);
+    ffts.fft(testf,true);
     cout << "done." << endl;
     
     ArrayLattice<Complex> tf(testf);
     cout << "tf.isWritable() = " << boolalpha << tf.isWritable() << endl;
     
-    LatticeFFT::cfft(tf,False);
+    LatticeFFT::cfft(tf,false);
     cout << "testf = " << testf << endl;
   }  
 
   // We will only transform frequency axis of 3D array
-  Vector<Bool> ax(3,False);
-  ax(1)=True;
+  Vector<bool> ax(3,false);
+  ax(1)=true;
   
   // Do the FFT
   ArrayLattice<Complex> c(vpad);
@@ -524,20 +525,20 @@ void KJones::solveOneVB(const VisBuffer& vb) {
   //  cout << "done." << endl;
 
   // Find peak in each FFT
-  Int ipk=0;
-  Float amax(0.0);
-  Vector<Float> amp;
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  int ipk=0;
+  float amax(0.0);
+  Vector<float> amp;
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow) &&
 	(vb.antenna1()(irow)==refant() || 
 	 vb.antenna2()(irow)==refant()) ) {
 
-      for (Int icor=0;icor<ip1(0);++icor) {
+      for (int icor=0;icor<ip1(0);++icor) {
 	amp=amplitude(vpad(Slice(icor,1,1),Slice(),Slice(irow,1,1)));
 	ipk=1;
 	amax=0;
-	for (Int ich=1;ich<nPadChan-1;++ich) {
+	for (int ich=1;ich<nPadChan-1;++ich) {
 	  if (amp(ich)>amax) {
 	    ipk=ich;
 	    amax=amp(ich);
@@ -547,18 +548,18 @@ void KJones::solveOneVB(const VisBuffer& vb) {
        	// Derive refined peak (fractional) channel
 	// via parabolic interpolation of peak and neighbor channels
 
-	Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-	Float denom(amp3(0)-2.0*amp3(1)+amp3(2));
+	Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+	float denom(amp3(0)-2.0*amp3(1)+amp3(2));
 
 	if (amax>0.0 && abs(denom)>0) {
 
-	  Float fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
+	  float fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/denom;
 	    
 	    // Handle FFT offset and scale
-	    Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+	    float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 	  
 	  // Convert to cycles/Hz and then to nsec
-	  Double df=vb.frequency()(1)-vb.frequency()(0);
+	  double df=vb.frequency()(1)-vb.frequency()(0);
 	  delay/=df;
 	  delay/=1.0e-9;
 	  
@@ -568,12 +569,12 @@ void KJones::solveOneVB(const VisBuffer& vb) {
 		 << ", spw=" << currSpw() 
 		 << ", pol=" << icor << " delay(nsec)="<< -delay; 
 	    solveCPar()(icor,0,vb.antenna2()(irow))=-Complex(delay);
-	    solveParOK()(icor,0,vb.antenna2()(irow))=True;
+	    solveParOK()(icor,0,vb.antenna2()(irow))=true;
 	  }
 	  else if (vb.antenna2()(irow)==refant()) {
 	    cout << vb.antenna1()(irow) << ", pol=" << icor << " delay(nsec)="<< delay;
 	    solveCPar()(icor,0,vb.antenna1()(irow))=Complex(delay);
-	    solveParOK()(icor,0,vb.antenna1()(irow))=True;
+	    solveParOK()(icor,0,vb.antenna1()(irow))=true;
 	  }
 	  cout << " (refant ID=" << refant() << ")" << endl;
 
@@ -604,12 +605,12 @@ void KJones::solveOneVB(const VisBuffer& vb) {
 
   // Ensure refant has zero delay and is NOT flagged
   solveCPar()(Slice(),Slice(),Slice(refant(),1,1)) = 0.0;
-  solveParOK()(Slice(),Slice(),Slice(refant(),1,1)) = True;
+  solveParOK()(Slice(),Slice(),Slice(refant(),1,1)) = true;
   
   if (nfalse(solveParOK())>0) {
     cout << "NB: No delay solutions found for antenna IDs: ";
-    Int nant=solveParOK().shape()(2);
-    for (Int iant=0;iant<nant;++iant)
+    int nant=solveParOK().shape()(2);
+    for (int iant=0;iant<nant;++iant)
       if (!(solveParOK()(0,0,iant)))
 	cout << iant << " ";
     cout << endl;
@@ -632,7 +633,7 @@ KcrossJones::KcrossJones(VisSet& vs) :
   //  TBD: these should be in the caltable!!
   MSSpectralWindow msSpw(vs.msName()+"/SPECTRAL_WINDOW");
   MSSpWindowColumns msCol(msSpw);
-  msCol.refFrequency().getColumn(KrefFreqs_,True);
+  msCol.refFrequency().getColumn(KrefFreqs_,true);
   KrefFreqs_/=1.0e9;  // in GHz
 
   cout << boolalpha 
@@ -641,7 +642,7 @@ KcrossJones::KcrossJones(VisSet& vs) :
 
 }
 
-KcrossJones::KcrossJones(const Int& nAnt) :
+KcrossJones::KcrossJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt)
@@ -657,24 +658,24 @@ KcrossJones::~KcrossJones() {
 void KcrossJones::solveOneVB(const VisBuffer& vb) {
 
   solveCPar()=Complex(0.0);
-  solveParOK()=False;
+  solveParOK()=false;
 
 
-  Int fact(8);
-  Int nChan=vb.nChannel();
-  Int nPadChan=nChan*fact;
+  int fact(8);
+  int nChan=vb.nChannel();
+  int nPadChan=nChan*fact;
 
   // Collapse cross-hands over baseline
   Vector<Complex> sumvis(nPadChan);
   sumvis.set(Complex(0.0));
   Vector<Complex> slsumvis(sumvis(Slice(nChan*(fact-1)/2,nChan,1)));
-  Vector<Float> sumwt(nChan);
+  Vector<float> sumwt(nChan);
   sumwt.set(0.0);
-  for (Int irow=0;irow<vb.nRow();++irow) {
+  for (int irow=0;irow<vb.nRow();++irow) {
     if (!vb.flagRow()(irow) &&
 	vb.antenna1()(irow)!=vb.antenna2()(irow)) {
 
-      for (Int ich=0;ich<nChan;++ich) {
+      for (int ich=0;ich<nChan;++ich) {
 
 	if (!vb.flag()(ich,irow)) {
 	  // 1st cross-hand
@@ -699,18 +700,18 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
   // Do the FFT
   ArrayLattice<Complex> c(sumvis);
   cout << "c.shape() = " << c.shape() << endl;
-  LatticeFFT::cfft(c,True);        
+  LatticeFFT::cfft(c,true);
       
   cout << "done." << endl;
 
   // Find peak in each FFT
-  Vector<Float> amp=amplitude(sumvis);
+  Vector<float> amp=amplitude(sumvis);
   cout << "amp = " << amp << endl;
 
 
-  Int ipk=0;
-  Float amax(0.0);
-  for (Int ich=0;ich<nPadChan;++ich) {
+  int ipk=0;
+  float amax(0.0);
+  for (int ich=0;ich<nPadChan;++ich) {
     if (amp(ich)>amax) {
       ipk=ich;
       amax=amp(ich);
@@ -719,28 +720,28 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
 	
   // Derive refined peak (fractional) channel
   // via parabolic interpolation of peak and neighbor channels
-  Float fipk=ipk;
+  float fipk=ipk;
   // Interpolate the peak (except at edges!)
   if (ipk>0 && ipk<(nPadChan-1)) {
-    Vector<Float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
-    fipk=Float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
+    Vector<float> amp3(amp(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    fipk=float(ipk)+0.5-(amp3(2)-amp3(1))/(amp3(0)-2.0*amp3(1)+amp3(2));
 
-    Vector<Float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
+    Vector<float> pha3=phase(sumvis(IPosition(1,ipk-1),IPosition(1,ipk+1)));
     cout << "amp3 = " << amp3 << endl;
     cout << "pha3 = " << pha3 << endl;
 
   }
 
   // Handle FFT offset and scale
-  Float delay=(fipk-Float(nPadChan/2))/Float(nPadChan); // cycles/sample
+  float delay=(fipk-float(nPadChan/2))/float(nPadChan); // cycles/sample
 
   // Convert to cycles/Hz and then to nsec
-  Double df=vb.frequency()(1)-vb.frequency()(0);
+  double df=vb.frequency()(1)-vb.frequency()(0);
   delay/=df;
   delay/=1.0e-9;
 
   solveCPar()(Slice(0,1,1),Slice(),Slice())=Complex(delay);
-  solveParOK()=True;
+  solveParOK()=true;
 
   cout 	     << ipk << " "
 	     << fipk << " "
@@ -777,7 +778,7 @@ KMBDJones::KMBDJones(VisSet& vs) :
 
 }
 
-KMBDJones::KMBDJones(const Int& nAnt) :
+KMBDJones::KMBDJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt)
@@ -822,7 +823,7 @@ KAntPosJones::KAntPosJones(VisSet& vs) :
 
 }
 
-KAntPosJones::KAntPosJones(const Int& nAnt) :
+KAntPosJones::KAntPosJones(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   KJones(nAnt)
@@ -843,7 +844,7 @@ void KAntPosJones::setApply(const Record& apply) {
 
   // Reset spwmap to use spw 0 for all spws
   if (cs().spwOK()(0)) {
-    spwMap() = Vector<Int>(nSpw(),0);
+    spwMap() = Vector<int>(nSpw(),0);
     ci().setSpwMap(spwMap());
   }
   else
@@ -859,25 +860,25 @@ void KAntPosJones::specify(const Record& specify) {
 
   LogMessage message(LogOrigin("KAntPosJones","specify"));
 
-  Vector<Int> spws;
-  Vector<Int> antennas;
-  Vector<Double> parameters;
+  Vector<int> spws;
+  Vector<int> antennas;
+  Vector<double> parameters;
 
-  Int Nant(0);
+  int Nant(0);
 
   // Handle old VLA rotation, if necessary
-  Bool doVLARot(False);
-  Matrix<Double> vlaRot=Rot3D(0,0.0);
+  bool doVLARot(false);
+  Matrix<double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
     std::string caltype=upcase(specify.asString("caltype"));
     if ((upcase(caltype).find("VLA") != std::string::npos)) {
-      doVLARot=True;
+      doVLARot=true;
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);
-      Double vlalong=vlaCenter.getValue().getLong();
+      double vlalong=vlaCenter.getValue().getLong();
       //      vlalong=-107.617722*C::pi/180.0;
       cout << "We will rotate specified offsets by VLA longitude = " 
-	   << vlalong*180.0/C::pi << endl;
+	   << vlalong*180.0/std::numbers::pi << endl;
       vlaRot=Rot3D(2,vlalong);
     }
   }
@@ -909,7 +910,7 @@ void KAntPosJones::specify(const Record& specify) {
 
   }
 
-  Int npar=parameters.nelements();
+  int npar=parameters.nelements();
   
   if (npar%3 != 0)
     throw(AipsError("For antenna position corrections, 3 parameters per antenna are required."));
@@ -921,8 +922,8 @@ void KAntPosJones::specify(const Record& specify) {
   //  cout << "parameters = " << parameters << endl;
 
   // Loop over specified antennas
-  Int ipar(0);
-  for (Int iant=0;iant<Nant;++iant) {
+  int ipar(0);
+  for (int iant=0;iant<Nant;++iant) {
     if (Nant>1)
       ip1(2)=ip0(2)=antennas(iant);
 
@@ -930,7 +931,7 @@ void KAntPosJones::specify(const Record& specify) {
     ipar=ipar%npar;
     
     // The current 3-vector of position corrections
-    Vector<Double> apar(parameters(IPosition(1,ipar),IPosition(1,ipar+2)));
+    Vector<double> apar(parameters(IPosition(1,ipar),IPosition(1,ipar+2)));
 
     // If old VLA, rotate them
     if (doVLARot) {
@@ -940,7 +941,7 @@ void KAntPosJones::specify(const Record& specify) {
     }
 
     // Loop over 3 parameters, each antenna
-    for (Int ipar0=0;ipar0<3;++ipar0) {
+    for (int ipar0=0;ipar0<3;++ipar0) {
       ip1(0)=ip0(0)=ipar0;
 
       Array<Complex> slice(cs().par(0)(ip0,ip1));
@@ -985,12 +986,12 @@ void KAntPosJones::calcAllJones() {
 
 
 
-  Double phase(0.0);
-  for (Int iant=0; iant<nAnt(); iant++) {
+  double phase(0.0);
+  for (int iant=0; iant<nAnt(); iant++) {
 
     Vector<Complex> pars(currCPar().xyPlane(iant).column(0));
-    Vector<Float> rpars=real(pars);
-    Vector<Double> dpars(rpars.nelements());
+    Vector<float> rpars=real(pars);
+    Vector<double> dpars(rpars.nelements());
     convertArray(dpars,rpars);
 
     // Only do complicated calculation if there 
@@ -1003,7 +1004,7 @@ void KAntPosJones::calcAllJones() {
 
       // We need the w offset (in direction of source) implied
       //  by the antenna position correction
-      Double dw(0.0);
+      double dw(0.0);
       
       // The current antenna's error as an MBaseline (earth frame)
       mvb=MVBaseline(dpars);
@@ -1025,12 +1026,12 @@ void KAntPosJones::calcAllJones() {
       //      cout << " " << dw << flush;
 
       // Form the complex corrections per chan (freq)
-      for (Int ich=0; ich<nChanMat(); ++ich) {
+      for (int ich=0; ich<nChanMat(); ++ich) {
         
 	// NB: currFreq() is in GHz
-	phase=2.0*C::pi*dw*currFreq()(ich);
+	phase=2.0*std::numbers::pi*dw*currFreq()(ich);
 	currJElem()(0,ich,iant)=Complex(cos(phase),sin(phase));
-	currJElemOK()(0,ich,iant)=True;
+	currJElemOK()(0,ich,iant)=true;
 	
 	//	if (ich==0)
 	//	  cout << " " << cos(phase) << " " << sin(phase) << endl;
@@ -1040,7 +1041,7 @@ void KAntPosJones::calcAllJones() {
     else {
       // No correction
       currJElem().xyPlane(iant)=Complex(1.0);
-      currJElemOK().xyPlane(iant)=True;
+      currJElemOK().xyPlane(iant)=true;
     }
 
   }

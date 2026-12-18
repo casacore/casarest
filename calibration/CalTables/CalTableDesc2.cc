@@ -89,7 +89,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   };
   //----------------------------------------------------------------------------
   
-  CalTableDesc2::CalTableDesc2 (const std::string& jonesType, const Int& parType) :
+  CalTableDesc2::CalTableDesc2 (const std::string& jonesType, const int& parType) :
     itsCalMainDesc(defaultCalMain(jonesType, parType)), 
     itsCalHistoryDesc(defaultCalHistory()), 
     itsCalDescDesc(defaultCalDesc())
@@ -108,7 +108,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   //----------------------------------------------------------------------------
   
-  void CalTableDesc2::init(const std::string& jonesType, const Int& parType)
+  void CalTableDesc2::init(const std::string& jonesType, const int& parType)
   {
     itsCalMainDesc.add(defaultCalMain(jonesType, parType));
     itsCalHistoryDesc.add(defaultCalHistory());
@@ -146,20 +146,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     TableDesc td ("Cal Desc", "1.0", TableDesc::Scratch);
     td.comment() = "Calibration description sub-table";
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::NUM_SPW),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::NUM_SPW),
 					  ColumnDesc::Direct));
-    td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::NUM_CHAN)));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::NUM_RECEPTORS),
+    td.addColumn (ArrayColumnDesc <int> (MSC::fieldName (MSC::NUM_CHAN)));
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::NUM_RECEPTORS),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::N_JONES),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::N_JONES),
 					  ColumnDesc::Direct));
     td.addColumn 
-      (ArrayColumnDesc <Int> (MSC::fieldName (MSC::SPECTRAL_WINDOW_ID)));
-    td.addColumn (ArrayColumnDesc <Double> (MSC::fieldName (MSC::CHAN_FREQ)));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::MEAS_FREQ_REF),
+      (ArrayColumnDesc <int> (MSC::fieldName (MSC::SPECTRAL_WINDOW_ID)));
+    td.addColumn (ArrayColumnDesc <double> (MSC::fieldName (MSC::CHAN_FREQ)));
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::MEAS_FREQ_REF),
 					  ColumnDesc::Direct));
-    td.addColumn (ArrayColumnDesc <Double> (MSC::fieldName (MSC::CHAN_WIDTH)));
-    td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::CHAN_RANGE)));
+    td.addColumn (ArrayColumnDesc <double> (MSC::fieldName (MSC::CHAN_WIDTH)));
+    td.addColumn (ArrayColumnDesc <int> (MSC::fieldName (MSC::CHAN_RANGE)));
     td.addColumn (ArrayColumnDesc <std::string>
 		  (MSC::fieldName (MSC::POLARIZATION_TYPE)));
     td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::JONES_TYPE),
@@ -185,7 +185,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   //----------------------------------------------------------------------------
   
-  TableDesc CalTableDesc2::defaultCalMain (const std::string& jonesType, const Int& parType)
+  TableDesc CalTableDesc2::defaultCalMain (const std::string& jonesType, const int& parType)
   {
     // Generate the default table descriptor for the Cal Main sub-table
     // Input:
@@ -206,38 +206,38 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     td.rwKeywordSet().assign (keyWordRec);
     
     // Cal Main columns (MS Main indices)
-    td.addColumn (ScalarColumnDesc <Double> (MSC::fieldName (MSC::TIME),
+    td.addColumn (ScalarColumnDesc <double> (MSC::fieldName (MSC::TIME),
 					     ColumnDesc::Direct));
     td.addColumn 
-      (ScalarColumnDesc <Double> (MSC::fieldName (MSC::TIME_EXTRA_PREC),
+      (ScalarColumnDesc <double> (MSC::fieldName (MSC::TIME_EXTRA_PREC),
 				  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Double> (MSC::fieldName (MSC::INTERVAL),
+    td.addColumn (ScalarColumnDesc <double> (MSC::fieldName (MSC::INTERVAL),
 					     ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::ANTENNA1),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::ANTENNA1),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::FEED1),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::FEED1),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::FIELD_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::FIELD_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::ARRAY_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::ARRAY_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::OBSERVATION_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::OBSERVATION_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::SCAN_NUMBER),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::SCAN_NUMBER),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::PROCESSOR_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::PROCESSOR_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::STATE_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::STATE_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::PHASE_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::PHASE_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::PULSAR_BIN),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::PULSAR_BIN),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::PULSAR_GATE_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::PULSAR_GATE_ID),
 					  ColumnDesc::Direct));
     
     // Secondary MS indices (from MS sub-tables)
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::FREQ_GROUP),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::FREQ_GROUP),
 					  ColumnDesc::Direct));
     td.addColumn (ScalarColumnDesc<std::string> (MSC::fieldName(MSC::FREQ_GROUP_NAME),
 					    ColumnDesc::Direct));
@@ -249,7 +249,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 					     ColumnDesc::Direct));
     td.addColumn (ScalarColumnDesc <std::string> (MSC::fieldName (MSC::SOURCE_CODE),
 					     ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName(MSC::CALIBRATION_GROUP),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName(MSC::CALIBRATION_GROUP),
 					  ColumnDesc::Direct));
     
     // Gain values
@@ -257,23 +257,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       td.addColumn (ArrayColumnDesc <Complex> (MSC::fieldName (MSC::GAIN)));
     else
       //      td.addColumn (ArrayColumnDesc <Float> (MSC::fieldName (MSC::SOLVE_PAR)));
-      td.addColumn (ArrayColumnDesc <Float> (MSC::fieldName (MSC::GAIN)));
+      td.addColumn (ArrayColumnDesc <float> (MSC::fieldName (MSC::GAIN)));
     
     // Reference frame for antenna-based corrections
-    td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::REF_ANT)));
-    td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::REF_FEED)));
-    td.addColumn (ArrayColumnDesc <Int> (MSC::fieldName (MSC::REF_RECEPTOR)));
-    td.addColumn (ArrayColumnDesc <Double> (MSC::fieldName(MSC::REF_FREQUENCY)));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::MEAS_FREQ_REF),
+    td.addColumn (ArrayColumnDesc <int> (MSC::fieldName (MSC::REF_ANT)));
+    td.addColumn (ArrayColumnDesc <int> (MSC::fieldName (MSC::REF_FEED)));
+    td.addColumn (ArrayColumnDesc <int> (MSC::fieldName (MSC::REF_RECEPTOR)));
+    td.addColumn (ArrayColumnDesc <double> (MSC::fieldName(MSC::REF_FREQUENCY)));
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::MEAS_FREQ_REF),
 					  ColumnDesc::Direct));
-    td.addColumn (ArrayColumnDesc <Double> (MSC::fieldName(MSC::REF_DIRECTION)));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::MEAS_DIR_REF),
+    td.addColumn (ArrayColumnDesc <double> (MSC::fieldName(MSC::REF_DIRECTION)));
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::MEAS_DIR_REF),
 					  ColumnDesc::Direct));
     
     // Pointers to Cal_Desc and Cal_History sub-tables
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::CAL_DESC_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::CAL_DESC_ID),
 					  ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::CAL_HISTORY_ID),
+    td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::CAL_HISTORY_ID),
 					  ColumnDesc::Direct));
     
     // Add TableMeasures information for designated Measures/Quanta columns
@@ -356,17 +356,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //    defaultFitDesc      TableDesc        Table descriptor (fit parameters)
     // 
     TableDesc td;
-    td.addColumn (ScalarColumnDesc <Bool> 
+    td.addColumn (ScalarColumnDesc <bool>
 		  (MSC::fieldName (MSC::TOTAL_SOLUTION_OK), ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Float> (MSC::fieldName (MSC::TOTAL_FIT),
+    td.addColumn (ScalarColumnDesc <float> (MSC::fieldName (MSC::TOTAL_FIT),
 					    ColumnDesc::Direct));
-    td.addColumn (ScalarColumnDesc <Float> 
+    td.addColumn (ScalarColumnDesc <float>
 		  (MSC::fieldName (MSC::TOTAL_FIT_WEIGHT), ColumnDesc::Direct));
-    td.addColumn (ArrayColumnDesc <Bool> (MSC::fieldName (MSC::SOLUTION_OK)));
-    td.addColumn (ArrayColumnDesc <Float> (MSC::fieldName (MSC::FIT)));
-    td.addColumn (ArrayColumnDesc <Float> (MSC::fieldName (MSC::FIT_WEIGHT)));
-    td.addColumn (ArrayColumnDesc <Bool> (MSC::fieldName (MSC::FLAG)));
-    td.addColumn (ArrayColumnDesc <Float> (MSC::fieldName (MSC::SNR)));
+    td.addColumn (ArrayColumnDesc <bool> (MSC::fieldName (MSC::SOLUTION_OK)));
+    td.addColumn (ArrayColumnDesc <float> (MSC::fieldName (MSC::FIT)));
+    td.addColumn (ArrayColumnDesc <float> (MSC::fieldName (MSC::FIT_WEIGHT)));
+    td.addColumn (ArrayColumnDesc <bool> (MSC::fieldName (MSC::FLAG)));
+    td.addColumn (ArrayColumnDesc <float> (MSC::fieldName (MSC::SNR)));
     
     return td;
   };
@@ -395,11 +395,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::POLY_TYPE)));
     td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::POLY_MODE)));
     td.addColumn(ScalarColumnDesc<Complex>(MSC::fieldName(MSC::SCALE_FACTOR)));
-    td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::VALID_DOMAIN)));
-    td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_POLY_AMP)));
-    td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_POLY_PHASE)));
-    td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::POLY_COEFF_AMP)));
-    td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::POLY_COEFF_PHASE)));
+    td.addColumn(ArrayColumnDesc<double>(MSC::fieldName(MSC::VALID_DOMAIN)));
+    td.addColumn(ScalarColumnDesc<int>(MSC::fieldName(MSC::N_POLY_AMP)));
+    td.addColumn(ScalarColumnDesc<int>(MSC::fieldName(MSC::N_POLY_PHASE)));
+    td.addColumn(ArrayColumnDesc<double>(MSC::fieldName(MSC::POLY_COEFF_AMP)));
+    td.addColumn(ArrayColumnDesc<double>(MSC::fieldName(MSC::POLY_COEFF_PHASE)));
     td.addColumn(ScalarColumnDesc<std::string>(MSC::fieldName(MSC::PHASE_UNITS)));
     
     return td;
@@ -421,10 +421,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // SPLINE_KNOTS_AMP       - spline knot positions for amplitude
     // SPLINE_KNOTS_PHASE     - spline knot positions for phase
     //
-    td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_KNOTS_AMP)));
-    td.addColumn(ScalarColumnDesc<Int>(MSC::fieldName(MSC::N_KNOTS_PHASE)));
-    td.addColumn(ArrayColumnDesc<Double>(MSC::fieldName(MSC::SPLINE_KNOTS_AMP)));
-    td.addColumn(ArrayColumnDesc<Double>
+    td.addColumn(ScalarColumnDesc<int>(MSC::fieldName(MSC::N_KNOTS_AMP)));
+    td.addColumn(ScalarColumnDesc<int>(MSC::fieldName(MSC::N_KNOTS_PHASE)));
+    td.addColumn(ArrayColumnDesc<double>(MSC::fieldName(MSC::SPLINE_KNOTS_AMP)));
+    td.addColumn(ArrayColumnDesc<double>
 		 (MSC::fieldName(MSC::SPLINE_KNOTS_PHASE)));
     
     return td;
@@ -447,8 +447,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     TableDesc tdout;
     ColumnDesc* colDesc;
-    Int ncol = tableDesc.ncolumn();
-    Int jcol;
+    int ncol = tableDesc.ncolumn();
+    int jcol;
     
     // Loop over the number of columns in the input table descriptor
     for (jcol = 0; jcol < ncol; jcol++) {

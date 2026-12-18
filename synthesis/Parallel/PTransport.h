@@ -85,71 +85,71 @@ class PTransport {
   virtual ~PTransport() {}
 
   // Return the number of processes
-  Int numThreads() {return numprocs;};
+  int numThreads() {return numprocs;};
 
   // Return the current process rank
-  Int cpu() {return myCpu;}
+  int cpu() {return myCpu;}
 
   // Set the properties of the current connection including
   // source/destination and message tag.
-  Int connect(Int i) {aWorker=i; return i;}
+  int connect(int i) {aWorker=i; return i;}
   void connectAnySource() {aWorker=anySource(); return;};
   void connectToController() {aWorker=controllerRank(); return;};
-  void setTag(Int tag) {aTag=tag; return;};
+  void setTag(int tag) {aTag=tag; return;};
   void setAnyTag() {aTag=anyTag(); return;};
   
   // Status functions for worker/controller designation
-  Bool isController() {return (cpu()==controllerRank());};
-  Bool isWorker() {return (cpu()!=controllerRank());};
+  bool isController() {return (cpu()==controllerRank());};
+  bool isWorker() {return (cpu()!=controllerRank());};
   
   // Default source and message tag values
-  virtual Int anyTag() = 0;
-  virtual Int anySource() = 0;
+  virtual int anyTag() = 0;
+  virtual int anySource() = 0;
   
   // Define the rank of the controller process
-  virtual Int controllerRank() = 0;
+  virtual int controllerRank() = 0;
   
   // Get and put functions on the parallel data transport layer
-  virtual Int put(const Array<Float> &) = 0;
-  virtual Int put(const Array<Double> &) = 0;
-  virtual Int put(const Array<Complex> &) = 0;
-  virtual Int put(const Array<DComplex> &) = 0;
-  virtual Int put(const Array<Int> &) = 0;
-  virtual Int put(const Float &) = 0;
-  virtual Int put(const Double &) = 0;
-  virtual Int put(const Complex &) = 0;
-  virtual Int put(const DComplex &) = 0;
-  virtual Int put(const Int &) = 0;
-  virtual Int put(const std::string &) = 0;
-  virtual Int put(const Bool &) = 0;
-  virtual Int put(const Record &) = 0;
+  virtual int put(const Array<float> &) = 0;
+  virtual int put(const Array<double> &) = 0;
+  virtual int put(const Array<Complex> &) = 0;
+  virtual int put(const Array<DComplex> &) = 0;
+  virtual int put(const Array<int> &) = 0;
+  virtual int put(const float &) = 0;
+  virtual int put(const double &) = 0;
+  virtual int put(const Complex &) = 0;
+  virtual int put(const DComplex &) = 0;
+  virtual int put(const int &) = 0;
+  virtual int put(const std::string &) = 0;
+  virtual int put(const bool &) = 0;
+  virtual int put(const Record &) = 0;
 
-  virtual Int get(Array<Float> &) = 0;
-  virtual Int get(Array<Double> &) = 0;
-  virtual Int get(Array<Complex> &) = 0;
-  virtual Int get(Array<DComplex> &) = 0;
-  virtual Int get(Array<Int> &) = 0;
-  virtual Int get(Float &) = 0;
-  virtual Int get(Double &) = 0;
-  virtual Int get(Complex &) = 0;
-  virtual Int get(DComplex &) = 0;
-  virtual Int get(Int &) = 0;
-  virtual Int get(std::string &) = 0;
-  virtual Int get(Bool &) = 0;
-  virtual Int get(Record &) = 0;
+  virtual int get(Array<float> &) = 0;
+  virtual int get(Array<double> &) = 0;
+  virtual int get(Array<Complex> &) = 0;
+  virtual int get(Array<DComplex> &) = 0;
+  virtual int get(Array<int> &) = 0;
+  virtual int get(float &) = 0;
+  virtual int get(double &) = 0;
+  virtual int get(Complex &) = 0;
+  virtual int get(DComplex &) = 0;
+  virtual int get(int &) = 0;
+  virtual int get(std::string &) = 0;
+  virtual int get(bool &) = 0;
+  virtual int get(Record &) = 0;
   
  protected: 
   // Number of processes
-  Int numprocs;
+  int numprocs;
   
   // Rank of current process
-  Int myCpu;
+  int myCpu;
    
   // Current source or destination process
-  Int aWorker;
+  int aWorker;
 
   // Current message tag
-  Int aTag;
+  int aTag;
 };
 
 // Putting in the MPI Transport stuff only makes sense if we have MPI
@@ -196,51 +196,51 @@ class MPITransport : public PTransport {
   virtual ~MPITransport();
 
   // Construct from argv
-  MPITransport(Int, Char *argv[]);
+  MPITransport(int, char *argv[]);
 
   // Default source and message tag values
-  virtual Int anyTag();
-  virtual Int anySource();
+  virtual int anyTag();
+  virtual int anySource();
   
   // Define the rank of the controller process
-  virtual Int controllerRank() {return 0;};
+  virtual int controllerRank() {return 0;};
   
   // Get and put functions on the parallel data transport layer
-  virtual Int put(const Array<Float> &);
-  virtual Int put(const Array<Double> &);
-  virtual Int put(const Array<Complex> &);
-  virtual Int put(const Array<DComplex> &);
-  virtual Int put(const Array<Int> &);
-  virtual Int put(const Float &);
-  virtual Int put(const Double &);
-  virtual Int put(const Complex &);
-  virtual Int put(const DComplex &);
-  virtual Int put(const Int &);
-  virtual Int put(const std::string &);
-  virtual Int put(const Bool &);
-  virtual Int put(const Record &);
+  virtual int put(const Array<float> &);
+  virtual int put(const Array<double> &);
+  virtual int put(const Array<Complex> &);
+  virtual int put(const Array<DComplex> &);
+  virtual int put(const Array<int> &);
+  virtual int put(const float &);
+  virtual int put(const double &);
+  virtual int put(const Complex &);
+  virtual int put(const DComplex &);
+  virtual int put(const int &);
+  virtual int put(const std::string &);
+  virtual int put(const bool &);
+  virtual int put(const Record &);
 
-  virtual Int get(Array<Float> &);
-  virtual Int get(Array<Double> &);
-  virtual Int get(Array<Complex> &);
-  virtual Int get(Array<DComplex> &);
-  virtual Int get(Array<Int> &);
-  virtual Int get(Float &);
-  virtual Int get(Double &);
-  virtual Int get(Complex &);
-  virtual Int get(DComplex &);
-  virtual Int get(Int &);
-  virtual Int get(std::string &);
-  virtual Int get(Bool &);
-  virtual Int get(Record &);
+  virtual int get(Array<float> &);
+  virtual int get(Array<double> &);
+  virtual int get(Array<Complex> &);
+  virtual int get(Array<DComplex> &);
+  virtual int get(Array<int> &);
+  virtual int get(float &);
+  virtual int get(double &);
+  virtual int get(Complex &);
+  virtual int get(DComplex &);
+  virtual int get(int &);
+  virtual int get(std::string &);
+  virtual int get(bool &);
+  virtual int get(Record &);
 
  private:
   // Local work variables
-  Int sendTo, myOp, getFrom;
+  int sendTo, myOp, getFrom;
 
   // Utility functions to set default source/destination and tag values
-  void setSourceAndTag (Int &source, Int &tag);
-  void setDestAndTag (Int &dest, Int &tag);
+  void setSourceAndTag (int &source, int &tag);
+  void setDestAndTag (int &dest, int &tag);
 };
 #endif
 
@@ -289,48 +289,48 @@ class SerialTransport : public PTransport {
   virtual ~SerialTransport(){}
 
   // Default source and message tag values
-  virtual Int anyTag() {return -1;};
-  virtual Int anySource() {return -1;};
+  virtual int anyTag() {return -1;};
+  virtual int anySource() {return -1;};
   
   // Define the rank of the controller process
-  virtual Int controllerRank() {return 0;};
+  virtual int controllerRank() {return 0;};
 
   // Get and put functions on the data transport layer
-  virtual Int put(const Array<Float> &);
-  virtual Int put(const Array<Double> &);
-  virtual Int put(const Array<Complex> &);
-  virtual Int put(const Array<DComplex> &);
-  virtual Int put(const Array<Int> &);
-  virtual Int put(const Float &);
-  virtual Int put(const Double &);
-  virtual Int put(const Complex &);
-  virtual Int put(const DComplex &);
-  virtual Int put(const Int &);
-  virtual Int put(const std::string &);
-  virtual Int put(const Bool &);
-  virtual Int put(const Record &);
+  virtual int put(const Array<float> &);
+  virtual int put(const Array<double> &);
+  virtual int put(const Array<Complex> &);
+  virtual int put(const Array<DComplex> &);
+  virtual int put(const Array<int> &);
+  virtual int put(const float &);
+  virtual int put(const double &);
+  virtual int put(const Complex &);
+  virtual int put(const DComplex &);
+  virtual int put(const int &);
+  virtual int put(const std::string &);
+  virtual int put(const bool &);
+  virtual int put(const Record &);
 
-  virtual Int get(Array<Float> &);
-  virtual Int get(Array<Double> &);
-  virtual Int get(Array<Complex> &);
-  virtual Int get(Array<DComplex> &);
-  virtual Int get(Array<Int> &);
-  virtual Int get(Float &);
-  virtual Int get(Double &);
-  virtual Int get(Complex &);
-  virtual Int get(DComplex &);
-  virtual Int get(Int &);
-  virtual Int get(std::string &);
-  virtual Int get(Bool &);
-  virtual Int get(Record &);
+  virtual int get(Array<float> &);
+  virtual int get(Array<double> &);
+  virtual int get(Array<Complex> &);
+  virtual int get(Array<DComplex> &);
+  virtual int get(Array<int> &);
+  virtual int get(float &);
+  virtual int get(double &);
+  virtual int get(Complex &);
+  virtual int get(DComplex &);
+  virtual int get(int &);
+  virtual int get(std::string &);
+  virtual int get(bool &);
+  virtual int get(Record &);
 
  private:
-  uInt inQue;
-  uInt outQue;
-  uInt lastInQue;
-  PtrBlock<void *> _data;
+  unsigned int inQue;
+  unsigned int outQue;
+  unsigned int lastInQue;
+  Block<void *> _data;
   
-  Int add2Queue(void *);
+  int add2Queue(void *);
   void *getFromQueue();
 };
 

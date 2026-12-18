@@ -159,7 +159,7 @@ CalTable& CalTable::operator= (const CalTable& other)
 //    itsDescTable     Table*                Ptr to cal_desc Table object
 //    itsHistoryTable  Table*                Ptr to cal_history Table object
 //
-  Bool identity = (this == &other);
+  bool identity = (this == &other);
   if (itsMainTable && !identity) {
     *itsMainTable = *(other.itsMainTable);
   };
@@ -228,8 +228,8 @@ CalTable CalTable::select (const std::string& calSelect)
 //    itsMainTable     Table*                   Underlying table object
 //
   // Apply selection to the cal_main table directly
-  Int len = calSelect.length();
-  Int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
+  int len = calSelect.length();
+  int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
   if (calSelect.empty() || nspace==len) {
     return *this;
   } else {
@@ -252,8 +252,8 @@ void CalTable::select2 (const std::string& calSelect)
 //    itsMainTable     Table*                   Underlying table object
 //
   // Apply selection to the cal_main table directly
-  Int len = calSelect.length();
-  Int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
+  int len = calSelect.length();
+  int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
   if (!calSelect.empty() && nspace!=len) {
     std::string parseString = "select from $1 where " + calSelect;
     Table *selected = new Table(tableCommand (parseString, *itsMainTable).table());
@@ -265,7 +265,7 @@ void CalTable::select2 (const std::string& calSelect)
 
 //----------------------------------------------------------------------------
 
-Int CalTable::nRowMain() const
+int CalTable::nRowMain() const
 {
 // Return the number of rows in cal_main
 // Output:
@@ -276,7 +276,7 @@ Int CalTable::nRowMain() const
 
 //----------------------------------------------------------------------------
 
-Int CalTable::nRowDesc() const
+int CalTable::nRowDesc() const
 {
 // Return the number of rows in cal_desc
 // Output:
@@ -287,7 +287,7 @@ Int CalTable::nRowDesc() const
 
 //----------------------------------------------------------------------------
 
-Int CalTable::nRowHistory() const
+int CalTable::nRowHistory() const
 {
 // Return the number of rows in cal_history
 // Output:
@@ -298,7 +298,7 @@ Int CalTable::nRowHistory() const
 
 //----------------------------------------------------------------------------
 
-Record CalTable::getRowMain (const Int& jrow)
+Record CalTable::getRowMain (const int& jrow)
 {
 // Get a row from cal_main
 // Input:
@@ -313,7 +313,7 @@ Record CalTable::getRowMain (const Int& jrow)
 
 //----------------------------------------------------------------------------
 
-Record CalTable::getRowDesc (const Int& jrow)
+Record CalTable::getRowDesc (const int& jrow)
 {
 // Get a row from cal_desc
 // Input:
@@ -328,7 +328,7 @@ Record CalTable::getRowDesc (const Int& jrow)
 
 //----------------------------------------------------------------------------
 
-Record CalTable::getRowHistory (const Int& jrow)
+Record CalTable::getRowHistory (const int& jrow)
 {
 // Get a row from cal_history
 // Input:
@@ -343,7 +343,7 @@ Record CalTable::getRowHistory (const Int& jrow)
 
 //----------------------------------------------------------------------------
 
-void CalTable::putRowMain (const Int& jrow, CalMainRecord& tableRec)
+void CalTable::putRowMain (const int& jrow, CalMainRecord& tableRec)
 {
 // Put a row to cal_main
 // Input:
@@ -351,8 +351,8 @@ void CalTable::putRowMain (const Int& jrow, CalMainRecord& tableRec)
 //    tableRec         CalMainRecord&        Table record
 //
   // Add rows as required
-  Int nMaxRow = itsMainTable->nrow();
-  Int nAdd = jrow - nMaxRow + 1;
+  int nMaxRow = itsMainTable->nrow();
+  int nAdd = jrow - nMaxRow + 1;
   if (nAdd > 0) {
     itsMainTable->addRow (nAdd);
   };
@@ -365,7 +365,7 @@ void CalTable::putRowMain (const Int& jrow, CalMainRecord& tableRec)
 
 //----------------------------------------------------------------------------
 
-void CalTable::putRowDesc (const Int& jrow, CalDescRecord& tableRec)
+void CalTable::putRowDesc (const int& jrow, CalDescRecord& tableRec)
 {
 // Put a row to cal_desc
 // Input:
@@ -373,8 +373,8 @@ void CalTable::putRowDesc (const Int& jrow, CalDescRecord& tableRec)
 //    tableRec         CalDescRecord&        Table record
 //
   // Add rows as required
-  Int nMaxRow = itsDescTable->nrow();
-  Int nAdd = jrow - nMaxRow + 1;
+  int nMaxRow = itsDescTable->nrow();
+  int nAdd = jrow - nMaxRow + 1;
   if (nAdd > 0) {
     itsDescTable->addRow (nAdd);
   };
@@ -387,7 +387,7 @@ void CalTable::putRowDesc (const Int& jrow, CalDescRecord& tableRec)
 
 //----------------------------------------------------------------------------
 
-void CalTable::putRowHistory (const Int& jrow, CalHistoryRecord& tableRec)
+void CalTable::putRowHistory (const int& jrow, CalHistoryRecord& tableRec)
 {
 // Put a row to cal_history
 // Input:
@@ -395,8 +395,8 @@ void CalTable::putRowHistory (const Int& jrow, CalHistoryRecord& tableRec)
 //    tableRec         CalHistoryRecord&     Table record
 //
   // Add rows as required
-  Int nMaxRow = itsHistoryTable->nrow();
-  Int nAdd = jrow - nMaxRow + 1;
+  int nMaxRow = itsHistoryTable->nrow();
+  int nAdd = jrow - nMaxRow + 1;
   if (nAdd > 0) {
     itsHistoryTable->addRow (nAdd);
   };
@@ -407,17 +407,17 @@ void CalTable::putRowHistory (const Int& jrow, CalHistoryRecord& tableRec)
 
 //----------------------------------------------------------------------------
 
-Int CalTable::maxAntenna()
+int CalTable::maxAntenna()
 {
 // Return the maximum antenna no. found in the calibration table
 // Output:
 //    maxAntenna          Int         Max. antenna no. found
 //
-  ScalarColumn <Int> antCol (*itsMainTable, MSC::fieldName (MSC::ANTENNA1));
-  Vector <Int> antVal;
+  ScalarColumn <int> antCol (*itsMainTable, MSC::fieldName (MSC::ANTENNA1));
+  Vector <int> antVal;
   antCol.getColumn (antVal);
-  uInt i;
-  Int maxAnt = 0;
+  unsigned int i;
+  int maxAnt = 0;
   for (i = 0; i < antVal.nelements(); i++) {
     maxAnt = max (antVal(i), maxAnt);
   };
@@ -427,7 +427,7 @@ Int CalTable::maxAntenna()
 
 //----------------------------------------------------------------------------
 
-Int CalTable::numberTimeSlots (const Double& fracError)
+int CalTable::numberTimeSlots (const double& fracError)
 {
 // Return the no. of unique time slots found in the calibration table
 // Input:
@@ -435,29 +435,29 @@ Int CalTable::numberTimeSlots (const Double& fracError)
 // Output:
 //    numberTimeSlots  Int             No. of unique time stamps found
 //    
-  ScalarColumn <Double> timeCol (*itsMainTable, MSC::fieldName (MSC::TIME));
-  ScalarColumn <Double> intervalCol (*itsMainTable, 
+  ScalarColumn <double> timeCol (*itsMainTable, MSC::fieldName (MSC::TIME));
+  ScalarColumn <double> intervalCol (*itsMainTable,
 				     MSC::fieldName (MSC::INTERVAL));
-  Vector <Double> timeVal;
-  Vector <Double> intervalVal;
+  Vector <double> timeVal;
+  Vector <double> intervalVal;
   timeCol.getColumn (timeVal);
   intervalCol.getColumn (intervalVal);
   
   // Index of matches
-  Vector <Int> match;
-  Int n = timeVal.nelements();
+  Vector <int> match;
+  int n = timeVal.nelements();
   match.resize (n);
   match = 0;
-  Int i, j;
-  Bool found;
+  int i, j;
+  bool found;
 
   // Loop through all time stamps
   for (i = 0; i < (n-1); i++) {
-    found = False;
+    found = false;
     for (j = i+1; j < n; j++) {
       if (abs (timeVal(i) - timeVal(j)) < fracError * intervalVal(i) &&
 	  abs (intervalVal(i) - intervalVal(j)) < fracError * intervalVal(i)) {
-	found = True;
+	found = true;
       };
     };
     if (!found) {
@@ -469,7 +469,7 @@ Int CalTable::numberTimeSlots (const Double& fracError)
   };
 
   // Sum the number of matches
-  Int sum = 0;
+  int sum = 0;
   for (i = 0; i < n; i++) {
     sum = sum + match(i);
   };
@@ -480,17 +480,17 @@ Int CalTable::numberTimeSlots (const Double& fracError)
 //----------------------------------------------------------------------------
 
 // Return the number of rows per CalDescId
-void CalTable::rowsPerCalDescId(Vector<Int>& rowspercdi) {
+void CalTable::rowsPerCalDescId(Vector<int>& rowspercdi) {
 
-  Int nCDI=nRowDesc();
+  int nCDI=nRowDesc();
 
   rowspercdi.resize(nCDI);
 
-  ScalarColumn<Int> cdidcol(*itsMainTable,"CAL_DESC_ID");
-  Vector<Int> cdi;
+  ScalarColumn<int> cdidcol(*itsMainTable,"CAL_DESC_ID");
+  Vector<int> cdi;
   cdidcol.getColumn(cdi);
 
-  for (Int icdi=0;icdi<nCDI;++icdi)
+  for (int icdi=0;icdi<nCDI;++icdi)
     rowspercdi(icdi)=ntrue(cdi==icdi);
 
 }

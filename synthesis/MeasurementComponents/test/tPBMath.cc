@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -70,12 +71,12 @@ int main()
     CoordinateSystem coordsys;
     CoordinateSystem coordsys3;
     {
-      Matrix<Double> xform(2,2);                                    
+      Matrix<double> xform(2,2);
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::J2000,                  
 				    Projection(Projection::SIN),        
-				    135*C::pi/180.0, 60*C::pi/180.0,    
-				    -1*C::pi/180.0/3600.0, 1*C::pi/180.0/3600.0,        
+				    135*std::numbers::pi/180.0, 60*std::numbers::pi/180.0,
+				    -1*std::numbers::pi/180.0/3600.0, 1*std::numbers::pi/180.0/3600.0,
 				    xform,                              
 				    0, 0);  
       // reference position is in lower left corner; easier for beam inspection!
@@ -85,7 +86,7 @@ int main()
       
 
       // StokesCoordinate
-      Vector<Int> iquv(1);                                         
+      Vector<int> iquv(1);
       iquv(0) = Stokes::I;
       StokesCoordinate stokesCoords(iquv);	
       
@@ -122,10 +123,10 @@ int main()
     std::string name("tab1");
     TiledShape ts(IPosition(4,128,128,1,1));
 
-    PagedImage<Float> im1(ts, coordsys, name);
-    PagedImage<Float> im2(ts, coordsys, "tab2");
-    PagedImage<Float> im3(ts, coordsys3, "tab3");
-    PagedImage<Float> im4(ts, coordsys3, "tab4");
+    PagedImage<float> im1(ts, coordsys, name);
+    PagedImage<float> im2(ts, coordsys, "tab2");
+    PagedImage<float> im3(ts, coordsys3, "tab3");
+    PagedImage<float> im4(ts, coordsys3, "tab4");
 
     im1.set(1.0);
     im2.set(0.0);
@@ -136,16 +137,16 @@ int main()
                       IPosition(4, 0, 1, 2, 3));
     LatticeStepper ls4(im4.shape(), IPosition(4, 128, 1, 1, 1),
                       IPosition(4, 0, 1, 2, 3));
-    RO_LatticeIterator<Float> li2(im2, ls2);
-    RO_LatticeIterator<Float> li4(im4, ls4);
+    RO_LatticeIterator<float> li2(im2, ls2);
+    RO_LatticeIterator<float> li4(im4, ls4);
  
     // Form guts of SkyComponents for testing
     MDirection coord1(Quantity(135.0,"deg"), Quantity(60.01, "deg"),   
 		      MDirection::Ref(MDirection::J2000));
     PointShape point1(coord1);
-    Flux<Double> flux1(1.0, 0.0, 0.0, 0.0);      
+    Flux<double> flux1(1.0, 0.0, 0.0, 0.0);
     flux1.convertPol(ComponentType::CIRCULAR);      
-    Flux<Double> flux2(1.0, 0.0, 0.0, 0.0);      
+    Flux<double> flux2(1.0, 0.0, 0.0, 0.0);
     MFrequency mfr(Quantity(43.0, "GHz"));
     SpectralIndex spectrum1(mfr, 0.0);
 
@@ -168,7 +169,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir, Quantity(0.0, "deg"), BeamSquint::NONE);
       li4.reset();
       cout << "Airy VLA Q, no squint, at 43 GHz Apply" << endl;
-      uInt ii;
+      unsigned int ii;
       for (ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
@@ -191,20 +192,20 @@ int main()
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
 
-      Vector<Double> xPA(36);
-      Vector<Double> yFluxRR(36);
-      Vector<Double> yFluxLL(36);
+      Vector<double> xPA(36);
+      Vector<double> yFluxRR(36);
+      Vector<double> yFluxLL(36);
       Quantity Freq(43.0e+9, "Hz");
 
       // test the beam squint
-      Int i;
+      int i;
       for (i = 0; i < 36; i++) {
 	SkyComponent sc1( flux1, point1, spectrum1);
 	SkyComponent sc2( flux1, point1, spectrum1);
-	Quantity parAngle( (Double)10.0*i, "deg");
+	Quantity parAngle( (double)10.0*i, "deg");
 	myPB.applyPB( sc1, sc2, pointingDir, Freq, 
 			 parAngle, BeamSquint::GOFIGURE);
-	xPA(i) =  (Double)10.0*i;
+	xPA(i) =  (double)10.0*i;
 	
 	yFluxRR(i) = real(sc2.flux().value()(0));
 	yFluxLL(i) = real(sc2.flux().value()(3));
@@ -254,7 +255,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Poly VLA at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -267,7 +268,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Inverse Poly VLA at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -297,7 +298,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Gaussian HATCREEK,  at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -310,7 +311,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Gaussian HATCREEK through explicit Gaussian constructor, at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -322,7 +323,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Cos Poly WSRT at 43 GHz (dream on!) Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -333,7 +334,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Poly ATCA L1,  at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -344,7 +345,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Poly ATCA L2,  at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -355,7 +356,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "Poly ATCA X,  at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }
@@ -367,7 +368,7 @@ int main()
       myPB.applyPB2( im3, im4, pointingDir);
       li4.reset();
       cout << "ALMA,  at 43 GHz Apply" << endl;
-      for (uInt ii=0;ii<128;ii++) {
+      for (unsigned int ii=0;ii<128;ii++) {
 	cout << ii << " " << li4.vectorCursor()(ii) << endl;
       }
     }

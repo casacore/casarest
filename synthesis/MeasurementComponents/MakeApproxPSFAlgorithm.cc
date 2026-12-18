@@ -92,7 +92,7 @@ void MakeApproxPSFAlgorithm::get(){
   cImage_p = new TempImage<Complex> ();
   std::string error;
   cImage_p->fromRecord(error, image_container);
-  psf_p = new TempImage<Float>(cImage_p->shape(), cImage_p->coordinates());
+  psf_p = new TempImage<float>(cImage_p->shape(), cImage_p->coordinates());
 };
 
 void MakeApproxPSFAlgorithm::put(){
@@ -117,31 +117,31 @@ void MakeApproxPSFAlgorithm::task(){
 		      Table::Update);
     // Deal with subtle sorted_table locking issues
     ms.unlock(); 
-    Block<Int> sort(0);
-    Matrix<Int> noselection;
-    Double interval=10.0;
+    Block<int> sort(0);
+    Matrix<int> noselection;
+    double interval=10.0;
     VisSet vs(ms, sort, noselection, interval);
 
     ft_p->makeImage(FTMachine::PSF, vs, *cImage_p,
 		    weight_p);
     StokesImageUtil::To(*psf_p, *cImage_p);
 
-    beam_p= *(new Vector<Float>(3));
+    beam_p= *(new Vector<float>(3));
     StokesImageUtil::FitGaussianPSF(*psf_p, beam_p);
 
-    Int nx=psf_p->shape()(0);
-    Int ny=psf_p->shape()(1);
+    int nx=psf_p->shape()(0);
+    int ny=psf_p->shape()(1);
     LCBox psfbox(IPosition(4, 0, 0, 0, 0), 
 		 IPosition(4, nx-1, ny-1, 0, 0),
 		 psf_p->shape());
   
-    SubLattice<Float>  psf_sl (*psf_p, psfbox, True);
-    Array<Float> tempbeamArray;
+    SubLattice<float>  psf_sl (*psf_p, psfbox, true);
+    Array<float> tempbeamArray;
     //Bool rStat = ((Lattice<Float> &)psf_sl).get(tempbeamArray);
-    Bool rStat = psf_sl.get(tempbeamArray);
+    bool rStat = psf_sl.get(tempbeamArray);
 
     if (beamArray_p) delete beamArray_p;
-    beamArray_p= new Array<Float>(tempbeamArray);
+    beamArray_p= new Array<float>(tempbeamArray);
 
     ms.unlock();
 

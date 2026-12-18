@@ -38,7 +38,7 @@ using namespace std;
 
 int main(int argc, char **argv) {
   Timer timer;
-  for(Int i=0;i<20;i++) cout<<endl;  cout<<"Start."<<endl;
+  for(int i=0;i<20;i++) cout<<endl;  cout<<"Start."<<endl;
   try {
     if (argc < 2) throw(AipsError("no table given on the command line"));
 
@@ -52,20 +52,20 @@ int main(int argc, char **argv) {
     sort[0] = MS::TIME;
 //    sort[4] = MS::ANTENNA1;	//these _really_ slow things down. (fctr 100)
 //    sort[5] = MS::ANTENNA2;   //cause 1 row per chunk or iter
-    Matrix<Int> allChannels;
-    Double intrvl=2;
+    Matrix<int> allChannels;
+    double intrvl=2;
     VisSet vs(ms,sort,allChannels,intrvl);
     VisIter& vi(vs.iter());
 //    VisIter vi(ms,sort);
     VisBuffer vb(vi);
 
-    Int iRow=0, iTime=-1, iIter=0, iChunk=0,iAnt1=-1,iAnt2=-1;
-    Double oldTime=-1., time0; Vector<Double> curTime;
+    int iRow=0, iTime=-1, iIter=0, iChunk=0,iAnt1=-1,iAnt2=-1;
+    double oldTime=-1., time0; Vector<double> curTime;
     Complex xxx;
-    Int row, chn, pol;
-    Bool newTime;
-    Vector<Int> ant1, ant2;   Int a1, a2, oldAnt1=-1,oldAnt2=-1,fd1,fd2;
-    Vector<Int> feed1,feed2;  Int oldFeed1=-1,oldFeed2=-1,iFeed1=-1,iFeed2=-1;
+    int row, chn, pol;
+    bool newTime;
+    Vector<int> ant1, ant2;   int a1, a2, oldAnt1=-1,oldAnt2=-1,fd1,fd2;
+    Vector<int> feed1,feed2;  int oldFeed1=-1,oldFeed2=-1,iFeed1=-1,iFeed2=-1;
 
     timer.show(" setup: "); timer.mark();
 
@@ -79,10 +79,10 @@ int main(int argc, char **argv) {
 
 //	Cube<Complex>& vc= vb.visCube();   //forces actual data retreival
 
-	Int nRow=vb.nRow();
+	int nRow=vb.nRow();
 //	cout<<"chunk="<<iChunk<<" nRow="<<nRow<<endl;
-	Int nChan=vb.nChannel();
-        Int nPol=vi.visibilityShape()(0);
+	int nChan=vb.nChannel();
+        int nPol=vi.visibilityShape()(0);
 	for (row=0; row<nRow; row++) {
 	     if(oldTime==-1) time0=curTime(row);
              newTime=(oldTime!=curTime(row));
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
 //	  if (newTime && row==0) {
 	  if (newTime && (iTime%100)==0 && row==0) {
 	    cout<<endl<<"Chunk "<<iChunk<<"  Time chg. "<<iTime<<
-		   " ("<<Int(oldTime-time0+.5)<<
+		   " ("<<int(oldTime-time0+.5)<<
 		   ")  Iter "<<iIter<<"  Row: "<<iRow<<"  nRows: "<<nRow;
 	    timer.show("  ");
             cout<< "Bsln "<<a1<<"-"<<a2<<

@@ -73,7 +73,7 @@ class SimACoh  : public ACoh
 {
 public:
     // Construct from VisSet, seed and rms of additive noise (normal dist.)
-    SimACoh(Int seed=1, Double rms=0.1);
+    SimACoh(int seed=1, double rms=0.1);
  
     // Apply additive error (Inverse is minus)
     // <group>
@@ -81,7 +81,7 @@ public:
     virtual VisBuffer& applyInv(VisBuffer& vb);
     // </group>
 private:
-    Bool solve(VisEquation& ve) {return True;}
+    bool solve(VisEquation& ve) {return true;}
     
     SimACoh();
     MLCG rndGen_p;

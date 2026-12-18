@@ -122,25 +122,25 @@ public:
     std::string imageType() const override;
     void resize (const casacore::TiledShape& newShape) override;
     const casacore::LatticeRegion* getRegionPtr() const override;
-    casacore::Bool setImageInfo(const casacore::ImageInfo& info) override;
-    casacore::Bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
+    bool setImageInfo(const casacore::ImageInfo& info) override;
+    bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
     casacore::IPosition shape() const;
     ///@brief get a slice of the image cube
-    casacore::Bool doGetSlice (casacore::Array<T>& buffer, const casacore::Slicer& theSlice);
+    bool doGetSlice (casacore::Array<T>& buffer, const casacore::Slicer& theSlice);
     ///@brief get a slice of the mask.
-    casacore::Bool doGetMaskSlice (casacore::Array<bool>& buffer, const casacore::Slicer& theSlice);
+    bool doGetMaskSlice (casacore::Array<bool>& buffer, const casacore::Slicer& theSlice);
     ///@brief put a slice of data into the image cube
     void doPutSlice (const casacore::Array<T>& sourceBuffer, const casacore::IPosition& where, 
                      const casacore::IPosition& stride);
     void doPutMaskSlice(const casacore::Array<bool> &mask, const casacore::IPosition& where,
                         const casacore::IPosition& stride);
-    casacore::Bool setUnits (const casacore::Unit& newUnits) override;
-    std::string name(casacore::Bool stripPath=casacore::False) const override;
+    bool setUnits (const casacore::Unit& newUnits) override;
+    std::string name(bool stripPath=false) const override;
 
     ///@brief override base virtual methods
-    casacore::Bool ok() const;
-    casacore::Bool setMiscInfo (const casacore::RecordInterface& newInfo) override;
-    casacore::Bool isPaged() const;
+    bool ok() const;
+    bool setMiscInfo (const casacore::RecordInterface& newInfo) override;
+    bool isPaged() const;
  
     ///@brief reopen the table column
     void reopenColumn();
@@ -148,10 +148,10 @@ public:
     // masking operation on the whole image cube is not supported
     bool isMasked() const override { return false; }
     bool hasPixelMask() const override { return false; }
-    virtual const Lattice<casacore::Bool>& pixelMask() const override;
-    virtual Lattice<casacore::Bool>& pixelMask() override;
+    virtual const Lattice<bool>& pixelMask() const override;
+    virtual Lattice<bool>& pixelMask() override;
 
-    static casacore::Table& getTable(void* imagePtr, casacore::Bool writable);
+    static casacore::Table& getTable(void* imagePtr, bool writable);
 // MV: the code seems to build file with the following methods declared private (as they were in the
 // PagedImage interface where it presumably was copied from). Unless there is a good reason not to, it
 // would be better to keep them private. I won't insist on further design improvements for code which 

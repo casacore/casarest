@@ -81,13 +81,13 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 CubeSkyEquation::CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-                                 ComponentFTMachine& cft, Bool noModelCol)
+                                 ComponentFTMachine& cft, bool noModelCol)
 : SkyEquation(sm, vs, ft, cft, noModelCol),
-  destroyVisibilityIterator_p (False),
-  internalChangesPut_p(False),
-  internalChangesGet_p(False),
-  firstOneChangesPut_p(False),
-  firstOneChangesGet_p(False)
+  destroyVisibilityIterator_p (false),
+  internalChangesPut_p(false),
+  internalChangesGet_p(false),
+  firstOneChangesPut_p(false),
+  firstOneChangesGet_p(false)
 {
 
     init(ft);
@@ -95,21 +95,21 @@ CubeSkyEquation::CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 }
 
 CubeSkyEquation::CubeSkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft,
-                                 ComponentFTMachine& cft, Bool noModelCol)
+                                 ComponentFTMachine& cft, bool noModelCol)
 : SkyEquation(sm, vi, ft, cft, noModelCol),
-  destroyVisibilityIterator_p (False),
-  internalChangesPut_p(False),
-  internalChangesGet_p(False),
-  firstOneChangesPut_p(False),
-  firstOneChangesGet_p(False)
+  destroyVisibilityIterator_p (false),
+  internalChangesPut_p(false),
+  internalChangesGet_p(false),
+  firstOneChangesPut_p(false),
+  firstOneChangesGet_p(false)
 {
     init(ft);
 }
 
 void CubeSkyEquation::init(FTMachine& ft){
-  Int nmod=sm_->numberOfModels();
+  int nmod=sm_->numberOfModels();
 
-  doflat_p=False;
+  doflat_p=false;
   
    if(sm_->numberOfTaylorTerms()>1) 
     {
@@ -120,8 +120,8 @@ void CubeSkyEquation::init(FTMachine& ft){
   if(nmod==0)
     nmod=1;
   
-  ftm_p.resize(nmod, True);
-  iftm_p.resize(nmod, True);
+  ftm_p.resize(nmod, true);
+  iftm_p.resize(nmod, true);
   
   //make a distinct ift_ as gridding and degridding can occur simultaneously
   if(ft.name() == "MosaicFT"){
@@ -132,9 +132,9 @@ void CubeSkyEquation::init(FTMachine& ft){
     //For mosaic ...outlier fields get normal GridFT's
     
     MPosition loc=ift_->getLocation();
-    for (Int k=1; k < (nmod); ++k){ 
-      ftm_p[k] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, False);
-      iftm_p[k] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, False);
+    for (int k=1; k < (nmod); ++k){
+      ftm_p[k] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, false);
+      iftm_p[k] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, false);
     }
   }
   else if(ft.name()== "WProjectFT"){
@@ -149,7 +149,7 @@ void CubeSkyEquation::init(FTMachine& ft){
     // For now have all the fields have WProjectFt machines....
     //but should be seperated between GridFT's for the outliers and 
     //WProject for the facets.
-    for (Int k=1; k < (nmod); ++k){ 
+    for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<WProjectFT>(static_cast<WProjectFT &>(*ft_));
       iftm_p[k] = std::make_shared<WProjectFT>(static_cast<WProjectFT &>(*ift_));
       // Give each pair of FTMachine a convolution function set to share
@@ -174,7 +174,7 @@ void CubeSkyEquation::init(FTMachine& ft){
      iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with pb-projection allowed"));
-     for (Int k=1; k < (nmod); ++k){ 
+     for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<nPBWProjectFT>(static_cast<nPBWProjectFT &>(*ft_));
       iftm_p[k] = std::make_shared<nPBWProjectFT>(static_cast<nPBWProjectFT &>(*ift_));
     }
@@ -187,7 +187,7 @@ void CubeSkyEquation::init(FTMachine& ft){
      iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with a-projection allowed"));
-     for (Int k=1; k < (nmod); ++k){ 
+     for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<AWProjectFT>(static_cast<AWProjectFT &>(*ft_));
       iftm_p[k] = std::make_shared<AWProjectFT>(static_cast<AWProjectFT &>(*ift_));
       //      iftm_p[k]=ftm_p[k];
@@ -201,12 +201,12 @@ void CubeSkyEquation::init(FTMachine& ft){
      iftm_p[0].reset(ift_);
      // if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
      //   throw(AipsError("No multifield with a-projection allowed"));
-     for (Int k=1; k < (nmod); ++k){ 
+     for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<AWProjectWBFT>(static_cast<AWProjectWBFT &>(*ft_));
       iftm_p[k] = std::make_shared<AWProjectWBFT>(static_cast<AWProjectWBFT &>(*ift_));
       if(sm_->numberOfTaylorTerms()>1) 
 	{
-	  for (Int model=0; model < (sm_->numberOfModels()) ; ++model)
+	  for (int model=0; model < (sm_->numberOfModels()) ; ++model)
 	    {
 	      ftm_p[model]->setMiscInfo(sm_->getTaylorIndex(model));
 	      iftm_p[model]->setMiscInfo(sm_->getTaylorIndex(model));
@@ -224,7 +224,7 @@ void CubeSkyEquation::init(FTMachine& ft){
      iftm_p[0].reset(ift_);
      if(nmod != (2 * sm_->numberOfTaylorTerms() - 1)) /* MFS */
        throw(AipsError("No multifield with pb-mosaic allowed"));
-     for (Int k=1; k < (nmod); ++k){ 
+     for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<PBMosaicFT>(static_cast<PBMosaicFT &>(*ft_));
       iftm_p[k] = std::make_shared<PBMosaicFT>(static_cast<PBMosaicFT &>(*ift_));
     }
@@ -235,7 +235,7 @@ void CubeSkyEquation::init(FTMachine& ft){
     // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, [](auto*) {});
     ftm_p[0].reset(ft_);
     iftm_p[0].reset(ift_);
-    for (Int k=1; k < (nmod); ++k){ 
+    for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<rGridFT>(static_cast<rGridFT &>(*ft_));
       iftm_p[k] = std::make_shared<rGridFT>(static_cast<rGridFT &>(*ift_));
     }
@@ -245,11 +245,11 @@ void CubeSkyEquation::init(FTMachine& ft){
     ift_=new MultiTermFT(static_cast<MultiTermFT &>(ft));
     ftm_p[0].reset(ft_);
     iftm_p[0].reset(ift_);
-    for (Int k=1; k < (nmod); ++k){ 
+    for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<MultiTermFT>(static_cast<MultiTermFT &>(*ft_));
       iftm_p[k] = std::make_shared<MultiTermFT>(static_cast<MultiTermFT &>(*ift_));
     }
-     for (Int k=0; k < (nmod); ++k){ 
+     for (int k=0; k < (nmod); ++k){
       ftm_p[k]->setMiscInfo(sm_->getTaylorIndex(k));
       iftm_p[k]->setMiscInfo(sm_->getTaylorIndex(k));
     }
@@ -259,7 +259,7 @@ void CubeSkyEquation::init(FTMachine& ft){
     ift_= ft.clone();
     ftm_p[0].reset(ft_);
     iftm_p[0].reset(ift_);
-    for (Int k=1; k < (nmod); ++k){ 
+    for (int k=1; k < (nmod); ++k){
       ftm_p[k].reset(ft.clone());
       iftm_p[k].reset(ft.clone());
     }
@@ -270,15 +270,15 @@ void CubeSkyEquation::init(FTMachine& ft){
     // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, [](auto*) {});
     ftm_p[0].reset(ft_);
     iftm_p[0].reset(ift_);
-    for (Int k=1; k < (nmod); ++k){ 
+    for (int k=1; k < (nmod); ++k){
       ftm_p[k] = std::make_shared<GridFT>(static_cast<GridFT &>(*ft_));
       iftm_p[k] = std::make_shared<GridFT>(static_cast<GridFT &>(*ift_));
     }
   }
 
-  imGetSlice_p.resize(nmod, True, False);
-  imPutSlice_p.resize(nmod, True, False);
-  weightSlice_p.resize(nmod, True, False);
+  imGetSlice_p.resize(nmod, true, false);
+  imPutSlice_p.resize(nmod, true, false);
+  weightSlice_p.resize(nmod, true, false);
 
 }
 
@@ -295,7 +295,7 @@ CubeSkyEquation::~CubeSkyEquation(){
     }
 }
 
-void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
+void  CubeSkyEquation::predict(bool incremental, MS::PredefinedColumns col) {
 
   VisibilityIterator::DataColumn visCol=VisibilityIterator::Model;
   if(col==MS::DATA){
@@ -317,16 +317,16 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
                           blockChanWidth_p, blockChanInc_p, blockSpw_p);
   checkVisIterNumRows(vi);
   VisBufferAutoPtr vb (vi); // uses write VI so no ROVIA conversion
-  Bool changedVI=False;
+  bool changedVI=false;
   // Reset the visibilities only if this is not an incremental
   // change to the model
-  Bool initialized=False;
+  bool initialized=false;
   predictComponents(incremental, initialized);
   //set to zero then loop over model...check for size...subimage then loop over  subimages
   
   
-  Bool isEmpty=True;
-  for (Int model=0; model < (sm_->numberOfModels());++model){
+  bool isEmpty=true;
+  for (int model=0; model < (sm_->numberOfModels());++model){
     isEmpty=isEmpty &&  (sm_->isEmpty(model));                
     
   }
@@ -349,7 +349,7 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
   
   
   // Now do the images
-  for (Int model=0; model < (sm_->numberOfModels());++model){ 
+  for (int model=0; model < (sm_->numberOfModels());++model){
     // Change the model polarization frame
     if(vb->polFrame()==MSIter::Linear) {
       StokesImageUtil::changeCStokesRep(sm_->cImage(model),
@@ -365,9 +365,9 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
   ft_=&(*ftm_p[0]);
   // Reset the various SkyJones
   resetSkyJones();
-  Int nCubeSlice=1;
+  int nCubeSlice=1;
   isLargeCube(sm_->cImage(0), nCubeSlice);
-  for (Int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
+  for (int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
     changedVI= getFreqRange(vi, sm_->cImage(0).coordinates(),
 			    cubeSlice, nCubeSlice) || changedVI;
     vi.originChunks();
@@ -385,10 +385,10 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
       }
     }
     finalizeGetSlice();
-    if(!incremental&&!initialized) initialized=True;
+    if(!incremental&&!initialized) initialized=true;
   }
   
-  for(Int model=0; model < sm_->numberOfModels(); ++model){
+  for(int model=0; model < sm_->numberOfModels(); ++model){
       //For now unscale test on name of ft_
     ft_=&(*ftm_p[model]);
     unScaleImage(model, incremental);
@@ -402,7 +402,7 @@ void  CubeSkyEquation::predict(Bool incremental, MS::PredefinedColumns col) {
   
 }
 
-void CubeSkyEquation::makeApproxPSF(PtrBlock<TempImage<Float> * >& psfs) 
+void CubeSkyEquation::makeApproxPSF(Block<TempImage<float> * >& psfs)
 {
 
   if(iftm_p[0]->name()=="MosaicFT")
@@ -411,18 +411,18 @@ void CubeSkyEquation::makeApproxPSF(PtrBlock<TempImage<Float> * >& psfs)
     makeSimplePSF(psfs);
 
 }
-void CubeSkyEquation::makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs){
+void CubeSkyEquation::makeMosaicPSF(Block<TempImage<float> * >& psfs){
   //lets try to make the psf directly
   LogIO os(LogOrigin("SkyEquation", "makeMosaicPSF"));
   makeSimplePSF(psfs);
-  Int xpos;
-  Int ypos;
-  Matrix<Float> psfplane;
-  Float peak;
+  int xpos;
+  int ypos;
+  Matrix<float> psfplane;
+  float peak;
   StokesImageUtil::locatePeakPSF(*(psfs[0]), xpos, ypos, peak, psfplane);
-  Int nx=psfplane.shape()(0);
-  Int ny=psfplane.shape()(1);
-  Bool centered=True;
+  int nx=psfplane.shape()(0);
+  int ny=psfplane.shape()(1);
+  bool centered=true;
   // lets ignore  misers who made 10x10 pixel images
   centered=(abs(xpos-nx/2) <=5) && (abs(ypos-ny/2) <=5);
 
@@ -434,17 +434,17 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs){
   ///////////////////////////////
   if(centered){
     //for cubes some of the planes may not have a central peak
-    Int nchana= (psfs[0])->shape()(3);
+    int nchana= (psfs[0])->shape()(3);
     if(nchana > 1){
       IPosition blc(4,nx, ny, 0, nchana);
       IPosition trc(4, nx, ny, 0, nchana);
       blc(0)=0; blc(1)=0; trc(0)=nx-1; trc(1)=ny-1;
-      Array<Float> goodplane(psfplane.reform(IPosition(4, nx,ny,1,1)));
-      for (Int k=0; k < nchana ; ++k){
+      Array<float> goodplane(psfplane.reform(IPosition(4, nx,ny,1,1)));
+      for (int k=0; k < nchana ; ++k){
 	blc(3)=k; trc(3)=k;
 	Slicer sl(blc, trc, Slicer::endIsLast);
-	SubImage<Float> psfSub(*(psfs[0]), sl, True);
-	Float planeMax;
+	SubImage<float> psfSub(*(psfs[0]), sl, true);
+	float planeMax;
 	LatticeExprNode LEN = max( psfSub );
 	planeMax =  LEN.getFloat();
 	if( (planeMax >0.0) && (planeMax < 0.8 *peak)){
@@ -462,8 +462,8 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs){
      << "Will retry to make an approximate one without primary beam "
      << LogIO::POST;
   MPosition loc=iftm_p[0]->getLocation();
-  ftm_p[0] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, False);
-  iftm_p[0] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, False);
+  ftm_p[0] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, false);
+  iftm_p[0] = std::make_shared<GridFT>(1000000, 16, "SF", loc, 1.0, false);
   ft_=&(*ftm_p[0]);
   ift_=&(*iftm_p[0]);
   // try again with simple ftmachines
@@ -476,14 +476,14 @@ void CubeSkyEquation::makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs){
   ift_=ift_back;
 }
 
-void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
+void CubeSkyEquation::makeSimplePSF(Block<TempImage<float> * >& psfs) {
 
-    Int nmodels=psfs.nelements();
+    int nmodels=psfs.nelements();
     LogIO os(LogOrigin("CubeSkyEquation", "makeSimplePSF"));
     ft_->setNoPadding(noModelCol_p);
-    isPSFWork_p= True; // avoid PB correction etc for PSF estimation
-    Bool doPSF=True;
-    Bool changedVI=False;
+    isPSFWork_p= true; // avoid PB correction etc for PSF estimation
+    bool doPSF=true;
+    bool changedVI=false;
     // Initialize the gradients
     sm_->initializeGradients();
     ROVisIter& vi(*rvi_p);
@@ -498,7 +498,7 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
     vi.originChunks();
     vi.origin();
     // Change the model polarization frame
-    for (Int model=0; model < nmodels; ++model){
+    for (int model=0; model < nmodels; ++model){
         if(vb->polFrame()==MSIter::Linear) {
             StokesImageUtil::changeCStokesRep(sm_->cImage(model),
                                               SkyModel::LINEAR);
@@ -510,18 +510,18 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
     }
 
 
-    Int nCubeSlice=1;
+    int nCubeSlice=1;
     isLargeCube(sm_->cImage(0), nCubeSlice);
-    for (Int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
+    for (int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
         changedVI= getFreqRange(vi, sm_->cImage(0).coordinates(),
                                 cubeSlice, nCubeSlice) || changedVI;
         vi.originChunks();
         vi.origin();
         vb->invalidate();
-        Int cohDone=0;
-        ProgressMeter pm(1.0, Double(vb->numberCoh()),
+        int cohDone=0;
+        ProgressMeter pm(1.0, double(vb->numberCoh()),
                          "Gridding weights for PSF",
-                         "", "", "", True);
+                         "", "", "", true);
 
         initializePutSlice(* vb, cubeSlice, nCubeSlice);
 
@@ -533,7 +533,7 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
                 }
                 putSlice(* vb, doPSF, FTMachine::MODEL, cubeSlice, nCubeSlice);
                 cohDone+=vb->nRow();
-                pm.update(Double(cohDone));
+                pm.update(double(cohDone));
 
             }
         }
@@ -548,31 +548,31 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
                          blockChanWidth_p, blockChanInc_p, blockSpw_p);
     sm_->finalizeGradients();
     fixImageScale();
-    for(Int model=0; model < nmodels; ++model){
+    for(int model=0; model < nmodels; ++model){
         {
             //Normalize the gS image
-            Int nXX=sm_->ggS(model).shape()(0);
-            Int nYY=sm_->ggS(model).shape()(1);
-            Int npola= sm_->ggS(model).shape()(2);
-            Int nchana= sm_->ggS(model).shape()(3);
+            int nXX=sm_->ggS(model).shape()(0);
+            int nYY=sm_->ggS(model).shape()(1);
+            int npola= sm_->ggS(model).shape()(2);
+            int nchana= sm_->ggS(model).shape()(3);
             IPosition blc(4,nXX, nYY, npola, nchana);
             IPosition trc(4, nXX, nYY, npola, nchana);
             blc(0)=0; blc(1)=0; trc(0)=nXX-1; trc(1)=nYY-1;
             //max weights per plane
-            for (Int j=0; j < npola; ++j){
-                for (Int k=0; k < nchana ; ++k){
+            for (int j=0; j < npola; ++j){
+                for (int k=0; k < nchana ; ++k){
 
                     blc(2)=j; trc(2)=j;
                     blc(3)=k; trc(3)=k;
                     Slicer sl(blc, trc, Slicer::endIsLast);
-                    SubImage<Float> gSSub(sm_->gS(model), sl, False);
-                    SubImage<Float> ggSSub(sm_->ggS(model), sl, False);
-                    SubImage<Float> psfSub(*(psfs[model]), sl, True);
-                    Float planeMax;
+                    SubImage<float> gSSub(sm_->gS(model), sl, false);
+                    SubImage<float> ggSSub(sm_->ggS(model), sl, false);
+                    SubImage<float> psfSub(*(psfs[model]), sl, true);
+                    float planeMax;
                     LatticeExprNode LEN = max( ggSSub );
                     planeMax =  LEN.getFloat();
                     if(planeMax !=0){
-                        psfSub.copyData( (LatticeExpr<Float>)
+                        psfSub.copyData( (LatticeExpr<float>)
                                          (iif(ggSSub > (0.0),
                                               (gSSub/planeMax),0.0)));
                     }
@@ -592,13 +592,13 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
       } 
          */
         LatticeExprNode maxPSF=max(*psfs[model]);
-        Float maxpsf=maxPSF.getFloat();
+        float maxpsf=maxPSF.getFloat();
         if(abs(maxpsf-1.0) > 1e-3) {
             os << "Maximum of approximate PSF for field " << model << " = "
                     << maxpsf << " : renormalizing to unity" <<  LogIO::POST;
         }
         if(maxpsf > 0.0 ){
-            LatticeExpr<Float> len((*psfs[model])/maxpsf);
+            LatticeExpr<float> len((*psfs[model])/maxpsf);
             psfs[model]->copyData(len);
         }
         else{
@@ -611,22 +611,22 @@ void CubeSkyEquation::makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs) {
         }
     }
 
-    isPSFWork_p=False; // resetting this flag so that subsequent calculation uses
+    isPSFWork_p=false; // resetting this flag so that subsequent calculation uses
     // the right SkyJones correction;
 }
 
-void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
+void CubeSkyEquation::gradientsChiSquared(bool /*incr*/, bool commitModel){
     AlwaysAssert(cft_, AipsError);
     AlwaysAssert(sm_, AipsError);
     //AlwaysAssert(vs_, AipsError);
-    Bool initialized=False;
-    Bool changedVI=False;
+    bool initialized=false;
+    bool changedVI=false;
 
     //For now we don't deal with incremental especially when having multi fields
-    Bool incremental=False;
+    bool incremental=false;
 
     predictComponents(incremental, initialized);
-    Bool predictedComp=initialized;
+    bool predictedComp=initialized;
 
     using namespace casacore::asyncio;
 
@@ -695,13 +695,13 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
     }
   }
      */
-    Bool isEmpty=True;
-    for (Int model=0; model < (sm_->numberOfModels());++model){
+    bool isEmpty=true;
+    for (int model=0; model < (sm_->numberOfModels());++model){
         isEmpty=isEmpty &&  sm_->isEmpty(model);
     }
     // Now do the images
 
-    for (Int model=0;model< (sm_->numberOfModels()); ++model) {
+    for (int model=0;model< (sm_->numberOfModels()); ++model) {
         // Don't bother with empty images
         // Change the model polarization frame
         if(vb->polFrame()==MSIter::Linear) {
@@ -721,10 +721,10 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 
     ft_=&(*ftm_p[0]);
     resetSkyJones();
-    firstOneChangesPut_p=False;
-    firstOneChangesGet_p=False;
+    firstOneChangesPut_p=false;
+    firstOneChangesGet_p=false;
 
-    Int nCubeSlice=1;
+    int nCubeSlice=1;
 
     isLargeCube(sm_->cImage(0), nCubeSlice);
 
@@ -733,7 +733,7 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
     // aCheckVisRows += tVisAutoPtr - tCheckVisRows;
     // aChangeStokes += tChangeStokes - tVisAutoPtr;
 
-    for (Int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
+    for (int cubeSlice=0; cubeSlice< nCubeSlice; ++cubeSlice){
 
         //      vi.originChunks();
         //      vi.origin();
@@ -747,22 +747,22 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 	//	Timers tOrigChunks=Timers::getTime();
         rvi_p->originChunks();
         rvi_p->origin();
-        Bool useCorrected= !(vb->msColumns().correctedData().isNull());
+        bool useCorrected= !(vb->msColumns().correctedData().isNull());
 
 	//	Timers tVBInValid=Timers::getTime();
         vb->invalidate();
 
 	//	Timers tInitGetSlice=Timers::getTime();
         if(!isEmpty){
-            initializeGetSlice(* vb, 0, False, cubeSlice, nCubeSlice);
+            initializeGetSlice(* vb, 0, false, cubeSlice, nCubeSlice);
         }
 	//	Timers tInitPutSlice=Timers::getTime();
         initializePutSlice(* vb, cubeSlice, nCubeSlice);
 	//	Timers tDonePutSlice=Timers::getTime();
-        Int cohDone=0;
-        ProgressMeter pm(1.0, Double(vb->numberCoh()),
+        int cohDone=0;
+        ProgressMeter pm(1.0, double(vb->numberCoh()),
                          "Gridding residual",
-                         "", "", "", True);
+                         "", "", "", true);
 	// aGetFreq += tOrigChunks - tGetFreqRange;
 	// aOrigChunks += tVBInValid - tOrigChunks;
 	// aVBInValid += tInitGetSlice - tVBInValid;
@@ -798,9 +798,9 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 
 
 		//		Timers tPutSlice = Timers::getTime();
-                putSlice(* vb, False, FTMachine::MODEL, cubeSlice, nCubeSlice);
+                putSlice(* vb, false, FTMachine::MODEL, cubeSlice, nCubeSlice);
                 cohDone+=vb->nRow();
-                pm.update(Double(cohDone));
+                pm.update(double(cohDone));
 		// Timers tDoneGridding=Timers::getTime();
 		// aInitModel += tgetSlice - tInitModel;
 		// aGetSlice += tsetModel - tgetSlice;
@@ -813,7 +813,7 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 
 	//	Timers tFinalizeGetSlice=Timers::getTime();
         finalizeGetSlice();
-        if(!incremental&&!initialized) initialized=True;
+        if(!incremental&&!initialized) initialized=true;
 	//	Timers tFinalizePutSlice=Timers::getTime();
         finalizePutSlice(* vb, cubeSlice, nCubeSlice);
 	//	Timers tDoneFinalizePutSlice=Timers::getTime();
@@ -822,7 +822,7 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 	// aFinalizePutSlice += tDoneFinalizePutSlice - tFinalizePutSlice;
     }
 
-    for (Int model=0;model<sm_->numberOfModels();model++) {
+    for (int model=0;model<sm_->numberOfModels();model++) {
         //unScaleImage(model, incremental);
         ft_=&(*ftm_p[model]);
         unScaleImage(model);
@@ -870,16 +870,16 @@ void CubeSkyEquation::gradientsChiSquared(Bool /*incr*/, Bool commitModel){
 }
 
 void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm, 
-				   Int& nslice) {
+				   int& nslice) {
 
   //non-cube
   if(theIm.shape()[3]==1){
     nslice=1;
   }
   else{
-    Long npix=theIm.shape().product();
+    long npix=theIm.shape().product();
     // use memory size denfined in aisprc if exists
-    Long memtot=HostInfo::memoryTotal(true); // Use aipsrc/casarc
+    long memtot=HostInfo::memoryTotal(true); // Use aipsrc/casarc
     //check for 32 bit OS and limit it to 2Gbyte
     if( sizeof(void*) == 4){
       if(memtot > 2000000)
@@ -891,7 +891,7 @@ void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm,
       throw(AipsError(oss.str()));
 
     }
-    Long pixInMem=(memtot/8)*1024;
+    long pixInMem=(memtot/8)*1024;
     // cerr << "CSE: " << memtot << " " << pixInMem << endl;
     // cerr << npix << " " << pixInMem/8 << endl;
     nslice=1;
@@ -901,7 +901,7 @@ void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm,
       pixInMem=pixInMem/8;
       //One plane is
       npix=theIm.shape()(0)*theIm.shape()(1)*theIm.shape()(2);
-      nchanPerSlice_p=Int(floor(pixInMem/npix));
+      nchanPerSlice_p=int(floor(pixInMem/npix));
       // cerr << "Nchan " << nchanPerSlice_p << " " << pixInMem << " " << npix << " " << pixInMem/npix << endl
 	;
       if (nchanPerSlice_p==0){
@@ -915,10 +915,10 @@ void  CubeSkyEquation::isLargeCube(ImageInterface<Complex>& theIm,
 }
 
 void CubeSkyEquation::initializePutSlice(const VisBuffer& vb, 
-					 Int cubeSlice, Int nCubeSlice) {
+					 int cubeSlice, int nCubeSlice) {
   AlwaysAssert(ok(),AipsError);
-  Bool dirDep= (ej_ != NULL);
-  for(Int model=0; model < (sm_->numberOfModels()) ; ++model){
+  bool dirDep= (ej_ != NULL);
+  for(int model=0; model < (sm_->numberOfModels()) ; ++model){
     sliceCube(imPutSlice_p[model], model, cubeSlice, nCubeSlice, 0);
     weightSlice_p[model].resize();
     if(nCubeSlice>1){
@@ -930,24 +930,24 @@ void CubeSkyEquation::initializePutSlice(const VisBuffer& vb,
   }
   assertSkyJones(vb, -1);
   //vb_p is used to finalize things if vb has changed propoerties
-  vb_p->assign(vb, False);
+  vb_p->assign(vb, false);
   vb_p->updateCoordInfo(& vb, dirDep);
 }
 
-void CubeSkyEquation::getCoverageImage(Int model, ImageInterface<Float>& im){
-  if ((sm_->doFluxScale(model)) && (ftm_p.nelements() > uInt(model))){
+void CubeSkyEquation::getCoverageImage(int model, ImageInterface<float>& im){
+  if ((sm_->doFluxScale(model)) && (ftm_p.nelements() > static_cast<unsigned int>(model))){
     ftm_p[model]->getFluxImage(im);
   }
 
 }
 
 void
-CubeSkyEquation::putSlice(VisBuffer & vb, Bool dopsf, FTMachine::Type col, Int cubeSlice, Int nCubeSlice) {
+CubeSkyEquation::putSlice(VisBuffer & vb, bool dopsf, FTMachine::Type col, int cubeSlice, int nCubeSlice) {
 
     AlwaysAssert(ok(),AipsError);
-    Int nRow=vb.nRow();
-    internalChangesPut_p=False;  // Does this VB change inside itself?
-    firstOneChangesPut_p=False;  // Has this VB changed from the previous one?
+    int nRow=vb.nRow();
+    internalChangesPut_p=false;  // Does this VB change inside itself?
+    firstOneChangesPut_p=false;  // Has this VB changed from the previous one?
     if((ftm_p[0]->name() != "MosaicFT")    && (ftm_p[0]->name() != "PBWProjectFT") &&
        (ftm_p[0]->name() != "LofarFTMachine") &&
        (ftm_p[0]->name() != "AWProjectFT") && (ftm_p[0]->name() != "AWProjectWBFT")) {
@@ -955,7 +955,7 @@ CubeSkyEquation::putSlice(VisBuffer & vb, Bool dopsf, FTMachine::Type col, Int c
     }
     //First ft machine change should be indicative
     //anyways right now we are allowing only 1 ftmachine for GridBoth
-    Bool IFTChanged=iftm_p[0]->changed(vb);
+    bool IFTChanged=iftm_p[0]->changed(vb);
 
 
     // we might need to recompute the "sky" for every single row, but we
@@ -965,11 +965,11 @@ CubeSkyEquation::putSlice(VisBuffer & vb, Bool dopsf, FTMachine::Type col, Int c
     if(internalChangesPut_p || internalChangesGet_p) {
 
         if(internalChangesGet_p)
-            internalChangesGet_p=False;
+            internalChangesGet_p=false;
 
         // Yes there are changes: go row by row.
 
-        for (Int row=0; row<nRow; row++) {
+        for (int row=0; row<nRow; row++) {
 
             if(IFTChanged||changedSkyJones(vb,row)) {
                 // Need to apply the SkyJones from the previous row
@@ -978,7 +978,7 @@ CubeSkyEquation::putSlice(VisBuffer & vb, Bool dopsf, FTMachine::Type col, Int c
                 initializePutSlice(vb, cubeSlice, nCubeSlice);
             }
 
-            for (Int model=0; model<sm_->numberOfModels(); ++model){
+            for (int model=0; model<sm_->numberOfModels(); ++model){
                      iftm_p[model]->put(vb, row, dopsf, col);
             }
         }
@@ -986,31 +986,31 @@ CubeSkyEquation::putSlice(VisBuffer & vb, Bool dopsf, FTMachine::Type col, Int c
     else if (IFTChanged || firstOneChangesPut_p || firstOneChangesGet_p) {
 
         if(firstOneChangesGet_p)
-            firstOneChangesGet_p=False;
+            firstOneChangesGet_p=false;
 
         if(!isBeginingOfSkyJonesCache_p){
             finalizePutSlice(* vb_p,  cubeSlice, nCubeSlice);
         }
         initializePutSlice(vb, cubeSlice, nCubeSlice);
-        isBeginingOfSkyJonesCache_p=False;
-        for (Int model=0; model<sm_->numberOfModels(); ++model){
+        isBeginingOfSkyJonesCache_p=false;
+        for (int model=0; model<sm_->numberOfModels(); ++model){
                  iftm_p[model]->put(vb, -1, dopsf, col);
         }
     }
     else {
-        for (Int model=0; model<sm_->numberOfModels(); ++model){
+        for (int model=0; model<sm_->numberOfModels(); ++model){
                 iftm_p[model]->put(vb, -1, dopsf, col);
         }
     }
 
-    isBeginingOfSkyJonesCache_p=False;
+    isBeginingOfSkyJonesCache_p=false;
 
 }
 
 void CubeSkyEquation::finalizePutSlice(const VisBuffer& vb,  
-				       Int cubeSlice, Int nCubeSlice) {
+				       int cubeSlice, int nCubeSlice) {
 
-  for (Int model=0; model < sm_->numberOfModels(); ++model){
+  for (int model=0; model < sm_->numberOfModels(); ++model){
     //the different apply...jones use ft_ and ift_
     ft_=&(*ftm_p[model]);
     ift_=&(*iftm_p[model]);
@@ -1018,20 +1018,20 @@ void CubeSkyEquation::finalizePutSlice(const VisBuffer& vb,
     iftm_p[model]->finalizeToSky();
     // 1. Now get the (unnormalized) image and add the 
     // weight to the summed weight
-    Matrix<Float> delta;
-    imPutSlice_p[model]->copyData(iftm_p[model]->getImage(delta, False));
+    Matrix<float> delta;
+    imPutSlice_p[model]->copyData(iftm_p[model]->getImage(delta, false));
 
     weightSlice_p[model]+=delta;
 
     // 2. Apply the SkyJones and add to grad chisquared
-    SubImage<Float> *workSlice;
-    SubImage<Float> *gSSlice;
+    SubImage<float> *workSlice;
+    SubImage<float> *gSSlice;
     sliceCube(workSlice, sm_->work(model), cubeSlice, nCubeSlice);
     sliceCube(gSSlice, sm_->gS(model), cubeSlice, nCubeSlice);
 
     applySkyJonesInv(vb, -1, *(imPutSlice_p[model]), *workSlice,
 		     *gSSlice);
-    SubImage<Float> *ggSSlice;
+    SubImage<float> *ggSSlice;
     sliceCube(ggSSlice, sm_->ggS(model), cubeSlice, nCubeSlice);
   
     // 3. Apply the square of the SkyJones and add this to gradgrad chisquared
@@ -1050,11 +1050,11 @@ void CubeSkyEquation::finalizePutSlice(const VisBuffer& vb,
 }
 
 void CubeSkyEquation::initializeGetSlice(const VisBuffer& vb, 
-					   Int row, 
-					   Bool incremental, Int cubeSlice, 
-					   Int nCubeSlice){
-  imGetSlice_p.resize(sm_->numberOfModels(), True, False);
-  for(Int model=0; model < sm_->numberOfModels(); ++model){
+					   int row,
+					   bool incremental, int cubeSlice,
+					   int nCubeSlice){
+  imGetSlice_p.resize(sm_->numberOfModels(), true, false);
+  for(int model=0; model < sm_->numberOfModels(); ++model){
      //the different apply...jones user ft_ and ift_
     ft_=&(*ftm_p[model]);
     ift_=&(*iftm_p[model]);
@@ -1075,25 +1075,25 @@ void CubeSkyEquation::initializeGetSlice(const VisBuffer& vb,
 
 }
 
-void CubeSkyEquation::sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice,
-				Int nCubeSlice, Int typeOfSlice){
+void CubeSkyEquation::sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,int model, int cubeSlice,
+				int nCubeSlice, int typeOfSlice){
 
   IPosition blc(4,0,0,0,0);
   IPosition trc(4,sm_->cImage(model).shape()(0)-1,
 		 sm_->cImage(model).shape()(1)-1,sm_->cImage(model).shape()(2)-1,
 		 0);
-  Int beginChannel=cubeSlice*nchanPerSlice_p;
-  Int endChannel=beginChannel+nchanPerSlice_p-1;
+  int beginChannel=cubeSlice*nchanPerSlice_p;
+  int endChannel=beginChannel+nchanPerSlice_p-1;
   if(cubeSlice==(nCubeSlice-1))
     endChannel=sm_->image(model).shape()(3)-1;
   blc(3)=beginChannel;
   trc(3)=endChannel;
   sl_p=Slicer (blc, trc, Slicer::endIsLast);
-  SubImage<Complex>* sliceIm= new SubImage<Complex>(sm_->cImage(model), sl_p, False);
+  SubImage<Complex>* sliceIm= new SubImage<Complex>(sm_->cImage(model), sl_p, false);
   //  cerr << "SliceCube: " << beginChannel << " " << endChannel << endl;
   if(typeOfSlice==0){    
     
-    Double memoryMB=HostInfo::memoryTotal(true)/1024.0/(8.0*(sm_->numberOfModels()));
+    double memoryMB=HostInfo::memoryTotal(true)/1024.0/(8.0*(sm_->numberOfModels()));
     slice = std::make_shared<TempImage<Complex>>(sliceIm->shape(), sliceIm->coordinates(), memoryMB);
     //slice.copyData(sliceIm);
     slice->set(Complex(0.0, 0.0));
@@ -1106,41 +1106,41 @@ void CubeSkyEquation::sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice
 
 }
 
-void CubeSkyEquation::sliceCube(SubImage<Float>*& slice,
-				  ImageInterface<Float>& image, Int cubeSlice, 
-				  Int nCubeSlice){
+void CubeSkyEquation::sliceCube(SubImage<float>*& slice,
+				  ImageInterface<float>& image, int cubeSlice,
+				  int nCubeSlice){
 
   IPosition blc(4,0,0,0,0);
   IPosition trc(4,image.shape()(0)-1,
 		image.shape()(1)-1,image.shape()(2)-1,
 		 0);
-  Int beginChannel=cubeSlice*nchanPerSlice_p;
-  Int endChannel=beginChannel+nchanPerSlice_p-1;
+  int beginChannel=cubeSlice*nchanPerSlice_p;
+  int endChannel=beginChannel+nchanPerSlice_p-1;
   if(cubeSlice==(nCubeSlice-1))
     endChannel=image.shape()(3)-1;
   blc(3)=beginChannel;
   trc(3)=endChannel;
   sl_p=Slicer(blc, trc, Slicer::endIsLast);
   //writeable if possible
-  slice=  new SubImage<Float> (image, sl_p, True);
+  slice=  new SubImage<float> (image, sl_p, true);
 }
 
 VisBuffer& CubeSkyEquation::getSlice(VisBuffer& result,  
-				     Bool incremental,
-				     Int cubeSlice, Int nCubeSlice) {
+				     bool incremental,
+				     int cubeSlice, int nCubeSlice) {
 
-  Int nRow=result.nRow();
+  int nRow=result.nRow();
 
   result.modelVisCube(); // get the visibility so vb will have it
   VisBuffer vb(result); // method only called using writable VI so no ROVIA
 
-  Int nmodels=sm_->numberOfModels();
-  Bool FTChanged=ftm_p[0]->changed(vb);
+  int nmodels=sm_->numberOfModels();
+  bool FTChanged=ftm_p[0]->changed(vb);
 
   // we might need to recompute the "sky" for every single row, but we
   // avoid this if possible.
-  internalChangesGet_p=False;  // Does this VB change inside itself?
-  firstOneChangesGet_p=False;  // Has this VB changed from the previous one?
+  internalChangesGet_p=false;  // Does this VB change inside itself?
+  firstOneChangesGet_p=false;  // Has this VB changed from the previous one?
   if((ftm_p[0]->name() != "MosaicFT")    && (ftm_p[0]->name() != "PBWProjectFT") &&
      (ftm_p[0]->name() != "LofarFTMachine") &&
      (ftm_p[0]->name() != "AWProjectFT") && (ftm_p[0]->name() != "AWProjectWBFT")) {
@@ -1149,19 +1149,19 @@ VisBuffer& CubeSkyEquation::getSlice(VisBuffer& result,
 
   if(internalChangesGet_p || internalChangesPut_p) {
     if(internalChangesPut_p)
-      internalChangesPut_p=False;
+      internalChangesPut_p=false;
     // Yes there are changes within this buffer: go row by row.
     // This will automatically catch a change in the FTMachine so
     // we don't have to check for that.
 
     Matrix<Complex> refres;
     Matrix<Complex> refvb;
-    for (Int row=0; row<nRow; row++) {
+    for (int row=0; row<nRow; row++) {
       finalizeGetSlice();
-      initializeGetSlice(result, row, False, cubeSlice, 
+      initializeGetSlice(result, row, false, cubeSlice,
 			 nCubeSlice);
       if(incremental || (nmodels > 1)){
-	for (Int model=0; model < nmodels; ++model){
+	for (int model=0; model < nmodels; ++model){
 	  ftm_p[model]->get(vb,row);
 	  refvb.reference(vb.modelVisCube().xyPlane(row));
 	  refres.reference(result.modelVisCube().xyPlane(row));
@@ -1174,15 +1174,15 @@ VisBuffer& CubeSkyEquation::getSlice(VisBuffer& result,
   }
   else if (FTChanged || firstOneChangesGet_p || firstOneChangesPut_p) {
     if(firstOneChangesPut_p)
-      firstOneChangesPut_p=False;
+      firstOneChangesPut_p=false;
     // This buffer has changed wrt the previous buffer, but
     // this buffer has no changes within it. Again we don't need to
     // check for the FTMachine changing.
 
     finalizeGetSlice();
-    initializeGetSlice(result, 0, False, cubeSlice, nCubeSlice);
+    initializeGetSlice(result, 0, false, cubeSlice, nCubeSlice);
     if(incremental || (nmodels > 1)){
-      for (Int model=0; model < nmodels; ++model){
+      for (int model=0; model < nmodels; ++model){
 	ftm_p[model]->get(vb);
 	result.modelVisCube()+=vb.modelVisCube();
       }
@@ -1192,7 +1192,7 @@ VisBuffer& CubeSkyEquation::getSlice(VisBuffer& result,
   }
   else {
     if(incremental || (nmodels >1)){
-      for (Int model=0; model < nmodels; ++model){
+      for (int model=0; model < nmodels; ++model){
 	ftm_p[model]->get(vb);
 	result.modelVisCube()+=vb.modelVisCube();
       }
@@ -1211,10 +1211,10 @@ CubeSkyEquation::finalizeGetSlice(){
   //        ftm_p[model]->finalizeToVis();
 }
 
-Bool
+bool
 CubeSkyEquation::getFreqRange(ROVisibilityIterator& vi,
                               const CoordinateSystem& coords,
-                              Int slice, Int nslice){
+                              int slice, int nslice){
     //bypass this for now
     //
     // Enforce that all SPWs are in the same frequency frame.
@@ -1228,51 +1228,51 @@ CubeSkyEquation::getFreqRange(ROVisibilityIterator& vi,
     // variable.
     VisBufferAutoPtr vb (vi);
     ScalarMeasColumn<MFrequency> freqFrame=vb->msColumns().spectralWindow().refFrequencyMeas();
-    uInt nrows=vb->msColumns().spectralWindow().nrow();
+    unsigned int nrows=vb->msColumns().spectralWindow().nrow();
     std::string firstString = freqFrame(0).getRefString();
-    Bool allFramesSame=True;
-    for (uInt i=0;i<nrows;i++)
+    bool allFramesSame=true;
+    for (unsigned int i=0;i<nrows;i++)
         if (freqFrame(i).getRefString() != firstString)
-        {allFramesSame = False;break;}
+        {allFramesSame = false;break;}
 
     if (!allFramesSame || (firstString!="LSRK"))
-        return False;
+        return false;
 
     // Only one slice lets keep what the user selected
     if(nslice==1)
-        return False;
+        return false;
 
-    Double start=0.0; 
-    Double end=0.0;
-    Double chanwidth=1.0;
-    Int specIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+    double start=0.0;
+    double end=0.0;
+    double chanwidth=1.0;
+    int specIndex=coords.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate specCoord=coords.spectralCoordinate(specIndex);
-    Vector<Int>spectralPixelAxis=coords.pixelAxes(specIndex);
+    Vector<int>spectralPixelAxis=coords.pixelAxes(specIndex);
     if(nchanPerSlice_p>0){
-        specCoord.toWorld(start,Double(slice*nchanPerSlice_p)-0.5);
-        specCoord.toWorld(end, Double(nchanPerSlice_p*(slice+1))-0.5);
-        chanwidth=fabs(end-start)/Double(nchanPerSlice_p);
+        specCoord.toWorld(start,double(slice*nchanPerSlice_p)-0.5);
+        specCoord.toWorld(end, double(nchanPerSlice_p*(slice+1))-0.5);
+        chanwidth=fabs(end-start)/double(nchanPerSlice_p);
     }
     if(end < start){
-        Double tempoo=start;
+        double tempoo=start;
         start=end;
         end=tempoo;
     }
 
-    Block<Vector<Int> > spwb;
-    Block<Vector<Int> > startb;
-    Block<Vector<Int> > nchanb;
-    Block<Vector<Int> > incrb=blockChanInc_p;
+    Block<Vector<int> > spwb;
+    Block<Vector<int> > startb;
+    Block<Vector<int> > nchanb;
+    Block<Vector<int> > incrb=blockChanInc_p;
     vi.getSpwInFreqRange(spwb, startb, nchanb, start, end, chanwidth);
     // cerr << "CSE: " << start << " " << end << " " << chanwidth << endl
     // 	 << "     " << spwb[0] << " " << startb[0] << " " << nchanb[0] << " " << incrb[0] << endl;
     if(spwb.nelements()==0)
-        return False;
+        return false;
 
     //vi.selectChannel(1, startb[0][0], nchanb[0][0], 1, spwb[0][0]); 
     vi.selectChannel(blockNumChanGroup_p, startb, nchanb, incrb, spwb); 
 
-    return True;
+    return true;
 
 }
 
@@ -1285,20 +1285,20 @@ void CubeSkyEquation::fixImageScale()
   // is implemented somewhat differently.
   // We also keep the fluxScale(mod) images around to
   // undo the weighting.
-  Float ggSMax=0.0;
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  float ggSMax=0.0;
+  for (int model=0;model<sm_->numberOfModels();model++) {
     
     LatticeExprNode LEN = max( sm_->ggS(model) );
     ggSMax =  max(ggSMax,LEN.getFloat());
   }
   ggSMax_p=ggSMax;
-  Float ggSMin1;
-  Float ggSMin2;
+  float ggSMin1;
+  float ggSMin2;
   
   ggSMin1 = ggSMax * constPB_p * constPB_p;
   ggSMin2 = ggSMax * minPB_p * minPB_p;
     
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  for (int model=0;model<sm_->numberOfModels();model++) {
     if(ej_ || (ftm_p[model]->name() == "MosaicFT") ) {
       
       
@@ -1311,7 +1311,7 @@ void CubeSkyEquation::fixImageScale()
     os << "Using No image plane weighting" << LogIO::POST;
     }
     */
-    sm_->fluxScale(model).removeRegion ("mask0", RegionHandler::Any, False);
+    sm_->fluxScale(model).removeRegion ("mask0", RegionHandler::Any, false);
     if ((ftm_p[model]->name()!="MosaicFT")) {
       if(scaleType_p=="SAULT"){
 	
@@ -1323,14 +1323,14 @@ void CubeSkyEquation::fixImageScale()
 	  // if ggS > ggSMin2 && < ggSMin1, set to ggSMin1/ggS
 	  // if ggS > ggSMin1, set to 1.0
 	
-	sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					(iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					     sqrt((sm_->ggS(model))/ggSMin1) )) );
-	sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					(iif(sm_->ggS(model) > (ggSMin1), 1.0,
 					     (sm_->fluxScale(model)) )) );
 	// truncate ggS at ggSMin1
-	sm_->ggS(model).copyData( (LatticeExpr<Float>) 
+	sm_->ggS(model).copyData( (LatticeExpr<float>)
 				  (iif(sm_->ggS(model) < (ggSMin1), ggSMin1*(sm_->fluxScale(model)), 
 				       sm_->ggS(model)) )
 				  );
@@ -1339,10 +1339,10 @@ void CubeSkyEquation::fixImageScale()
 
 	else{
 
-	  sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	  sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					       sqrt((sm_->ggS(model))/ggSMax) )) );
-	  sm_->ggS(model).copyData( (LatticeExpr<Float>) 
+	  sm_->ggS(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					       sqrt((sm_->ggS(model))*ggSMax) )) );
 
@@ -1350,25 +1350,25 @@ void CubeSkyEquation::fixImageScale()
 
       } else {
 	
-	  Int nXX=sm_->ggS(model).shape()(0);
-	  Int nYY=sm_->ggS(model).shape()(1);
-	  Int npola= sm_->ggS(model).shape()(2);
-	  Int nchana= sm_->ggS(model).shape()(3);
+	  int nXX=sm_->ggS(model).shape()(0);
+	  int nYY=sm_->ggS(model).shape()(1);
+	  int npola= sm_->ggS(model).shape()(2);
+	  int nchana= sm_->ggS(model).shape()(3);
 	  IPosition blc(4,nXX, nYY, npola, nchana);
 	  IPosition trc(4, nXX, nYY, npola, nchana);
 	  blc(0)=0; blc(1)=0; trc(0)=nXX-1; trc(1)=nYY-1; 
 
 	  //Those damn weights per plane can be wildly different so 
 	  //deal with it properly here
-	  for (Int j=0; j < npola; ++j){
-	    for (Int k=0; k < nchana ; ++k){
+	  for (int j=0; j < npola; ++j){
+	    for (int k=0; k < nchana ; ++k){
 	      
 	      blc(2)=j; trc(2)=j;
 	      blc(3)=k; trc(3)=k;
 	      Slicer sl(blc, trc, Slicer::endIsLast);
-	      SubImage<Float> fscalesub(sm_->fluxScale(model), sl, True);
-	      SubImage<Float> ggSSub(sm_->ggS(model), sl, True);
-	      Float planeMax;
+	      SubImage<float> fscalesub(sm_->fluxScale(model), sl, true);
+	      SubImage<float> ggSSub(sm_->ggS(model), sl, true);
+	      float planeMax;
 	      LatticeExprNode LEN = max( ggSSub );
 	      planeMax =  LEN.getFloat();
 
@@ -1382,18 +1382,18 @@ void CubeSkyEquation::fixImageScale()
 	      ///lets be conservative and go to 1% of ggsMin2
 	      if(planeMax !=0){
 		if(doflat_p){
-		  fscalesub.copyData( (LatticeExpr<Float>) 
+		  fscalesub.copyData( (LatticeExpr<float>)
 				      (iif(ggSSub < (ggSMin2/100.0), 
 					   0.0, sqrt(ggSSub/planeMax))));
-		  ggSSub.copyData( (LatticeExpr<Float>) 
+		  ggSSub.copyData( (LatticeExpr<float>)
 				   (iif(ggSSub < (ggSMin2/100.0), 0.0, 
 					sqrt(planeMax*ggSSub))));
 		}
 		else{
-		  fscalesub.copyData( (LatticeExpr<Float>) 
+		  fscalesub.copyData( (LatticeExpr<float>)
 				      (iif(ggSSub < (ggSMin2/100.0), 
 					   0.0, (ggSSub/planeMax))));
-		  ggSSub.copyData( (LatticeExpr<Float>) 
+		  ggSSub.copyData( (LatticeExpr<float>)
 				   (iif(ggSSub < (ggSMin2/100.0), 0.0, 
 					(planeMax))));
 		}

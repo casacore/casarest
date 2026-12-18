@@ -33,10 +33,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-------------------------------------------------------------------------
   //	       
   void PSTerm::init(const IPosition shape, 
-		    const Vector<Double>& uvScale,
-		    const Vector<Double>& uvOffset)
+		    const Vector<double>& uvScale,
+		    const Vector<double>& uvOffset)
   {
-    psCtor_p = std::make_shared<ConvolveGridder<Double, Complex>>(shape, uvScale, uvOffset, "SF");
+    psCtor_p = std::make_shared<ConvolveGridder<double, Complex>>(shape, uvScale, uvOffset, "SF");
     sampling_p = (*psCtor_p).cSupport();
     support_p  = (*psCtor_p).cSampling();
   }
@@ -44,18 +44,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-------------------------------------------------------------------------
   //	       
   void PSTerm::applySky(Matrix<Complex>& screen, 
-			const Int wPixel, 
-			const Vector<Double>& sampling,
-			const Double wScale,
-			const Int inner)
+			const int wPixel,
+			const Vector<double>& sampling,
+			const double wScale,
+			const int inner)
   {
     AlwaysAssert(psCtor_p != nullptr, SynthesisFTMachineError);
 
-    Int convSize = screen.shape()[0];
+    int convSize = screen.shape()[0];
     Vector<Complex> correction(inner);
-    for (Int iy=-inner/2;iy<inner/2;iy++) {
+    for (int iy=-inner/2;iy<inner/2;iy++) {
       psCtor_p->correctX1D(correction, iy+inner/2);
-      for (Int ix=-inner/2;ix<inner/2;ix++) {
+      for (int ix=-inner/2;ix<inner/2;ix++) {
 	screen(ix+convSize/2,iy+convSize/2)*=correction(ix+inner/2);
       }
     }
@@ -65,10 +65,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-------------------------------------------------------------------------
   //	       
   void PSTerm::normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Float>& weights)
+			      const Matrix<float>& weights)
   {
-    Int inx = skyImage.shape()(0);
-    Int iny = skyImage.shape()(1);
+    int inx = skyImage.shape()(0);
+    int iny = skyImage.shape()(1);
     Vector<Complex> correction(inx);
     correction=Complex(1.0, 0.0);
     IPosition cursorShape(4, inx, 1, 1, 1);
@@ -78,11 +78,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     for(lix.reset();!lix.atEnd();lix++) 
       {
-	Int pol=lix.position()(2), chan=lix.position()(3);
+	int pol=lix.position()(2), chan=lix.position()(3);
 
 	if(weights(pol, chan)!=0.0) 
 	  {
-	    Int iy=lix.position()(1);
+	    int iy=lix.position()(1);
 	    psCtor_p->correctX1D(correction,iy);
 	    // for (Int ix=0;ix<inx;ix++) 
 	    //   correction(ix)*=sincConv(ix)*sincConv(iy);

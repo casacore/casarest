@@ -36,32 +36,32 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 PolynomialSpectralElement::PolynomialSpectralElement()
-: SpectralElement(SpectralElement::POLYNOMIAL, Vector<Double>(0)) {
+: SpectralElement(SpectralElement::POLYNOMIAL, Vector<double>(0)) {
 	_setFunction(
-		std::shared_ptr<Polynomial<Double> >(
-			new Polynomial<Double>()
+		std::shared_ptr<Polynomial<double> >(
+			new Polynomial<double>()
 		)
 	);
 }
 
-PolynomialSpectralElement::PolynomialSpectralElement(const uInt n)
-  : SpectralElement(SpectralElement::POLYNOMIAL, Vector<Double>(n+1, 0.)) {
+PolynomialSpectralElement::PolynomialSpectralElement(const unsigned int n)
+  : SpectralElement(SpectralElement::POLYNOMIAL, Vector<double>(n+1, 0.)) {
 	_setFunction(
-		std::shared_ptr<Polynomial<Double> >(
-			new Polynomial<Double>(n)
+		std::shared_ptr<Polynomial<double> >(
+			new Polynomial<double>(n)
 		)
 	);
 }
 
-PolynomialSpectralElement::PolynomialSpectralElement(const Vector<Double>& param)
+PolynomialSpectralElement::PolynomialSpectralElement(const Vector<double>& param)
 : SpectralElement(SpectralElement::POLYNOMIAL, param) {
 	_setFunction(
-		std::shared_ptr<Polynomial<Double> >(
-			new Polynomial<Double>(param.size())
+		std::shared_ptr<Polynomial<double> >(
+			new Polynomial<double>(param.size())
 		)
 	);
 	_set(param);
-	fix(Vector<Bool>(param.size(), False));
+	fix(Vector<bool>(param.size(), false));
 }
 
 PolynomialSpectralElement::PolynomialSpectralElement(
@@ -89,19 +89,19 @@ Double PolynomialSpectralElement::operator()(const Double x) const {
 }
 */
 
-uInt PolynomialSpectralElement::getDegree() const {
+unsigned int PolynomialSpectralElement::getDegree() const {
 	return get().size() - 1;
 }
 
 ostream &operator<<(ostream &os, const PolynomialSpectralElement &elem) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	uInt degree = elem.getDegree();
+	unsigned int degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: c0 ";
     std::ostringstream ss;
-    Vector<Double> c = elem.get();
+    Vector<double> c = elem.get();
     ss << "c0: " << c[0] << endl;
-    for (uInt i=1; i<=degree; i++) {
+    for (unsigned int i=1; i<=degree; i++) {
     	os << " + c" << i << "*x";
     	if (i > 1) {
     		os << "**" << i;

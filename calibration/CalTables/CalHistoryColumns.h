@@ -100,7 +100,7 @@ class ROCalHistoryColumns
 
   // Attach a table column accessor
   void attach (const CalTable& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -175,7 +175,7 @@ class CalHistoryColumns
 
   // Attach a table column accessor
   void attach (CalTable& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 

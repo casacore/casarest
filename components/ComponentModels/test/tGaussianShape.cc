@@ -26,6 +26,7 @@
 //# $Id: tGaussianShape.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/GaussianShape.h>
@@ -56,8 +57,8 @@
 #include <casacore/casa/namespace.h>
 void pixelWorldConversion ();
 
-Bool pixelReflection (const TwoSidedShape& shp, const DirectionCoordinate& dCoord, 
-                     Double tol=1.0e-5);
+bool pixelReflection (const TwoSidedShape& shp, const DirectionCoordinate& dCoord,
+                     double tol=1.0e-5);
 
 
 int main() {
@@ -68,7 +69,7 @@ int main() {
       const GaussianShape defGaussian;
       AlwaysAssert(defGaussian.ok(), AipsError);
       AlwaysAssert(defGaussian.type() == ComponentType::GAUSSIAN, AipsError);
-      AlwaysAssert(defGaussian.isSymmetric() == True, AipsError);
+      AlwaysAssert(defGaussian.isSymmetric() == true, AipsError);
       const MVAngle pixelSize(Quantity(1.0,"''"));
       // Sample the Gaussian at the Maximum and half an arc-min on either side.
       MVDirection sampleDirVal(Quantity(0,"deg"), 
@@ -78,7 +79,7 @@ int main() {
    
       // This is not exact. To be exact I should do a integration over the
       // pixel area. Instead I set the pixel size to be something small enough!
-      const Double peak = 4. * 3600 * pow(180.,2.) * C::ln2 * pow(C::pi,-3.0) *
+      const double peak = 4. * 3600 * pow(180.,2.) * std::numbers::ln2 * pow(std::numbers::pi,-3.0) *
   	square(pixelSize.radian());
       AlwaysAssert(near(defGaussian.sample(sampleDir, pixelSize, pixelSize), 
 			peak*0.5, 1E-11), AipsError);
@@ -120,9 +121,9 @@ int main() {
       // maximum.
       const MVAngle pixelSize(Quantity(1.0,"''"));
       MDirection sampledDirection;
-      const Double peak = 4. * square(180. * 60. /2.) * C::ln2 * 
-	pow(C::pi,-3.) * square(pixelSize.radian());
-      for (uInt i = 0; i < 6; i++){
+      const double peak = 4. * square(180. * 60. /2.) * std::numbers::ln2 *
+	pow(std::numbers::pi,-3.) * square(pixelSize.radian());
+      for (unsigned int i = 0; i < 6; i++){
 	sampledDirection = MDirection(sampleDir*pole2src, MDirection::J2000);
  	AlwaysAssert(near(J1934.sample(sampledDirection, pixelSize,pixelSize), 
 			  peak*0.5, 1E-11), AipsError);
@@ -195,7 +196,7 @@ int main() {
 	AlwaysAssert(shapePtr->positionAngle().getFullUnit().getName() =="deg",
 		     AipsError);
 	AlwaysAssert(shapePtr->type() == ComponentType::GAUSSIAN, AipsError);
-	AlwaysAssert(shapePtr->isSymmetric() == True, AipsError);
+	AlwaysAssert(shapePtr->isSymmetric() == true, AipsError);
       }
       cout << "Passed the copy semantics test" << endl;
     }
@@ -211,10 +212,10 @@ int main() {
       dirs(3) = MVDirection(Quantity(0.,"deg"), Quantity(0.5, "deg"));
       dirs(4) = MVDirection(Quantity(0.,"deg"), Quantity(-0.5, "deg"));
       MDirection::Ref ref(shapePtr->refDirection().getRef());
-      Vector<Double> scales(5, -1.0);
+      Vector<double> scales(5, -1.0);
       gc.sample(scales, dirs, ref, pixSize, pixSize);
-      const Double peak = 2. * square(6.*60) * C::ln2 * 
-	pow(C::pi,-3.) * square(pixSize.radian());
+      const double peak = 2. * square(6.*60) * std::numbers::ln2 *
+	pow(std::numbers::pi,-3.) * square(pixSize.radian());
       AlwaysAssert(near(scales(0), peak), AipsError);
       AlwaysAssert(near(scales(1), peak/2), AipsError);
       AlwaysAssert(near(scales(2), peak/2), AipsError);
@@ -228,18 +229,18 @@ int main() {
       AlwaysAssert(near(scales(3), peak/2), AipsError);
       AlwaysAssert(near(scales(4), peak/2), AipsError);
 
-      Vector<Double> uvw(3,0.0);
-      Double freq = 1E6;
+      Vector<double> uvw(3,0.0);
+      double freq = 1E6;
       AlwaysAssert(near(gc.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(gc.visibility(uvw, freq).imag(), 0.0), AipsError);
-      uvw(0) = 4*C::ln2/square(C::pi)*180.*C::c/freq;
+      uvw(0) = 4*std::numbers::ln2/square(std::numbers::pi)*180.*C::c/freq;
       AlwaysAssert(near(gc.visibility(uvw, freq).real(), 0.5), AipsError);
       AlwaysAssert(near(gc.visibility(uvw, freq).imag(), 0.0), AipsError);
       uvw(1) = uvw(0)/2; uvw(0) = 0.0;
       AlwaysAssert(near(gc.visibility(uvw, freq).real(), 0.5), AipsError);
       AlwaysAssert(near(gc.visibility(uvw, freq).imag(), 0.0), AipsError);
       
-      Matrix<Double> uvws(3, 2);
+      Matrix<double> uvws(3, 2);
       uvws = 0.0; 
       uvws(0,0) = -uvw(1)*2;
       uvws(1,1) = -uvw(1);
@@ -260,13 +261,13 @@ int main() {
     }
     {
       AlwaysAssert(shapePtr->nParameters() == 3, AipsError);
-      Vector<Double> v = shapePtr->parameters().copy();
-      AlwaysAssert(near(v(0), 1.0/60/60/180.*C::pi), AipsError);
-      AlwaysAssert(near(v(1), 0.5/60/60/180.*C::pi), AipsError);
-      AlwaysAssert(near(v(2), 170.0/180.*C::pi), AipsError);
-      v(0) = 1.0/180*C::pi;
-      v(1) = 0.1/180*C::pi;
-      v(2) = 10.0/180*C::pi;
+      Vector<double> v = shapePtr->parameters().copy();
+      AlwaysAssert(near(v(0), 1.0/60/60/180.*std::numbers::pi), AipsError);
+      AlwaysAssert(near(v(1), 0.5/60/60/180.*std::numbers::pi), AipsError);
+      AlwaysAssert(near(v(2), 170.0/180.*std::numbers::pi), AipsError);
+      v(0) = 1.0/180*std::numbers::pi;
+      v(1) = 0.1/180*std::numbers::pi;
+      v(2) = 10.0/180*std::numbers::pi;
       shapePtr->setParameters(v);
       AlwaysAssert(near(shapePtr->majorAxis().getValue("deg"), 1.0), AipsError);
       AlwaysAssert(near(shapePtr->minorAxis().getValue("deg"), 0.1), AipsError);
@@ -326,7 +327,7 @@ int main() {
 	qh.fromRecord(errorMsg, qRec);
 	AlwaysAssert(errorMsg.length() == 0, AipsError);
 	AlwaysAssert(qh.isQuantity(), AipsError);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 1.0), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "mas", AipsError);
       }
@@ -336,7 +337,7 @@ int main() {
 	qh.fromRecord(errorMsg, qRec);
 	AlwaysAssert(errorMsg.length() == 0, AipsError);
 	AlwaysAssert(qh.isQuantity(), AipsError);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 0.1), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "arcsec", AipsError);
       }
@@ -346,7 +347,7 @@ int main() {
 	qh.fromRecord(errorMsg, qRec);
 	AlwaysAssert(errorMsg.length() == 0, AipsError);
 	AlwaysAssert(qh.isQuantity(), AipsError);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 10.), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "deg", AipsError);
       }
@@ -363,7 +364,7 @@ int main() {
 	Record qRec = rec.asRecord(RecordFieldId("majoraxis"));
 	QuantumHolder qh;
 	qh.fromRecord(errorMsg, qRec);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 1.0), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "deg", AipsError);
       }
@@ -371,7 +372,7 @@ int main() {
 	Record qRec = rec.asRecord(RecordFieldId("minoraxis"));
 	QuantumHolder qh;
 	qh.fromRecord(errorMsg, qRec);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 0.1), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "arcmin", AipsError);
       }
@@ -379,35 +380,35 @@ int main() {
 	Record qRec = rec.asRecord(RecordFieldId("positionangle"));
 	QuantumHolder qh;
 	qh.fromRecord(errorMsg, qRec);
-	Quantum<Double> q = qh.asQuantity();
+	Quantum<double> q = qh.asQuantity();
 	AlwaysAssert(near(q.getValue("deg"), 10.), AipsError);
 	AlwaysAssert(q.getFullUnit().getName() == "rad", AipsError);
       }
       Record shapeRec;
       {
-	QuantumHolder qh(Quantum<Double>(3, "arcmin"));
+	QuantumHolder qh(Quantum<double>(3, "arcmin"));
 	Record rec;
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("majoraxis"), rec);
-	qh = QuantumHolder(Quantum<Double>(1, "arcmin"));
+	qh = QuantumHolder(Quantum<double>(1, "arcmin"));
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("majoraxiserror"), rec);
       }
       {
-	QuantumHolder qh(Quantum<Double>(20, "arcsec"));
+	QuantumHolder qh(Quantum<double>(20, "arcsec"));
 	Record rec;
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("minoraxis"), rec);
-	qh = QuantumHolder(Quantum<Double>(5, "arcsec"));
+	qh = QuantumHolder(Quantum<double>(5, "arcsec"));
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("minoraxiserror"), rec);
       }
       {
-	QuantumHolder qh(Quantum<Double>(2, "deg"));
+	QuantumHolder qh(Quantum<double>(2, "deg"));
 	Record rec;
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("positionangle"), rec);
-	qh = QuantumHolder(Quantum<Double>(.5, "deg"));
+	qh = QuantumHolder(Quantum<double>(.5, "deg"));
 	qh.toRecord(errorMsg, rec);
 	shapeRec.defineRecord(RecordFieldId("positionangleerror"), rec);
       }
@@ -433,7 +434,7 @@ int main() {
       AlwaysAssert(shapePtr->positionAngle().getFullUnit().getName() =="deg",
 		   AipsError);
       AlwaysAssert(shapePtr->type() == ComponentType::GAUSSIAN, AipsError);
-      Vector<Double> v = shapePtr->refDirection().getValue().get();
+      Vector<double> v = shapePtr->refDirection().getValue().get();
       AlwaysAssert(near(v(0), 2.), AipsError);
       AlwaysAssert(near(v(1), 1.), AipsError);
       cout << "Passed the record handling test" << endl;
@@ -444,8 +445,8 @@ int main() {
     		MDirection(), Quantity(4.0, "arcsec"), Quantity(2.5, "arcsec"),
     		Quantity(60.0, "deg")
     	);
-    	Double expectedArea = 2.663263603293828e-10;
-    	Double area = myGaussian.getArea().getValue();
+        double expectedArea = 2.663263603293828e-10;
+        double area = myGaussian.getArea().getValue();
     	AlwaysAssert(near(area, expectedArea, 1e-10), AipsError);
     	cout << "Passed getArea test" << endl;
     }
@@ -475,9 +476,9 @@ void pixelWorldConversion ()
 // Make DirectionCoordinate
     cout << "bbb1" << endl;
        
-      Matrix<Double> xform(2,2);
+      Matrix<double> xform(2,2);
       xform = 0.0; xform.diagonal() = 1.0;
-      Vector<Double> incr(2), rp(2), rv(2);
+      Vector<double> incr(2), rp(2), rv(2);
       incr(0) = -3.8785096e-05;
       incr(1) = 5.817764e-05;
       rp(0) = 55.0;
@@ -492,9 +493,9 @@ void pixelWorldConversion ()
     cout << "bbb3" << endl;
 // Now shape
          
-      Quantum<Double> majorAxis(72.0, std::string("arcsec"));
-      Quantum<Double> minorAxis(60.0, std::string("arcsec"));
-      Quantum<Double> pa(111.0, std::string("deg"));
+      Quantum<double> majorAxis(72.0, std::string("arcsec"));
+      Quantum<double> minorAxis(60.0, std::string("arcsec"));
+      Quantum<double> pa(111.0, std::string("deg"));
     cout << "bbb4" << endl;
        
 // Try reflection test for a few directions
@@ -550,21 +551,21 @@ void pixelWorldConversion ()
 }
 
 
-Bool pixelReflection (const TwoSidedShape& shp, const DirectionCoordinate& dirCoord, Double tol)
+bool pixelReflection (const TwoSidedShape& shp, const DirectionCoordinate& dirCoord, double tol)
 {
-   Vector<Double> pars1 = shp.toPixel(dirCoord);
+   Vector<double> pars1 = shp.toPixel(dirCoord);
    AlwaysAssert(pars1.nelements()==5, AipsError);
 //
    GaussianShape shp2;
    shp2.fromPixel (pars1, dirCoord);
 // 
-   Vector<Double> pars2 = shp2.toPixel(dirCoord);
+   Vector<double> pars2 = shp2.toPixel(dirCoord);
 /*
    cerr << pars1 << endl;
    cerr << pars2 << endl;
 */
    AlwaysAssert(allNear(pars1, pars2, tol), AipsError);
-   return True;
+   return true;
 }
 
 // Local Variables: 

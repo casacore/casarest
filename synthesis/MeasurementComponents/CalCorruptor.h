@@ -86,75 +86,75 @@ class CalCorruptor {
   
  public:
   
-  CalCorruptor(const Int nSim);
+  CalCorruptor(const int nSim);
   virtual ~CalCorruptor();
-  inline uInt& nSim() { return nSim_; };
-  inline Bool& times_initialized() { return times_initialized_; };
-  inline Int& curr_slot() { return curr_slot_; };
-  inline Double& curr_time() { return curr_time_; };
-  inline Double& startTime() { return starttime_; };
-  inline Double& stopTime() { return stoptime_; };
-  inline Double& slot_time(const Int i) { return slot_times_(i); };
-  inline Double& slot_time() { return slot_times_(curr_slot()); };
-  inline Vector<Double>& slot_times() { return slot_times_; };
-  inline Float& amp() { return amp_;};
+  inline unsigned int& nSim() { return nSim_; };
+  inline bool& times_initialized() { return times_initialized_; };
+  inline int& curr_slot() { return curr_slot_; };
+  inline double& curr_time() { return curr_time_; };
+  inline double& startTime() { return starttime_; };
+  inline double& stopTime() { return stoptime_; };
+  inline double& slot_time(const int i) { return slot_times_(i); };
+  inline double& slot_time() { return slot_times_(curr_slot()); };
+  inline Vector<double>& slot_times() { return slot_times_; };
+  inline float& amp() { return amp_;};
   virtual void initialize() {};
 
   // a generic initializer that just takes amplitude and simpar
-  void initialize(const Float amp, const Record& simpar) {
+  void initialize(const float amp, const Record& simpar) {
     amp_=amp;
     simpar_=simpar;   
   };
   inline Record& simpar() {return simpar_;}
   inline std::string& mode() { return mode_; };
 
-  void setEvenSlots(const Double& dt);
-  virtual Complex simPar(const VisIter& vi, VisCal::Type type,Int ipar);
+  void setEvenSlots(const double& dt);
+  virtual Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
 
-  inline uInt& nPar() { return nPar_; };
-  inline uInt& nChan() { return fnChan_[currSpw()]; };  
-  inline const uInt& focusChan() {return curr_chan_[currSpw()];};
-  inline const Double& focusFreq() {return curr_freq_;};
-  virtual void setFocusChan(Int chan) {
+  inline unsigned int& nPar() { return nPar_; };
+  inline unsigned int& nChan() { return fnChan_[currSpw()]; };
+  inline const unsigned int& focusChan() {return curr_chan_[currSpw()];};
+  inline const double& focusFreq() {return curr_freq_;};
+  virtual void setFocusChan(int chan) {
     curr_chan_[currSpw()]=chan;
     // WARN:  this assumes constant channel width - more detailed 
     // channel freq may be inaccurate
-    Double fRes(fWidth()[currSpw()]/Double(fnChan()[currSpw()]));
+    double fRes(fWidth()[currSpw()]/double(fnChan()[currSpw()]));
     curr_freq_=fRefFreq()[currSpw()]+chan*fRes;
   };
 
-  virtual void setCurrTime(const Double& time);
+  virtual void setCurrTime(const double& time);
   
   // inherited from VC
-  inline uInt& prtlev() { return prtlev_; };
-  inline uInt& nAnt() { return nAnt_; };
-  inline uInt& nSpw() { return nSpw_; };  
-  inline uInt& currAnt() { return curr_ant_; };
-  inline uInt& currAnt2() { return curr_ant2_; };
-  inline uInt& currSpw() { return curr_spw_; };
-  inline Vector<Float>& fRefFreq() { return fRefFreq_; };
-  inline Vector<Float>& fWidth() { return fWidth_; };
-  inline Vector<uInt>& fnChan() { return fnChan_; };
-  inline Vector<uInt>& currChans() { return curr_chan_; };
+  inline unsigned int& prtlev() { return prtlev_; };
+  inline unsigned int& nAnt() { return nAnt_; };
+  inline unsigned int& nSpw() { return nSpw_; };
+  inline unsigned int& currAnt() { return curr_ant_; };
+  inline unsigned int& currAnt2() { return curr_ant2_; };
+  inline unsigned int& currSpw() { return curr_spw_; };
+  inline Vector<float>& fRefFreq() { return fRefFreq_; };
+  inline Vector<float>& fWidth() { return fWidth_; };
+  inline Vector<unsigned int>& fnChan() { return fnChan_; };
+  inline Vector<unsigned int>& currChans() { return curr_chan_; };
 
-  inline Bool& freqDepPar() { return freqdep_; };
+  inline bool& freqDepPar() { return freqdep_; };
 
  protected:
    
-   uInt nSim_;
-   Int curr_slot_;
-   Bool times_initialized_,freqdep_;
-   uInt nPar_;
-   Double curr_time_,starttime_,stoptime_,curr_freq_;
-   Float amp_;
-   Vector<Double> slot_times_;   
+   unsigned int nSim_;
+   int curr_slot_;
+   bool times_initialized_,freqdep_;
+   unsigned int nPar_;
+   double curr_time_,starttime_,stoptime_,curr_freq_;
+   float amp_;
+   Vector<double> slot_times_;
    Record simpar_;
    std::string mode_; // general parameter for different kinds of corruptions
 
-   uInt prtlev_;   
-   uInt nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;
-   Vector<Float> fRefFreq_,fWidth_; // for each spw
-   Vector<uInt> fnChan_,curr_chan_;
+   unsigned int prtlev_;
+   unsigned int nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;
+   Vector<float> fRefFreq_,fWidth_; // for each spw
+   Vector<unsigned int> fnChan_,curr_chan_;
 
  private:
 
@@ -174,12 +174,12 @@ class ANoiseCorruptor : public CalCorruptor {
     virtual void initialize() {
       initialize(1234,1.0);
     }
-    void initialize(const Int seed, const Float amp) {
+    void initialize(const int seed, const float amp) {
       rndGen_p = new MLCG(seed);
       nDist_p = new Normal(rndGen_p, 0.0, 1.0); // sigma=1.
       amp_=amp;
     };
-    virtual Complex simPar(const VisIter& vi,VisCal::Type type,Int ipar);
+    virtual Complex simPar(const VisIter& vi,VisCal::Type type,int ipar);
     virtual Complex simPar();
 
   private:
@@ -201,13 +201,13 @@ class DJonesCorruptor : public CalCorruptor {
     virtual void initialize() {
       initialize(1234,Complex(1.0,1.0),Complex(0.0));
     }
-    void initialize(const Int seed, const Complex camp, const Complex offset) {
+    void initialize(const int seed, const Complex camp, const Complex offset) {
       rndGen_p = new MLCG(seed);
       nDist_p = new Normal(rndGen_p, 0.0, 1.0); // sigma=1.
       camp_=camp;
       offset_=offset;
     };
-    virtual Complex simPar(const VisIter& vi,VisCal::Type type,Int ipar);
+    virtual Complex simPar(const VisIter& vi,VisCal::Type type,int ipar);
     inline Complex& camp() { return camp_; };
     inline Complex& offset() { return offset_; };
 
@@ -229,22 +229,22 @@ class fBM {
 
  public:
 
-  fBM(uInt i1);
-  fBM(uInt i1, uInt i2);
-  fBM(uInt i1, uInt i2, uInt i3);
+  fBM(unsigned int i1);
+  fBM(unsigned int i1, unsigned int i2);
+  fBM(unsigned int i1, unsigned int i2, unsigned int i3);
   // virtual ~fBM(); // not ness if we don't derive from this
-  inline Bool& initialized() { return initialized_; };
-  void initialize(const Int seed, const Float beta);
+  inline bool& initialized() { return initialized_; };
+  void initialize(const int seed, const float beta);
 
-  inline Array<Float> data() { return *data_; };
-  inline Float data(uInt i1) { return data_->operator()(IPosition(1,i1)); };
-  inline Float data(uInt i1, uInt i2) { return data_->operator()(IPosition(2,i1,i2)); };
-  inline Float data(uInt i1, uInt i2, uInt i3) { return data_->operator()(IPosition(3,i1,i2,i3)); };
+  inline Array<float> data() { return *data_; };
+  inline float data(unsigned int i1) { return data_->operator()(IPosition(1,i1)); };
+  inline float data(unsigned int i1, unsigned int i2) { return data_->operator()(IPosition(2,i1,i2)); };
+  inline float data(unsigned int i1, unsigned int i2, unsigned int i3) { return data_->operator()(IPosition(3,i1,i2,i3)); };
 
 
  private:
-  Bool initialized_;
-  Array<Float>* data_;
+  bool initialized_;
+  Array<float>* data_;
 
 };
 
@@ -257,55 +257,55 @@ class AtmosCorruptor : public CalCorruptor {
 
  public:
    AtmosCorruptor();
-   AtmosCorruptor(const Int nSim);
+   AtmosCorruptor(const int nSim);
    virtual ~AtmosCorruptor();
 
-   Float& pwv(const Int i); 
-   Vector<Float>* pwv();
+   float& pwv(const int i);
+   Vector<float>* pwv();
    void initAtm();
-   inline Float& mean_pwv() { return mean_pwv_; };
+   inline float& mean_pwv() { return mean_pwv_; };
    // pwv screen e.g. for a T
-   inline Matrix<Float>& screen() { return *screen_p; };
-   inline Float screen(const Int i, const Int j) { 
+   inline Matrix<float>& screen() { return *screen_p; };
+   inline float screen(const int i, const int j) {
      return screen_p->operator()(i,j); };
    virtual void initialize();
    // use ATM but no time dependence - e.g. for B[Tsys]
    void initialize(const VisIter& vi, const Record& simpar, VisCal::Type type);
-   Vector<Double> antDiams;
+   Vector<double> antDiams;
 
-   void initialize(const Int Seed, const Float Beta, const Float scale);
-   void initialize(const Int Seed, const Float Beta, const Float scale,
+   void initialize(const int Seed, const float Beta, const float scale);
+   void initialize(const int Seed, const float Beta, const float scale,
 		   const ROMSAntennaColumns& antcols);
    // phase corruption gain for a T
-   Complex cphase(const Int islot);
-   Complex cphase(const Int ix, const Int iy, const Int islot);
-   inline Vector<Float>& antx() { return antx_; };
-   inline Vector<Float>& anty() { return anty_; };
-   inline Float& windspeed() { return windspeed_; };
-   inline Float& pixsize() { return pixsize_; };
+   Complex cphase(const int islot);
+   Complex cphase(const int ix, const int iy, const int islot);
+   inline Vector<float>& antx() { return antx_; };
+   inline Vector<float>& anty() { return anty_; };
+   inline float& windspeed() { return windspeed_; };
+   inline float& pixsize() { return pixsize_; };
 
-   inline Float& tauscale() { return tauscale_; };
-   Float tsys(const Float& airmass);
-   Float opac(const Int ichan);
-   inline Float& spilleff() { return spilleff_; };
+   inline float& tauscale() { return tauscale_; };
+   float tsys(const float& airmass);
+   float opac(const int ichan);
+   inline float& spilleff() { return spilleff_; };
 
-   inline Float& tground() { return tground_; };
-   inline Float& tatmos() { return tatmos_; };
-   inline Float& trx() { return trx_; };
-   inline Float& tcmb() { return tcmb_; };
+   inline float& tground() { return tground_; };
+   inline float& tatmos() { return tatmos_; };
+   inline float& trx() { return trx_; };
+   inline float& tcmb() { return tcmb_; };
    // gets slow to calculate 1/exp(hv/kt)-1 all the time so 
-   inline Double& Rtground() { return Rtground_; };
-   inline Double& Rtatmos() { return Rtatmos_; };
+   inline double& Rtground() { return Rtground_; };
+   inline double& Rtatmos() { return Rtatmos_; };
    //inline Double& Rtrx() { return Rtrx_; };
-   inline Double& Rtcmb() { return Rtcmb_; };
+   inline double& Rtcmb() { return Rtcmb_; };
 
-   virtual Complex simPar(const VisIter& vi, VisCal::Type type,Int ipar);
+   virtual Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
    
-   virtual void setFocusChan(Int chan) {
+   virtual void setFocusChan(int chan) {
      curr_chan_[currSpw()]=chan;
      // WARN:  this assumes constant channel width - more detailed 
      // channel freq may be inaccurate
-     Double fRes(fWidth()[currSpw()]/Double(fnChan()[currSpw()]));
+     double fRes(fWidth()[currSpw()]/double(fnChan()[currSpw()]));
      curr_freq_=fRefFreq()[currSpw()]+chan*fRes;
      // for temp calculations, recalculate the radiances 1/exp(hn/kt)-1
      double hn_k = 0.04799274551*1e-9*focusFreq(); 
@@ -315,27 +315,27 @@ class AtmosCorruptor : public CalCorruptor {
      Rtatmos() = 1./(exp(hn_k/tatmos())-1.);
   };
 
-  virtual void setCurrTime(const Double& time);
+  virtual void setCurrTime(const double& time);
   
  protected:
 
  private:   
-   Float mean_pwv_,windspeed_,pixsize_,tauscale_,
+   float mean_pwv_,windspeed_,pixsize_,tauscale_,
      tground_,spilleff_,trx_,tatmos_,tcmb_;
-   Double Rtatmos_,Rtcmb_,Rtground_;//,Rtrx_
-   Matrix<Float>* screen_p; 
+   double Rtatmos_,Rtcmb_,Rtground_;//,Rtrx_
+   Matrix<float>* screen_p;
 
    atm::AtmProfile *itsatm;
    atm::RefractiveIndexProfile *itsRIP;
    atm::SkyStatus *itsSkyStatus;
    atm::SpectralGrid *itsSpecGrid;
 
-   PtrBlock<Vector<Float>*> pwv_p;
-   Vector<Float> antx_,anty_;  // antenna positions in units of screen resl
+   Block<Vector<float>*> pwv_p;
+   Vector<float> antx_,anty_;  // antenna positions in units of screen resl
 
-   Vector<Float> airMass_; // length= nAnt, recalculated if ness
-   Bool airMassValid_;
-   Double airMassTime_;
+   Vector<float> airMass_; // length= nAnt, recalculated if ness
+   bool airMassValid_;
+   double airMassTime_;
 };
 
 #else
@@ -348,19 +348,19 @@ class AtmosCorruptor : public CalCorruptor {
 class GJonesCorruptor : public CalCorruptor {
 
  public:
-   GJonesCorruptor(const Int nSim);
+   GJonesCorruptor(const int nSim);
    virtual ~GJonesCorruptor();
 
    //Complex& drift(const Int i);  // drift as fBM
    Matrix<Complex>* drift();   
-   inline Float& tsys() { return tsys_; };
+   inline float& tsys() { return tsys_; };
    virtual void initialize();
-   void initialize(const Int Seed, const Float Beta, const Float scale);
-   Complex gain(const Int icorr, const Int islot);  // tsys scale and time-dep drift   
-   virtual Complex simPar(const VisIter& vi, VisCal::Type type,Int ipar);
+   void initialize(const int Seed, const float Beta, const float scale);
+   Complex gain(const int icorr, const int islot);  // tsys scale and time-dep drift
+   virtual Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
 
    // for the residual/gaussian noise
-   void initialize(const Int seed, const Complex camp) {
+   void initialize(const int seed, const Complex camp) {
      rndGen_p = new MLCG(seed);
      nDist_p = new Normal(rndGen_p, 0.0, 1.0); // sigma=1.
      camp_=camp;
@@ -370,8 +370,8 @@ class GJonesCorruptor : public CalCorruptor {
  protected:
 
  private:   
-   Float tsys_;
-   PtrBlock<Matrix<Complex>*> drift_p;
+   float tsys_;
+   Block<Matrix<Complex>*> drift_p;
    // RI todo rearrange so there's a Gauss corruptor for AN,D,G, a fBMcorrupt,etc
    MLCG *rndGen_p;
    Normal *nDist_p;

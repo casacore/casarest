@@ -50,14 +50,14 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 // NNLS solver: This could be a whole lot smarter about memory use!
-Bool NNLSImageSkyModel::solve(SkyEquation& se) {
+bool NNLSImageSkyModel::solve(SkyEquation& se) {
   
   LogMessage message(LogOrigin("NNLSImageSkyModel","solve"));
   
   if(numberOfModels()>1) {
     message.message("Cannot process more than one field");
     logSink().post(message);
-    return False;
+    return false;
   }
   
   // Zero Stokes I for the masked region
@@ -71,10 +71,10 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
   
   if(isSolveable(0)) {
     
-    Int nx=image(0).shape()(0);
-    Int ny=image(0).shape()(1);
-    Int npol=image(0).shape()(2);
-    Int nchan=image(0).shape()(3);
+    int nx=image(0).shape()(0);
+    int ny=image(0).shape()(1);
+    int npol=image(0).shape()(2);
+    int nchan=image(0).shape()(3);
     
     NNLSMatrixSolver matrixSolver;	// Matrix solver to be used
     matrixSolver.setGain(gain());
@@ -84,21 +84,21 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
     // Loop over all channels
     LatticeStepper psfls(PSF(0).shape(), IPosition(4,nx,ny,1,1),
 			 IPosition(4,0,1,2,3));
-    RO_LatticeIterator<Float> psfli(PSF(0),psfls);
+    RO_LatticeIterator<float> psfli(PSF(0),psfls);
     LatticeStepper ls(image(0).shape(), IPosition(4, nx, ny, npol, 1),
 		      IPosition(4, 0, 1, 2, 3));
-    LatticeIterator<Float> imageli(image(0), ls);
+    LatticeIterator<float> imageli(image(0), ls);
     
     // Get I plane of image
-    Matrix<Float> limage;
+    Matrix<float> limage;
     if(npol>1) {
       limage=imageli.cubeCursor().xyPlane(0);
     }
     else {
       limage=imageli.matrixCursor();
     }
-    LatticeIterator<Float> imageStepli(residual(0), ls);
-    Matrix<Float> limageStep;
+    LatticeIterator<float> imageStepli(residual(0), ls);
+    Matrix<float> limageStep;
     if(npol>1) {
       limageStep=imageStepli.cubeCursor().xyPlane(0);
     }
@@ -107,15 +107,15 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
     }
     // Get the flux mask?
     ArrayPositionIterator fai(limageStep.shape(),0);
-    Int lFluxMask=nx*ny;
-    Matrix<Float> lfluxmask;
+    int lFluxMask=nx*ny;
+    Matrix<float> lfluxmask;
     if(hasFluxMask(0)) {
       AlwaysAssert(fluxMask(0).shape()(0)==nx, AipsError);
       AlwaysAssert(fluxMask(0).shape()(1)==ny, AipsError);
       LatticeStepper mls(fluxMask(0).shape(),
 			 IPosition(4, nx, ny, npol, 1),
 			 IPosition(4, 0, 1, 2, 3));
-      RO_LatticeIterator<Float> fluxmaskli(fluxMask(0), mls);
+      RO_LatticeIterator<float> fluxmaskli(fluxMask(0), mls);
       fluxmaskli.reset();
       if(npol>1) {
 	lfluxmask=fluxmaskli.cubeCursor().xyPlane(0); 
@@ -135,8 +135,8 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
       lfluxmask=1.0;
     }
     // Get the data mask?
-    Int lMask=nx*ny;
-    Matrix<Float> lmask;
+    int lMask=nx*ny;
+    Matrix<float> lmask;
     ArrayPositionIterator dai(limageStep.shape(),0);
     if(hasMask(0)) {
       AlwaysAssert(mask(0).shape()(0)==nx, AipsError);
@@ -144,7 +144,7 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
       LatticeStepper mls(mask(0).shape(),
 			 IPosition(4, nx, ny, npol, 1),
 			 IPosition(4, 0, 1, 2, 3));
-      RO_LatticeIterator<Float> maskli(mask(0), mls); maskli.reset();
+      RO_LatticeIterator<float> maskli(mask(0), mls); maskli.reset();
       if(npol>1) {
 	lmask=maskli.cubeCursor().xyPlane(0);
       }
@@ -169,18 +169,18 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
       logSink().post(message);
     }
 
-    if(4.0*Double(lMask)*Double(lFluxMask)>Double(HostInfo::memoryTotal(true))*1024.0) {
+    if(4.0*double(lMask)*double(lFluxMask)>double(HostInfo::memoryTotal(true))*1024.0) {
       ostringstream o;
       o << "Insufficient memory for PSF matrix: reduce the size of the masks";
       message.message(o.str());
       logSink().post(message);
-      return False;
+      return false;
     }
-    Matrix<Float> AMatrix(lMask, lFluxMask);
-    Vector<Float> XVector(lFluxMask); // Unknown X vector
-    Vector<Float> BVector(lMask); // Data Constraint Vector AX=B
+    Matrix<float> AMatrix(lMask, lFluxMask);
+    Vector<float> XVector(lFluxMask); // Unknown X vector
+    Vector<float> BVector(lMask); // Data Constraint Vector AX=B
     
-    Int chan=0;
+    int chan=0;
     for (imageStepli.reset(),imageli.reset(),psfli.reset();
 	 !imageStepli.atEnd();
 	 imageStepli++,imageli++,psfli++,chan++) {
@@ -190,12 +190,12 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
 	logSink().post(message);
       }
       
-      const Matrix<Float>& lpsf=psfli.matrixCursor();
+      const Matrix<float>& lpsf=psfli.matrixCursor();
       // Make IPositions and find position of peak of PSF
       IPosition psfposmax(lpsf.ndim());
       IPosition psfposmin(lpsf.ndim());
-      Float psfmax;
-      Float psfmin;
+      float psfmax;
+      float psfmin;
       minMax(psfmin, psfmax, psfposmin, psfposmax, lpsf); 
       
       // Loop through masks setting AMatrix as required 
@@ -286,31 +286,31 @@ Bool NNLSImageSkyModel::solve(SkyEquation& se) {
       }
     }
   }
-  return(True);
+  return(true);
 };
 
 // Zero Stokes I for masked region
-Bool NNLSImageSkyModel::maskedZeroI() {
+bool NNLSImageSkyModel::maskedZeroI() {
   
   LogMessage message(LogOrigin("NNLSImageSkyModel","maskedZeroI"));
   
   if(isSolveable(0)) {
     
-    Int nx=image(0).shape()(0);
-    Int ny=image(0).shape()(1);
-    Int npol=image(0).shape()(2);
+    int nx=image(0).shape()(0);
+    int ny=image(0).shape()(1);
+    int npol=image(0).shape()(2);
     
     LatticeStepper ls(image(0).shape(), IPosition(4, nx, ny, npol, 1),
 		      IPosition(4, 0, 1, 2, 3));
-    LatticeIterator<Float> imageli(image(0), ls);
+    LatticeIterator<float> imageli(image(0), ls);
     
     // Get the flux mask?
     ArrayPositionIterator fai(IPosition(4, nx, ny, npol, 1), 0);
-    Matrix<Float> lfluxmask;
+    Matrix<float> lfluxmask;
     if(hasFluxMask(0)) {
       LatticeStepper mls(fluxMask(0).shape(), IPosition(4, nx, ny, npol, 1),
 			 IPosition(4, 0, 1, 2, 3));
-      RO_LatticeIterator<Float> fluxmaskli(fluxMask(0), mls);
+      RO_LatticeIterator<float> fluxmaskli(fluxMask(0), mls);
       fluxmaskli.reset();
       if(npol>1) {
 	lfluxmask=fluxmaskli.cubeCursor().xyPlane(0); 
@@ -324,7 +324,7 @@ Bool NNLSImageSkyModel::maskedZeroI() {
       lfluxmask=1.0;
     }
     
-    Int chan=0;
+    int chan=0;
     for (imageli.reset();!imageli.atEnd();imageli++,chan++) {
       
       for(fai.origin();!fai.pastEnd();fai.next()) {
@@ -340,7 +340,7 @@ Bool NNLSImageSkyModel::maskedZeroI() {
     }
   }
   
-  return(True);
+  return(true);
 };
   
 

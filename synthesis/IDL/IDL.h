@@ -79,7 +79,7 @@ class IDL  {
 public:
 
   // The constructor will start IDL.
-  IDL(Int options=0);
+  IDL(int options=0);
 
   // Copy constructor
   IDL(const IDL &other);
@@ -91,25 +91,25 @@ public:
   ~IDL();
 
   // Run a sequence of IDL commands
-  Bool runCommands(const Vector<std::string>& commands, Bool log=True);
+  bool runCommands(const Vector<std::string>& commands, bool log=true);
 
   // Run a single IDL command
-  Bool runCommand(const std::string& command, Bool log=True);
+  bool runCommand(const std::string& command, bool log=true);
 
   // Send an array to IDL and name it
-  Bool sendArray(const Array<Float>& a, std::string aname);
+  bool sendArray(const Array<float>& a, std::string aname);
 
   // Get an array from IDL
-  Array<Float> getArray(std::string aname);
+  Array<float> getArray(std::string aname);
 
   // Get an scalar from IDL
-  Float getFloat(std::string aname);
+  float getFloat(std::string aname);
 
   // Get an scalar from IDL
-  Int getInt(std::string aname);
+  int getInt(std::string aname);
 
   // Set the path inside IDL
-  Bool setPath(const Vector<std::string>&);
+  bool setPath(const Vector<std::string>&);
 
 protected:
 

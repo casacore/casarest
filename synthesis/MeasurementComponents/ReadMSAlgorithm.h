@@ -56,12 +56,12 @@ class ReadMSAlgorithm : public Algorithm {
 
  private:
   // Local copies of the data and input parameters
-  PagedArray<Float> *model_sl_p;
-  Int          msid;
+  PagedArray<float> *model_sl_p;
+  int          msid;
   std::string       myName;
   std::string       msName;
-  Int         status;
-  Int cache_p;
+  int         status;
+  int cache_p;
 
   // Read the MSset
   void task();

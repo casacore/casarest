@@ -82,13 +82,13 @@ class ImageMetaData {
             itsCoordinates(image.coordinates()), itsShape(image.shape()) {}
 
         // Get the axis number of the spectral axis of this image (0-based).
-        Int spectralAxisNumber() const; 
+        int spectralAxisNumber() const;
 
         // Get the number of channels in this image.
-	    uInt nChannels() const;
+	    unsigned int nChannels() const;
 
         // Is the specified channel number valid for this image?
-        Bool isChannelNumberValid(const uInt chan) const;
+        bool isChannelNumberValid(const unsigned int chan) const;
 
         // Get the coordinate number of the spectral axis of this image (0-based). This
         // is generally not the same as the axis number because the direction (eg RA, Dec)
@@ -98,10 +98,10 @@ class ImageMetaData {
         // direction coordinate. But, the spectral axis number would be 3, because RA
         // and Dec are counted seperately in this case. Its important (and very confusing)
         // to be clear about this difference or things will break.
-        Int spectralCoordinateNumber() const;
+        int spectralCoordinateNumber() const;
 
         // Does this image have a spectral (frequency) axis?
-        Bool hasSpectralAxis() const;
+        bool hasSpectralAxis() const;
 
         // Get the coordinate number of the polarization axis of this image (0-based). This
         // is generally not the same as the axis number because the direction (eg RA, Dec)
@@ -113,14 +113,14 @@ class ImageMetaData {
         // to be clear about this difference or things will break. Return -1
         // if this image does not have a polarization axis.
  
-        Int polarizationCoordinateNumber() const;
+        int polarizationCoordinateNumber() const;
 
         // Get the axis number of the polarization axis of this image (0-based). Return -1
         // if this image does not have a polarization axis.
-        Int polarizationAxisNumber() const;
+        int polarizationAxisNumber() const;
 
         // Does this image have a polarization axis?
-        Bool hasPolarizationAxis() const;
+        bool hasPolarizationAxis() const;
 
         // Get the pixel number on the polarization axis of the specified stokes parameter.
         // If the specified stokes parameter does not exist in the image, the value returned
@@ -128,49 +128,49 @@ class ImageMetaData {
         // inclusive. Return -1 if the specified stokes parameter is not present or
         // if this image does not have a polarization axis.
  
-        Int stokesPixelNumber(const std::string& stokesString) const;
+        int stokesPixelNumber(const std::string& stokesString) const;
 
         // get the stokes parameter at the specified pixel value on the polarization axis.
         // returns "" if the specified pixel is out of range or if no polarization axis.
 
-        std::string stokesAtPixel(const uInt pixel) const;
+        std::string stokesAtPixel(const unsigned int pixel) const;
 
         // Get the number of stokes parameters in this image.
-	    uInt nStokes() const;
+	    unsigned int nStokes() const;
 
         // is the specified stokes parameter present in the image?
-        Bool isStokesValid(const std::string& stokesString) const;
+        bool isStokesValid(const std::string& stokesString) const;
 
         // Get the zero based direction coordinate number.
-        Int directionCoordinateNumber() const;
+        int directionCoordinateNumber() const;
 
         // does this image have a direction coordinate?
-        Bool hasDirectionCoordinate() const;
+        bool hasDirectionCoordinate() const;
 
         // Get the direction axes numbers for this image. Returns a two element
         // Vector if there is a direction coordinate, if not returns a zero element
         // vector.
-        Vector<Int> directionAxesNumbers() const; 
+        Vector<int> directionAxesNumbers() const;
 
         // Get the shape of the direction axes. Returns a two element
         // Vector if there is a direction coordinate, if not returns a zero element
         // vector.
 
-        Vector<Int> directionShape() const;
+        Vector<int> directionShape() const;
 
         // if the specified stokes parameter is valid. A message suitable for
         // error notification is returned in the form of an in-out parameter
         //if one or both of these is invalid.
-        Bool areChannelAndStokesValid(
-            std::string& message, const uInt chan, const std::string& stokesString
+        bool areChannelAndStokesValid(
+            std::string& message, const unsigned int chan, const std::string& stokesString
         ) const;
 
         // Get beam volume if possible. Return true if beam area was determined.
-        Bool getBeamArea(Quantity& beamArea) const;
+        bool getBeamArea(Quantity& beamArea) const;
 
         // Get the solid angle subtended by a direction pixel (eg ra,dec or lat, long)
         // Return False if this value cannot be determined.
-        Bool getDirectionPixelArea(Quantity& pixelArea) const;
+        bool getDirectionPixelArea(Quantity& pixelArea) const;
 
     private:
         const ImageInfo itsInfo;

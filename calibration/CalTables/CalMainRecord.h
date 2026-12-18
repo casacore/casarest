@@ -87,71 +87,71 @@ class CalMainRecord
 
    // Field accessors
    // a) define
-   void defineTime (const Double& time);
+   void defineTime (const double& time);
    void defineTime (const MEpoch& time);
-   void defineTimeEP (const Double& timeEP);
-   void defineInterval (const Double& interval);
-   void defineAntenna1 (const Int& antenna1);
-   void defineFeed1 (const Int& feed1);
-   void defineFieldId (const Int& fieldId);
-   void defineArrayId (const Int& arrayId);
-   void defineObsId (const Int& obsId);
-   void defineScanNo (const Int& scanNo);
-   void defineProcessorId (const Int& processorId);
-   void defineStateId (const Int& stateId);
-   void definePhaseId (const Int& phaseId);
-   void definePulsarBin (const Int& pulsarBin);
-   void definePulsarGateId (const Int& pulsarGateId);
-   void defineFreqGrp (const Int& freqGrp);
+   void defineTimeEP (const double& timeEP);
+   void defineInterval (const double& interval);
+   void defineAntenna1 (const int& antenna1);
+   void defineFeed1 (const int& feed1);
+   void defineFieldId (const int& fieldId);
+   void defineArrayId (const int& arrayId);
+   void defineObsId (const int& obsId);
+   void defineScanNo (const int& scanNo);
+   void defineProcessorId (const int& processorId);
+   void defineStateId (const int& stateId);
+   void definePhaseId (const int& phaseId);
+   void definePulsarBin (const int& pulsarBin);
+   void definePulsarGateId (const int& pulsarGateId);
+   void defineFreqGrp (const int& freqGrp);
    void defineFreqGrpName (const std::string& freqGrpName);
    void defineFieldName (const std::string& fieldName);
    void defineFieldCode (const std::string& fieldCode);
    void defineSourceName (const std::string& sourceName);
    void defineSourceCode (const std::string& sourceCode);
-   void defineCalGrp (const Int& calGrp);
+   void defineCalGrp (const int& calGrp);
    void defineGain (const Array<Complex>& gain);
-   void defineRefAnt (const Array<Int>& refAnt);
-   void defineRefFeed (const Array<Int>& refFeed);
-   void defineRefReceptor (const Array<Int>& refReceptor);
-   void defineRefFreq (const Array<Double>& refFreq);
-   void defineMeasFreqRef (const Int& measFreqRef);
-   void defineRefDir (const Array<Double>& refDir);
-   void defineMeasDirRef (const Int& measDirRef);
-   void defineCalDescId (const Int& calDescId);
-   void defineCalHistoryId (const Int& calHistoryId);
+   void defineRefAnt (const Array<int>& refAnt);
+   void defineRefFeed (const Array<int>& refFeed);
+   void defineRefReceptor (const Array<int>& refReceptor);
+   void defineRefFreq (const Array<double>& refFreq);
+   void defineMeasFreqRef (const int& measFreqRef);
+   void defineRefDir (const Array<double>& refDir);
+   void defineMeasDirRef (const int& measDirRef);
+   void defineCalDescId (const int& calDescId);
+   void defineCalHistoryId (const int& calHistoryId);
 
    // b) get
-   void getTime (Double& time);
-   void getTimeEP (Double& timeEP);
-   void getInterval (Double& interval);
-   void getAntenna1 (Int& antenna1);
-   void getFeed1 (Int& feed1);
-   void getFieldId (Int& fieldId);
-   void getArrayId (Int& arrayId);
-   void getObsId (Int& obsId);
-   void getScanNo (Int& scanNo);
-   void getProcessorId (Int& processorId);
-   void getStateId (Int& stateId);
-   void getPhaseId (Int& phaseId);
-   void getPulsarBin (Int& pulsarBin);
-   void getPulsarGateId (Int& pulsarGateId);
-   void getFreqGrp (Int& freqGrp);
+   void getTime (double& time);
+   void getTimeEP (double& timeEP);
+   void getInterval (double& interval);
+   void getAntenna1 (int& antenna1);
+   void getFeed1 (int& feed1);
+   void getFieldId (int& fieldId);
+   void getArrayId (int& arrayId);
+   void getObsId (int& obsId);
+   void getScanNo (int& scanNo);
+   void getProcessorId (int& processorId);
+   void getStateId (int& stateId);
+   void getPhaseId (int& phaseId);
+   void getPulsarBin (int& pulsarBin);
+   void getPulsarGateId (int& pulsarGateId);
+   void getFreqGrp (int& freqGrp);
    void getFreqGrpName (std::string& freqGrpName);
    void getFieldName (std::string& fieldName);
    void getFieldCode (std::string& fieldCode);
    void getSourceName (std::string& sourceName);
    void getSourceCode (std::string& sourceCode);
-   void getCalGrp (Int& calGrp);
+   void getCalGrp (int& calGrp);
    void getGain (Array<Complex>& gain);
-   void getRefAnt (Array<Int>& refAnt);
-   void getRefFeed (Array<Int>& refFeed);
-   void getRefReceptor (Array<Int>& refReceptor);
-   void getRefFreq (Array<Double>& refFreq);
-   void getMeasFreqRef (Int& measFreqRef);
-   void getRefDir (Array<Double>& refDir);
-   void getMeasDirRef (Int& measDirRef);
-   void getCalDescId (Int& calDescId);
-   void getCalHistoryId (Int& calHistoryId);
+   void getRefAnt (Array<int>& refAnt);
+   void getRefFeed (Array<int>& refFeed);
+   void getRefReceptor (Array<int>& refReceptor);
+   void getRefFreq (Array<double>& refFreq);
+   void getMeasFreqRef (int& measFreqRef);
+   void getRefDir (Array<double>& refDir);
+   void getMeasDirRef (int& measDirRef);
+   void getCalDescId (int& calDescId);
+   void getCalHistoryId (int& calHistoryId);
 
  protected:
    // Add to itsRecord
@@ -160,24 +160,24 @@ class CalMainRecord
    // Field accessors for fit parameters.
    // Used in separate parts of the inheritance tree.
    // a) define
-   void dTotalSolnOk (const Bool& totalSolnOk);
-   void dTotalFit (const Float& totalFit);
-   void dTotalFitWgt (const Float& totalFitWgt);
-   void dSolnOk (const Array <Bool>& solnOk);
-   void dFit (const Array <Float>& fit);
-   void dFitWgt (const Array <Float>& fitWgt);
-   void dFlag (const Array <Bool>& flag);
-   void dSnr (const Array <Float>& snr);
+   void dTotalSolnOk (const bool& totalSolnOk);
+   void dTotalFit (const float& totalFit);
+   void dTotalFitWgt (const float& totalFitWgt);
+   void dSolnOk (const Array <bool>& solnOk);
+   void dFit (const Array <float>& fit);
+   void dFitWgt (const Array <float>& fitWgt);
+   void dFlag (const Array <bool>& flag);
+   void dSnr (const Array <float>& snr);
 
    // b) get
-   void gTotalSolnOk (Bool& totalSolnOk);
-   void gTotalFit (Float& totalFit);
-   void gTotalFitWgt (Float& totalFitWgt);
-   void gSolnOk (Array <Bool>& solnOk);
-   void gFit (Array <Float>& fit);
-   void gFitWgt (Array <Float>& fitWgt);
-   void gFlag (Array <Bool>& flag);
-   void gSnr (Array <Float>& snr);
+   void gTotalSolnOk (bool& totalSolnOk);
+   void gTotalFit (float& totalFit);
+   void gTotalFitWgt (float& totalFitWgt);
+   void gSolnOk (Array <bool>& solnOk);
+   void gFit (Array <float>& fit);
+   void gFitWgt (Array <float>& fitWgt);
+   void gFlag (Array <bool>& flag);
+   void gSnr (Array <float>& snr);
 
  private:
    Record itsRecord;

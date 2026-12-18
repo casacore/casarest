@@ -41,7 +41,7 @@
 
 #include <casacore/casa/namespace.h>
 int main() {
-  Bool anyFailures = False;
+  bool anyFailures = false;
   /*  {
     Bool failed = False;
     const uInt nvec= 3;

@@ -80,11 +80,11 @@ class NNLSImageSkyModel : public CleanImageSkyModel {
 public:
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
 
-  Bool maskedZeroI();
+  bool maskedZeroI();
 
 };
 

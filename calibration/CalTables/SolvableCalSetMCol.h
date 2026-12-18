@@ -81,14 +81,14 @@ class ROSolvableCalSetMCol : public  ROCalMainColumns2<T>
   virtual ~ROSolvableCalSetMCol() {};
 
   // Read-only column accessors
-  const ScalarColumn<Bool>& totalSolnOk() const {return totalSolnOk_p;};
-  const ScalarColumn<Float>& totalFit() const {return totalFit_p;};
-  const ScalarColumn<Float>& totalFitWgt() const {return totalFitWgt_p;};
-  const ArrayColumn<Bool>& solnOk() const {return solnOk_p;};
-  const ArrayColumn<Float>& fit() const {return fit_p;};
-  const ArrayColumn<Float>& fitWgt() const {return fitWgt_p;};
-  const ArrayColumn<Bool>& flag() const {return flag_p;};
-  const ArrayColumn<Float>& snr() const {return snr_p;};
+  const ScalarColumn<bool>& totalSolnOk() const {return totalSolnOk_p;};
+  const ScalarColumn<float>& totalFit() const {return totalFit_p;};
+  const ScalarColumn<float>& totalFitWgt() const {return totalFitWgt_p;};
+  const ArrayColumn<bool>& solnOk() const {return solnOk_p;};
+  const ArrayColumn<float>& fit() const {return fit_p;};
+  const ArrayColumn<float>& fitWgt() const {return fitWgt_p;};
+  const ArrayColumn<bool>& flag() const {return flag_p;};
+  const ArrayColumn<float>& snr() const {return snr_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -101,14 +101,14 @@ class ROSolvableCalSetMCol : public  ROCalMainColumns2<T>
   ROSolvableCalSetMCol& operator= (const ROSolvableCalSetMCol&);
 
   // Private column accessors
-  ScalarColumn<Bool> totalSolnOk_p;
-  ScalarColumn<Float> totalFit_p;
-  ScalarColumn<Float> totalFitWgt_p;
-  ArrayColumn<Bool> solnOk_p;
-  ArrayColumn<Float> fit_p;
-  ArrayColumn<Float> fitWgt_p;
-  ArrayColumn<Bool> flag_p;
-  ArrayColumn<Float> snr_p;
+  ScalarColumn<bool> totalSolnOk_p;
+  ScalarColumn<float> totalFit_p;
+  ScalarColumn<float> totalFitWgt_p;
+  ArrayColumn<bool> solnOk_p;
+  ArrayColumn<float> fit_p;
+  ArrayColumn<float> fitWgt_p;
+  ArrayColumn<bool> flag_p;
+  ArrayColumn<float> snr_p;
 };
 
 // <summary> 
@@ -157,14 +157,14 @@ class SolvableCalSetMCol : public CalMainColumns2<T>
   virtual ~SolvableCalSetMCol() {};
 
   // Read-write column accessors
-  ScalarColumn<Bool>& totalSolnOk() {return totalSolnOk_p;};
-  ScalarColumn<Float>& totalFit() {return totalFit_p;};
-  ScalarColumn<Float>& totalFitWgt() {return totalFitWgt_p;};
-  ArrayColumn<Bool>& solnOk() {return solnOk_p;};
-  ArrayColumn<Float>& fit() {return fit_p;};
-  ArrayColumn<Float>& fitWgt() {return fitWgt_p;};
-  ArrayColumn<Bool>& flag() {return flag_p;};
-  ArrayColumn<Float>& snr() {return snr_p;};
+  ScalarColumn<bool>& totalSolnOk() {return totalSolnOk_p;};
+  ScalarColumn<float>& totalFit() {return totalFit_p;};
+  ScalarColumn<float>& totalFitWgt() {return totalFitWgt_p;};
+  ArrayColumn<bool>& solnOk() {return solnOk_p;};
+  ArrayColumn<float>& fit() {return fit_p;};
+  ArrayColumn<float>& fitWgt() {return fitWgt_p;};
+  ArrayColumn<bool>& flag() {return flag_p;};
+  ArrayColumn<float>& snr() {return snr_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -177,14 +177,14 @@ class SolvableCalSetMCol : public CalMainColumns2<T>
   SolvableCalSetMCol& operator= (const SolvableCalSetMCol&);
 
   // Private column accessors
-  ScalarColumn<Bool> totalSolnOk_p;
-  ScalarColumn<Float> totalFit_p;
-  ScalarColumn<Float> totalFitWgt_p;
-  ArrayColumn<Bool> solnOk_p;
-  ArrayColumn<Float> fit_p;
-  ArrayColumn<Float> fitWgt_p;
-  ArrayColumn<Bool> flag_p;
-  ArrayColumn<Float> snr_p;
+  ScalarColumn<bool> totalSolnOk_p;
+  ScalarColumn<float> totalFit_p;
+  ScalarColumn<float> totalFitWgt_p;
+  ArrayColumn<bool> solnOk_p;
+  ArrayColumn<float> fit_p;
+  ArrayColumn<float> fitWgt_p;
+  ArrayColumn<bool> flag_p;
+  ArrayColumn<float> snr_p;
 };
 
 

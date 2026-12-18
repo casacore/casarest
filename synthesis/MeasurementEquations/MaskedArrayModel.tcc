@@ -41,7 +41,7 @@ MaskedArrayModel(const MaskedArray<T> & model):
 template<class T> MaskedArrayModel<T>::
 MaskedArrayModel(const Array<T> & model){
   LogicalArray mask(model.shape());
-  mask = False;
+  mask = false;
   theModel.setData(model,mask);
 }; 
 
@@ -52,12 +52,12 @@ getModel(Array<T> & model) const {
 
 template<class T> void MaskedArrayModel<T>::
 getModel(MaskedArray<T> & model) const {
-  model.setData(theModel.getArray(), theModel.getMask(), True);
+  model.setData(theModel.getArray(), theModel.getMask(), true);
 };
 
 template<class T>  MaskedArray<T> MaskedArrayModel<T>::
 getModel() const {
-  return MaskedArray<T>(theModel, True);
+  return MaskedArray<T>(theModel, true);
 };
 
 template<class T> void MaskedArrayModel<T>::
@@ -68,7 +68,7 @@ setModel(const MaskedArray<T> & model){
 template<class T> void MaskedArrayModel<T>::
 setModel(const Array<T> & model){
   LogicalArray mask(model.shape());
-  mask = False;
+  mask = false;
   theModel.setData(model, mask);
 };
 

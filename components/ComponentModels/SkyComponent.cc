@@ -67,7 +67,7 @@ SkyComponent::SkyComponent(const ComponentType::Shape& shape,
   :itsCompPtr(new SkyCompRep(shape, spectralModel))
 {}
 
-SkyComponent::SkyComponent(const Flux<Double>& flux,
+SkyComponent::SkyComponent(const Flux<double>& flux,
 			   const ComponentShape& shape, 
 			   const SpectralModel& spectrum)
   :itsCompPtr(new SkyCompRep(flux, shape, spectrum))
@@ -86,11 +86,11 @@ SkyComponent& SkyComponent::operator=(const SkyComponent& other) {
   return *this;
 }
 
-Flux<Double>& SkyComponent::flux() {
+Flux<double>& SkyComponent::flux() {
   return itsCompPtr->flux();
 }
 
-const Flux<Double>& SkyComponent::flux() const {
+const Flux<double>& SkyComponent::flux() const {
   return itsCompPtr->flux();
 }
 
@@ -126,19 +126,19 @@ const std::string& SkyComponent::label() const {
   return itsCompPtr->label();
 }
 
-Vector<Double>& SkyComponent::optionalParameters() {
+Vector<double>& SkyComponent::optionalParameters() {
    return itsCompPtr->optionalParameters();
 }
 
-const Vector<Double>& SkyComponent::optionalParameters() const {
+const Vector<double>& SkyComponent::optionalParameters() const {
    return itsCompPtr->optionalParameters();
 }
 
-Bool SkyComponent::isPhysical() const {
+bool SkyComponent::isPhysical() const {
   return itsCompPtr->isPhysical();
 }
 
-Flux<Double> SkyComponent::sample(const MDirection& direction, 
+Flux<double> SkyComponent::sample(const MDirection& direction,
 			      const MVAngle& pixelLatSize, 
 			      const MVAngle& pixelLongSize, 
 			      const MFrequency& centerFrequency) const {
@@ -146,7 +146,7 @@ Flux<Double> SkyComponent::sample(const MDirection& direction,
 			    centerFrequency);
 }
 
-void SkyComponent::sample(Cube<Double>& samples, const Unit& reqUnit,
+void SkyComponent::sample(Cube<double>& samples, const Unit& reqUnit,
 			  const Vector<MVDirection>& directions, 
 			  const MeasRef<MDirection>& dirRef, 
 			  const MVAngle& pixelLatSize, 
@@ -158,23 +158,23 @@ void SkyComponent::sample(Cube<Double>& samples, const Unit& reqUnit,
 		     frequencies, freqRef);
 }
 
-Flux<Double> SkyComponent::visibility(const Vector<Double>& uvw,
- 				      const Double& frequency) const {
+Flux<double> SkyComponent::visibility(const Vector<double>& uvw,
+                                      const double& frequency) const {
   return itsCompPtr->visibility(uvw, frequency);
 }
 
 void SkyComponent::visibility(Cube<DComplex>& visibilities,
-			      const Matrix<Double>& uvws,
-			      const Vector<Double>& frequencies) const {
+			      const Matrix<double>& uvws,
+			      const Vector<double>& frequencies) const {
   itsCompPtr->visibility(visibilities, uvws, frequencies);
 }
 
-Bool SkyComponent::fromRecord(std::string& errorMessage,
+bool SkyComponent::fromRecord(std::string& errorMessage,
  			      const RecordInterface& record) {
   return itsCompPtr->fromRecord(errorMessage, record);
 }
 
-Bool SkyComponent::toRecord(std::string& errorMessage,
+bool SkyComponent::toRecord(std::string& errorMessage,
  			    RecordInterface& record) const {
   return itsCompPtr->toRecord(errorMessage, record);
 }
@@ -186,7 +186,7 @@ SkyComponent SkyComponent::copy() const {
   return newComp;
 }
 
-void SkyComponent::fromPixel (Double& fluxRatio, const Vector<Double>& parameters,
+void SkyComponent::fromPixel (double& fluxRatio, const Vector<double>& parameters,
                               const Unit& brightnessUnitIn,
                               const GaussianBeam& restoringBeam,
                               const CoordinateSystem& cSys,
@@ -197,7 +197,7 @@ void SkyComponent::fromPixel (Double& fluxRatio, const Vector<Double>& parameter
                          cSys, componentShape, stokes);
 }
 
-Vector<Double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
+Vector<double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
                                       const GaussianBeam& restoringBeam,
                                       const CoordinateSystem& cSys,
                                       Stokes::StokesTypes stokes) const
@@ -209,24 +209,24 @@ Vector<Double> SkyComponent::toPixel (const Unit& brightnessUnitIn,
 
 
 
-Bool SkyComponent::ok() const {
+bool SkyComponent::ok() const {
   if (itsCompPtr == nullptr) {
     LogIO logErr(LogOrigin("SkyComponent", "ok()"));
     logErr << LogIO::SEVERE << "Internal pointer is not pointing to anything"
            << LogIO::POST;
-    return False;
+    return false;
   }
   if (!itsCompPtr->ok()) {
     LogIO logErr(LogOrigin("SkyComponent", "ok()"));
     logErr << LogIO::SEVERE << "Component representation is not ok"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
 std::string SkyComponent::summarize(
-	const DirectionCoordinate *const &dc, Bool longErrOnGreatCircle
+	const DirectionCoordinate *const &dc, bool longErrOnGreatCircle
 ) const {
 	ostringstream ldpar;
 	if (shape().type()==ComponentType::LDISK) {
@@ -235,7 +235,7 @@ std::string SkyComponent::summarize(
 	ostringstream summary;
 	summary << "SUMMARY OF COMPONENT " << label() << endl;
 	summary << "Shape: " << shape().ident() << ldpar.str() <<endl;
-	const Flux<Double> myFlux = flux();
+	const Flux<double> myFlux = flux();
 	Quantum<Vector<std::complex<double> > > fluxValue;
 	myFlux.value(fluxValue);
 	summary << "Flux density: " << fluxValue << " +/- " << myFlux.errors() << endl;
@@ -246,7 +246,7 @@ std::string SkyComponent::summarize(
 }
 
 std::string SkyComponent::positionToString(
-	const DirectionCoordinate *const &dc ,Bool longErrOnGreatCircle
+	const DirectionCoordinate *const &dc ,bool longErrOnGreatCircle
 ) const {
 	// FIXME essentially cut and paste of Gareth's python code. Needs work.
 	ostringstream position;
@@ -266,13 +266,13 @@ std::string SkyComponent::positionToString(
 
 	// Add error estimates to ra/dec strings if an error is given (either >0)
 
-	uInt precision = 1;
+	unsigned int precision = 1;
 	if ( dLong.getValue() != 0 || dLat.getValue() != 0 ) {
 		dLong.convert("s");
 		dLat.convert("arcsec");
-		Double drasec  = roundDouble(dLong.getValue());
-		Double ddecarcsec = roundDouble(dLat.getValue());
-		Vector<Double> dravec(2), ddecvec(2);
+		double drasec  = roundDouble(dLong.getValue());
+		double ddecarcsec = roundDouble(dLat.getValue());
+		Vector<double> dravec(2), ddecvec(2);
 		dravec.set(drasec);
 		ddecvec.set(ddecarcsec);
 		precision = precisionForValueErrorPairs(dravec,ddecvec);
@@ -302,17 +302,17 @@ std::string SkyComponent::positionToString(
 	}
 	if (dc) {
 		const Vector<std::string> units = dc->worldAxisUnits();
-		Vector<Double> world(dc->nWorldAxes(), 0), pixel(dc->nPixelAxes(), 0);
+		Vector<double> world(dc->nWorldAxes(), 0), pixel(dc->nPixelAxes(), 0);
 		world[0] = longitude.getValue(units[0]);
 		world[1] = lat.getValue(units[1]);
 		// TODO do the pixel computations in another method
 		if (dc->toPixel(pixel, world)) {
-			Vector<Double> increment = dc->increment();
-			Double longPixErr = dLong.getValue() == 0
+			Vector<double> increment = dc->increment();
+			double longPixErr = dLong.getValue() == 0
 				? 0 : abs(dLong.getValue(units[0])/increment[0]);
-			Double latPixErr = dLat.getValue() == 0
+			double latPixErr = dLat.getValue() == 0
 				? 0 : abs(dLat.getValue(units[1])/increment[1]);
-			Vector<Double> longPix(2), latPix(2);
+			Vector<double> longPix(2), latPix(2);
 			longPix.set(roundDouble(longPixErr));
 			latPix.set(roundDouble(latPixErr));
 			precision = precisionForValueErrorPairs(longPix, latPix);
@@ -345,7 +345,7 @@ std::pair<std::string, std::string> SkyComponent::_axisLabels(
 	std::pair<std::string, std::string> labels;
 	if (dc) {
 		Vector<std::string> names = dc->worldAxisNames();
-		for (uInt i=0; i<2; i++) {
+		for (unsigned int i=0; i<2; i++) {
 			std::string label;
 			casacore::ToLowerCaseInPlace(names[i]);
 			if (names[i] == "right ascension") {

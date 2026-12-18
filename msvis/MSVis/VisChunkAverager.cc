@@ -32,7 +32,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //----------------------------------------------------------------------------
   
 VisChunkAverager::VisChunkAverager(const Vector<MS::PredefinedColumns>& dataCols,
-                                   const Bool doSpWeight) 
+                                   const bool doSpWeight)
   : colEnums_p(dataCols),
     doSpWeight_p(doSpWeight),
     readyToHash_p(false),
@@ -85,7 +85,7 @@ void VisChunkAverager::fill_vb(VisBuffer& vb)
   // baseline_ref?
   vb.uvwMat();
   // vb.uvw2();
-  for(Int i = colEnums_p.nelements(); i--;){
+  for(int i = colEnums_p.nelements(); i--;){
     if(colEnums_p[i] == MS::CORRECTED_DATA)
       vb.correctedVisCube();
     else if(colEnums_p[i] == MS::MODEL_DATA)
@@ -107,7 +107,7 @@ void VisChunkAverager::fill_vb(VisBuffer& vb)
   vb.flagRow();
 }
 
-Bool VisChunkAverager::setupHashFunction(ROVisibilityIterator& vi)
+bool VisChunkAverager::setupHashFunction(ROVisibilityIterator& vi)
 {
   if(readyToHash_p)                     // No-op.
     return true;
@@ -137,22 +137,22 @@ VisBuffer& VisChunkAverager::average(ROVisibilityIterator& vi)
   haveHashMap_p = makeHashMap(vi);
 
   VisBuffer vb(vi);
-  uInt chunkletNum = 0;
-  Bool firstValidOutRowInChunk = true;
-  Double time, minTime, maxTime, firstinterval, lastinterval;
-  Vector<Bool> firstrowinslot(sphash_to_inprows_p.size());
+  unsigned int chunkletNum = 0;
+  bool firstValidOutRowInChunk = true;
+  double time, minTime, maxTime, firstinterval, lastinterval;
+  Vector<bool> firstrowinslot(sphash_to_inprows_p.size());
   firstrowinslot.set(true);
 
   initialize(vb);
   for(vi.origin(); vi.more(); ++vi){
     // Iterate through the current VisBuffer
-    Int outrow = 0;
-    Bool firstValidOutRowInIntegration = true;
+    int outrow = 0;
+    bool firstValidOutRowInIntegration = true;
 
     mapuIvIType::iterator sphend = sphash_to_inprows_p.end();
     for(mapuIvIType::iterator sphit = sphash_to_inprows_p.begin();
         sphit != sphend; ++sphit){
-      Int inrow = sphit->second[chunkletNum];
+      int inrow = sphit->second[chunkletNum];
 
       if(inrow >= 0){
         if(firstValidOutRowInIntegration){
@@ -190,27 +190,27 @@ VisBuffer& VisChunkAverager::average(ROVisibilityIterator& vi)
           avBuf_p.stateId()[outrow] = vb.stateId()[inrow];
         }
 
-        Vector<Float> wtM(vb.weightMat().column(inrow));
+        Vector<float> wtM(vb.weightMat().column(inrow));
 
         // Accumulate the visibilities and weights, and set the flags.
-        Double totwt = 0.0;                       // Total weight for inrow.
-        for(Int cor = 0; cor < nCorr_p; ++cor){
-          Double channellesswt = 0.0;
-          Double constwtperchan = wtM[cor] / nChan_p;
+        double totwt = 0.0;                       // Total weight for inrow.
+        for(int cor = 0; cor < nCorr_p; ++cor){
+          double channellesswt = 0.0;
+          double constwtperchan = wtM[cor] / nChan_p;
 
-          for(Int chn = 0; chn < nChan_p; ++chn){
+          for(int chn = 0; chn < nChan_p; ++chn){
             if(!vb.flagCube()(cor, chn, inrow)){
-              Double wt = doSpWeight_p ? vb.weightSpectrum()(cor, chn, inrow) :
+              double wt = doSpWeight_p ? vb.weightSpectrum()(cor, chn, inrow) :
                 constwtperchan;
 
               if(doSpWeight_p)
                 avBuf_p.weightSpectrum()(cor, chn, outrow) += wt;
               channellesswt += wt;
-              avBuf_p.flagCube()(cor, chn, outrow) = False;
+              avBuf_p.flagCube()(cor, chn, outrow) = false;
 
               // FLAG_CATEGORY?
             
-              for(Int i = colEnums_p.nelements(); i--;){
+              for(int i = colEnums_p.nelements(); i--;){
                 if(colEnums_p[i] == MS::CORRECTED_DATA)
                   avBuf_p.correctedVisCube()(cor, chn, outrow) += 
                     (wt * vb.correctedVisCube()(cor, chn, inrow));
@@ -232,15 +232,15 @@ VisBuffer& VisChunkAverager::average(ROVisibilityIterator& vi)
           totwt += channellesswt;
         }
 
-        Double totslotwt = 0.0;
+        double totslotwt = 0.0;
 
-        for(Int cor = 0; cor < nCorr_p; ++cor)
+        for(int cor = 0; cor < nCorr_p; ++cor)
           totslotwt += avBuf_p.weightMat()(cor, outrow);
 
         // totwt > 0.0 implies totslotwt > 0.0, as required by
         // the running averages (mandatory for timeCentroid!).
         if(totwt > 0.0){
-          Double leverage = totwt / totslotwt;
+          double leverage = totwt / totslotwt;
 
           // UVW (weighted only by weight for now)
       // // Iterate through slots.
@@ -258,7 +258,7 @@ VisBuffer& VisChunkAverager::average(ROVisibilityIterator& vi)
       //         outUVW += (wv / swv) * (inUVW(*toikit) - outUVW);
       //       }
       //   } // End of loop through the slot's rows.
-          for(uInt ax = 0; ax < 3; ++ax)
+          for(unsigned int ax = 0; ax < 3; ++ax)
             avBuf_p.uvwMat()(ax, outrow) += leverage * (vb.uvwMat()(ax, inrow) -
                                                         avBuf_p.uvwMat()(ax, outrow));
 
@@ -267,7 +267,7 @@ VisBuffer& VisChunkAverager::average(ROVisibilityIterator& vi)
           avBuf_p.exposure()[outrow] += totwt * vb.exposure()[inrow];
         }
         else if(totslotwt == 0.0){      // Put in a representative UVW.
-          for(uInt ax = 0; ax < 3; ++ax)
+          for(unsigned int ax = 0; ax < 3; ++ax)
             avBuf_p.uvwMat()(ax, outrow) = vb.uvwMat()(ax, inrow);
         }
       }
@@ -294,7 +294,7 @@ void VisChunkAverager::initialize(VisBuffer& vb)
   // Assign to vb to establish a two-way connection to the underlying VisIter.
   // Assign main meta info only
   //    avBuf_p.assign(vb,True);  
-  avBuf_p.assign(vb, False);  
+  avBuf_p.assign(vb, false);
   avBuf_p.updateCoordInfo();  // This is the (simplified) CalVisBuffer version!
   
   // Immutables:
@@ -303,7 +303,7 @@ void VisChunkAverager::initialize(VisBuffer& vb)
 
   // More or less VisBuffAccumulator::initialize() up to
   // "// Fill in the antenna numbers for all rows"
-  Int nRow = sphash_to_inprows_p.size();
+  int nRow = sphash_to_inprows_p.size();
 
   avBuf_p.nRow() = nRow;
   avBuf_p.nChannel() = nChan_p;
@@ -312,7 +312,7 @@ void VisChunkAverager::initialize(VisBuffer& vb)
   avBuf_p.antenna1().resize(nRow);
   avBuf_p.antenna2().resize(nRow);
   // avBuf_p.arrayId() is an Int, not a Vector.
-  for(Int i = colEnums_p.nelements(); i--;){
+  for(int i = colEnums_p.nelements(); i--;){
     if(colEnums_p[i] == MS::CORRECTED_DATA)
       avBuf_p.correctedVisCube().resize(nCorr_p, nChan_p, nRow);
     else if(colEnums_p[i] == MS::MODEL_DATA)
@@ -355,7 +355,7 @@ void VisChunkAverager::initialize(VisBuffer& vb)
 
   // Initialize everything else
   const Complex czero(0.0);
-  for(Int i = colEnums_p.nelements(); i--;){
+  for(int i = colEnums_p.nelements(); i--;){
     if(colEnums_p[i] == MS::CORRECTED_DATA)
       avBuf_p.correctedVisCube() = czero;
     else if(colEnums_p[i] == MS::MODEL_DATA)
@@ -368,8 +368,8 @@ void VisChunkAverager::initialize(VisBuffer& vb)
       avBuf_p.visCube() = czero;
   }
   avBuf_p.exposure() = 0.0;
-  avBuf_p.flagCube() = True;
-  avBuf_p.flagRow() = False;
+  avBuf_p.flagCube() = true;
+  avBuf_p.flagRow() = false;
   avBuf_p.scan() = 0;                   // This should be unnecessary.
   avBuf_p.time() = 0.0;                 // This should be unnecessary.
   avBuf_p.timeInterval() = 0.0;         // This should be unnecessary.
@@ -383,9 +383,9 @@ void VisChunkAverager::initialize(VisBuffer& vb)
 
 //----------------------------------------------------------------------------
 
-void VisChunkAverager::normalize(const Double minTime, const Double maxTime,
-                                 const Double firstinterval,
-                                 const Double lastinterval)
+void VisChunkAverager::normalize(const double minTime, const double maxTime,
+                                 const double firstinterval,
+                                 const double lastinterval)
 {
 // Normalize the current accumulation timeBin
 // Output to private data:
@@ -406,17 +406,17 @@ void VisChunkAverager::normalize(const Double minTime, const Double maxTime,
   // Already done by initialize()'s avBuf_p.assign(vb, False);
   // avBuf_p.dataDescriptionId() = vb.dataDescriptionId();
 
-  uInt outrow = 0;
+  unsigned int outrow = 0;
   mapuIvIType::iterator sphend = sphash_to_inprows_p.end();
 
   for(mapuIvIType::iterator sphit = sphash_to_inprows_p.begin();
       sphit != sphend; ++sphit){
     // Divide by the weights
-    Vector<Float> wtM(avBuf_p.weightMat().column(outrow));
-    Double wt = 0.0;  // total weight for the output row.
+    Vector<float> wtM(avBuf_p.weightMat().column(outrow));
+    double wt = 0.0;  // total weight for the output row.
 
-    for(Int cor = 0; cor < nCorr_p; ++cor){
-      Float orw = wtM[cor];
+    for(int cor = 0; cor < nCorr_p; ++cor){
+      float orw = wtM[cor];
         
       avBuf_p.sigmaMat()(cor, outrow) = orw > 0.0 ? sqrt(1.0 / orw)
                                         : -1.0; // Seems safer than 0.0.
@@ -424,16 +424,16 @@ void VisChunkAverager::normalize(const Double minTime, const Double maxTime,
     }
 
     if(wt == 0.0){
-      avBuf_p.flagRow()[outrow] = True;
+      avBuf_p.flagRow()[outrow] = true;
 
       // Looks better than 0 (-> 1858).
       avBuf_p.timeCentroid()[outrow] = avBuf_p.time()[outrow];
     }
     else{
-      uInt nrowsinslot = 0;
-      std::vector<Int>::iterator vend = sphit->second.end();
+      unsigned int nrowsinslot = 0;
+      std::vector<int>::iterator vend = sphit->second.end();
 
-      for(std::vector<Int>::iterator vit = sphit->second.begin();
+      for(std::vector<int>::iterator vit = sphit->second.begin();
           vit != vend; ++vit){
         if(*vit >= 0)
           ++nrowsinslot;
@@ -443,18 +443,18 @@ void VisChunkAverager::normalize(const Double minTime, const Double maxTime,
     }
 
     if(!avBuf_p.flagRow()[outrow]){
-      for(Int cor = 0; cor < nCorr_p; ++cor){
-        Double constwtperchan = wtM[cor] / nChan_p;
+      for(int cor = 0; cor < nCorr_p; ++cor){
+        double constwtperchan = wtM[cor] / nChan_p;
 
-        for(Int chn = 0; chn < avBuf_p.nChannel(); ++chn){
+        for(int chn = 0; chn < avBuf_p.nChannel(); ++chn){
           if(!avBuf_p.flagCube()(cor, chn, outrow)){
-            Double w = doSpWeight_p ? avBuf_p.weightSpectrum()(cor, chn, outrow)
+            double w = doSpWeight_p ? avBuf_p.weightSpectrum()(cor, chn, outrow)
               : constwtperchan;
 
             // The 2nd choice begs the question of why it isn't flagged.
-            Double norm = w > 0.0 ? 1.0 / w : 0.0;      
+            double norm = w > 0.0 ? 1.0 / w : 0.0;
 
-            for(Int i = colEnums_p.nelements(); i--;){
+            for(int i = colEnums_p.nelements(); i--;){
               if(colEnums_p[i] == MS::CORRECTED_DATA)
                 avBuf_p.correctedVisCube()(cor, chn, outrow) *= norm;
               else if(colEnums_p[i] == MS::MODEL_DATA)
@@ -474,9 +474,9 @@ void VisChunkAverager::normalize(const Double minTime, const Double maxTime,
   }             // ends sphit loop
 }
 
-uInt VisChunkAverager::hashFunction(const Int ant1, const Int ant2,
-                                   const Int feed1, const Int feed2,
-                                   const Int procid) const
+unsigned int VisChunkAverager::hashFunction(const int ant1, const int ant2,
+                                   const int feed1, const int feed2,
+                                   const int procid) const
 {
   return feed2 +
     maxfeed2p1_p * (feed1 +
@@ -485,7 +485,7 @@ uInt VisChunkAverager::hashFunction(const Int ant1, const Int ant2,
                                                    maxant1p1_p * procid)));
 };
 
-Bool VisChunkAverager::makeHashMap(ROVisibilityIterator& vi)
+bool VisChunkAverager::makeHashMap(ROVisibilityIterator& vi)
 {
   if(haveHashMap_p)     // No-op
     return true;
@@ -497,24 +497,24 @@ Bool VisChunkAverager::makeHashMap(ROVisibilityIterator& vi)
   sphash_to_inprows_p.clear();
   mapuIvIType::iterator poshint = sphash_to_inprows_p.begin(); 
 
-  uInt nChunklets = vi.nSubInterval();  // The # of vb's in vi's current chunk.
-  uInt chunkletNum = 0;
+  unsigned int nChunklets = vi.nSubInterval();  // The # of vb's in vi's current chunk.
+  unsigned int chunkletNum = 0;
   VisBuffer vb(vi);
 
   for(vi.origin(); vi.more(); ++vi){
-    uInt nrow = vb.nRow();
+    unsigned int nrow = vb.nRow();
 
-    for(uInt rn = 0; rn < nrow; ++rn){
+    for(unsigned int rn = 0; rn < nrow; ++rn){
       if(!vb.flagRow()[rn] && !allTrue(vb.flagCube().xyPlane(rn))){
         // sphash = sparse hash
-        uInt sphash = hashFunction(vb.antenna1()[rn], vb.antenna2()[rn],
+        unsigned int sphash = hashFunction(vb.antenna1()[rn], vb.antenna2()[rn],
                                    vb.feed1()[rn], vb.feed2()[rn],
                                    vb.processorId()[rn]);
 
         if(sphash_to_inprows_p.count(sphash) < 1){
           sphash_to_inprows_p.insert(poshint,
-                            std::pair<uInt, std::vector<Int> >(sphash,
-                                                        std::vector<Int>()));
+                            std::pair<unsigned int, std::vector<int> >(sphash,
+                                                        std::vector<int>()));
           ++poshint;
 
           // Fill the new vector of input rows with "the skip value".
@@ -529,11 +529,11 @@ Bool VisChunkAverager::makeHashMap(ROVisibilityIterator& vi)
   return true;
 }
 
-Bool VisChunkAverager::check_chunk(ROVisibilityIterator& vi, Double& time_to_break,
-                                  const Bool watch_obs, const Bool watch_scan,
-                                  const Bool watch_state)
+bool VisChunkAverager::check_chunk(ROVisibilityIterator& vi, double& time_to_break,
+                                  const bool watch_obs, const bool watch_scan,
+                                  const bool watch_state)
 {
-  Bool foundbreak;
+  bool foundbreak;
   Vector<MS::PredefinedColumns> dataCols;
   //VisChunkAverager vba(time_to_break, dataCols, false);
   VisChunkAverager vba(dataCols, false);
@@ -543,9 +543,9 @@ Bool VisChunkAverager::check_chunk(ROVisibilityIterator& vi, Double& time_to_bre
   return foundbreak;
 }
 
-Bool VisChunkAverager::findCollision(ROVisibilityIterator& vi, Double& time_to_break,
-                                    const Bool watchObs, const Bool watchScan,
-                                    const Bool watchState)
+bool VisChunkAverager::findCollision(ROVisibilityIterator& vi, double& time_to_break,
+                                    const bool watchObs, const bool watchScan,
+                                    const bool watchState)
 {
   if(!(watchScan || watchState || watchObs))
     return false;       // Nothing would count as a collision.
@@ -558,13 +558,13 @@ Bool VisChunkAverager::findCollision(ROVisibilityIterator& vi, Double& time_to_b
   if(!haveHashMap_p)
     throw(AipsError("VisChunkAverager::findCollision(): could not make a hash map"));
 
-  Bool foundCollision = false;
+  bool foundCollision = false;
   VisBuffer vb(vi);
-  uInt chunkletNum = 0;
-  uInt nslots = sphash_to_inprows_p.size();
-  Vector<Int> firstScan;    // The first scan for each sphash
-  Vector<Int> firstState;   // The first state for each sphash
-  Vector<Int> firstObs;     // The first obsID for each sphash
+  unsigned int chunkletNum = 0;
+  unsigned int nslots = sphash_to_inprows_p.size();
+  Vector<int> firstScan;    // The first scan for each sphash
+  Vector<int> firstState;   // The first state for each sphash
+  Vector<int> firstObs;     // The first obsID for each sphash
 
   if(watchScan)
     firstScan.resize(nslots);
@@ -582,10 +582,10 @@ Bool VisChunkAverager::findCollision(ROVisibilityIterator& vi, Double& time_to_b
     // time sorted.
     time_to_break = vb.time()[vb.nRow() - 1];
 
-    uInt slotnum = 0;
+    unsigned int slotnum = 0;
     for(mapuIvIType::const_iterator keyit = sphash_to_inprows_p.begin();
         keyit != sphash_to_inprows_p.end(); ++keyit){
-      Int row = keyit->second[chunkletNum];
+      int row = keyit->second[chunkletNum];
 
       if(row >= 0){     // If the chunklet has this sphash...
         // Don't collapse this into an || chain - time_to_break needs to be evaluated
@@ -614,10 +614,10 @@ Bool VisChunkAverager::findCollision(ROVisibilityIterator& vi, Double& time_to_b
   return foundCollision;
 }
 
-Bool VisChunkAverager::checkForBreak(Vector<Int>& firstVals, const Int i, 
-                                     const uInt slotnum,
-                                     const uInt chunkletNum,
-                                     const std::vector<Int>& inrows_for_slot) const
+bool VisChunkAverager::checkForBreak(Vector<int>& firstVals, const int i,
+                                     const unsigned int slotnum,
+                                     const unsigned int chunkletNum,
+                                     const std::vector<int>& inrows_for_slot) const
 {
   if(chunkletNum == 0 || inrows_for_slot[chunkletNum - 1] < 0)
     firstVals[slotnum] = i;

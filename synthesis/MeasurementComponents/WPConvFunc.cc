@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <casacore/casa/sstream.h>
+#include <numbers>
 #include <string>
 #include <casacore/casa/iostream.h>
 #include <casacore/casa/iomanip.h>
@@ -81,14 +82,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image, 
 				    const VisBuffer& vb,
-				    const Int& wConvSize,
-				    const Vector<Double>& uvScale,
-				    const Vector<Double>& uvOffset, 
-				    const Float& padding,
-				    Int& convSampling,
+				    const int& wConvSize,
+				    const Vector<double>& uvScale,
+				    const Vector<double>& uvOffset,
+				    const float& padding,
+				    int& convSampling,
 				    Cube<Complex>& convFunc, 
-				    Int& convSize,
-				    Vector<Int>& convSupport, Double& wScale){
+				    int& convSize,
+				    Vector<int>& convSupport, double& wScale){
 
 
 
@@ -110,18 +111,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   if(wConvSize>1) {
     os << "W projection using " << wConvSize << " planes" << LogIO::POST;
-    Double maxUVW;
+    double maxUVW;
     maxUVW=0.25/abs(image.coordinates().increment()(0));
     os << "Estimating maximum possible W = " << maxUVW
 	    << " (wavelengths)" << LogIO::POST;
     
-    Double invLambdaC=vb.frequency()(0)/C::c;
+    double invLambdaC=vb.frequency()(0)/C::c;
     os << "Typical wavelength = " << 1.0/invLambdaC
 	    << " (m)" << LogIO::POST;
     
     //    uvScale(2)=sqrt(Float(wConvSize-1))/maxUVW;
     //    uvScale(2)=(Float(wConvSize-1))/maxUVW;
-    wScale=Float((wConvSize-1)*(wConvSize-1))/maxUVW;
+    wScale=float((wConvSize-1)*(wConvSize-1))/maxUVW;
     wScale_p=wScale;
     os << "Scaling in W (at maximum W) = " << 1.0/wScale_p
 	    << " wavelengths per pixel" << LogIO::POST;
@@ -129,9 +130,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   // Get the coordinate system
   CoordinateSystem coords(image.coordinates());
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
-  nx_p=Int(image.shape()(directionIndex)); 
-  ny_p=Int(image.shape()(directionIndex+1));
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  nx_p=int(image.shape()(directionIndex));
+  ny_p=int(image.shape()(directionIndex+1));
 
   // Set up the convolution function. 
   if(wConvSize>1) {
@@ -154,39 +155,39 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     */
     // use memory size defined in aipsrc if exists
-    Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+    int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
     //nominal  512 wprojplanes above that you may (or not) go swapping
-    Double maxConvSizeConsidered=sqrt(Double(maxMemoryMB)/8.0*1024.0*1024.0/512.0);
-    CompositeNumber cn(Int(maxConvSizeConsidered/2.0)*2);
+    double maxConvSizeConsidered=sqrt(double(maxMemoryMB)/8.0*1024.0*1024.0/512.0);
+    CompositeNumber cn(int(maxConvSizeConsidered/2.0)*2);
     
     convSampling_p=4;
-    convSize=max(Int(nx_p*padding),Int(ny_p*padding));
-    convSize=min(convSize,(Int)cn.nearestEven(Int(maxConvSizeConsidered/2.0)*2));
+    convSize=max(int(nx_p*padding),int(ny_p*padding));
+    convSize=min(convSize,(int)cn.nearestEven(int(maxConvSizeConsidered/2.0)*2));
 
 
     
   }
   else {
     convSampling_p=1;
-    convSize=max(Int(nx_p*padding),Int(ny_p*padding));
+    convSize=max(int(nx_p*padding),int(ny_p*padding));
   }
   convSampling=convSampling_p;
-  Int maxConvSize=convSize;
+  int maxConvSize=convSize;
   
   // Make a two dimensional image to calculate the
   // primary beam. We want this on a fine grid in the
   // UV plane 
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
-  Vector<Double> sampling;
+  Vector<double> sampling;
   sampling = dc.increment();
-  sampling*=Double(convSampling_p);
+  sampling*=double(convSampling_p);
   //sampling*=Double(max(nx,ny))/Double(convSize);
-  sampling[0]*=Double(nx_p*padding)/Double(convSize);
-  sampling[1]*=Double(ny_p*padding)/Double(convSize);
+  sampling[0]*=double(nx_p*padding)/double(convSize);
+  sampling[1]*=double(ny_p*padding)/double(convSize);
   dc.setIncrement(sampling);
   
-  Vector<Double> unitVec(2);
+  Vector<double> unitVec(2);
   unitVec=convSize/2;
   dc.setReferencePixel(unitVec);
   
@@ -194,7 +195,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     // dc.setReferenceValue(mTangent_p.getAngle().getValue());
     MDirection wcenter;  
-    Vector<Double> pcenter(2);
+    Vector<double> pcenter(2);
     pcenter(0) = nx_p/2;
     pcenter(1) = ny_p/2;    
     coords.directionCoordinate(directionIndex).toWorld( wcenter, pcenter );
@@ -206,8 +207,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   IPosition pbShape(4, convSize, convSize, 1, 1);
   TempImage<Complex> twoDPB(pbShape, coords);
 
-  Int inner=convSize/convSampling_p;
-  ConvolveGridder<Double, Complex>
+  int inner=convSize/convSampling_p;
+  ConvolveGridder<double, Complex>
     ggridder(IPosition(2, inner, inner), uvScale, uvOffset, "SF");
 
   convFunc.resize(); // break any reference 
@@ -217,27 +218,27 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   IPosition start(4, 0, 0, 0, 0);
   IPosition pbSlice(4, convSize, convSize, 1, 1);
   
-  Bool writeResults=False;
-  Int warner=0;
+  bool writeResults=false;
+  int warner=0;
 
 
   // Accumulate terms 
   Matrix<Complex> screen(convSize, convSize);
-  for (Int iw=0;iw<wConvSize;iw++) {
+  for (int iw=0;iw<wConvSize;iw++) {
     // First the w term
     screen=0.0;
     if(wConvSize>1) {
       //      Double twoPiW=2.0*C::pi*sqrt(Double(iw))/uvScale(2);
       //      Double twoPiW=2.0*C::pi*Double(iw)/uvScale(2);
-      Double twoPiW=2.0*C::pi*Double(iw*iw)/wScale_p;
-      for (Int iy=-inner/2;iy<inner/2;iy++) {
-	Double m=sampling(1)*Double(iy);
-	Double msq=m*m;
-	for (Int ix=-inner/2;ix<inner/2;ix++) {
-	  Double l=sampling(0)*Double(ix);
-	  Double rsq=l*l+msq;
+      double twoPiW=2.0*std::numbers::pi*double(iw*iw)/wScale_p;
+      for (int iy=-inner/2;iy<inner/2;iy++) {
+	double m=sampling(1)*double(iy);
+	double msq=m*m;
+	for (int ix=-inner/2;ix<inner/2;ix++) {
+	  double l=sampling(0)*double(ix);
+	  double rsq=l*l+msq;
 	  if(rsq<1.0) {
-	    Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+	    double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
 	    screen(ix+convSize/2,iy+convSize/2)=Complex(cos(phase),sin(phase));
 	  }
 	}
@@ -248,9 +249,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     // spheroidal function
     Vector<Complex> correction(inner);
-    for (Int iy=-inner/2;iy<inner/2;iy++) {
+    for (int iy=-inner/2;iy<inner/2;iy++) {
       ggridder.correctX1D(correction, iy+inner/2);
-      for (Int ix=-inner/2;ix<inner/2;ix++) {
+      for (int ix=-inner/2;ix<inner/2;ix++) {
 	screen(ix+convSize/2,iy+convSize/2)*=correction(ix+inner/2);
       }
     }
@@ -260,8 +261,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       ostringstream name;
       name << "Screen" << iw+1;
       if(TableUtil::canDeleteTable(name.str())) TableUtil::deleteTable(name.str());
-      PagedImage<Float> thisScreen(pbShape, coords, name.str());
-      LatticeExpr<Float> le(real(twoDPB));
+      PagedImage<float> thisScreen(pbShape, coords, name.str());
+      LatticeExpr<float> le(real(twoDPB));
       thisScreen.copyData(le);
     }
 
@@ -274,21 +275,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       directionIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
       AlwaysAssert(directionIndex>=0, AipsError);
       dc=coords.directionCoordinate(directionIndex);
-      Vector<Bool> axes(2); axes(0)=True;axes(1)=True;
-      Vector<Int> shape(2); shape(0)=convSize;shape(1)=convSize;
+      Vector<bool> axes(2); axes(0)=true;axes(1)=true;
+      Vector<int> shape(2); shape(0)=convSize;shape(1)=convSize;
       Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
       ftCoords.replaceCoordinate(*ftdc, directionIndex);
       delete ftdc; ftdc=0;
       ostringstream name;
       name << "FTScreen" << iw+1;
       if(TableUtil::canDeleteTable(name.str())) TableUtil::deleteTable(name.str());
-      PagedImage<Float> thisScreen(pbShape, ftCoords, name.str());
-      LatticeExpr<Float> le(real(twoDPB));
+      PagedImage<float> thisScreen(pbShape, ftCoords, name.str());
+      LatticeExpr<float> le(real(twoDPB));
       thisScreen.copyData(le);
     }
     IPosition start(4, convSize/2, convSize/2, 0, 0);
     IPosition pbSlice(4, convSize/2-1, convSize/2-1, 1, 1);
-    convFunc.xyPlane(iw)=twoDPB.getSlice(start, pbSlice, True);
+    convFunc.xyPlane(iw)=twoDPB.getSlice(start, pbSlice, true);
   }
 
   Complex maxconv=max(abs(convFunc));
@@ -298,19 +299,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // uv plane edge. We do this for each plane to save time on the
   // gridding (about a factor of two)
   convSupport=-1;
-  for (Int iw=0;iw<wConvSize;iw++) {
-    Bool found=False;
-    Int trial=0;
+  for (int iw=0;iw<wConvSize;iw++) {
+    bool found=false;
+    int trial=0;
     for (trial=convSize/2-2;trial>0;trial--) {
       if((abs(convFunc(trial,0,iw))>1e-3)||(abs(convFunc(0,trial,iw))>1e-3) ) {
 	//cout <<"iw " << iw << " x " << abs(convFunc(trial,0,iw)) << " y " 
 	//   <<abs(convFunc(0,trial,iw)) << endl; 
-	found=True;
+	found=true;
 	break;
       }
     }
     if(found) {
-      convSupport(iw)=Int(0.5+Float(trial)/Float(convSampling_p))+1;
+      convSupport(iw)=int(0.5+float(trial)/float(convSampling_p))+1;
       if(convSupport(iw)*convSampling_p*2 >= maxConvSize){
 	convSupport(iw)=convSize/2/convSampling_p-1;
 	++warner;
@@ -333,9 +334,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
   // Normalize such that plane 0 sums to 1 (when jumping in
   // steps of convSampling)
-  Double pbSum=0.0;
-  for (Int iy=-convSupport(0);iy<=convSupport(0);iy++) {
-    for (Int ix=-convSupport(0);ix<=convSupport(0);ix++) {
+  double pbSum=0.0;
+  for (int iy=-convSupport(0);iy<=convSupport(0);iy++) {
+    for (int ix=-convSupport(0);ix<=convSupport(0);ix++) {
       pbSum+=real(convFunc(abs(ix)*convSampling_p,abs(iy)*convSampling_p,0));
     }
   }
@@ -352,11 +353,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
   convSupportBlock_p.resize(actualConvIndex_p+1);
-  convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<Int>>();
+  convSupportBlock_p[actualConvIndex_p] = std::make_shared<Vector<int>>();
   convSupportBlock_p[actualConvIndex_p]->assign(convSupport);
   convFunctions_p.resize(actualConvIndex_p+1);
   convFunctions_p[actualConvIndex_p] = std::make_shared<Cube<Complex>>();
-  Int newConvSize=2*(max(convSupport)+2)*convSampling;
+  int newConvSize=2*(max(convSupport)+2)*convSampling;
   
   if(newConvSize < convSize){
     IPosition blc(3, 0,0,0);
@@ -371,16 +372,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     *(convFunctions_p[actualConvIndex_p])=convFunc;
   }
   // read out memory size from aisprc if exists
-  Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-  Int memoryMB;
-  memoryMB = Int(Double(convSize/2-1)*Double(convSize/2-1)*
-		 Double(wConvSize)*8.0/1024.0/1024.0);
+  int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+  int memoryMB;
+  memoryMB = int(double(convSize/2-1)*double(convSize/2-1)*
+		 double(wConvSize)*8.0/1024.0/1024.0);
   os << "Memory used in gridding function = "
 	  << memoryMB << " MB from maximum "
 	  << maxMemoryMB << " MB" << LogIO::POST;
   convFunc.resize();
   convFunc.reference(*convFunctions_p[actualConvIndex_p]);
-  convSizes_p.resize(actualConvIndex_p+1, True);
+  convSizes_p.resize(actualConvIndex_p+1, true);
   convSizes_p(actualConvIndex_p)=convSize;
 
   convSampling=convSampling_p;
@@ -391,14 +392,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
+bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   CoordinateSystem imageCoord=image.coordinates();
   MDirection wcenter;  
-  Int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=imageCoord.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate
     directionCoord=imageCoord.directionCoordinate(directionIndex);
-  Vector<Double> incr=directionCoord.increment();
+  Vector<double> incr=directionCoord.increment();
   nx_p=image.shape()(directionIndex);
   ny_p=image.shape()(directionIndex+1);
 
@@ -414,13 +415,13 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
   if(convFunctionMap_p.empty()){
     convFunctionMap_p.insert(std::make_pair(imageKey, 0));    
     actualConvIndex_p=0;
-    return False;
+    return false;
   }
    
   if(convFunctionMap_p.find(imageKey) == convFunctionMap_p.end()){
     actualConvIndex_p=convFunctionMap_p.size();
     convFunctionMap_p.insert(std::make_pair(imageKey,actualConvIndex_p));
-    return False;
+    return false;
   }
   else{
     actualConvIndex_p=convFunctionMap_p.at(imageKey);
@@ -432,7 +433,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   }
 
-  return True;
+  return true;
 }
 
 

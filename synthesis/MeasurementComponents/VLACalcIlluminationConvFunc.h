@@ -43,73 +43,73 @@
 #include <synthesis/MeasurementComponents/Utils.h>
 namespace casacore{
 
-  Int getVLABandID(Double& freq,std::string&telescopeName);
+  int getVLABandID(double& freq,std::string&telescopeName);
   class VLACalcIlluminationConvFunc: public IlluminationConvFunc
   {
   public:
 
     VLACalcIlluminationConvFunc();
-    VLACalcIlluminationConvFunc(Int n):IlluminationConvFunc(n)    {pbRead_p=False;};
+    VLACalcIlluminationConvFunc(int n):IlluminationConvFunc(n)    {pbRead_p=false;};
     ~VLACalcIlluminationConvFunc() {delete ap.aperture;};
 
-    void setBandID(Int bandID) {ap.band=(BeamCalcBandCode)bandID;}
+    void setBandID(int bandID) {ap.band=(BeamCalcBandCode)bandID;}
     // void storeImg(String &fileName,ImageInterface<Complex>& img);
     // void storeImg(String &fileName,ImageInterface<Float>& img);
     // void store(String &fileName);
     void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
-    void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
+    void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
     void storePB(std::string& fileName);
 
-    Bool pbReady() {return pbRead_p;}
+    bool pbReady() {return pbRead_p;}
 
     CoordinateSystem makeUVCoords(CoordinateSystem& imageCoordSys,
-				  IPosition& shape, Double refFreq=-1.0);
+				  IPosition& shape, double refFreq=-1.0);
     void regridAperture(CoordinateSystem& skyCS, 
 			IPosition& skyShape, 
 			TempImage<Complex>& uvGrid, 
 			const VisBuffer& vb,
-			Bool doSquint=True,Int bandID=-1);
+			bool doSquint=true,int bandID=-1);
     void regridAperture(CoordinateSystem& skyCS,
 			IPosition& skyShape,
 			TempImage<Complex>& uvGrid,
 			const VisBuffer &vb,
-			const Vector<Float>& paList,
-			Bool doSquint, Int bandID);
-    void applyPB(ImageInterface<Float>& pbImage, const VisBuffer& vb, 
-		 const Vector<Float>& paList, Int bandID, Bool doSquint=False);
-    void applyPB(ImageInterface<Float>& pbImage, const VisBuffer& vb, Int bandID=-1, 
-		 Bool doSquint=False);
-    void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb, Int bandID=-1, 
-		 Bool doSquint=True);
-    void applyPBSq(ImageInterface<Float>& pbImage, const VisBuffer& vb, 
-		   const Vector<Float>& paList, Int bandID, Bool doSquint=False);
-    void applyPBSq(ImageInterface<Float>& pbImage, const VisBuffer& vb, Int bandID=-1, 
-		   Bool doSquint=False);
-    void applyPBSq(ImageInterface<Complex>& pbImage, const VisBuffer& vb, Int bandID=-1, 
-		   Bool doSquint=True);
+			const Vector<float>& paList,
+			bool doSquint, int bandID);
+    void applyPB(ImageInterface<float>& pbImage, const VisBuffer& vb,
+		 const Vector<float>& paList, int bandID, bool doSquint=false);
+    void applyPB(ImageInterface<float>& pbImage, const VisBuffer& vb, int bandID=-1,
+		 bool doSquint=false);
+    void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb, int bandID=-1,
+		 bool doSquint=true);
+    void applyPBSq(ImageInterface<float>& pbImage, const VisBuffer& vb,
+		   const Vector<float>& paList, int bandID, bool doSquint=false);
+    void applyPBSq(ImageInterface<float>& pbImage, const VisBuffer& vb, int bandID=-1,
+		   bool doSquint=false);
+    void applyPBSq(ImageInterface<Complex>& pbImage, const VisBuffer& vb, int bandID=-1,
+		   bool doSquint=true);
     void skyMuller(ImageInterface<Complex>& skyJones);
-    Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R) 
+    bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
     {throw(AipsError("VLACalcIlluminationConvFunc::findSupport() not implemented"));};
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     //				     TempImage<Float>& theavgPB,
-				     ImageInterface<Float>& theavgPB,
-				     Bool reset=True)
+				     ImageInterface<float>& theavgPB,
+				     bool reset=true)
     {throw(AipsError("VLACalc::makeAverageRes() called"));};
 
 
   private:
     
-    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Float>& outImg, Bool Square=False);
-    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Complex>& outImg, Bool Square=False);
+    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<float>& outImg, bool Square=false);
+    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Complex>& outImg, bool Square=false);
 
     TempImage<Complex> convFunc_p;
     //    TempImage<Float> reAperture_p, imAperture_p;
-    Vector<Double> resolution;
-    Bool pbRead_p;
-    Float freq_p,lastPA;
+    Vector<double> resolution;
+    bool pbRead_p;
+    float freq_p,lastPA;
     struct ApertureCalcParams ap;
   };
 

@@ -157,7 +157,7 @@ public:
   // opened read-write.  Any subsequent changes made to a list opened 
   // read-only (i.e. via add(), remove(), or editing a non-const member 
   // component returned by component()) will not be saved to disk.
-  ComponentList(const Path& fileName, const Bool readOnly=False);
+  ComponentList(const Path& fileName, const bool readOnly=false);
 
   // The Copy constructor uses reference semantics
   ComponentList(const ComponentList& other);
@@ -177,11 +177,11 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  Bool isPhysical(const Vector<Int>& index) const;
+  bool isPhysical(const Vector<int>& index) const;
 
   // Calculate the integrated flux of all the members of the componentlist at
   // the specified direction & frequency, in a pixel of specified size.
-  Flux<Double> sample(const MDirection& sampleDir,
+  Flux<double> sample(const MDirection& sampleDir,
 		      const MVAngle& pixelLatSize,
 		      const MVAngle& pixelLongSize,
 		      const MFrequency& centerFreq) const;
@@ -191,7 +191,7 @@ public:
   // samples argument and this cube must have dimensions of:
   // [4, nDirs, nFreqs]. The polarisation and units of the flux added are
   // specified with the reqUnit and reqPol arguments.
-  void sample(Cube<Double>& samples,
+  void sample(Cube<double>& samples,
 	      const Unit& reqUnit,
 	      const Vector<MVDirection>& directions, 
 	      const MeasRef<MDirection>& dirRef, 
@@ -227,12 +227,12 @@ public:
   //                  elements in the list or is negative.
   // </thrown>
   // <group>
-  void remove(const uInt& index);
-  void remove(const Vector<Int>& indices);
+  void remove(const unsigned int& index);
+  void remove(const Vector<int>& indices);
   // </group>
 
   // returns how many components are in the list.
-  uInt nelements() const;
+  unsigned int nelements() const;
 
   // deselect the specified component. Throws an exception (AipsError) if any
   // element in the index is out of range, ie. index >= nelements().
@@ -240,7 +240,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void deselect(const Vector<Int>& index);
+  void deselect(const Vector<int>& index);
 
   // select the specified component. Throws an exception (AipsError) if any
   // element in the index is out of range, ie. index >= nelements().
@@ -248,10 +248,10 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void select(const Vector<Int>& index);
+  void select(const Vector<int>& index);
 
   // Returns a Vector whose indices indicate which components are selected
-  Vector<Int> selected() const;
+  Vector<int> selected() const;
 
 
   // set the label on the specified components to the specified string
@@ -259,33 +259,33 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setLabel(const Vector<Int>& which,
+  void setLabel(const Vector<int>& which,
 		const std::string& newLabel);
 
   // get the the flux as a double
   // param: which - the component number (0 based)
   // return The flux as a Quantity
-  void getFlux(Vector<Quantity>& fluxQuant, const Int& which) const;
-  void getFlux(Vector<Quantum<Complex> >& fluxQuant, const Int& which);
+  void getFlux(Vector<Quantity>& fluxQuant, const int& which) const;
+  void getFlux(Vector<Quantum<Complex> >& fluxQuant, const int& which);
 
   // get the associated polarizations as a vector of strings for the
   // specified component. Returned vector always has 4 elements.
-  Vector<std::string> getStokes(const Int& which) const;
+  Vector<std::string> getStokes(const int& which) const;
 
   // set the flux on the specified components to the specified flux
   // <thrown>
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setFlux(const Vector<Int>& which,
-	       const Flux<Double>& newFlux);
+  void setFlux(const Vector<int>& which,
+	       const Flux<double>& newFlux);
 
   // convert the flux on the specified components to the specified units
   // <thrown>
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertFluxUnit(const Vector<Int>& which,
+  void convertFluxUnit(const Vector<int>& which,
 		       const Unit& unit);
   
   // convert the flux on the specified components to the specified 
@@ -294,7 +294,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertFluxPol(const Vector<Int>& which,
+  void convertFluxPol(const Vector<int>& which,
 		      ComponentType::Polarisation pol);
   
   // set the reference direction on the specified components to the specified
@@ -304,7 +304,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefDirection(const Vector<Int>& which,
+  void setRefDirection(const Vector<int>& which,
 		       const MVDirection& newDir);
 
   // set the reference direction frame on the specified components to the
@@ -313,7 +313,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefDirectionFrame(const Vector<Int>& which,
+  void setRefDirectionFrame(const Vector<int>& which,
 			    MDirection::Types newFrame);
 
   // Convert the reference direction frame on the specified components to the
@@ -322,22 +322,22 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void convertRefDirection(const Vector<Int>& which,
+  void convertRefDirection(const Vector<int>& which,
 			   MDirection::Types newFrame);
 
-  MDirection getRefDirection(Int which) const;
+  MDirection getRefDirection(int which) const;
 
   // set the shape on the specified components to the specified one.
   // <thrown>
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setShape(const Vector<Int>& which,
+  void setShape(const Vector<int>& which,
 		const ComponentShape& newShape);
 
   // get the shape of the specified component as a const pointer. No need to
   // delete it, it will be deleted when the variable goes out of scope.
-  const ComponentShape* getShape(Int which) const;
+  const ComponentShape* getShape(int which) const;
 
   // set the shape on the specified components to the specified one. However
   // this function unlike the previous one does not change the reference
@@ -346,11 +346,11 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setShapeParms(const Vector<Int>& which,
+  void setShapeParms(const Vector<int>& which,
 		     const ComponentShape& newShape);
 
   
-  void setOptParms(const Vector<Int>& which,
+  void setOptParms(const Vector<int>& which,
                    const ComponentShape& newShape);
 
   // set the spectrum on the specified components to the specified one.
@@ -358,7 +358,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setSpectrum(const Vector<Int>& which,
+  void setSpectrum(const Vector<int>& which,
 		   const SpectralModel& newSpectrum);
 
   // set the spectrum on the specified components to the specified one. However
@@ -368,7 +368,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setSpectrumParms(const Vector<Int>& which,
+  void setSpectrumParms(const Vector<int>& which,
 			const SpectralModel& newSpectrum);
 
   // set the reference frequency on the specified components to the specified
@@ -378,7 +378,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequency(const Vector<Int>& which, const MVFrequency& newFreq);
+  void setRefFrequency(const Vector<int>& which, const MVFrequency& newFreq);
 
   // set the reference frequency frame on the specified components to the
   // specified one. Does not convert the frequency values.
@@ -386,7 +386,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequencyFrame(const Vector<Int>& which,
+  void setRefFrequencyFrame(const Vector<int>& which,
 			    MFrequency::Types newFrame);
 
   // set the reference frequency unit on the specified components to the
@@ -395,7 +395,7 @@ public:
   // <li> AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setRefFrequencyUnit(const Vector<Int>& which, const Unit& unit);
+  void setRefFrequencyUnit(const Vector<int>& which, const Unit& unit);
 
   // returns a reference to the specified element in the list.
   // <thrown>
@@ -405,8 +405,8 @@ public:
   //                  elements in the list.
   // </thrown>
   // <group>
-  const SkyComponent& component(const uInt& index) const;
-  SkyComponent& component(const uInt& index);
+  const SkyComponent& component(const unsigned int& index) const;
+  SkyComponent& component(const unsigned int& index);
   // </group>
 
   // Make the ComponentList persistant by supplying a filename. If the
@@ -437,15 +437,15 @@ public:
 
   // Function which checks the internal data of this class for consistant
   // values. Returns True if everything is fine otherwise returns False.
-  Bool ok() const;
+  bool ok() const;
 
   // methods to store itself as a Record and recover from a Record its state
 
-  Bool fromRecord(std::string& error, const RecordInterface& inRec);
-  Bool toRecord(std::string& error, RecordInterface& outRec) const;
+  bool fromRecord(std::string& error, const RecordInterface& inRec);
+  bool toRecord(std::string& error, RecordInterface& outRec) const;
 
   // Summarize specified component as a formatted string.
-  std::string summarize(uInt index) const;
+  std::string summarize(unsigned int index) const;
 
 private:
   // Privarte function to create the Table which will hold the components
@@ -462,14 +462,14 @@ private:
   // <li> AipsError - If the table is not readable
   // <li> AipsError - If the table is not writable (and readOnly==False)
   // </thrown>
-  void readTable(const Path& fileName, const Bool readOnly);
+  void readTable(const Path& fileName, const bool readOnly);
   Block<SkyComponent> itsList;
-  uInt itsNelements;
+  unsigned int itsNelements;
   Table itsTable;
-  Bool itsROFlag;
-  Block<Bool> itsSelectedFlags;
-  Block<uInt> itsOrder;
-  Bool itsAddOptCol;
+  bool itsROFlag;
+  Block<bool> itsSelectedFlags;
+  Block<unsigned int> itsOrder;
+  bool itsAddOptCol;
 };
 
 } //# NAMESPACE CASACORE - END

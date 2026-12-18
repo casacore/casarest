@@ -131,8 +131,8 @@ public:
   // At present the channel group iteration will always occur before the
   // interval iteration.
   ROVisIterator(const MeasurementSet& ms, 
-		const Block<Int>& sortColumns, 
-		Double timeInterval=0);
+		const Block<int>& sortColumns,
+		double timeInterval=0);
 
   // Copy construct. This calls the assigment operator.
   ROVisIterator(const ROVisIterator & other);
@@ -152,51 +152,51 @@ public:
   // Return channel numbers in selected VisSet spectrum
   // (i.e. disregarding possible selection on the iterator, but
   //  including the selection set when creating the VisSet)
-  Vector<Int>& channel(Vector<Int>& chan) const;
-  Vector<Int>& chanIds(Vector<Int>& chanids) const;
-  Vector<Int>& chanIds(Vector<Int>& chanids,Int spw) const;
+  Vector<int>& channel(Vector<int>& chan) const;
+  Vector<int>& chanIds(Vector<int>& chanids) const;
+  Vector<int>& chanIds(Vector<int>& chanids,int spw) const;
 
   // Return selected correlation indices
-  Vector<Int>& corrIds(Vector<Int>& corrids) const;
+  Vector<int>& corrIds(Vector<int>& corrids) const;
 
   // Return flag for each polarization, channel and row
-  Cube<Bool>& flag(Cube<Bool>& flags) const;
+  Cube<bool>& flag(Cube<bool>& flags) const;
 
   // Return current frequencies
-  Vector<Double>& frequency(Vector<Double>& freq) const;
+  Vector<double>& frequency(Vector<double>& freq) const;
 
   // Return the correlation type (returns Stokes enums)
-  Vector<Int>& corrType(Vector<Int>& corrTypes) const;
+  Vector<int>& corrType(Vector<int>& corrTypes) const;
 
   // Return sigma matrix (pol-dep)
-  Matrix<Float>& sigmaMat(Matrix<Float>& sigmat) const;
+  Matrix<float>& sigmaMat(Matrix<float>& sigmat) const;
 
   // Return the visibilities as found in the MS, Cube(npol,nchan,nrow).
   Cube<Complex>& visibility(Cube<Complex>& vis,
 			    DataColumn whichOne) const;
   // Return weight matrix
-  Matrix<Float>& weightMat(Matrix<Float>& wtmat) const;
+  Matrix<float>& weightMat(Matrix<float>& wtmat) const;
 
   // Return weightspectrum (a weight for each corr & channel)
-  Cube<Float>& weightSpectrum(Cube<Float>& wtsp) const;
+  Cube<float>& weightSpectrum(Cube<float>& wtsp) const;
 
   // Set up new chan/corr selection via Vector<Slice>
   void selectChannel(const Vector<Vector<Slice> >& chansel);
   void selectCorrelation(const Vector<Vector<Slice> >& corrsel);
 
   // Set up/return channel averaging bounds 
-  Vector<Matrix<Int> >& setChanAveBounds(Float factor, Vector<Matrix<Int> >& bounds);
+  Vector<Matrix<int> >& setChanAveBounds(float factor, Vector<Matrix<int> >& bounds);
 
   // Translate slicesv from the form returned by MSSelection::getChanSlices()
   // to matv as used by setChanAveBounds().  widthsv is the channel averaging
   // width for each _selected_ spw.
-  void slicesToMatrices(Vector<Matrix<Int> >& matv,
+  void slicesToMatrices(Vector<Matrix<int> >& matv,
                         const Vector<Vector<Slice> >& slicesv,
-                        const Vector<Int>& widthsv) const;
+                        const Vector<int>& widthsv) const;
 
   // Return number of chans/corrs per spw/pol
-  Int numberChan(Int spw) const;
-  Int numberCorr(Int pol) const;
+  int numberChan(int spw) const;
+  int numberCorr(int pol) const;
 
   // Return the row ids as from the original root table. This is useful 
   // to find correspondance between a given row in this iteration to the 
@@ -204,7 +204,7 @@ public:
   virtual Vector<rownr_t>& rowIds(Vector<rownr_t>& rowids) const; 
 
   // Need to override this and not use getColArray
-  virtual Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& uvwvec) const;
+  virtual Vector<RigidVector<double,3> >& uvw(Vector<RigidVector<double,3> >& uvwvec) const;
 
 protected:
   virtual void setSelTable();
@@ -231,25 +231,25 @@ protected:
 			     Cube<Complex>& data) const;
 
   // Column access functions
-  virtual void getCol(const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize = False) const;
-  virtual void getCol(const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize = False) const;
+  virtual void getCol(const ScalarColumn<bool> &column, Vector<bool> &array, bool resize = false) const;
+  virtual void getCol(const ScalarColumn<int> &column, Vector<int> &array, bool resize = false) const;
+  virtual void getCol(const ScalarColumn<double> &column, Vector<double> &array, bool resize = false) const;
 
-  virtual void getCol(const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Float> &column, Array<Float> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Double> &column, Array<Double> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize = False) const;
+  virtual void getCol(const ArrayColumn<bool> &column, Array<bool> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<float> &column, Array<float> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<double> &column, Array<double> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize = false) const;
 
-  virtual void getCol(const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize = False) const;
+  virtual void getCol(const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize = false) const;
 
   Table selTable_p;
 
   // New slicer supports multiple Slices in channel and correlation
   Vector<Vector<Slice> > chanSlices_p, corrSlices_p, newSlicer_p, newWtSlicer_p;
-  Bool useNewSlicer_p;
-  Vector<Matrix<Int> > chanAveBounds_p;
+  bool useNewSlicer_p;
+  Vector<Matrix<int> > chanAveBounds_p;
 
 };
 
@@ -314,8 +314,8 @@ public:
   // Note: The VisIterator is not initialized correctly by default, you
   // need to call origin() before using it to iterate.
   VisIterator();
-  VisIterator(MeasurementSet & ms, const Block<Int>& sortColumns, 
-	      Double timeInterval=0);
+  VisIterator(MeasurementSet & ms, const Block<int>& sortColumns,
+	      double timeInterval=0);
 
   VisIterator(const VisIterator & MSI);
 
@@ -331,27 +331,27 @@ public:
   VisIterator & operator++();
 
   // Set/modify the flag row column; dimension Vector(nrow)
-  void setFlagRow(const Vector<Bool>& rowflags);
+  void setFlagRow(const Vector<bool>& rowflags);
 
   // Set/modify the flags in the data.
   // This sets the flags as found in the MS, Cube(npol,nchan,nrow),
   // where nrow is the number of rows in the current iteration (given by
   // nRow()).
-  void setFlag(const Cube<Bool>& flag);
+  void setFlag(const Cube<bool>& flag);
 
   // Set/modify the visibilities
   // This sets the data as found in the MS, Cube(npol,nchan,nrow).
   void setVis(const Cube<Complex>& vis, DataColumn whichOne);
 
   // Set the visibility and flags, and interpolate from velocities if needed
-  void setVisAndFlag(const Cube<Complex>& vis, const Cube<Bool>& flag,
+  void setVisAndFlag(const Cube<Complex>& vis, const Cube<bool>& flag,
 		     DataColumn whichOne);
 
   // Set/modify the weightMat
-  void setWeightMat(const Matrix<Float>& wtmat);
+  void setWeightMat(const Matrix<float>& wtmat);
 
   // Set/modify the weightSpectrum
-  void setWeightSpectrum(const Cube<Float>& wtsp);
+  void setWeightSpectrum(const Cube<float>& wtsp);
 
 protected:
   virtual void attachColumns(const Table &t);
@@ -362,25 +362,25 @@ protected:
   void putDataColumn(DataColumn whichOne, const Cube<Complex>& data);
 
   // column access functions
-  virtual void putCol(ScalarColumn<Bool> &column, const Vector<Bool> &array);
+  virtual void putCol(ScalarColumn<bool> &column, const Vector<bool> &array);
 
-  virtual void putCol(ArrayColumn<Bool> &column, const Array<Bool> &array);
-  virtual void putCol(ArrayColumn<Float> &column, const Array<Float> &array);
+  virtual void putCol(ArrayColumn<bool> &column, const Array<bool> &array);
+  virtual void putCol(ArrayColumn<float> &column, const Array<float> &array);
   virtual void putCol(ArrayColumn<Complex> &column, const Array<Complex> &array);
 
-  virtual void putCol(ArrayColumn<Bool> &column, const Slicer &slicer, const Array<Bool> &array);
-  virtual void putCol(ArrayColumn<Float> &column, const Slicer &slicer, const Array<Float> &array);
+  virtual void putCol(ArrayColumn<bool> &column, const Slicer &slicer, const Array<bool> &array);
+  virtual void putCol(ArrayColumn<float> &column, const Slicer &slicer, const Array<float> &array);
   virtual void putCol(ArrayColumn<Complex> &column, const Slicer &slicer, const Array<Complex> &array);
 
   ArrayColumn<Complex> RWcolVis;
-  ArrayColumn<Float> RWcolFloatVis;
+  ArrayColumn<float> RWcolFloatVis;
   ArrayColumn<Complex> RWcolModelVis;
   ArrayColumn<Complex> RWcolCorrVis;
-  ArrayColumn<Float> RWcolWeight;
-  ArrayColumn<Float> RWcolWeightSpectrum;
-  ArrayColumn<Float> RWcolSigma;
-  ArrayColumn<Bool> RWcolFlag;
-  ScalarColumn<Bool> RWcolFlagRow;
+  ArrayColumn<float> RWcolWeight;
+  ArrayColumn<float> RWcolWeightSpectrum;
+  ArrayColumn<float> RWcolSigma;
+  ArrayColumn<bool> RWcolFlag;
+  ScalarColumn<bool> RWcolFlagRow;
 
 
 };

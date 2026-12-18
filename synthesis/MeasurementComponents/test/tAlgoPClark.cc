@@ -57,12 +57,12 @@
 #include <casacore/casa/namespace.h>
 extern casacore::Applicator casacore::applicator;
 
-void master(Int argc, Char *argv[]);
+void master(int argc, char *argv[]);
 
    // Main routine call master to set the problem up and then the 
    // slaves to do the work.
 
-int main(Int argc, Char *argv[]){
+int main(int argc, char *argv[]){
 
    LogIO os(LogOrigin("tPClark","master solve in parallel",WHERE));
    casacore::applicator.init(argc, argv);
@@ -78,7 +78,7 @@ int main(Int argc, Char *argv[]){
 }
 
   // Master setups up the clean;
-void master(Int argc, Char *argv[]) {
+void master(int argc, char *argv[]) {
    // this corresponds to the solve function for the ClarkCleanImageSkyModel
 
    // Input stuff is only needed for rank 0 so do the MPI_Init stuff
@@ -98,23 +98,23 @@ void master(Int argc, Char *argv[]) {
    std::string PSFTable = inputs.getString("PSFTable");
    std::string ModelTable = inputs.getString("ModelTable");
 //
-   Int numberIterations  = inputs.getInt("Iters");
-   Float threshold  = inputs.getDouble("Threshold");
-   Float gain = inputs.getDouble("Gain");
+   int numberIterations  = inputs.getInt("Iters");
+   float threshold  = inputs.getDouble("Threshold");
+   float gain = inputs.getDouble("Gain");
 //
 
   // Make the residual image
-  PagedImage<Float> PSF(PSFTable);   // Dirty beam
-  PagedImage<Float> imageStep(ImageTable); // Dirty image
-  PagedImage<Float> image(imageStep.shape(), imageStep.coordinates(), ModelTable); // Cleaned image
-  PtrBlock<PagedImage<Float> * > mask_p;
+  PagedImage<float> PSF(PSFTable);   // Dirty beam
+  PagedImage<float> imageStep(ImageTable); // Dirty image
+  PagedImage<float> image(imageStep.shape(), imageStep.coordinates(), ModelTable); // Cleaned image
+  Block<PagedImage<float> * > mask_p;
   mask_p.resize(1);
   mask_p[0] = 0;
 //
-  Int nx=image.shape()(0);
-  Int ny=image.shape()(1);
-  Int npol=image.shape()(2);
-  Int nchan=image.shape()(3);
+  int nx=image.shape()(0);
+  int ny=image.shape()(1);
+  int npol=image.shape()(2);
+  int nchan=image.shape()(3);
   
   AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
   
@@ -122,11 +122,11 @@ void master(Int argc, Char *argv[]) {
   // PSF.
   LatticeStepper psfls(PSF.shape(), IPosition(4,nx,ny,1,1),
 		       IPosition(4,0,1,3,2));
-  RO_LatticeIterator<Float> psfli(PSF,psfls);
+  RO_LatticeIterator<float> psfli(PSF,psfls);
   
   // Now read the mask and determine the bounding box
-  Int xbeg=nx/4;
-  Int ybeg=ny/4;
+  int xbeg=nx/4;
+  int ybeg=ny/4;
   
   if(mask_p[0]) {
     AlwaysAssert(mask_p[0]->shape()(0)==nx, AipsError);
@@ -134,12 +134,12 @@ void master(Int argc, Char *argv[]) {
     LatticeStepper mls(mask_p[0]->shape(),
 		       IPosition(4, nx, ny, 1, 1),
 		       IPosition(4, 0, 1, 3, 2));
-    RO_LatticeIterator<Float> maskli(*mask_p[0], mls);
+    RO_LatticeIterator<float> maskli(*mask_p[0], mls);
     maskli.reset();
     xbeg=nx-1;
     ybeg=ny-1;
-    for (Int iy=0;iy<ny;iy++) {
-      for (Int ix=0;ix<nx;ix++) {
+    for (int iy=0;iy<ny;iy++) {
+      for (int ix=0;ix<nx;ix++) {
 	if(maskli.matrixCursor()(ix,iy)>0.000001) {
 	  xbeg=min(xbeg,ix);
 	  ybeg=min(ybeg,iy);
@@ -151,8 +151,8 @@ void master(Int argc, Char *argv[]) {
     if(xbeg>nx/2) xbeg=nx/2;
     if(ybeg>ny/2) ybeg=ny/2;
   }
-  Int xend=xbeg+nx/2-1;
-  Int yend=ybeg+ny/2-1;
+  int xend=xbeg+nx/2-1;
+  int yend=ybeg+ny/2-1;
   
   // Now we can read the image
   LatticeStepper ls(image.shape(),
@@ -161,20 +161,20 @@ void master(Int argc, Char *argv[]) {
   // Set blc and trc to include only the window to be cleaned.
   ls.subSection(IPosition(4, xbeg, ybeg, 0, 0), 
 		IPosition(4, xend, yend, npol-1, nchan-1));
-  LatticeIterator<Float> imageli(image, ls);
-  LatticeIterator<Float> imageStepli(imageStep, ls);
+  LatticeIterator<float> imageli(image, ls);
+  LatticeIterator<float> imageStepli(imageStep, ls);
   
   // Now we read the mask and use only the bounding box
-  Array<Float> mask;
+  Array<float> mask;
   if(mask_p[0]) {
-    Int mx=mask_p[0]->shape()(0);
-    Int my=mask_p[0]->shape()(1);
-    Int mpol=mask_p[0]->shape()(2);
-    Int mchan=mask_p[0]->shape()(3);
+    int mx=mask_p[0]->shape()(0);
+    int my=mask_p[0]->shape()(1);
+    int mpol=mask_p[0]->shape()(2);
+    int mchan=mask_p[0]->shape()(3);
     AlwaysAssert(mx==nx, AipsError);
     AlwaysAssert(my==ny, AipsError);
     AlwaysAssert(mpol==npol, AipsError);
-    Int curX = mx, curY = my;
+    int curX = mx, curY = my;
     if ((mx != 1) && (my != 1)){
       curX = mx/2;
       curY = my/2;
@@ -186,16 +186,16 @@ void master(Int argc, Char *argv[]) {
       mls.subSection(IPosition(4, xbeg, ybeg, 0, 0), 
 		     IPosition(4, xend, yend, mpol-1, mchan-1));
     
-    RO_LatticeIterator<Float> maskli(*mask_p[0], mls);
+    RO_LatticeIterator<float> maskli(*mask_p[0], mls);
     maskli.reset();
     if (maskli.cursor().shape().nelements() > 1) mask=maskli.cursor();
   }
-  Int chan=0;
-  Int rank(0);
+  int chan=0;
+  int rank(0);
   ClarkCleanAlgorithm clarkClean;
-  OrderedMap<Int, Int> chanNo(0);
-  Bool assigned(casacore::applicator.nextAvailProcess(clarkClean, rank));
-  Bool allDone(False);
+  OrderedMap<int, int> chanNo(0);
+  bool assigned(casacore::applicator.nextAvailProcess(clarkClean, rank));
+  bool allDone(false);
   for (imageStepli.reset(),imageli.reset(),psfli.reset();
        !imageStepli.atEnd();
        imageStepli++,imageli++,psfli++,chan++) {
@@ -205,7 +205,7 @@ void master(Int argc, Char *argv[]) {
           // process to return.
           rank = casacore::applicator.nextProcessDone(clarkClean, allDone);
           // Get the resulting plane and insert in the correct place
-          Array<Float> af;
+          Array<float> af;
           casacore::applicator.get(af);
           image.putSlice(af, IPosition(4, xbeg, ybeg, 0, chanNo(rank)));
           // Assign the next available process
@@ -231,7 +231,7 @@ void master(Int argc, Char *argv[]) {
   rank = casacore::applicator.nextProcessDone(clarkClean, allDone);
   while (!allDone) {
     // Get the resulting plane and insert in the correct place
-    Array<Float> af;
+    Array<float> af;
     casacore::applicator.get(af);
     image.putSlice(af, IPosition(4, xbeg, ybeg, 0, chanNo(rank)));
     // Wait for the next process to complete

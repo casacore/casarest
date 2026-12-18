@@ -149,7 +149,7 @@ public:
 
   // Initialize transform to Sky plane
   virtual void initializeToSky(ImageInterface<Complex>& image,
-			       Matrix<Float>& weight, const VisBuffer& vb) = 0;
+			       Matrix<float>& weight, const VisBuffer& vb) = 0;
   
   // Finalize transform to Sky plane
   virtual void finalizeToSky() = 0;
@@ -157,72 +157,72 @@ public:
   virtual void finalizeToSky(ImageInterface<Complex>& iimage){(void)iimage;};
 
   // Get actual coherence from grid
-  virtual void get(VisBuffer& vb, Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, int row=-1) = 0;
 
 
   // Put coherence to grid
-  virtual void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False, 
+  virtual void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 		   FTMachine::Type type= FTMachine::OBSERVED)=0;
 
   // Non const vb version - so that weights can be modified in-place
   // Currently, used only by MultiTermFT
-  virtual void put(VisBuffer& vb, Int row=-1, Bool dopsf=False, 
+  virtual void put(VisBuffer& vb, int row=-1, bool dopsf=false,
   	           FTMachine::Type type= FTMachine::OBSERVED)
                     {put((const VisBuffer&)vb,row,dopsf,type);};
 
   // Get the final image
-  virtual ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True) = 0;
+  virtual ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true) = 0;
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm) = 0;
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm) = 0;
 
   // Get the final weights image
-  virtual void getWeightImage(ImageInterface<Float>&, Matrix<Float>&) = 0;
+  virtual void getWeightImage(ImageInterface<float>&, Matrix<float>&) = 0;
 
   // Get a flux (divide by this to get a flux density correct image) 
   // image if there is one
-  virtual void getFluxImage(ImageInterface<Float>& image){(void)image;};
+  virtual void getFluxImage(ImageInterface<float>& image){(void)image;};
 
   // Make the entire image
   virtual void makeImage(FTMachine::Type type,
 			 VisSet& vs,
 			 ImageInterface<Complex>& image,
-			 Matrix<Float>& weight);
+			 Matrix<float>& weight);
   // Make the entire image using a ROVisIter
   virtual void makeImage(FTMachine::Type type,
 			 ROVisibilityIterator& vi,
 			 ImageInterface<Complex>& image,
-			 Matrix<Float>& weight);
+			 Matrix<float>& weight);
   // Rotate the uvw from the observed phase center to the
   // desired phase center.
-  void rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
 		 const VisBuffer& vb);
 
   // Refocus on a finite distance
-  void refocus(Matrix<Double>& uvw, const Vector<Int>& ant1,
-	       const Vector<Int>& ant2,
-	       Vector<Double>& dphase, const VisBuffer& vb);
+  void refocus(Matrix<double>& uvw, const Vector<int>& ant1,
+	       const Vector<int>& ant2,
+	       Vector<double>& dphase, const VisBuffer& vb);
 
   // Save and restore the FTMachine to and from a record
-  virtual Bool toRecord(std::string& error, RecordInterface& outRecord,
-			Bool withImage=False);
-  virtual Bool fromRecord(std::string& error, const RecordInterface& inRecord);
+  virtual bool toRecord(std::string& error, RecordInterface& outRecord,
+			bool withImage=false);
+  virtual bool fromRecord(std::string& error, const RecordInterface& inRecord);
 
   // Has this operator changed since the last application?
-  virtual Bool changed(const VisBuffer& vb);
+  virtual bool changed(const VisBuffer& vb);
 
   // Can this FTMachine be represented by Fourier convolutions?
-  virtual Bool isFourier() {return False;}
+  virtual bool isFourier() {return false;}
 
   //set  spw for cube that will be used;
-  Bool setSpw(Vector<Int>& spw, Bool validFrame);
+  bool setSpw(Vector<int>& spw, bool validFrame);
 
   //return whether the ftmachine is using a double precision grid
-  virtual Bool doublePrecGrid();
+  virtual bool doublePrecGrid();
 
   // To make sure no padding is used in certain gridders
-  virtual void setNoPadding(Bool nopad){(void)nopad;};
+  virtual void setNoPadding(bool nopad){(void)nopad;};
   
   // Return the name of the machine
 
@@ -249,19 +249,19 @@ public:
 
   virtual std::string getPointingDirColumnInUse();
 
-  virtual void setSpwChanSelection(const Cube<Int>& spwchansels);
+  virtual void setSpwChanSelection(const Cube<int>& spwchansels);
 
   // set the order of the Taylor term for MFS this is to tell
   // A-Projection to qualify the accumulated avgPB for each Taylor
   // term in the CFCache.
-  virtual void setMiscInfo(const Int qualifier)=0;
+  virtual void setMiscInfo(const int qualifier)=0;
 
-  virtual void setCanComputeResiduals(Bool& b) {canComputeResiduals_p=b;};
-  virtual Bool canComputeResiduals() {return canComputeResiduals_p;};
+  virtual void setCanComputeResiduals(bool& b) {canComputeResiduals_p=b;};
+  virtual bool canComputeResiduals() {return canComputeResiduals_p;};
   //
   // Make the VB and VBStore interefaces for the interim re-factoring
   // work.  Finally removed the VB interface.
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) = 0;
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) = 0;
   //virtual void ComputeResiduals(VBStore& vb)=0;
 protected:
 
@@ -276,110 +276,110 @@ protected:
   MeasFrame mFrame_p;
 
   // Direction of desired tangent plane
-  Bool tangentSpecified_p;
+  bool tangentSpecified_p;
   MDirection mTangent_p;
 
   MDirection mImage_p;
 
   // moving source stuff
   MDirection movingDir_p;
-  Bool fixMovingSource_p;
+  bool fixMovingSource_p;
   MDirection firstMovingDir_p;
     
 
-  Double distance_p;
+  double distance_p;
 
-  uInt nAntenna_p;
+  unsigned int nAntenna_p;
 
-  Int lastFieldId_p;
-  Int lastMSId_p;
+  int lastFieldId_p;
+  int lastMSId_p;
   //Use douple precision grid in gridding process
-  Bool useDoubleGrid_p;
+  bool useDoubleGrid_p;
 
   void initMaps(const VisBuffer& vb);
   virtual void initPolInfo(const VisBuffer& vb);
 
 
   // Sum of weights per polarization and per chan
-  Matrix<Double> sumWeight, sumCFWeight;
+  Matrix<double> sumWeight, sumCFWeight;
 
   // Sizes
-  Int nx, ny, npol, nchan, nvischan, nvispol;
+  int nx, ny, npol, nchan, nvischan, nvispol;
 
   // Maps of channels and polarization
-  Vector<Int> chanMap, polMap;
+  Vector<int> chanMap, polMap;
 
   // Is Stokes I only? iso XX,XY,YX,YY or LL,LR,RL,RR.
-  Bool isIOnly;
+  bool isIOnly;
 
   // Default Position used for phase rotations
   MPosition mLocation_p;
 
   // Set if uvwrotation is necessary
 
-  Bool doUVWRotation_p;
+  bool doUVWRotation_p;
   virtual void ok();
 
   // check if image is big enough for gridding
   
-  virtual void gridOk (Int gridsupport);
+  virtual void gridOk (int gridsupport);
 
   // setup multiple spectral window for cubes
-  Block <Vector <Int> > multiChanMap_p;
-  Vector<Int> selectedSpw_p;
-  Vector<Int> nVisChan_p;
-  Bool matchChannel(const Int& spw, 
+  Block <Vector <int> > multiChanMap_p;
+  Vector<int> selectedSpw_p;
+  Vector<int> nVisChan_p;
+  bool matchChannel(const int& spw,
 		    const VisBuffer& vb);
 
   //redo all spw chan match especially if ms has changed underneath 
-  Bool matchAllSpwChans(const VisBuffer& vb);
+  bool matchAllSpwChans(const VisBuffer& vb);
 
   //interpolate visibility data of vb to grid frequency definition
   //flag will be set the one as described in interpolateArray1D
   //return False if no interpolation is done...for e.g for nearest case
-  virtual Bool interpolateFrequencyTogrid(const VisBuffer& vb, 
-					  const Matrix<Float>& wt,
+  virtual bool interpolateFrequencyTogrid(const VisBuffer& vb,
+					  const Matrix<float>& wt,
 					  Cube<Complex>& data, 
-					  Cube<Int>& flag,
-					  Matrix<Float>& weight,
+					  Cube<int>& flag,
+					  Matrix<float>& weight,
 					  FTMachine::Type type=FTMachine::OBSERVED ); 
   //degridded data interpolated back onto visibilities
-  virtual Bool interpolateFrequencyFromgrid(VisBuffer& vb, 
+  virtual bool interpolateFrequencyFromgrid(VisBuffer& vb,
 					    Cube<Complex>& data,
 					    FTMachine::Type type=FTMachine::MODEL );
   
 
   //Interpolate visibilities to be degridded upon
   virtual void getInterpolateArrays(const VisBuffer& vb,
-				    Cube<Complex>& data, Cube<Int>& flag);
+				    Cube<Complex>& data, Cube<int>& flag);
 
 
-  void setSpectralFlag(const VisBuffer& vb, Cube<Bool>& modflagcube); 
+  void setSpectralFlag(const VisBuffer& vb, Cube<bool>& modflagcube);
 
   // Private variables needed for spectral frame conversion 
   SpectralCoordinate spectralCoord_p;
-  Vector<Bool> doConversion_p;
-  Bool freqFrameValid_p;
-  Vector<Double> imageFreq_p;
+  Vector<bool> doConversion_p;
+  bool freqFrameValid_p;
+  Vector<double> imageFreq_p;
   //Vector of float lsrfreq needed for regridding
-  Vector<Double> lsrFreq_p;
-  Vector<Double> interpVisFreq_p;
-  InterpolateArray1D<Double,Complex>::InterpolationMethod freqInterpMethod_p;
+  Vector<double> lsrFreq_p;
+  Vector<double> interpVisFreq_p;
+  InterpolateArray1D<double,Complex>::InterpolationMethod freqInterpMethod_p;
   std::string pointingDirCol_p;
-  Cube<Int> spwChanSelFlag_p;
-  Vector<Int> cfStokes_p;
-  Int polInUse_p;
+  Cube<int> spwChanSelFlag_p;
+  Vector<int> cfStokes_p;
+  int polInUse_p;
   std::shared_ptr<CFCache> cfCache_p;
   CFStore cfs_p, cfwts_p;
   std::shared_ptr<ConvolutionFunction> convFuncCtor_p;
-  Bool canComputeResiduals_p;
+  bool canComputeResiduals_p;
  private:
   //Some temporary wasteful function for swapping axes because we don't 
   //Interpolation along the second axis...will need to implement 
   //interpolation on y axis of a cube. 
   
   void swapyz(Cube<Complex>& out, const Cube<Complex>& in);
-  void swapyz(Cube<Bool>& out, const Cube<Bool>& in);
+  void swapyz(Cube<bool>& out, const Cube<bool>& in);
 
 
 };

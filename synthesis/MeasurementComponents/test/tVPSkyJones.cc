@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -79,7 +80,7 @@ int main()
     //   mss.list(os, True);
 
 
-    VPSkyJones  myVPSJ(ms, True, Quantity(0.1, "deg"), BeamSquint::GOFIGURE);
+    VPSkyJones  myVPSJ(ms, true, Quantity(0.1, "deg"), BeamSquint::GOFIGURE);
     cout << "Using 0.1 deg PA chunks for fun" << endl;
 
 
@@ -90,7 +91,7 @@ int main()
     MDirection coord1(Quantity(186.63854,"deg"), Quantity((2.3286917+0.05), "deg"),   
 		      MDirection::Ref(MDirection::B1950)); 
     PointShape point1(coord1);
-    Flux<Double> flux1(1.0, 0.0, 0.0, 0.0);      
+    Flux<double> flux1(1.0, 0.0, 0.0, 0.0);
     flux1.convertPol(ComponentType::CIRCULAR);      
     SpectralIndex spectrum1(( MFrequency(Quantity(8.0,"GHz"))), 0.0);
 
@@ -99,19 +100,19 @@ int main()
 
     
     // Form coordinate systems and test images
-      Matrix<Double> xform(2,2);                                    
+      Matrix<double> xform(2,2);
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::B1950,                  
                                     Projection(Projection::SIN),        
-                                    186.63854*C::pi/180.0, 2.3286917*C::pi/180.0,    
-                                    -10.0*C::pi/180.0/3600.0, 10.0*C::pi/180.0/3600.0,
+                                    186.63854*std::numbers::pi/180.0, 2.3286917*std::numbers::pi/180.0,
+                                    -10.0*std::numbers::pi/180.0/3600.0, 10.0*std::numbers::pi/180.0/3600.0,
                                     xform,                              
                                     64, 0);  
       Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
       
       // StokesCoordinate
-      Vector<Int> iquv(4);                                         
+      Vector<int> iquv(4);
       iquv(0) = Stokes::RR;
       iquv(1) = Stokes::RL;
       iquv(2) = Stokes::LR;
@@ -148,12 +149,12 @@ int main()
     // ********************************************************************************
 
     cout << "Constructing VisSet"<<endl;
-    Block<Int> bi(2); 
+    Block<int> bi(2);
     bi[0]=MS::DATA_DESC_ID;
     bi[1]=MS::TIME; 
-    Matrix<Int> chanSelection; // no channel selection
+    Matrix<int> chanSelection; // no channel selection
     // iterate in 60s chunks within each SpectralWindow
-    Double interval=60.; 
+    double interval=60.;
     VisSet vs(ms,bi,chanSelection,interval);
     cout << "Constructed VisSet"<<endl;
 
@@ -164,7 +165,7 @@ int main()
     SkyComponent sc1( flux1, point1, spectrum1);
     SkyComponent sc2( flux1, point1, spectrum1);
     SkyComponent sc3( flux1, point1, spectrum1);
-    Int nChunks = 0;
+    int nChunks = 0;
     int row = 0;
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       cout << "This is integration: " << nChunks++ << endl;
@@ -223,7 +224,7 @@ int main()
     lill++;    lill++;    lill++;
     cout << "Beam parameters for VLA_X, Freq = 8.0805 GHz, including squint for RR, LL: " << endl;
     cout << "  IX     RR      RL       LR      LL " << endl;
-    uInt ix;
+    unsigned int ix;
     for (ix=0;ix<128;ix++) {
       cout << ix 
 	   << " " << real(lirr.rwVectorCursor()(ix)) 

@@ -67,7 +67,7 @@ public:
 	// to give the deconvolved Gaussian source.  The return is True if the model appears
 	// to be a point source and the output model will be set to
 	// the parameters of the beam.
-	Bool deconvolve(
+	bool deconvolve(
 		Angular2DGaussian& deconvolvedSize,
 		const Angular2DGaussian& convolvedSize
 	) const;

@@ -101,8 +101,8 @@ public:
   ~VisCalSolver();
 
   // Do the solve
-  Bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffer& svb);
-  Bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffGroupAcc& vbga);
+  bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffer& svb);
+  bool solve(VisEquation& viseq, SolvableVisCal& svc, VisBuffGroupAcc& vbga);
 
 protected:
 
@@ -115,38 +115,38 @@ protected:
   // Accessors to current svb's (differentiated) Residuals
   inline Cube<Complex>&    R()    { return R_; };
   inline Array<Complex>&   dR()   { return dR_; };
-  inline Matrix<Bool>&     Rflg() { return Rflg_; };
+  inline Matrix<bool>&     Rflg() { return Rflg_; };
 
   inline Array<Complex>&   dSrc()   { return dSrc_; };
 
   // Access to maxIter_
-  inline Int&    maxIter() { return maxIter_; };
+  inline int&    maxIter() { return maxIter_; };
 
   // Access to chi2
-  inline Double& chiSq()     { return chiSq_; };
-  inline Vector<Double>& chiSqV()     { return chiSqV_; };
-  inline Double& lastChiSq() { return lastChiSq_; };
-  inline Double& dChiSq()    { return dChiSq_; };
-  inline Double& sumWt()     { return sumWt_; };
-  inline Int&    nWt()       { return nWt_; };
+  inline double& chiSq()     { return chiSq_; };
+  inline Vector<double>& chiSqV()     { return chiSqV_; };
+  inline double& lastChiSq() { return lastChiSq_; };
+  inline double& dChiSq()    { return dChiSq_; };
+  inline double& sumWt()     { return sumWt_; };
+  inline int&    nWt()       { return nWt_; };
 
   // Access to parameters, & grad,hess,dp
-  inline Int&              nTotalPar() { return nTotalPar_; };
-  inline Int&              nCalPar()   { return nCalPar_; };
-  inline Int&              nSrcPar()   { return nSrcPar_; };
+  inline int&              nTotalPar() { return nTotalPar_; };
+  inline int&              nCalPar()   { return nCalPar_; };
+  inline int&              nSrcPar()   { return nSrcPar_; };
   inline Vector<Complex>&  par()       { return par_; };
-  inline Vector<Bool>&     parOK()     { return parOK_; };
-  inline Vector<Float>&    parErr()    { return parErr_; };
+  inline Vector<bool>&     parOK()     { return parOK_; };
+  inline Vector<float>&    parErr()    { return parErr_; };
   inline Vector<Complex>&  srcPar()    { return srcPar_; };
   inline Vector<DComplex>& grad()      { return grad_; };
-  inline Vector<Double>&   hess()      { return hess_; };
+  inline Vector<double>&   hess()      { return hess_; };
   inline Vector<Complex>&  dpar()      { return dpar_; };
   inline Vector<Complex>&  dCalPar()   { return dsrcpar_; };
   inline Vector<Complex>&  dSrcPar()   { return dcalpar_; };
   inline Vector<Complex>&  lastCalPar()   { return lastCalPar_; };
   inline Vector<Complex>&  lastSrcPar()   { return lastSrcPar_; };
 
-  inline Double&           lambda()    { return lambda_; };
+  inline double&           lambda()    { return lambda_; };
 
   // Initialize solving data
   void initSolve();
@@ -164,7 +164,7 @@ protected:
   void chiSquare2();
 
   // Check for convergence
-  Bool converged();
+  bool converged();
 
   // Internal solving methods
   void accGradHess();
@@ -180,12 +180,12 @@ protected:
   // Get and print par errors
   void getErrors();
 
-  void printPar(const Int& iter);
+  void printPar(const int& iter);
 
 private:
   
   // Diagnostic print level
-  inline Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   // VisBuffer (from outside)
   VisBuffer* svb_;
@@ -198,35 +198,35 @@ private:
   SolvableVisCal* svc_;
 
   // Total Number of parameters
-  Int nTotalPar_;
-  Int nCalPar_;
-  Int nSrcPar_;
+  int nTotalPar_;
+  int nCalPar_;
+  int nSrcPar_;
 
   // Residual/Differentiation caches
   Cube<Complex>  R_;
   Array<Complex> dR_;
-  Matrix<Bool>    Rflg_;
+  Matrix<bool>    Rflg_;
 
   // Derivative wrt Q and U
   Array<Complex> dSrc_;
 
   // Maximum number of solve iterations to attempt
-  Int maxIter_;
+  int maxIter_;
 
   // Chi2, sum wts
-  Double chiSq_;
-  Vector<Double> chiSqV_;
-  Double lastChiSq_;
-  Double dChiSq_;
-  Double sumWt_;
-  Int    nWt_;
-  Int    cvrgcount_;
+  double chiSq_;
+  Vector<double> chiSqV_;
+  double lastChiSq_;
+  double dChiSq_;
+  double sumWt_;
+  int    nWt_;
+  int    cvrgcount_;
 
   // Parameter storage
   // (these are Complex to match the VisCal solvePar)
   Vector<Complex> par_;
-  Vector<Bool>    parOK_;
-  Vector<Float>   parErr_;
+  Vector<bool>    parOK_;
+  Vector<float>   parErr_;
   Vector<Complex> srcPar_;  
   Vector<Complex> lastCalPar_,lastSrcPar_;
 
@@ -237,16 +237,16 @@ private:
   // Gradient, Hessian
   //  (these are Double for precision in accumulation
   Vector<DComplex> grad_;
-  Vector<Double> hess_;
+  Vector<double> hess_;
 
   // LM factor
-  Double lambda_;
+  double lambda_;
 
   // Step optimization toggle
-  Bool optstep_;
+  bool optstep_;
 
   // Diagnostic print level
-  Int prtlev_;
+  int prtlev_;
 
 };
 

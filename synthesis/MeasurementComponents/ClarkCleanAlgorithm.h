@@ -54,17 +54,17 @@ class ClarkCleanAlgorithm : public Algorithm {
 
  private:
   // Local copies of the data and input parameters
-  PagedArray<Float> *model_sl_p;
-  Array<Float>      residual_sl;
-  Array<Float>      psf_sf;
-  Array<Float>      mask;
-  Float        gain;
-  Float        threshold;
-  Int          numberIterations;
-  Int          chan;
-  Int          nchan;
+  PagedArray<float> *model_sl_p;
+  Array<float>      residual_sl;
+  Array<float>      psf_sf;
+  Array<float>      mask;
+  float        gain;
+  float        threshold;
+  int          numberIterations;
+  int          chan;
+  int          nchan;
   std::string       myName;
-  Int cache_p;
+  int cache_p;
 
   // Do the Clark CLEAN on the assigned data
   void task();

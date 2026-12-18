@@ -87,7 +87,7 @@ main()
     TableDesc td("", "1", TableDesc::Scratch);
     td.comment() = "A test of PB Table";
     td.addColumn (ScalarColumnDesc<std::string>("telescope","Which telescope is the PB valide for?"));
-    td.addColumn (ScalarColumnDesc<Int>("antenna","Which antenna is this PB valid for? -1=all"));
+    td.addColumn (ScalarColumnDesc<int>("antenna","Which antenna is this PB valid for? -1=all"));
     td.addColumn (ScalarRecordColumnDesc("pbdescription", "record containing PB description"));
  
     // Now create a new table from the description.
@@ -115,14 +115,14 @@ main()
 void buildTable(Table& tab) 
 {
   ScalarColumn<std::string> telCol(tab, "telescope");
-  ScalarColumn<Int> antCol(tab, "antenna");
+  ScalarColumn<int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
-  uInt ii=0;
+  unsigned int ii=0;
   
   {
     std::string telescope("VLA");
-    Int antenna = -1;
+    int antenna = -1;
     TableRecord record;
     
     std::string error;
@@ -170,11 +170,11 @@ void buildTable(Table& tab)
       record.defineRecord(RecordFieldId("squintreffreq"), subrec);
     }
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -188,7 +188,7 @@ void buildTable(Table& tab)
   
   {
     std::string telescope("GMRT");
-    Int antenna = -1;
+    int antenna = -1;
     TableRecord record;
     
     std::string error;
@@ -236,11 +236,11 @@ void buildTable(Table& tab)
       record.defineRecord(RecordFieldId("squintreffreq"), subrec);
     }
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -256,18 +256,18 @@ void buildTable(Table& tab)
 
   {
     std::string telescope("WSRT");
-    Int antenna = -1;
+    int antenna = -1;
     TableRecord record;
     
     std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "WSRT");
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -281,18 +281,18 @@ void buildTable(Table& tab)
 
   {
     std::string telescope("FUTURE TELESCOPE");
-    Int antenna = -1;
+    int antenna = -1;
     TableRecord record;
     
     std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "VLA_INVERSE");
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     

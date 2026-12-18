@@ -183,62 +183,62 @@ public:
   // <group>
   virtual ImageInterface<Complex>& apply(const ImageInterface<Complex>& in,
 					 ImageInterface<Complex>& out,
-					 const VisBuffer& vb, Int row,
-					 Bool forward=True) = 0;
+					 const VisBuffer& vb, int row,
+					 bool forward=true) = 0;
 
-  virtual ImageInterface<Float>& apply(const ImageInterface<Float>& in,
-					 ImageInterface<Float>& out,
-					 const VisBuffer& vb, Int row) = 0;
+  virtual ImageInterface<float>& apply(const ImageInterface<float>& in,
+					 ImageInterface<float>& out,
+					 const VisBuffer& vb, int row) = 0;
 
-  virtual ImageInterface<Float>& applySquare(const ImageInterface<Float>& in,
-					     ImageInterface<Float>& out,
-					     const VisBuffer& vb, Int row) = 0;
+  virtual ImageInterface<float>& applySquare(const ImageInterface<float>& in,
+					     ImageInterface<float>& out,
+					     const VisBuffer& vb, int row) = 0;
   // </group>
 
   // Apply Jones matrix to a sky component (and adjoint)
   // <group>
   virtual SkyComponent& apply(SkyComponent& in,
 			      SkyComponent& out,
-			      const VisBuffer& vb, Int row, Bool forward=True) = 0;
+			      const VisBuffer& vb, int row, bool forward=true) = 0;
   virtual SkyComponent& applySquare(SkyComponent& in,
 				    SkyComponent& out,
-				    const VisBuffer& vb, Int row) = 0;
+				    const VisBuffer& vb, int row) = 0;
   // </group>
 
   // Has this operator changed since the last application?
-  virtual Bool changed(const VisBuffer& vb, Int row) = 0;
+  virtual bool changed(const VisBuffer& vb, int row) = 0;
 
   // Does this operator changed in this VisBuffer,
   // starting with row1?
   // If yes, we return in row2, the last row that has the
   // same SkyJones as row1.
-  virtual Bool changedBuffer(const VisBuffer& vb, Int row1, Int& row2) = 0;
+  virtual bool changedBuffer(const VisBuffer& vb, int row1, int& row2) = 0;
 
   // Reset
   virtual void reset() = 0;
 
   // Assure
-  virtual void assure(const VisBuffer& vb, Int row) = 0;
+  virtual void assure(const VisBuffer& vb, int row) = 0;
 
   // Does the operator change in this visbuffer or since the last
   // call?       
   // I'm not sure this is useful -- come back to it
   // m.a.h.  Dec 30 1999
-  virtual Bool change(const VisBuffer& vb) = 0;
+  virtual bool change(const VisBuffer& vb) = 0;
 
   // Return the type of this Jones matrix (actual type of derived class).
   virtual Type type() = 0;
 
   // Apply gradient
   virtual ImageInterface<Complex>& 
-  applyGradient(ImageInterface<Complex>& result, const VisBuffer& vb, Int row)
+  applyGradient(ImageInterface<Complex>& result, const VisBuffer& vb, int row)
   = 0;
   virtual SkyComponent&
-  applyGradient(SkyComponent& result, const VisBuffer& vb, Int row)
+  applyGradient(SkyComponent& result, const VisBuffer& vb, int row)
   = 0;
 
   // Is this solveable?
-  virtual Bool isSolveable()=0;
+  virtual bool isSolveable()=0;
 
   // Initialize for gradient search
   virtual void initializeGradients()=0;
@@ -247,12 +247,12 @@ public:
   virtual void finalizeGradients()=0;
  
   // Add to Gradient Chisq
-  virtual void addGradients(const VisBuffer& vb, Int row, const Float sumwt, 
-			    const Float chisq, const Matrix<Complex>& c, 
-			    const Matrix<Float>& f)=0;
+  virtual void addGradients(const VisBuffer& vb, int row, const float sumwt,
+			    const float chisq, const Matrix<Complex>& c,
+			    const Matrix<float>& f)=0;
  
   // Solve
-  virtual Bool solve (SkyEquation& se) = 0;
+  virtual bool solve (SkyEquation& se) = 0;
 
   // Get the ImageRegion of the primary beam on an Image for a given pointing
   // Note: ImageRegion is not necesarily constrained to lie within the
@@ -269,18 +269,18 @@ public:
 
   virtual ImageRegion*  extent (const ImageInterface<Complex>& im, 
 				const VisBuffer& vb, 
-				const Int irow=-1,                        
-				const Float fPad=1.2,  
-				const Int iChan=0, 
+				const int irow=-1,
+				const float fPad=1.2,
+				const int iChan=0,
 				const SkyJones::SizeType sizeType=COMPOSITE)=0;
-  virtual ImageRegion*  extent (const ImageInterface<Float>& im, 
+  virtual ImageRegion*  extent (const ImageInterface<float>& im,
 				const VisBuffer& vb,  
-				const Int irow=-1,
-				const Float fPad=1.2,  
-				const Int iChan=0, 
+				const int irow=-1,
+				const float fPad=1.2,
+				const int iChan=0,
 				const SkyJones::SizeType sizeType=COMPOSITE)=0;
   
-  virtual Int support(const VisBuffer& vb, const CoordinateSystem& cs)=0;
+  virtual int support(const VisBuffer& vb, const CoordinateSystem& cs)=0;
 
 protected:
 

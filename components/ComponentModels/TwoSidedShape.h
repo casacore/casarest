@@ -168,44 +168,44 @@ public:
   // moves the Northern edge to the East. The axial ratio is the ratio of the
   // minor to major axes widths. Hence it is always between zero and one.
   // <group>
-  void setWidth(const Quantum<Double>& majorAxis,
-		const Quantum<Double>& minorAxis, 
-		const Quantum<Double>& positionAngle);
-  void setWidth(const Quantum<Double>& majorAxis,
-		const Double axialRatio, 
-		const Quantum<Double>& positionAngle);
-  Quantum<Double> majorAxis() const;
-  Quantum<Double> minorAxis() const;
-  Quantum<Double> positionAngle() const;
-  Double axialRatio() const;
+  void setWidth(const Quantum<double>& majorAxis,
+		const Quantum<double>& minorAxis,
+		const Quantum<double>& positionAngle);
+  void setWidth(const Quantum<double>& majorAxis,
+		const double axialRatio,
+		const Quantum<double>& positionAngle);
+  Quantum<double> majorAxis() const;
+  Quantum<double> minorAxis() const;
+  Quantum<double> positionAngle() const;
+  double axialRatio() const;
   // </group>
 
   // set/get the errors on the shape parameters. 
   // <group>
-  void setErrors(const Quantum<Double>& majorAxisError,
-		 const Quantum<Double>& minorAxisError, 
-		 const Quantum<Double>& positionAngleError);
-  const Quantum<Double>& majorAxisError() const;
-  const Quantum<Double>& minorAxisError() const;
-  const Quantum<Double>& positionAngleError() const;
-  Double axialRatioError() const;
+  void setErrors(const Quantum<double>& majorAxisError,
+		 const Quantum<double>& minorAxisError,
+		 const Quantum<double>& positionAngleError);
+  const Quantum<double>& majorAxisError() const;
+  const Quantum<double>& minorAxisError() const;
+  const Quantum<double>& positionAngleError() const;
+  double axialRatioError() const;
   // </group>
 
   // set/get the width and orientation of the Shape. These are the same as the
   // above functions except that all widths are in radians.
   // <group>
-  virtual void setWidthInRad(const Double majorAxis,
-			     const Double minorAxis, 
-			     const Double positionAngle) = 0;
-  virtual Double majorAxisInRad() const = 0;
-  virtual Double minorAxisInRad() const = 0;
-  virtual Double positionAngleInRad() const = 0;
+  virtual void setWidthInRad(const double majorAxis,
+			     const double minorAxis,
+			     const double positionAngle) = 0;
+  virtual double majorAxisInRad() const = 0;
+  virtual double minorAxisInRad() const = 0;
+  virtual double positionAngleInRad() const = 0;
   // </group>
 
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-  virtual Double sample(const MDirection& direction, 
+  virtual double sample(const MDirection& direction,
 			const MVAngle& pixelLatSize,
 			const MVAngle& pixelLongSize) const = 0;
 
@@ -215,7 +215,7 @@ public:
   // available that uses the single pixel sample function described above.
   // However customised versions of this function will be more efficient as
   // intermediate values only need to be computed once.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
 		      const Vector<MDirection::MVType>& directions, 
 		      const MDirection::Ref& refFrame,
 		      const MVAngle& pixelLatSize,
@@ -234,8 +234,8 @@ public:
   // component. This means for symmetric components, where the reference
   // direction is at the centre, that the Fourier transform will always be
   // real.
-  virtual DComplex visibility(const Vector<Double>& uvw,
-			      const Double& frequency) const = 0;
+  virtual DComplex visibility(const Vector<double>& uvw,
+			      const double& frequency) const = 0;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. The observation frequency is the same for all the
@@ -245,15 +245,15 @@ public:
   // visibility function described above.  However customised versions of this
   // function may be more efficient as intermediate values only need to be
   // computed once.
-  virtual void visibility(Vector<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Double& frequency) const = 0;
+  virtual void visibility(Vector<DComplex>& scale, const Matrix<double>& uvw,
+			  const double& frequency) const = 0;
 
   // same as above but with many frequencies
- virtual void visibility(Matrix<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Vector<Double>& frequency) const = 0; 
+ virtual void visibility(Matrix<DComplex>& scale, const Matrix<double>& uvw,
+			  const Vector<double>& frequency) const = 0;
 
   // determine whether the shape is symmetric or not. Always returns True.
-  virtual Bool isSymmetric() const;
+  virtual bool isSymmetric() const;
 
   // Return a pointer to a copy of this object upcast to a ComponentShape
   // object. The class that uses this function is responsible for deleting the
@@ -269,13 +269,13 @@ public:
   // have three elements. The errors are nominally 1-sigma in an implicit
   // Gaussian distribution.
   // <group>
-  virtual uInt nParameters() const;
-  virtual void setParameters(const Vector<Double>& newParms);
-  virtual Vector<Double> parameters() const;
-  virtual void setErrors(const Vector<Double>& newParms);
-  virtual Vector<Double> errors() const;
-  virtual Vector<Double> optParameters() const;
-  virtual void setOptParameters(const Vector<Double>& newOptParms);
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const Vector<double>& newParms);
+  virtual Vector<double> parameters() const;
+  virtual void setErrors(const Vector<double>& newParms);
+  virtual Vector<double> errors() const;
+  virtual Vector<double> optParameters() const;
+  virtual void setOptParameters(const Vector<double>& newOptParms);
   // </group>
 
   // This functions convert between a Record and a shape derived from this
@@ -284,9 +284,9 @@ public:
   // is malformed and append an error message to the supplied string giving the
   // reason.
   // <group>
-  virtual Bool fromRecord(std::string& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(std::string& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const;
   // </group>
 
@@ -298,23 +298,23 @@ public:
   // will affect the format of the record returned by the toRecord function,
   // and the units used in the the Quanta returned by the majoraxis, minoraxis
   // & positionangle functions.
-  virtual Bool convertUnit(std::string& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record);
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns True if everything is fine
   // otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
   // Convert component shape to absolute pixels (longitude, latitude, major axis, 
   // minor axis, position angle [positive +x -> +y ; rad])
-  virtual Vector<Double> toPixel (const DirectionCoordinate& dirCoord) const;
+  virtual Vector<double> toPixel (const DirectionCoordinate& dirCoord) const;
 
   // Fill the shape from the vector (longitude, latitude, major axis, 
   // minor axis, position angle [positive +x -> +y ; rad]).  The return
   // is True if the input major axis (in pixels) became the minor 
   // axis (in world coordinates), else False.
-  virtual Bool fromPixel (const Vector<Double>& parameters,
+  virtual bool fromPixel (const Vector<double>& parameters,
                           const DirectionCoordinate& dirCoord);
 
   // Get the string containing the various size quantities of a component.
@@ -323,7 +323,7 @@ public:
   // Format the string containing the various size quantities of a component.
   static std::string sizeToString(
     	Quantity major, Quantity minor, Quantity posangle,
-    	Bool includeUncertainties = True, Quantity majorErr = 0,
+        bool includeUncertainties = true, Quantity majorErr = 0,
     	Quantity minorErr = 0, Quantity posanErr = 0);
 
 protected:
@@ -349,19 +349,19 @@ private:
   Unit itsMajUnit;
   Unit itsMinUnit;
   Unit itsPaUnit;
-  Quantum<Double> itsMajErr;
-  Quantum<Double> itsMinErr;
-  Quantum<Double> itsPaErr;
+  Quantum<double> itsMajErr;
+  Quantum<double> itsMinErr;
+  Quantum<double> itsPaErr;
 //
-  Vector<Double> widthToCartesian (const Quantum<Double>& width,
-                                   const Quantum<Double>& pa, 
+  Vector<double> widthToCartesian (const Quantum<double>& width,
+                                   const Quantum<double>& pa,
                                    const MDirection& dirRef,
                                    const DirectionCoordinate& dirCoord,
-                                   const Vector<Double>& pixelCen) const;
+                                   const Vector<double>& pixelCen) const;
 //
-  MDirection directionFromCartesian (Double width, Double pa,
+  MDirection directionFromCartesian (double width, double pa,
                                      const DirectionCoordinate& dirCoord,
-                                     const Vector<Double>& pixelCen) const;
+                                     const Vector<double>& pixelCen) const;
 
 };
 

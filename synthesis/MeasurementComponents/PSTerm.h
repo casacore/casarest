@@ -56,28 +56,28 @@ namespace casacore{
   {
   public:
     PSTerm (const IPosition shape, 
-	    const Vector<Double>& uvScale,
-	    const Vector<Double>& uvOffset):
+	    const Vector<double>& uvScale,
+	    const Vector<double>& uvOffset):
       psCtor_p() 
     {init(shape,uvScale,uvOffset);};
     ~PSTerm () {};
 
     void init(const IPosition shape, 
-	      const Vector<Double>& uvScale,
-	      const Vector<Double>& uvOffset);
+	      const Vector<double>& uvScale,
+	      const Vector<double>& uvOffset);
     void applySky(Matrix<Complex>& screen, 
-		  const Int wPixel, 
-		  const Vector<Double>& sampling,
-		  const Double wScale,
-		  const Int inner);
+		  const int wPixel,
+		  const Vector<double>& sampling,
+		  const double wScale,
+		  const int inner);
     void normalizeImage(Lattice<Complex>& skyImage,
-			const Matrix<Float>& weights);
+			const Matrix<float>& weights);
 
   private:
     // spheroidal function
-    std::shared_ptr<ConvolveGridder<Double, Complex> > psCtor_p;
-    Vector<Double>  support_p;
-    Vector<Int> sampling_p;
+    std::shared_ptr<ConvolveGridder<double, Complex> > psCtor_p;
+    Vector<double>  support_p;
+    Vector<int> sampling_p;
   };
 
 };

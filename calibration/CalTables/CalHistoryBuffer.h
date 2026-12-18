@@ -109,11 +109,11 @@ class CalHistoryBuffer
   virtual CalHistoryColumns* calHistCol() {return calHistCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
  private:
   // True if connected to underlying iterator
-  Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal_history columns accessor
   CalHistoryColumns* calHistCol_p;
@@ -125,10 +125,10 @@ class CalHistoryBuffer
   Vector<std::string> calNotes_p;
 
   // Buffer field status flags
-  Bool calParmsOK_p;
-  Bool calTablesOK_p;
-  Bool calSelectOK_p;
-  Bool calNotesOK_p;
+  bool calParmsOK_p;
+  bool calTablesOK_p;
+  bool calSelectOK_p;
+  bool calNotesOK_p;
 };
 
 

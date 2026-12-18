@@ -34,8 +34,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //----------------------------------------------------------------------------
 
 // Static data initialization
-std::map <Int, std::string> MSCalEnums::theirFieldMap;
-std::map <Int, DataType> MSCalEnums::theirTypeMap;
+std::map <int, std::string> MSCalEnums::theirFieldMap;
+std::map <int, DataType> MSCalEnums::theirTypeMap;
 
 //----------------------------------------------------------------------------
 
@@ -239,7 +239,7 @@ void MSCalEnums::initMaps ()
 
 //----------------------------------------------------------------------------
 
-std::string MSCalEnums::fieldName (Int enumField)
+std::string MSCalEnums::fieldName (int enumField)
 {
 // Static function to look up the field name:
 // Inputs:
@@ -258,7 +258,7 @@ std::string MSCalEnums::fieldName (Int enumField)
 
 //----------------------------------------------------------------------------
 
-Block<std::string> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
+Block<std::string> MSCalEnums::fieldNames (const Vector<int>& enumFields)
 {
 // Static function to look up a set of field names:
 // Inputs:
@@ -269,9 +269,9 @@ Block<std::string> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 //    Exception if invalid field enumeration.
 //
   // Return the column names
-  uInt nFields = enumFields.nelements();
+  unsigned int nFields = enumFields.nelements();
   Block<std::string> names(nFields);
-  for (uInt i=0; i < nFields; i++) {
+  for (unsigned int i=0; i < nFields; i++) {
     names[i] = fieldName (enumFields(i));
   };
   return names;
@@ -279,7 +279,7 @@ Block<std::string> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 
 //----------------------------------------------------------------------------
 
-DataType MSCalEnums::basicType (Int enumField)
+DataType MSCalEnums::basicType (int enumField)
 {
 // Static function to look up the basic field data type:
 // Inputs:

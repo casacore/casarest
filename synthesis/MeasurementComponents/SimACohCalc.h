@@ -80,11 +80,11 @@ public:
   // appropriate given tau, tatmos, trx (ie, all NON-atmospheric noise
   // contributions), and airmass= 1/sin(ELEVATION).
   // If tau = 0.0, this defaults to the SimACoh case.
-  SimACohCalc(const Int seed=1, 
-	      const Float antefficiency=0.80, 
-	      const Float correfficiency=0.85,  
-	      const Float spillefficiency=0.85,
-	      const Float tau=0.0, 
+  SimACohCalc(const int seed=1,
+	      const float antefficiency=0.80,
+	      const float correfficiency=0.85,
+	      const float spillefficiency=0.85,
+	      const float tau=0.0,
 	      const Quantity& trx=50,
 	      const Quantity& tatmos=250,
 	      const Quantity& tcmb=2.7);
@@ -98,15 +98,15 @@ public:
   virtual VisBuffer& applyInv(VisBuffer& vb);
   // </group>
 private:
-  Bool solve(VisEquation& ve) {return True;}
+  bool solve(VisEquation& ve) {return true;}
   SimACohCalc();
 
   MLCG rndGen_p;
   Normal noiseDist_p;  
-  Float antefficiency_p;
-  Float correfficiency_p;
-  Float spillefficiency_p;
-  Float tau_p;
+  float antefficiency_p;
+  float correfficiency_p;
+  float spillefficiency_p;
+  float tau_p;
   Quantity trx_p;
   Quantity tatmos_p;
   Quantity tcmb_p;

@@ -52,7 +52,7 @@ void idl_output(int flags, char* buf, int n) {
 #endif
 }
 
-IDL::IDL(Int options)
+IDL::IDL(int options)
 {
   LogIO os(LogOrigin("IDL", "IDL::IDL()", WHERE));
 
@@ -87,17 +87,17 @@ IDL::IDL(const IDL& other)
   operator=(other);
 }
 
-Bool IDL::sendArray(const Array<Float>& a, std::string aname) {
+bool IDL::sendArray(const Array<float>& a, std::string aname) {
 
   LogIO os(LogOrigin("sendArray", "", WHERE));
 
 #ifdef HAVE_IDL_LIB
-  Bool del;
+  bool del;
   const float *data=a.getStorage(del);
   IDL_LONG dim[IDL_MAX_ARRAY_DIM];
-  uInt len;
+  unsigned int len;
   len=0;
-  for (uInt i=0;i<a.shape().nelements();i++) {
+  for (unsigned int i=0;i<a.shape().nelements();i++) {
     if(a.shape()(i)>1) {
       dim[i]=a.shape()(i);
       len++;
@@ -117,9 +117,9 @@ Bool IDL::sendArray(const Array<Float>& a, std::string aname) {
     os << "Defined IDL float array " <<  aname << " " << a.shape()
        << LogIO::POST;
   }
-  return True;
+  return true;
 #else
-  return False;
+  return false;
 #endif
 }
 
@@ -134,7 +134,7 @@ char* IDL::getIDLName(std::string aname) {
   return name;
 }
 
-Array<Float> IDL::getArray(std::string aname) {
+Array<float> IDL::getArray(std::string aname) {
 
   LogIO os(LogOrigin("getArray", "getArray", WHERE));
 
@@ -142,11 +142,11 @@ Array<Float> IDL::getArray(std::string aname) {
   IDL_VPTR v=IDL_FindNamedVariable(getIDLName(aname), 0);
   // Make a copy 
   if(v) {
-    IPosition shape(Int(v->value.arr->n_dim), 0);
-    for (Int i=0;i<Int(v->value.arr->n_dim);i++) {
-      shape(i)=Int(v->value.arr->dim[i]);
+    IPosition shape(int(v->value.arr->n_dim), 0);
+    for (int i=0;i<int(v->value.arr->n_dim);i++) {
+      shape(i)=int(v->value.arr->dim[i]);
     }
-    Array<Float> a(shape, (Float*)(v->value.arr->data));
+    Array<float> a(shape, (float*)(v->value.arr->data));
     os << "Copied IDL float array " <<  aname << " " << LogIO::POST;
     return a;
   }
@@ -156,7 +156,7 @@ Array<Float> IDL::getArray(std::string aname) {
 #else
     os << LogIO::SEVERE << "IDL not enabled" << LogIO::EXCEPTION;
 #endif
-  Array<Float> a;
+  Array<float> a;
   return a;
 }
 
@@ -176,23 +176,23 @@ IDL_VPTR IDL::getPointer(std::string aname) {
 }
 #endif
 
-Int IDL::getInt(std::string aname) {
+int IDL::getInt(std::string aname) {
 
   LogIO os(LogOrigin("getInt", "getInt", WHERE));
 
 #ifdef HAVE_IDL_LIB
-  return Int(getPointer(aname)->value.i);
+  return int(getPointer(aname)->value.i);
 #else
   return 0;
 #endif
 }
 
-Float IDL::getFloat(std::string aname) {
+float IDL::getFloat(std::string aname) {
 
   LogIO os(LogOrigin("getFloat", "getFloat", WHERE));
 
 #ifdef HAVE_IDL_LIB
-  return Int(getPointer(aname)->value.f);
+  return int(getPointer(aname)->value.f);
 #else
   return 0;
 #endif
@@ -205,14 +205,14 @@ IDL::~IDL() {
 #endif
 }
 
-Bool IDL::runCommands(const Vector<std::string>& commands, Bool log) {
+bool IDL::runCommands(const Vector<std::string>& commands, bool log) {
 
   LogIO os(LogOrigin("runCommand", "runCommand(const Vector<String>& commands)", WHERE));
 
 #ifdef HAVE_IDL_LIB
   try {
-    Bool result = True;
-    for (uInt i=0; i < commands.nelements(); i++) {
+    bool result = true;
+    for (unsigned int i=0; i < commands.nelements(); i++) {
       if(log) os << "IDL : " << commands(i) << LogIO::POST;
       char comm[commands(i).length()+1];
       commands(i).copy(comm, commands(i).length());
@@ -222,13 +222,13 @@ Bool IDL::runCommands(const Vector<std::string>& commands, Bool log) {
     return result;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
 #endif
-  return False;
+  return false;
 }
 
-Bool IDL::runCommand(const std::string& command, Bool log) {
+bool IDL::runCommand(const std::string& command, bool log) {
 
   LogIO os(LogOrigin("runCommand", "runCommand(const String command)", WHERE));
 #ifdef HAVE_IDL_LIB
@@ -238,22 +238,22 @@ Bool IDL::runCommand(const std::string& command, Bool log) {
     command.copy(comm, command.length());
     comm[command.length()]='\0';
     IDL_ExecuteStr(comm);
-    return True;
+    return true;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
 #endif
-  return False;
+  return false;
 }
 
-Bool IDL::setPath(const Vector<std::string>& paths) {
+bool IDL::setPath(const Vector<std::string>& paths) {
   std::string IDLCommand="!path=";
-  for (uInt i=0;i < paths.nelements(); i++) {
+  for (unsigned int i=0;i < paths.nelements(); i++) {
     IDLCommand += "expand_path('+" + paths(i) + "')+':'+";
   }
   IDLCommand += "!path";
-  return runCommand(IDLCommand, True);
+  return runCommand(IDLCommand, true);
 }
   
 

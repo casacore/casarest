@@ -47,16 +47,16 @@
 
 namespace casacore { 
 
-const Int SelectAverageSpw::maxChan = 100000; 
+const int SelectAverageSpw::maxChan = 100000;
 
-Int SelectAverageSpw::nextSelected(Int sp, Int currId, Matrix<Int>& chanList) {
+int SelectAverageSpw::nextSelected(int sp, int currId, Matrix<int>& chanList) {
    //cout << "spw=" << sp << " currId=" << currId << endl;
-   Int pick = SelectAverageSpw::maxChan;
-   Int nWin = chanList.shape()(0);
-   for (Int i = 0; i < nWin; i++) {
+   int pick = SelectAverageSpw::maxChan;
+   int nWin = chanList.shape()(0);
+   for (int i = 0; i < nWin; i++) {
       if (chanList(i, 0) == sp) {
-         Int tic = -1;
-         for (Int j = chanList(i, 1); j <= chanList(i, 2);
+         int tic = -1;
+         for (int j = chanList(i, 1); j <= chanList(i, 2);
               j += chanList(i, 3)) {
             if (j > currId) {
                tic = j;
@@ -74,16 +74,16 @@ Int SelectAverageSpw::nextSelected(Int sp, Int currId, Matrix<Int>& chanList) {
       return pick;
 }
 
-Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList, 
-                               Vector<SAS>& spw, const Int& aveChan) {
+int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<int>& cList,
+                               Vector<SAS>& spw, const int& aveChan) {
 
-   uInt nAveChan = 0;
+   unsigned int nAveChan = 0;
 
-   Matrix<Int> chanList;
+   Matrix<int> chanList;
    chanList.resize(0, 0);
    chanList = cList;
 
-   Int nWin = chanList.nrow();
+   int nWin = chanList.nrow();
    //cout << "number of selected spw:chan =" << nWin << endl;
 
    ROMSSpWindowColumns spwColumn(pMS->spectralWindow());
@@ -92,10 +92,10 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
    //when spw='', the chanList is empty, nWin=0, 
    //so make up chanList here
    if (nWin < 1) {
-       Vector<Int> spwNumChan = spwColumn.numChan().getColumn();
-       Int spwNum = spwNumChan.shape()(0);
+       Vector<int> spwNumChan = spwColumn.numChan().getColumn();
+       int spwNum = spwNumChan.shape()(0);
        chanList.resize(spwNum, 4);
-       for (Int w = 0; w < spwNum; w++) {
+       for (int w = 0; w < spwNum; w++) {
           chanList(w, 0) = w;
           chanList(w, 1) = 0;
           chanList(w, 2) = spwNumChan(w) - 1;
@@ -109,7 +109,7 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
    //the stride for spw='0:50' is 0
    //the stride for spw='0:50~50' is 1
    //so force the stride=chanList(i, 3)=1
-   for (Int i = 0; i < nWin; i++) {
+   for (int i = 0; i < nWin; i++) {
       if (chanList(i, 2) < chanList(i, 1)) {
          chanList(i, 2) = chanList(i, 1);
          chanList(i, 3) = 1;
@@ -120,14 +120,14 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
    //cout << "validated chanList=" << chanList;
 
    //from spw:chan list extract non-repeat spw ids
-   Vector<Int> spwids(nWin);
+   Vector<int> spwids(nWin);
    spwids(0) = chanList(0, 0);
-   Int sCnt = 1;
-   for (Int w = 0; w < nWin; w++) {
-      Bool listed = False;
-      for (Int i = 0; i < sCnt; i++) {
+   int sCnt = 1;
+   for (int w = 0; w < nWin; w++) {
+      bool listed = false;
+      for (int i = 0; i < sCnt; i++) {
          if (spwids(i) == chanList(w, 0)) {
-            listed = True; 
+            listed = true;
             break;
          } 
       }
@@ -135,18 +135,18 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
          spwids(sCnt++) = chanList(w, 0);
       }
    }
-   spwids.resize(sCnt, True);
+   spwids.resize(sCnt, true);
    //cout << "actual spws=" << spwids << endl;
 
-   Vector<Int> spwDesc = descColumn.spectralWindowId().getColumn();
+   Vector<int> spwDesc = descColumn.spectralWindowId().getColumn();
 
    //fill attributes for each of the selected spws
    spw.resize(sCnt);
-   for (Int s = 0; s < sCnt; s++) { 
+   for (int s = 0; s < sCnt; s++) {
       
       spw(s).spwid = spwids(s);
 
-      for (uInt t = 0; t < spwDesc.nelements(); t++) {
+      for (unsigned int t = 0; t < spwDesc.nelements(); t++) {
          if (spwDesc(t) == spw(s).spwid) {
             spw(s).desc = t;
             break;
@@ -154,18 +154,18 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
       }
 
       spw(s).measFreqRef = spwColumn.measFreqRef()(spw(s).spwid);
-      Double rfreq = spwColumn.refFrequency()(spw(s).spwid);
+      double rfreq = spwColumn.refFrequency()(spw(s).spwid);
       spw(s).rFreq = rfreq / 1000.; 
 
-      Vector<Int> chids(SelectAverageSpw::maxChan);
-      Int cCnt = 0;
-      Int ch = -1;
+      Vector<int> chids(SelectAverageSpw::maxChan);
+      int cCnt = 0;
+      int ch = -1;
       while(
         (ch = SelectAverageSpw::nextSelected(spw(s).spwid, ch, chanList)) > -1 
             && cCnt < SelectAverageSpw::maxChan){
          chids(cCnt++) = ch;
       }
-      chids.resize(cCnt, True);
+      chids.resize(cCnt, true);
       //cout << "chids=" << chids << endl;
       spw(s).chans.resize(cCnt);
       spw(s).chans.assign(chids);
@@ -174,10 +174,10 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
 
    //fill in the averaged attributes
    //cout << "aveChan=" << aveChan << endl;
-   Int ssChan = 0;
-   for (Int s = 0; s < sCnt; s++) { 
+   int ssChan = 0;
+   for (int s = 0; s < sCnt; s++) {
       
-      Int cCnt = Int(ceil(Float(spw(s).chans.size()) / aveChan));
+      int cCnt = int(ceil(float(spw(s).chans.size()) / aveChan));
       //cout << "cCnt=" << cCnt << endl;
 
       spw(s).sxsChans.resize(cCnt);
@@ -185,10 +185,10 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
       spw(s).aveFreqs.resize(cCnt);
       spw(s).aveChanNames.resize(cCnt);
 
-      Int aCnt = spw(s).chans.size();
-      for (Int i = 0; i < cCnt; i++) {
-         Int sumChan = 0; 
-         Int j;
+      int aCnt = spw(s).chans.size();
+      for (int i = 0; i < cCnt; i++) {
+         int sumChan = 0;
+         int j;
          for (j = 0; j < aveChan && (i * aveChan + j) < aCnt; j++) {
             sumChan += spw(s).chans(i * aveChan + j);
          }
@@ -196,33 +196,33 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
          spw(s).aveChans(i) = sumChan / j;
       }
 
-      Vector<Double> chanFrequencies = 
+      Vector<double> chanFrequencies =
               spwColumn.chanFreq()(spw(s).spwid);
       //cout << "chanfreq=" << chanFrequencies << endl; 
 
-      for (Int i = 0; i < cCnt; i++) {
-         Double freq = 0.;
-         Int j;
+      for (int i = 0; i < cCnt; i++) {
+         double freq = 0.;
+         int j;
          for (j = 0; j < aveChan && (i * aveChan + j) < aCnt; j++) {
              freq += chanFrequencies(spw(s).chans(i * aveChan + j));
          }
          spw(s).aveFreqs(i) = freq / j / 1.e9;
       }
 
-      for (Int i = 0; i < cCnt; i++) {
+      for (int i = 0; i < cCnt; i++) {
          std::string nm("");
-         Int j;
-         Int start = spw(s).chans(i * aveChan);
-         Int end = start;
-         Int step = 1;
-         Int k = 1;
+         int j;
+         int start = spw(s).chans(i * aveChan);
+         int end = start;
+         int step = 1;
+         int k = 1;
          for (j = 1; j < aveChan && (i * aveChan + j) < aCnt; j++) {
             if (k++ == 1) {
                end = spw(s).chans(i * aveChan + j);
                step = end - start;
             }
             else {
-               Int del = spw(s).chans(i * aveChan + j);
+               int del = spw(s).chans(i * aveChan + j);
                if (del - end == step) {
                   end = del;
                }
@@ -245,22 +245,22 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
          spw(s).aveChanNames(i) = nm;
       }
 
-      Matrix<Int> maps(aCnt, 5);
-      Int rCnt = 0;
-      for (Int i = 0; i < cCnt; i++) {
+      Matrix<int> maps(aCnt, 5);
+      int rCnt = 0;
+      for (int i = 0; i < cCnt; i++) {
          //cout << "++++maps=" << maps;
-         Int j;
-         Int start = spw(s).chans(i * aveChan);
-         Int end = start;
-         Int step = 1;
-         Int k = 1;
+         int j;
+         int start = spw(s).chans(i * aveChan);
+         int end = start;
+         int step = 1;
+         int k = 1;
          for (j = 1; j < aveChan && (i * aveChan + j) < aCnt; j++) {
             if (k++ == 1) {
                end = spw(s).chans(i * aveChan + j);
                step = end - start;
             }
             else {
-               Int del = spw(s).chans(i * aveChan + j);
+               int del = spw(s).chans(i * aveChan + j);
                if (del - end == step) {
                   end = del;
                }
@@ -305,18 +305,18 @@ Int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<Int>& cList,
 
 }
 
-void SelectAverageSpw::chanMap(Matrix<Int>& cmap, const Vector<SAS>& spw) {
+void SelectAverageSpw::chanMap(Matrix<int>& cmap, const Vector<SAS>& spw) {
 
-   Int sCnt = spw.size();
-   Int cCnt = 0;
-   for (Int s = 0; s < sCnt; s++) { 
+   int sCnt = spw.size();
+   int cCnt = 0;
+   for (int s = 0; s < sCnt; s++) {
       cCnt += spw(s).aveChanMaps.nrow(); 
    }
 
    cmap.resize(cCnt, 5);
-   Int k = 0;
-   for (Int s = 0; s < sCnt; s++) { 
-      for (uInt t = 0; t < spw(s).aveChanMaps.nrow(); t++) {
+   int k = 0;
+   for (int s = 0; s < sCnt; s++) {
+      for (unsigned int t = 0; t < spw(s).aveChanMaps.nrow(); t++) {
          cmap(k, 0) = spw(s).aveChanMaps(t, 0); 
          cmap(k, 1) = spw(s).aveChanMaps(t, 1); 
          cmap(k, 2) = spw(s).aveChanMaps(t, 2); 
@@ -328,9 +328,9 @@ void SelectAverageSpw::chanMap(Matrix<Int>& cmap, const Vector<SAS>& spw) {
    return;
 }
 
-void SelectAverageSpw::averageVelocity(Bool &sorryVel,
+void SelectAverageSpw::averageVelocity(bool &sorryVel,
             MS* pMS, Vector<SAS>& spw, 
-            Vector<Double>& velo, const Int& spwidx, const Int& field,
+            Vector<double>& velo, const int& spwidx, const int& field,
             const std::string& restfreq, const std::string& frame,
             const std::string& doppler) {
 
@@ -342,11 +342,11 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
    //fill in the averaged velocities
    //cout << "field=" << field << endl;
 
-   Int sCnt = spw.size();
+   int sCnt = spw.size();
    if (sCnt < 1)
       return;
 
-   Double cspeed = (QC::c()).getValue() / 1000.;
+   double cspeed = (QC::c()).getValue() / 1000.;
 
    std::string itsRestFreq = restfreq;
    std::string itsFrame = frame;
@@ -382,7 +382,7 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
       }
       else {
     
-          Double fr = 1;
+          double fr = 1;
           std::string unit = "";
           std::string dc = downcase(itsRestFreq);
           if ((dc.find("ghz") != std::string::npos)) {
@@ -418,9 +418,9 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
 
        ROMSSpWindowColumns spwColumn(pMS->spectralWindow());
        //Int freqRef = spwColumn.measFreqRef()(spw(spwidx).spwid);
-       Int cCnt = spw(spwidx).aveFreqs.size();
-       for (Int k = 0; k < cCnt; k++) {
-          Double tmp = msdv.toVelocity(
+       int cCnt = spw(spwidx).aveFreqs.size();
+       for (int k = 0; k < cCnt; k++) {
+          double tmp = msdv.toVelocity(
              Quantity(spw(spwidx).aveFreqs(k), "GHz")).get("km/s").getValue();
           velo(k) = (tmp < 0) ? max(tmp, -cspeed) : min(tmp, cspeed);
        }
@@ -428,17 +428,17 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
    else {
     
        msdv.setFieldCenter(field);
-       Bool hasRestFreq = False;
-       Int cCnt = spw(spwidx).aveFreqs.size();
+       bool hasRestFreq = false;
+       int cCnt = spw(spwidx).aveFreqs.size();
        //cout << "spwidx=" << spwidx << " cCnt=" << cCnt << endl;
        velo = 0.;
     
        ROMSSpWindowColumns spwColumn(pMS->spectralWindow());
-       Int freqRef = spwColumn.measFreqRef()(spw(spwidx).spwid);
+       int freqRef = spwColumn.measFreqRef()(spw(spwidx).spwid);
     
        hasRestFreq = msdv.setRestFrequency(field, spw(spwidx).spwid);
        if (hasRestFreq) {
-          msdv.setFrequencyReference(MFrequency::castType((uInt)freqRef));
+          msdv.setFrequencyReference(MFrequency::castType((unsigned int)freqRef));
        }
        else {
           //cout << "sorryVel=" << sorryVel << endl;
@@ -452,11 +452,11 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
                      //+ String(" use LSRK 1.420 Ghz for velocity calculation"),
                      //+ String(" Can't calculate velocity properly."),
                       //"", "SAS", LogMessage::NORMAL, False);
-             sorryVel = False;
+             sorryVel = false;
           }
        }
     
-       for (Int k = 0; k < cCnt; k++) {
+       for (int k = 0; k < cCnt; k++) {
           //velo(k) = 
           //   msdv.toVelocity(
           //   Quantity(spw(spwidx).aveFreqs(k), "GHz")
@@ -465,7 +465,7 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
           //  << " reffreq=" << freqRef
           //  << " freq=" << spw(spwidx).aveFreqs(k)
           //  << endl;
-          Double tmp = msdv.toVelocity(
+          double tmp = msdv.toVelocity(
              Quantity(spw(spwidx).aveFreqs(k), "GHz")).get("km/s").getValue();
           velo(k) = (tmp < 0) ? max(tmp, -cspeed) : min(tmp, cspeed);
        }
@@ -474,8 +474,8 @@ void SelectAverageSpw::averageVelocity(Bool &sorryVel,
 }
 
 void SelectAverageSpw::showSASC(const Vector<SAS>& spw) {
-   Int sCnt = spw.size();
-   for (Int i = 0; i < sCnt; i++) {
+   int sCnt = spw.size();
+   for (int i = 0; i < sCnt; i++) {
        cout << "spwid=" << spw(i).spwid 
             << " desc=" << spw(i).desc
             << " rFreq=" << std::setprecision(16) << spw(i).rFreq
@@ -491,9 +491,9 @@ void SelectAverageSpw::showSASC(const Vector<SAS>& spw) {
    return;
 } 
 
-Int SelectAverageSpw::descBySpw(const Int& spid, const Vector<SAS>& spw) {
-    Int descid = -1;
-    for (uInt i = 0; i < spw.size(); i++) {
+int SelectAverageSpw::descBySpw(const int& spid, const Vector<SAS>& spw) {
+    int descid = -1;
+    for (unsigned int i = 0; i < spw.size(); i++) {
        if (spw(i).spwid == spid) {
           descid = spw(i).desc; 
           break;
@@ -502,9 +502,9 @@ Int SelectAverageSpw::descBySpw(const Int& spid, const Vector<SAS>& spw) {
     return descid;
 }
 
-Int SelectAverageSpw::spwByDesc(const Int& desc, const Vector<SAS>& spw) {
-    Int spid = -1;
-    for (uInt i = 0; i < spw.size(); i++) {
+int SelectAverageSpw::spwByDesc(const int& desc, const Vector<SAS>& spw) {
+    int spid = -1;
+    for (unsigned int i = 0; i < spw.size(); i++) {
        if (spw(i).desc == desc) {
           spid = spw(i).spwid; 
           break;
@@ -513,10 +513,10 @@ Int SelectAverageSpw::spwByDesc(const Int& desc, const Vector<SAS>& spw) {
     return spid;
 }
 
-Int SelectAverageSpw::spwIndexByDesc(
-        const Int& desc, const Vector<SAS>& spw) {
-    Int idx = -1;
-    for (uInt i = 0; i < spw.size(); i++) {
+int SelectAverageSpw::spwIndexByDesc(
+        const int& desc, const Vector<SAS>& spw) {
+    int idx = -1;
+    for (unsigned int i = 0; i < spw.size(); i++) {
        if (spw(i).desc == desc) {
           idx = i; 
           break;
@@ -525,10 +525,10 @@ Int SelectAverageSpw::spwIndexByDesc(
     return idx;
 }
 
-Int SelectAverageSpw::spwIndexBySpw(
-        const Int& spid, const Vector<SAS>& spw) {
-    Int idx = -1;
-    for (uInt i = 0; i < spw.size(); i++) {
+int SelectAverageSpw::spwIndexBySpw(
+        const int& spid, const Vector<SAS>& spw) {
+    int idx = -1;
+    for (unsigned int i = 0; i < spw.size(); i++) {
        if (spw(i).spwid == spid) {
           idx = i; 
           break;

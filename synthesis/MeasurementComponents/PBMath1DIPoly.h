@@ -110,14 +110,14 @@ public:
   // Instantiation from arguments; default = no squint
   // squint is the offset from pointing center if the Stokes R beam
   // useSymmetricBeam forces a fit to the squinted beam
-  PBMath1DIPoly(const Vector<Double>& coeff, Quantity maxRad, 
+  PBMath1DIPoly(const Vector<double>& coeff, Quantity maxRad,
 		Quantity refFreq, 
-		Bool isThisVP=False,
+		bool isThisVP=false,
 		BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 							Quantity(0.0, "deg"),
 							MDirection::Ref(MDirection::AZEL)),
 					     Quantity(1.0, "GHz")),
-		Bool useSymmetricBeam=False);
+		bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   // PBMath1DIPoly(const Table& BeamSubTable, Int row,
@@ -142,7 +142,7 @@ public:
   // Bool flushToTable(Table& beamSubTable, Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 
@@ -151,7 +151,7 @@ protected:
 
 private:    
 
-  Vector<Double> coeff_p;
+  Vector<double> coeff_p;
 
 };
 

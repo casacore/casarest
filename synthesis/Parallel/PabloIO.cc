@@ -42,10 +42,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 // Extern C programs from the Pablo library.
 
-extern "C" Int setTraceFileName(char *);
-extern "C" Int endTracing(void);
+extern "C" int setTraceFileName(char *);
+extern "C" int endTracing(void);
 
-void PabloIO::init(Int argc, Char **argv, Int tracenode){
+void PabloIO::init(int argc, char **argv, int tracenode){
   // We set the name of the trace file here.  Typically, you want the
   // file to be written to a local disk, and if possible to a file to.
   // Also, make sure the location you select has a lot of free space.

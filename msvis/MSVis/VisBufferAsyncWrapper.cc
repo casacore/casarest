@@ -51,14 +51,14 @@ VisBufferAsyncWrapper::operator= (const VisBufferAsyncWrapper & other)
 {
     if (this != & other){
 
-        assign (other, True);
+        assign (other, true);
     }
 
     return * this;
 }
 
 VisBufferAsyncWrapper &
-VisBufferAsyncWrapper::assign (const VisBuffer & vb, Bool copy)
+VisBufferAsyncWrapper::assign (const VisBuffer & vb, bool copy)
 {
     // existing?
 
@@ -85,55 +85,55 @@ VisBufferAsyncWrapper::operator-= (const VisBuffer & vb)
 }
 
 void
-VisBufferAsyncWrapper::allSelectedSpectralWindows (Vector<Int>& spws, Vector<Int>& nvischan)
+VisBufferAsyncWrapper::allSelectedSpectralWindows (Vector<int>& spws, Vector<int>& nvischan)
 {
   CheckWrap ();
   wrappedVba_p->allSelectedSpectralWindows (spws, nvischan);
 }
 
 void
-VisBufferAsyncWrapper::allSelectedSpectralWindows (Vector<Int>& spws, Vector<Int>& nvischan) const
+VisBufferAsyncWrapper::allSelectedSpectralWindows (Vector<int>& spws, Vector<int>& nvischan) const
 {
   CheckWrap ();
   wrappedVba_p->allSelectedSpectralWindows (spws, nvischan);
 }
 
-Vector<Int>
+Vector<int>
 VisBufferAsyncWrapper::antIdRange () const
 {
   CheckWrap ();
   return wrappedVba_p->antIdRange ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::antenna1 ()
 {
   CheckWrap ();
   return wrappedVba_p->antenna1 ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::antenna1 () const
 {
   CheckWrap ();
   return wrappedVba_p->antenna1 ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::antenna2 ()
 {
   CheckWrap ();
   return wrappedVba_p->antenna2 ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::antenna2 () const
 {
   CheckWrap ();
   return wrappedVba_p->antenna2 ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::arrayId () const
 {
   CheckWrap ();
@@ -161,43 +161,43 @@ VisBufferAsyncWrapper::attachToVisIterAsync (ROVisibilityIteratorAsync & iter)
 
 
 Vector<MDirection>
-VisBufferAsyncWrapper::azel (Double time) const
+VisBufferAsyncWrapper::azel (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->azel (time);
 }
 
 MDirection
-VisBufferAsyncWrapper::azel0 (Double time) const
+VisBufferAsyncWrapper::azel0 (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->azel0 (time);
 }
 
-Vector<Double>&
-VisBufferAsyncWrapper::azel0Vec (Double time, Vector<Double>& azelVec) const
+Vector<double>&
+VisBufferAsyncWrapper::azel0Vec (double time, Vector<double>& azelVec) const
 {
   CheckWrap ();
   return wrappedVba_p->azel0Vec (time, azelVec);
 }
 
-Matrix<Double>&
-VisBufferAsyncWrapper::azelMat (Double time, Matrix<Double>& azelMat) const
+Matrix<double>&
+VisBufferAsyncWrapper::azelMat (double time, Matrix<double>& azelMat) const
 {
   CheckWrap ();
   return wrappedVba_p->azelMat (time, azelMat);
 }
 
 template<class T> void
-VisBufferAsyncWrapper::chanAccCube (Cube<T>& data, Int nChanOut)
+VisBufferAsyncWrapper::chanAccCube (Cube<T>& data, int nChanOut)
 {
   CheckWrap ();
   return wrappedVba_p->chanAccCube (data, nChanOut);
 }
 
 void
-VisBufferAsyncWrapper::chanAveFlagCube (Cube<Bool>& flagcube, const Int nChanOut,
-                                        const Bool restoreWeightSpectrum)
+VisBufferAsyncWrapper::chanAveFlagCube (Cube<bool>& flagcube, const int nChanOut,
+                                        const bool restoreWeightSpectrum)
 {
   CheckWrap ();
   wrappedVba_p->chanAveFlagCube (flagcube, nChanOut, restoreWeightSpectrum);
@@ -210,14 +210,14 @@ VisBufferAsyncWrapper::chanAveFlagCube (Cube<Bool>& flagcube, const Int nChanOut
 //  wrappedVba_p->chanAveVisCube (Cube<T>& data, Int nChanOut);
 //}
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::channel ()
 {
   CheckWrap ();
   return wrappedVba_p->channel ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::channel () const
 {
   CheckWrap ();
@@ -225,13 +225,13 @@ VisBufferAsyncWrapper::channel () const
 }
 
 void
-VisBufferAsyncWrapper::channelAve (const Matrix<Int>& chanavebounds)
+VisBufferAsyncWrapper::channelAve (const Matrix<int>& chanavebounds)
 {
   CheckWrap ();
   wrappedVba_p->channelAve (chanavebounds);
 }
 
-Bool
+bool
 VisBufferAsyncWrapper::checkMSId ()
 {
   CheckWrap ();
@@ -266,14 +266,14 @@ VisBufferAsyncWrapper::copyCache (const VisBuffer & other)
   wrappedVba_p->copyCache (other);
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::corrType ()
 {
   CheckWrap ();
   return wrappedVba_p->corrType ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::corrType () const
 {
   CheckWrap ();
@@ -322,7 +322,7 @@ VisBufferAsyncWrapper::dataCube (const MS::PredefinedColumns whichcol) const
     return wrappedVba_p->dataCube (whichcol);
 }
 
-Int
+int
 VisBufferAsyncWrapper::dataDescriptionId () const
 {
   CheckWrap ();
@@ -372,91 +372,91 @@ VisBufferAsyncWrapper::direction2 ()  const
   return wrappedVba_p->direction2 ();
 }
 
-Bool
+bool
 VisBufferAsyncWrapper::existsWeightSpectrum () const
 {
   CheckWrap ();
   return wrappedVba_p->existsWeightSpectrum ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::exposure ()
 {
   CheckWrap ();
   return wrappedVba_p->exposure ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::exposure () const
 {
   CheckWrap ();
   return wrappedVba_p->exposure ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::feed1 ()
 {
   CheckWrap ();
   return wrappedVba_p->feed1 ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::feed1 () const
 {
   CheckWrap ();
   return wrappedVba_p->feed1 ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::feed1_pa ()
 {
   CheckWrap ();
   return wrappedVba_p->feed1_pa ();
 }
 
-const Vector<Float>&
+const Vector<float>&
 VisBufferAsyncWrapper::feed1_pa () const
 {
   CheckWrap ();
   return wrappedVba_p->feed1_pa ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::feed2 ()
 {
   CheckWrap ();
   return wrappedVba_p->feed2 ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::feed2 () const
 {
   CheckWrap ();
   return wrappedVba_p->feed2 ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::feed2_pa ()
 {
   CheckWrap ();
   return wrappedVba_p->feed2_pa ();
 }
 
-const Vector<Float>&
+const Vector<float>&
 VisBufferAsyncWrapper::feed2_pa () const
 {
   CheckWrap ();
   return wrappedVba_p->feed2_pa ();
 }
 
-Vector<Float>
-VisBufferAsyncWrapper::feed_pa (Double time) const
+Vector<float>
+VisBufferAsyncWrapper::feed_pa (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->feed_pa (time);
 }
 
-Int
+int
 VisBufferAsyncWrapper::fieldId () const
 {
   CheckWrap ();
@@ -466,21 +466,21 @@ VisBufferAsyncWrapper::fieldId () const
 
 // Fill Routines
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillAnt1 ()
 {
   CheckWrap ();
   return wrappedVba_p->fillAnt1 ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillAnt2 ()
 {
   CheckWrap ();
   return wrappedVba_p->fillAnt2 ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillArrayId ()
 {
   CheckWrap ();
@@ -494,7 +494,7 @@ VisBufferAsyncWrapper::fillArrayId ()
 //  return wrappedVba_p->fillChanAveBounds ();
 //}
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillChannel ()
 {
   CheckWrap ();
@@ -508,7 +508,7 @@ VisBufferAsyncWrapper::fillCjones ()
   return wrappedVba_p->fillCjones ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillCorrType ()
 {
   CheckWrap ();
@@ -529,126 +529,126 @@ VisBufferAsyncWrapper::fillDirection2 ()
   return wrappedVba_p->fillDirection2 ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillExposure ()
 {
   CheckWrap ();
   return wrappedVba_p->fillExposure ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillFeed1 ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFeed1 ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::fillFeed1_pa ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFeed1_pa ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::fillFeed2 ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFeed2 ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::fillFeed2_pa ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFeed2_pa ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillFieldId ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFieldId ();
 }
 
-Matrix<Bool>&
+Matrix<bool>&
 VisBufferAsyncWrapper::fillFlag ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFlag ();
 }
 
-Array<Bool>&
+Array<bool>&
 VisBufferAsyncWrapper::fillFlagCategory ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFlagCategory ();
 }
 
-Cube<Bool>&
+Cube<bool>&
 VisBufferAsyncWrapper::fillFlagCube ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFlagCube ();
 }
 
-Vector<Bool> &
+Vector<bool> &
 VisBufferAsyncWrapper::fillFlagRow ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFlagRow ();
 }
 
-Cube<Float>&
+Cube<float>&
 VisBufferAsyncWrapper::fillFloatDataCube ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFloatDataCube ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillFreq ()
 {
   CheckWrap ();
   return wrappedVba_p->fillFreq ();
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::fillImagingWeight ()
 {
   CheckWrap ();
   return wrappedVba_p->fillImagingWeight ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillLSRFreq ()
 {
   CheckWrap ();
   return wrappedVba_p->fillLSRFreq ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillnChannel ()
 {
   CheckWrap ();
   return wrappedVba_p->fillnChannel ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillnCorr ()
 {
   CheckWrap ();
   return wrappedVba_p->fillnCorr ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillnRow ()
 {
   CheckWrap ();
   return wrappedVba_p->fillnRow ();
 }
 
-Vector<Int> &
+Vector<int> &
 VisBufferAsyncWrapper::fillObservationId ()
 {
   CheckWrap ();
@@ -662,84 +662,84 @@ VisBufferAsyncWrapper::fillPhaseCenter ()
   return wrappedVba_p->fillPhaseCenter ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillPolFrame ()
 {
   CheckWrap ();
   return wrappedVba_p->fillPolFrame ();
 }
 
-Vector<Int> &
+Vector<int> &
 VisBufferAsyncWrapper::fillProcessorId ()
 {
   CheckWrap ();
   return wrappedVba_p->fillProcessorId ();
 }
 
-Vector<Int> &
+Vector<int> &
 VisBufferAsyncWrapper::fillScan ()
 {
   CheckWrap ();
   return wrappedVba_p->fillScan ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::fillSigma ()
 {
   CheckWrap ();
   return wrappedVba_p->fillSigma ();
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::fillSigmaMat ()
 {
   CheckWrap ();
   return wrappedVba_p->fillSigmaMat ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::fillSpW ()
 {
   CheckWrap ();
   return wrappedVba_p->fillSpW ();
 }
 
-Vector<Int> &
+Vector<int> &
 VisBufferAsyncWrapper::fillStateId ()
 {
   CheckWrap ();
   return wrappedVba_p->fillStateId ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillTime ()
 {
   CheckWrap ();
   return wrappedVba_p->fillTime ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillTimeCentroid ()
 {
   CheckWrap ();
   return wrappedVba_p->fillTimeCentroid ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::fillTimeInterval ()
 {
   CheckWrap ();
   return wrappedVba_p->fillTimeInterval ();
 }
 
-Vector<RigidVector<Double, 3> >&
+Vector<RigidVector<double, 3> >&
 VisBufferAsyncWrapper::filluvw ()
 {
   CheckWrap ();
   return wrappedVba_p->filluvw ();
 }
 
-Matrix<Double>&
+Matrix<double>&
 VisBufferAsyncWrapper::filluvwMat ()
 {
   CheckWrap ();
@@ -760,21 +760,21 @@ VisBufferAsyncWrapper::fillVisCube (VisibilityIterator::DataColumn whichOne)
   return wrappedVba_p->fillVisCube (whichOne);
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::fillWeight ()
 {
   CheckWrap ();
   return wrappedVba_p->fillWeight ();
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::fillWeightMat ()
 {
   CheckWrap ();
   return wrappedVba_p->fillWeightMat ();
 }
 
-Cube<Float>&
+Cube<float>&
 VisBufferAsyncWrapper::fillWeightSpectrum ()
 {
   CheckWrap ();
@@ -782,70 +782,70 @@ VisBufferAsyncWrapper::fillWeightSpectrum ()
 }
 
 
-Matrix<Bool>&
+Matrix<bool>&
 VisBufferAsyncWrapper::flag ()
 {
   CheckWrap ();
   return wrappedVba_p->flag ();
 }
 
-const Matrix<Bool>&
+const Matrix<bool>&
 VisBufferAsyncWrapper::flag () const
 {
   CheckWrap ();
   return wrappedVba_p->flag ();
 }
 
-Array<Bool>&
+Array<bool>&
 VisBufferAsyncWrapper::flagCategory ()
 {
   CheckWrap ();
   return wrappedVba_p->flagCategory ();
 }
 
-const Array<Bool>&
+const Array<bool>&
 VisBufferAsyncWrapper::flagCategory () const
 {
   CheckWrap ();
   return wrappedVba_p->flagCategory ();
 }
 
-Cube<Bool>&
+Cube<bool>&
 VisBufferAsyncWrapper::flagCube ()
 {
   CheckWrap ();
   return wrappedVba_p->flagCube ();
 }
 
-const Cube<Bool>&
+const Cube<bool>&
 VisBufferAsyncWrapper::flagCube () const
 {
   CheckWrap ();
   return wrappedVba_p->flagCube ();
 }
 
-Vector<Bool>&
+Vector<bool>&
 VisBufferAsyncWrapper::flagRow ()
 {
   CheckWrap ();
   return wrappedVba_p->flagRow ();
 }
 
-const Vector<Bool>&
+const Vector<bool>&
 VisBufferAsyncWrapper::flagRow () const
 {
   CheckWrap ();
   return wrappedVba_p->flagRow ();
 }
 
-Cube<Float>&
+Cube<float>&
 VisBufferAsyncWrapper::floatDataCube ()
 {
   CheckWrap ();
   return wrappedVba_p->floatDataCube ();
 }
 
-const Cube<Float>&
+const Cube<float>&
 VisBufferAsyncWrapper::floatDataCube () const
 {
   CheckWrap ();
@@ -867,7 +867,7 @@ VisBufferAsyncWrapper::formStokes (Cube<Complex>& vis)
 }
 
 void
-VisBufferAsyncWrapper::formStokes (Cube<Float>& fcube)
+VisBufferAsyncWrapper::formStokes (Cube<float>& fcube)
 {
   CheckWrap ();
   wrappedVba_p->formStokes (fcube);
@@ -894,35 +894,35 @@ VisBufferAsyncWrapper::freqAverage ()
   wrappedVba_p->freqAverage ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::frequency ()
 {
   CheckWrap ();
   return wrappedVba_p->frequency ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::frequency () const
 {
   CheckWrap ();
   return wrappedVba_p->frequency ();
 }
 
-Double
-VisBufferAsyncWrapper::hourang (Double time) const
+double
+VisBufferAsyncWrapper::hourang (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->hourang (time);
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::imagingWeight ()
 {
   CheckWrap ();
   return wrappedVba_p->imagingWeight ();
 }
 
-const Matrix<Float>&
+const Matrix<float>&
 VisBufferAsyncWrapper::imagingWeight () const
 {
   CheckWrap ();
@@ -936,14 +936,14 @@ VisBufferAsyncWrapper::invalidate ()
   wrappedVba_p->invalidate ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::lsrFrequency ()
 {
   CheckWrap ();
   return wrappedVba_p->lsrFrequency ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::lsrFrequency () const
 {
   CheckWrap ();
@@ -951,7 +951,7 @@ VisBufferAsyncWrapper::lsrFrequency () const
 }
 
 void
-VisBufferAsyncWrapper::lsrFrequency (const Int & spw, Vector<Double>& freq, Bool & convert) const
+VisBufferAsyncWrapper::lsrFrequency (const int & spw, Vector<double>& freq, bool & convert) const
 {
   CheckWrap ();
   wrappedVba_p->lsrFrequency (spw, freq, convert);
@@ -965,7 +965,7 @@ VisBufferAsyncWrapper::modelVisCube ()
 }
 
 Cube<Complex>&
-VisBufferAsyncWrapper::modelVisCube (const Bool & matchVisCubeShape)
+VisBufferAsyncWrapper::modelVisCube (const bool & matchVisCubeShape)
 {
   CheckWrap ();
   return wrappedVba_p->modelVisCube (matchVisCubeShape);
@@ -999,63 +999,63 @@ VisBufferAsyncWrapper::msColumns () const
   return wrappedVba_p->msColumns ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::msId () const
 {
   CheckWrap ();
   return wrappedVba_p->msId ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::nChannel ()
 {
   CheckWrap ();
   return wrappedVba_p->nChannel ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::nChannel () const
 {
   CheckWrap ();
   return wrappedVba_p->nChannel ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::nCorr ()
 {
   CheckWrap ();
   return wrappedVba_p->nCorr ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::nCorr () const
 {
   CheckWrap ();
   return wrappedVba_p->nCorr ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::nRow ()
 {
   CheckWrap ();
   return wrappedVba_p->nRow ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::nRow () const
 {
   CheckWrap ();
   return wrappedVba_p->nRow ();
 }
 
-Bool
+bool
 VisBufferAsyncWrapper::newMS () const
 {
   CheckWrap ();
   return wrappedVba_p->newMS ();
 }
 
-Bool
+bool
 VisBufferAsyncWrapper::nonCanonCorr ()
 {
   CheckWrap ();
@@ -1063,49 +1063,49 @@ VisBufferAsyncWrapper::nonCanonCorr ()
 }
 
 void
-VisBufferAsyncWrapper::normalize (const Bool & phaseOnly)
+VisBufferAsyncWrapper::normalize (const bool & phaseOnly)
 {
   CheckWrap ();
   wrappedVba_p->normalize (phaseOnly);
 }
 
-Int
+int
 VisBufferAsyncWrapper::numberAnt () const
 {
   CheckWrap ();
   return wrappedVba_p->numberAnt ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::numberCoh () const
 {
   CheckWrap ();
   return wrappedVba_p->numberCoh ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::observationId ()
 {
   CheckWrap ();
   return wrappedVba_p->observationId ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::observationId () const
 {
   CheckWrap ();
   return wrappedVba_p->observationId ();
 }
 
-Vector<Float>
-VisBufferAsyncWrapper::parang (Double time) const
+Vector<float>
+VisBufferAsyncWrapper::parang (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->parang (time);
 }
 
-Float
-VisBufferAsyncWrapper::parang0 (Double time) const
+float
+VisBufferAsyncWrapper::parang0 (double time) const
 {
   CheckWrap ();
   return wrappedVba_p->parang0 (time);
@@ -1126,27 +1126,27 @@ VisBufferAsyncWrapper::phaseCenter () const
 }
 
 void
-VisBufferAsyncWrapper::phaseCenterShift (Double dx, Double dy)
+VisBufferAsyncWrapper::phaseCenterShift (double dx, double dy)
 {
   CheckWrap ();
   wrappedVba_p->phaseCenterShift (dx, dy);
 }
 
-Int
+int
 VisBufferAsyncWrapper::polFrame () const
 {
   CheckWrap ();
   return wrappedVba_p->polFrame ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::processorId ()
 {
   CheckWrap ();
   return wrappedVba_p->processorId ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::processorId () const
 {
   CheckWrap ();
@@ -1197,21 +1197,21 @@ VisBufferAsyncWrapper::rowIds () const
   return wrappedVba_p->rowIds ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::scan ()
 {
   CheckWrap ();
   return wrappedVba_p->scan ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::scan () const
 {
   CheckWrap ();
   return wrappedVba_p->scan ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::scan0 ()
 {
   CheckWrap ();
@@ -1240,7 +1240,7 @@ VisBufferAsyncWrapper::setCorrectedVisCube (const Cube<Complex> & vis)
 }
 
 void
-VisBufferAsyncWrapper::setFloatDataCube (const Cube<Float> & fcube)
+VisBufferAsyncWrapper::setFloatDataCube (const Cube<float> & fcube)
 {
   CheckWrap ();
   wrappedVba_p->setFloatDataCube (fcube);
@@ -1261,7 +1261,7 @@ VisBufferAsyncWrapper::setModelVisCube (const Cube<Complex> & vis)
 }
 
 void
-VisBufferAsyncWrapper::setModelVisCube (const Vector<Float> & stokes)
+VisBufferAsyncWrapper::setModelVisCube (const Vector<float> & stokes)
 {
   CheckWrap ();
   wrappedVba_p->setModelVisCube (stokes);
@@ -1281,28 +1281,28 @@ VisBufferAsyncWrapper::setVisCube (const Cube<Complex>& vis)
   wrappedVba_p->setVisCube (vis);
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::sigma ()
 {
   CheckWrap ();
   return wrappedVba_p->sigma ();
 }
 
-const Vector<Float>&
+const Vector<float>&
 VisBufferAsyncWrapper::sigma () const
 {
   CheckWrap ();
   return wrappedVba_p->sigma ();
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::sigmaMat ()
 {
   CheckWrap ();
   return wrappedVba_p->sigmaMat ();
 }
 
-const Matrix<Float>&
+const Matrix<float>&
 VisBufferAsyncWrapper::sigmaMat () const
 {
   CheckWrap ();
@@ -1316,77 +1316,77 @@ VisBufferAsyncWrapper::sortCorr ()
   wrappedVba_p->sortCorr ();
 }
 
-Int &
+int &
 VisBufferAsyncWrapper::spectralWindow ()
 {
   CheckWrap ();
   return wrappedVba_p->spectralWindow ();
 }
 
-Int
+int
 VisBufferAsyncWrapper::spectralWindow () const
 {
   CheckWrap ();
   return wrappedVba_p->spectralWindow ();
 }
 
-Vector<Int>&
+Vector<int>&
 VisBufferAsyncWrapper::stateId ()
 {
   CheckWrap ();
   return wrappedVba_p->stateId ();
 }
 
-const Vector<Int>&
+const Vector<int>&
 VisBufferAsyncWrapper::stateId () const
 {
   CheckWrap ();
   return wrappedVba_p->stateId ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::time ()
 {
   CheckWrap ();
   return wrappedVba_p->time ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::time () const
 {
   CheckWrap ();
   return wrappedVba_p->time ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::timeCentroid ()
 {
   CheckWrap ();
   return wrappedVba_p->timeCentroid ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::timeCentroid () const
 {
   CheckWrap ();
   return wrappedVba_p->timeCentroid ();
 }
 
-Vector<Double>&
+Vector<double>&
 VisBufferAsyncWrapper::timeInterval ()
 {
   CheckWrap ();
   return wrappedVba_p->timeInterval ();
 }
 
-const Vector<Double>&
+const Vector<double>&
 VisBufferAsyncWrapper::timeInterval () const
 {
   CheckWrap ();
   return wrappedVba_p->timeInterval ();
 }
 
-Bool
+bool
 VisBufferAsyncWrapper::timeRange (MEpoch & rTime, MVEpoch & rTimeEP, MVEpoch & rInterval) const
 {
   CheckWrap ();
@@ -1400,8 +1400,8 @@ VisBufferAsyncWrapper::unSortCorr ()
   wrappedVba_p->unSortCorr ();
 }
 
-Vector<Int>
-VisBufferAsyncWrapper::unique (const Vector<Int>& indices) const
+Vector<int>
+VisBufferAsyncWrapper::unique (const Vector<int>& indices) const
 {
   CheckWrap ();
   return wrappedVba_p->unique (indices);
@@ -1414,28 +1414,28 @@ VisBufferAsyncWrapper::updateCoordInfo (const VisBuffer * vb)
   wrappedVba_p->updateCoordInfo (vb);
 }
 
-Vector<RigidVector<Double, 3> >&
+Vector<RigidVector<double, 3> >&
 VisBufferAsyncWrapper::uvw ()
 {
   CheckWrap ();
   return wrappedVba_p->uvw ();
 }
 
-const Vector<RigidVector<Double, 3> >&
+const Vector<RigidVector<double, 3> >&
 VisBufferAsyncWrapper::uvw () const
 {
   CheckWrap ();
   return wrappedVba_p->uvw ();
 }
 
-Matrix<Double>&
+Matrix<double>&
 VisBufferAsyncWrapper::uvwMat ()
 {
   CheckWrap ();
   return wrappedVba_p->uvwMat ();
 }
 
-const Matrix<Double>&
+const Matrix<double>&
 VisBufferAsyncWrapper::uvwMat () const
 {
   CheckWrap ();
@@ -1449,7 +1449,7 @@ VisBufferAsyncWrapper::validate ()
   wrappedVba_p->validate ();
 }
 
-Vector<Int>
+Vector<int>
 VisBufferAsyncWrapper::vecIntRange (const MSCalEnums::colDef & calEnum) const
 {
   CheckWrap ();
@@ -1484,49 +1484,49 @@ VisBufferAsyncWrapper::visibility () const
   return wrappedVba_p->visibility ();
 }
 
-Vector<Float>&
+Vector<float>&
 VisBufferAsyncWrapper::weight ()
 {
   CheckWrap ();
   return wrappedVba_p->weight ();
 }
 
-const Vector<Float>&
+const Vector<float>&
 VisBufferAsyncWrapper::weight () const
 {
   CheckWrap ();
   return wrappedVba_p->weight ();
 }
 
-Cube<Float>&
+Cube<float>&
 VisBufferAsyncWrapper::weightCube ()
 {
   CheckWrap ();
   return wrappedVba_p->weightCube ();
 }
 
-Matrix<Float>&
+Matrix<float>&
 VisBufferAsyncWrapper::weightMat ()
 {
   CheckWrap ();
   return wrappedVba_p->weightMat ();
 }
 
-const Matrix<Float>&
+const Matrix<float>&
 VisBufferAsyncWrapper::weightMat () const
 {
   CheckWrap ();
   return wrappedVba_p->weightMat ();
 }
 
-Cube<Float>&
+Cube<float>&
 VisBufferAsyncWrapper::weightSpectrum ()
 {
   CheckWrap ();
   return wrappedVba_p->weightSpectrum ();
 }
 
-const Cube<Float>&
+const Cube<float>&
 VisBufferAsyncWrapper::weightSpectrum () const
 {
   CheckWrap ();

@@ -76,7 +76,7 @@ Qimager::~Qimager()
 
 
 
-Bool Qimager::openSubTables(){
+bool Qimager::openSubTables(){
 
  antab_p=Table(ms_p->antennaTableName(),
 	       TableLock(TableLock::UserNoReadLocking));
@@ -125,42 +125,42 @@ Bool Qimager::openSubTables(){
  if(Table::isReadable(ms_p->weatherTableName()))
    weathertab_p=Table(ms_p->weatherTableName(),
 		      TableLock(TableLock::UserNoReadLocking));
-return True;
+return true;
 
 }
 
-Bool Qimager::lock(){
+bool Qimager::lock(){
 
-  Bool ok; 
-  ok=True;
+  bool ok;
+  ok=true;
   if(lockCounter_p == 0){
 
     ok= ok && (ms_p->lock());
-    ok= ok && antab_p.lock(False);
-    ok= ok && datadesctab_p.lock(False);
-    ok= ok && feedtab_p.lock(False);
-    ok= ok && fieldtab_p.lock(False);
-    ok= ok && obstab_p.lock(False);
-    ok= ok && poltab_p.lock(False);
-    ok= ok && proctab_p.lock(False);
-    ok= ok && spwtab_p.lock(False);
-    ok= ok && statetab_p.lock(False);
+    ok= ok && antab_p.lock(false);
+    ok= ok && datadesctab_p.lock(false);
+    ok= ok && feedtab_p.lock(false);
+    ok= ok && fieldtab_p.lock(false);
+    ok= ok && obstab_p.lock(false);
+    ok= ok && poltab_p.lock(false);
+    ok= ok && proctab_p.lock(false);
+    ok= ok && spwtab_p.lock(false);
+    ok= ok && statetab_p.lock(false);
     if(!dopplertab_p.isNull())
-      ok= ok && dopplertab_p.lock(False);
+      ok= ok && dopplertab_p.lock(false);
     if(!flagcmdtab_p.isNull())
-      ok= ok && flagcmdtab_p.lock(False);
+      ok= ok && flagcmdtab_p.lock(false);
     if(!freqoffsettab_p.isNull())
-      ok= ok && freqoffsettab_p.lock(False);
+      ok= ok && freqoffsettab_p.lock(false);
     if(!historytab_p.isNull())
-      ok= ok && historytab_p.lock(False);
+      ok= ok && historytab_p.lock(false);
     if(!pointingtab_p.isNull())
-      ok= ok && pointingtab_p.lock(False);
+      ok= ok && pointingtab_p.lock(false);
     if(!sourcetab_p.isNull())
-      ok= ok && sourcetab_p.lock(False);
+      ok= ok && sourcetab_p.lock(false);
     if(!syscaltab_p.isNull())
-      ok= ok && syscaltab_p.lock(False);
+      ok= ok && syscaltab_p.lock(false);
     if(!weathertab_p.isNull())
-      ok= ok && weathertab_p.lock(False);
+      ok= ok && weathertab_p.lock(false);
  
   }
   ++lockCounter_p;
@@ -168,7 +168,7 @@ Bool Qimager::lock(){
   return ok ; 
 }
 
-Bool Qimager::unlock(){
+bool Qimager::unlock(){
 
   if(lockCounter_p==1){
     ms_p->unlock();
@@ -201,13 +201,13 @@ Bool Qimager::unlock(){
 
   if(lockCounter_p > 0 )
     --lockCounter_p;
-  return True ; 
+  return true ;
 }
 
-Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids, 
+bool Qimager::selectDataChannel(VisSet& vs, Vector<int>& spectralwindowids,
 			       std::string& dataMode,
-			       Vector<Int>& dataNchan, 
-			       Vector<Int>& dataStart, Vector<Int>& dataStep,
+			       Vector<int>& dataNchan,
+			       Vector<int>& dataStart, Vector<int>& dataStep,
 			       MRadialVelocity& mDataStart, 
 			       MRadialVelocity& mDataStep){
 
@@ -218,8 +218,8 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
   if(dataMode=="channel") {
       if (dataNchan.nelements() != spectralwindowids.nelements()){
 	if(dataNchan.nelements()==1){
-	  dataNchan.resize(spectralwindowids.nelements(), True);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  dataNchan.resize(spectralwindowids.nelements(), true);
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataNchan[k]=dataNchan[0];
 	  }
 	}
@@ -227,13 +227,13 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
 	  os << LogIO::SEVERE 
 	     << "Vector of nchan has to be of size 1 or be of the same shape as spw " 
 	     << LogIO::POST;
-	  return False; 
+	  return false;
 	}
       }
       if (dataStart.nelements() != spectralwindowids.nelements()){
 	if(dataStart.nelements()==1){
-	  dataStart.resize(spectralwindowids.nelements(), True);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  dataStart.resize(spectralwindowids.nelements(), true);
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataStart[k]=dataStart[0];
 	  }
 	}
@@ -241,13 +241,13 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
 	  os << LogIO::SEVERE 
 	     << "Vector of start has to be of size 1 or be of the same shape as spw " 
 	     << LogIO::POST;
-	  return False; 
+	  return false;
 	}
       }
       if (dataStep.nelements() != spectralwindowids.nelements()){
 	if(dataStep.nelements()==1){
-	  dataStep.resize(spectralwindowids.nelements(), True);
-	  for(uInt k=1; k < spectralwindowids.nelements(); ++k){
+	  dataStep.resize(spectralwindowids.nelements(), true);
+	  for(unsigned int k=1; k < spectralwindowids.nelements(); ++k){
 	    dataStep[k]=dataStep[0];
 	  }
 	}
@@ -255,46 +255,46 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
 	  os << LogIO::SEVERE 
 	     << "Vector of step has to be of size 1 or be of the same shape as spw " 
 	     << LogIO::POST;
-	  return False; 
+	  return false;
 	}
       }
 
       if(spectralwindowids.nelements()>0) {
-	Int nch=0;
-	for(uInt i=0;i<spectralwindowids.nelements();i++) {
-	  Int spwid=spectralwindowids(i);
+	int nch=0;
+	for(unsigned int i=0;i<spectralwindowids.nelements();i++) {
+	  int spwid=spectralwindowids(i);
 	  if(dataStart[i]<0) {
 	    os << LogIO::SEVERE << "Illegal start pixel = " 
 	       << dataStart[i] + 1 << " for spw " << spwid+1
 	       << LogIO::POST;
-	    return False;
+	    return false;
 	  }
 	 
 	  if(dataNchan[i]==0) nch=vs.numberChan()(spwid);
 	  else nch = dataNchan[i];
-	  Int end = Int(dataStart[i]) + Int(nch) * Int(dataStep[i]);
+	  int end = int(dataStart[i]) + int(nch) * int(dataStep[i]);
 	  if(end < 1 || end > vs.numberChan()(spwid)) {
 	    os << LogIO::SEVERE << "Illegal step pixel = " << dataStep[i]
 	       << " for spw " << spwid+1
 	       << LogIO::POST;
-	    return False;
+	    return false;
 	  }
 	  os << "Selecting "<< nch
 	     << " channels, starting at visibility channel "
 	     << dataStart[i] + 1 << " stepped by "
 	     << dataStep[i] << " for spw " << spwid+1 << LogIO::POST;
-	  vs.iter().selectChannel(1, Int(dataStart[i]), Int(nch),
-				     Int(dataStep[i]), spwid);
+	  vs.iter().selectChannel(1, int(dataStart[i]), int(nch),
+				     int(dataStep[i]), spwid);
 	  dataNchan[i]=nch;
 	}
       }	else {
 	if(dataNchan[0]==0) dataNchan[0]=vs.numberChan()(0);
-	Int end = Int(dataStart[0]) + Int(dataNchan[0]) 
-	  * Int(dataStep[0]);
+	int end = int(dataStart[0]) + int(dataNchan[0])
+	  * int(dataStep[0]);
 	if(end < 1 || end > vs.numberChan()(0)) {
 	  os << LogIO::SEVERE << "Illegal step pixel = " << dataStep[0]
 	     << LogIO::POST;
-	  return False;
+	  return false;
 	}
 	os << "Selecting "<< dataNchan[0]
 	   << " channels, starting at visibility channel "
@@ -311,7 +311,7 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
 	 << " channels, starting at radio velocity " << mvStart
 	 << " stepped by " << mvStep << ", reference frame is "
 	 << MRadialVelocity::showType(vType) << LogIO::POST;
-      vs.iter().selectVelocity(Int(dataNchan[0]), mvStart, mvStep,
+      vs.iter().selectVelocity(int(dataNchan[0]), mvStart, mvStep,
 				  vType, MDoppler::RADIO);
     }
     else if (dataMode=="opticalvelocity") {
@@ -323,11 +323,11 @@ Bool Qimager::selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids,
 	 << " channels, starting at optical velocity " << mvStart
 	 << " stepped by " << mvStep << ", reference frame is "
 	 << MRadialVelocity::showType(vType) << LogIO::POST;
-      vs.iter().selectVelocity(Int(dataNchan[0]), mvStart, mvStep,
+      vs.iter().selectVelocity(int(dataNchan[0]), mvStart, mvStep,
 				  vType, MDoppler::OPTICAL);
     }
 
-  return True;
+  return true;
 
 }
 

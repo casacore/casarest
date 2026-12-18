@@ -102,7 +102,7 @@ public:
   VisEquation& operator=(const VisEquation& other);
 
   // Arrange for apply of a VisCal list (i.e., sort them into the correct order)
-  void setapply(PtrBlock<VisCal*>& vcin);
+  void setapply(Block<VisCal*>& vcin);
 
   // Arrange for solve of a single SolvableVisCal
   void setsolve(SolvableVisCal& svc);
@@ -111,11 +111,11 @@ public:
   void setPivot(VisCal::Type pivot);
 
   // Arrange the model to use for calibration
-  void setModel(const Vector<Float>& stokes);
-  inline void unSetModel() { useInternalModel_=False; };
+  void setModel(const Vector<float>& stokes);
+  inline void unSetModel() { useInternalModel_=false; };
   
   // Report if spw has solutions available from all applied tables
-  inline Bool spwOK(const Int& spw) { return (napp_>0) ? spwOK_(spw) : True; };
+  inline bool spwOK(const int& spw) { return (napp_>0) ? spwOK_(spw) : true; };
 
   // Correct in place the OBSERVED visibilities in a VisBuffer
   //  with the apply-able VisCals
@@ -138,7 +138,7 @@ public:
   //   (optionally for specific chan)
   void residuals(VisBuffer& vb, 
 		 Cube<Complex>& R,
-		 const Int chan=-1);
+		 const int chan=-1);
   
   // Calculate residuals and differentiated residuals
   //   (optionally for specific chan)
@@ -146,11 +146,11 @@ public:
   void diffResiduals(VisBuffer& vb, 
 		     Cube<Complex>& R, 
 		     Array<Complex>& dR,
-		     Matrix<Bool>& Rflg); 
+		     Matrix<bool>& Rflg);
   void diffResiduals(VisBuffer& R,
                      VisBuffer& dR0,
                      VisBuffer& dR1,
-                     Matrix<Bool>& Rflg);
+                     Matrix<bool>& Rflg);
 
  
   // Report the VisEq's state
@@ -159,14 +159,14 @@ public:
   inline const VisCal::Type pivot() const { return pivot_; };
 
   // Set the print level
-  inline void setPrtlev(const Int& prtlev) { prtlev_=prtlev; };
+  inline void setPrtlev(const int& prtlev) { prtlev_=prtlev; };
   
 protected:
 
-  Bool ok();
+  bool ok();
 
   // Access to the PB of apply terms 
-  inline PtrBlock<VisCal*>& vc()  { return (*vcpb_); };
+  inline Block<VisCal*>& vc()  { return (*vcpb_); };
 
   // Access to SVC
   inline SolvableVisCal&    svc() { return *svc_; };
@@ -177,21 +177,21 @@ protected:
 private:
 
   // Diagnostic print level access
-  inline Int& prtlev() { return prtlev_; };
+  inline int& prtlev() { return prtlev_; };
 
   // A local copy of the list of VisCal (pointers) for applying
   //  (No ownership responsibilities)
-  PtrBlock<VisCal*>* vcpb_;
+  Block<VisCal*>* vcpb_;
 
   // Number of apply VisCals in vc_
-  Int napp_;
+  int napp_;
 
   // Frequency dependence indices
-  Int lfd_;     // Right-most freq-dep term on LEFT  side
-  Int rfd_;     // Left-most  freq-dep term on RIGHT side
+  int lfd_;     // Right-most freq-dep term on LEFT  side
+  int rfd_;     // Left-most  freq-dep term on RIGHT side
 
   // Trap for frequency averaging in collapse
-  Bool freqAveOK_;
+  bool freqAveOK_;
 
   // VisCal with solving interface
   //  (No ownership responsibilities)
@@ -201,14 +201,14 @@ private:
   VisCal::Type pivot_;
 
   // SpwOK?
-  Vector<Bool> spwOK_;
+  Vector<bool> spwOK_;
 
   // An internal (global) point source model
-  Bool useInternalModel_;
-  Vector<Float> stokesModel_;
+  bool useInternalModel_;
+  Vector<float> stokesModel_;
 
   // Diagnostic print level
-  Int prtlev_;
+  int prtlev_;
 
 };
 

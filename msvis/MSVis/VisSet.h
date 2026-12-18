@@ -90,10 +90,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // <todo asof="">
 // </todo>
 
-typedef uInt Antenna;
-typedef Double Frequency;
-typedef RigidVector<Float,3> Position;
-typedef RigidVector<Double,3> Direction;
+typedef unsigned int Antenna;
+typedef double Frequency;
+typedef RigidVector<float,3> Position;
+typedef RigidVector<double,3> Direction;
 
 typedef Vector<CStokesVector> vvCoh;
 
@@ -121,23 +121,23 @@ public:
   // Note that the contents of these columns are NOT initialized,
   // you should fill them before trying to read the data.
   // The MS calibration scratch columns can be optionally compressed.
-  VisSet(MeasurementSet & ms, const Block<Int>& columns, 
-	 const Matrix<Int>& chanSelection, Double timeInterval=0,
-	 Bool compress=False);
+  VisSet(MeasurementSet & ms, const Block<int>& columns,
+	 const Matrix<int>& chanSelection, double timeInterval=0,
+	 bool compress=false);
 
   // Same as above, but provide scratch column option
-  VisSet(MeasurementSet& ms,const Block<Int>& columns, 
-	 const Matrix<Int>& chanSelection, 
-	 Bool addScratch,
-	 Double timeInterval=0,Bool compress=False);
+  VisSet(MeasurementSet& ms,const Block<int>& columns,
+	 const Matrix<int>& chanSelection,
+	 bool addScratch,
+	 double timeInterval=0,bool compress=false);
 
   // This is a constructor for multiple MS...but everything is same as the one 
   // above
 
 
-  VisSet(Block<MeasurementSet>& mss, const Block<Int>& columns, 
-         const Block< Matrix<Int> >& chanSelections, Bool addStratch=False, Double timeInterval=0,
-         Bool compress=False);
+  VisSet(Block<MeasurementSet>& mss, const Block<int>& columns,
+         const Block< Matrix<int> >& chanSelections, bool addStratch=false, double timeInterval=0,
+         bool compress=false);
 
 
 
@@ -147,8 +147,8 @@ public:
   // no scratch columns is made even if they don't exist. So if you use
   // this constructor and plan to use the scratch columns make sure 
   // that they exist prior to constructing the VisSet this way.
-  VisSet(MeasurementSet & ms, const Matrix<Int>& chanSelection, 
-	 Double timeInterval=0);
+  VisSet(MeasurementSet & ms, const Matrix<int>& chanSelection,
+	 double timeInterval=0);
 
   //Constructor from visibility iterator ....a temporary fix 
   //as EPJones as Imager stops using VisSet 
@@ -156,7 +156,7 @@ public:
   // Construct from an existing VisSet, this references the underlying
   // MeasurementSet(s) but allows a new iteration order and time interval
   // to be specified.
-  VisSet(const VisSet & vs, const Block<Int>& columns, Double timeInterval=0);
+  VisSet(const VisSet & vs, const Block<int>& columns, double timeInterval=0);
 
   // Destructor, flushes the data to disk
   ~VisSet();
@@ -164,10 +164,10 @@ public:
   VisSet& operator=(const VisSet& other);
 
   // Re-initialize the VisibilityIterator (cf copy ctor)
-  void resetVisIter(const Block<Int>& columns, Double timeInterval=0);
+  void resetVisIter(const Block<int>& columns, double timeInterval=0);
 
   // Initializes scratch columns
-  void initCalSet(Int calSet=0);
+  void initCalSet(int calSet=0);
 
   // Flushes the data to disk
   void flush();
@@ -177,35 +177,35 @@ public:
   // Reset the channel selection. Only subsets of the original selection
   // (set in constructor) can be specified.
   // Note: this calls origin on the iterator.
-  void selectChannel(Int nGroup,Int start, Int width, Int increment, 
-		     Int spectralWindow);
+  void selectChannel(int nGroup,int start, int width, int increment,
+		     int spectralWindow);
   // call to VisIter origin optional:
-  void selectChannel(Int nGroup,Int start, Int width, Int increment, 
-		     Int spectralWindow, Bool callOrigin);
+  void selectChannel(int nGroup,int start, int width, int increment,
+		     int spectralWindow, bool callOrigin);
 
   // Collective selection via MSSelection channel selection Matrix
-  void selectChannel(const Matrix<Int>& chansel);
+  void selectChannel(const Matrix<int>& chansel);
 
   // Set nominal selection to ALL channels
   void selectAllChans();
 
   // number of antennas
-  Int numberAnt();
+  int numberAnt();
 
   // number of fields
-  Int numberFld();
+  int numberFld();
 
   // number of spectral windows
-  Int numberSpw();
+  int numberSpw();
 
   // number of channels in each spectral window
-  Vector<Int> numberChan() const;
+  Vector<int> numberChan() const;
 
   // start channel of VisSet selection in each spectral window
-  Vector<Int> startChan() const;
+  Vector<int> startChan() const;
 
   // number of coherences
-  Int numberCoh() const;
+  int numberCoh() const;
 
   // Lock and unlock the associated MS
   void lock() {ms_p.lock();};
@@ -217,13 +217,13 @@ public:
 private:
 
   //Add the scratch columns
-  void addScratchCols(MeasurementSet& ms, Bool compress=False);
+  void addScratchCols(MeasurementSet& ms, bool compress=false);
 
   // Add a calibration set (comprising a set of CORRECTED_DATA and MODEL_DATA)
   // to the MeasurementSet (MS). Optionally compress these columns using the 
   // CompressComplex column engine.
-  void addCalSet(MeasurementSet& ms, Bool compress=True);
-  void addCalSet2(MeasurementSet& ms, Bool compress=False);
+  void addCalSet(MeasurementSet& ms, bool compress=true);
+  void addCalSet2(MeasurementSet& ms, bool compress=false);
 
   // Remove an existing cal set (a CORRECTED_DATA and MODEL_DATA 
   // column set and, optionally, any associated compression columns)
@@ -231,9 +231,9 @@ private:
 
   MeasurementSet ms_p;
   VisIter* iter_p;
-  Matrix<Int> selection_p;
+  Matrix<int> selection_p;
   Block<MeasurementSet> *blockOfMS_p;
-  Bool multims_p;
+  bool multims_p;
 
 };
 

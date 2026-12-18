@@ -26,6 +26,7 @@
 //# $Id: SkyCompRep.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <components/ComponentModels/ComponentShape.h>
+#include <numbers>
 #include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/ConstantSpectrum.h>
@@ -98,7 +99,7 @@ SkyCompRep::SkyCompRep(const ComponentType::Shape& shape,
 	AlwaysAssert(ok(), AipsError);
 }
 
-SkyCompRep::SkyCompRep(const Flux<Double>& flux,
+SkyCompRep::SkyCompRep(const Flux<double>& flux,
 		       const ComponentShape& shape, 
 		       const SpectralModel& spectrum)
   :itsShapePtr(shape.clone()),
@@ -135,11 +136,11 @@ SkyCompRep& SkyCompRep::operator=(const SkyCompRep& other) {
   return *this;
 }
 
-const Flux<Double>& SkyCompRep::flux() const {
+const Flux<double>& SkyCompRep::flux() const {
   return itsFlux;
 }
 
-Flux<Double>& SkyCompRep::flux() {
+Flux<double>& SkyCompRep::flux() {
   return itsFlux;
 }
 
@@ -176,16 +177,16 @@ const std::string& SkyCompRep::label() const {
   return itsLabel;
 }
 
-Vector<Double>& SkyCompRep::optionalParameters() {
+Vector<double>& SkyCompRep::optionalParameters() {
   return itsOptParms;
 }
 
-const Vector<Double>& SkyCompRep::optionalParameters() const {
+const Vector<double>& SkyCompRep::optionalParameters() const {
   return itsOptParms;
 }
 
-Bool SkyCompRep::isPhysical() const {
-  Flux<Double> compFlux = flux().copy();
+bool SkyCompRep::isPhysical() const {
+  Flux<double> compFlux = flux().copy();
   compFlux.convertPol(ComponentType::STOKES);
   const Vector<DComplex>& iquv = compFlux.value();
   const DComplex& i = iquv(0);
@@ -196,23 +197,23 @@ Bool SkyCompRep::isPhysical() const {
       !nearAbs(q.imag(), 0.0) || 
       !nearAbs(u.imag(), 0.0) || 
       !nearAbs(v.imag(), 0.0) ) {
-    return False;
+    return false;
   }
   if (square(i.real()) < 
       square(q.real()) + square(u.real()) + square(v.real()) ) {
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
-Flux<Double> SkyCompRep::sample(const MDirection& direction, 
+Flux<double> SkyCompRep::sample(const MDirection& direction,
 				const MVAngle& pixelLatSize,
 				const MVAngle& pixelLongSize,
 				const MFrequency& centerFrequency) const {
-  Double scale = itsShapePtr->sample(direction, pixelLatSize, pixelLongSize);
+  double scale = itsShapePtr->sample(direction, pixelLatSize, pixelLongSize);
   //scale *= itsSpectrumPtr->sample(centerFrequency);
-  Flux<Double> flux = itsFlux.copy();
-  Vector<Double> iquv(4);
+  Flux<double> flux = itsFlux.copy();
+  Vector<double> iquv(4);
   flux.value(iquv);
   itsSpectrumPtr->sampleStokes(centerFrequency, iquv);
   flux.setValue(iquv);
@@ -221,18 +222,18 @@ Flux<Double> SkyCompRep::sample(const MDirection& direction,
   return flux;
 }
 
-void SkyCompRep::sample(Cube<Double>& samples, const Unit& reqUnit,
+void SkyCompRep::sample(Cube<double>& samples, const Unit& reqUnit,
 			const Vector<MVDirection>& directions, 
 			const MeasRef<MDirection>& dirRef, 
 			const MVAngle& pixelLatSize, 
 			const MVAngle& pixelLongSize, 
 			const Vector<MVFrequency>& frequencies,
 			const MeasRef<MFrequency>& freqRef) const {
-  const uInt nDirSamples = directions.nelements();
-  const uInt nFreqSamples = frequencies.nelements();
-  Flux<Double> f = itsFlux.copy();
+  const unsigned int nDirSamples = directions.nelements();
+  const unsigned int nFreqSamples = frequencies.nelements();
+  Flux<double> f = itsFlux.copy();
   f.convertUnit(reqUnit);
-  Vector<Double> fluxVal(4);
+  Vector<double> fluxVal(4);
   f.value(fluxVal);
   /*const Double i = fluxVal(0);
   const Double q = fluxVal(1);
@@ -240,21 +241,21 @@ void SkyCompRep::sample(Cube<Double>& samples, const Unit& reqUnit,
   const Double v = fluxVal(3);
   */
 
-  Vector<Double> dirScales(nDirSamples);
+  Vector<double> dirScales(nDirSamples);
   itsShapePtr->sample(dirScales, directions, dirRef,
  		      pixelLatSize, pixelLongSize);
 
-  Vector<Vector<Double> > freqIQUV(nFreqSamples);
+  Vector<Vector<double> > freqIQUV(nFreqSamples);
   freqIQUV.set(fluxVal);
 
   //itsSpectrumPtr->sample(freqScales, frequencies, freqRef);
   itsSpectrumPtr->sampleStokes(freqIQUV, frequencies, freqRef); 
-  for (uInt d = 0; d < nDirSamples; d++) {
-	  const Double thisDirScale = dirScales(d);
+  for (unsigned int d = 0; d < nDirSamples; d++) {
+	  const double thisDirScale = dirScales(d);
 	  if (thisDirScale != 0) {
-		  for (uInt f = 0; f < nFreqSamples; f++) {
+		  for (unsigned int f = 0; f < nFreqSamples; f++) {
 		    //const Double thisScale = thisDirScale* freqScales(f);
-		    for (uInt stok=0; stok <4; ++stok){
+		    for (unsigned int stok=0; stok <4; ++stok){
 		      samples(stok, d, f) += thisDirScale * freqIQUV(f)(stok);
 		    }
 		  }
@@ -262,13 +263,13 @@ void SkyCompRep::sample(Cube<Double>& samples, const Unit& reqUnit,
   }
 }
 
-Flux<Double> SkyCompRep::visibility(const Vector<Double>& uvw,
-				    const Double& frequency) const {
-  Flux<Double> flux = itsFlux.copy();
-  Double scale = itsShapePtr->visibility(uvw, frequency).real();
+Flux<double> SkyCompRep::visibility(const Vector<double>& uvw,
+				    const double& frequency) const {
+  Flux<double> flux = itsFlux.copy();
+  double scale = itsShapePtr->visibility(uvw, frequency).real();
   MFrequency freq(Quantity(frequency, "Hz"));
   //scale *= itsSpectrumPtr->sample(freq);
-  Vector<Double> iquv(4);
+  Vector<double> iquv(4);
   flux.value(iquv);
   itsSpectrumPtr->sampleStokes(freq, iquv);
   flux.setValue(iquv);
@@ -278,25 +279,25 @@ Flux<Double> SkyCompRep::visibility(const Vector<Double>& uvw,
 }
 
 void SkyCompRep::visibility(Cube<DComplex>& visibilities,
-			    const Matrix<Double>& uvws,
-			    const Vector<Double>& frequencies) const {
-  const uInt nFreq = frequencies.nelements();
-  const uInt nVis = uvws.ncolumn();
+			    const Matrix<double>& uvws,
+			    const Vector<double>& frequencies) const {
+  const unsigned int nFreq = frequencies.nelements();
+  const unsigned int nVis = uvws.ncolumn();
 
-  Vector<Double> uvw(3);
+  Vector<double> uvw(3);
   //Block<DComplex> flux(4);
-  Vector<Double> iquv(4);
-  Flux<Double> flux=itsFlux.copy();
+  Vector<double> iquv(4);
+  Flux<double> flux=itsFlux.copy();
   flux.value(iquv);
     /*for (uInt p = 0; p < 4; p++) {
     flux[p] = itsFlux.value(p);
   }
     */
 
-  Vector<Vector<Double> >fIQUV(frequencies.nelements());
+  Vector<Vector<double> >fIQUV(frequencies.nelements());
   fIQUV.set(iquv);
   Vector<MVFrequency> mvFreq(frequencies.nelements());
-  for (uInt f = 0; f < nFreq; f++) {
+  for (unsigned int f = 0; f < nFreq; f++) {
     mvFreq(f)=MVFrequency(frequencies(f));
   }
   
@@ -311,9 +312,9 @@ void SkyCompRep::visibility(Cube<DComplex>& visibilities,
   MeasRef<MFrequency> measRef(itsSpectrumPtr->refFrequency().getRef()); 
   //itsSpectrumPtr->sample(fscale, mvFreq, measRef);
   itsSpectrumPtr->sampleStokes(fIQUV, mvFreq, measRef);
-  Vector<Flux<Double> > stokesFlux(nFreq);
-  for (uInt f=0; f < nFreq; ++f){
-    stokesFlux(f)=Flux<Double>(fIQUV(f));
+  Vector<Flux<double> > stokesFlux(nFreq);
+  for (unsigned int f=0; f < nFreq; ++f){
+    stokesFlux(f)=Flux<double>(fIQUV(f));
     stokesFlux(f).convertPol(itsFlux.pol());
   }
   Matrix<DComplex> scales(nVis, nFreq);
@@ -328,9 +329,9 @@ void SkyCompRep::visibility(Cube<DComplex>& visibilities,
     visibilities.yzPlane(p) = flux[p]*scales2;
   }
   */
-  for (uInt v = 0; v < nVis; ++v) {
-    for (uInt f=0; f < nFreq; ++f ){
-      for (uInt p = 0; p < 4;  ++p) {
+  for (unsigned int v = 0; v < nVis; ++v) {
+    for (unsigned int f=0; f < nFreq; ++f ){
+      for (unsigned int p = 0; p < 4;  ++p) {
 	visibilities(p, f, v)=scales(v, f)*stokesFlux[f].value(p);
       }
     }
@@ -356,7 +357,7 @@ void SkyCompRep::visibility(Cube<DComplex>& visibilities,
 
 }
 
-Bool SkyCompRep::fromRecord(std::string& errorMessage,
+bool SkyCompRep::fromRecord(std::string& errorMessage,
 			    const RecordInterface& record) {
   {
     const std::string fluxString("flux");
@@ -364,12 +365,12 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       const RecordFieldId flux(fluxString);
       if (record.dataType(flux) != TpRecord) {
 	errorMessage += "The 'flux' field must be a record\n";
-	return False;
+	return false;
       }
       const Record& fluxRec = record.asRecord(flux);
       if (!itsFlux.fromRecord(errorMessage, fluxRec)) {
 	errorMessage += "Problem parsing the 'flux' field\n";
-	return False;
+	return false;
       }
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
@@ -377,7 +378,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
 	     << "The component does not have a 'flux' field." << endl
 	     << "The default is 1.0 Jy in I and 0.0 in Q, U & V"
 	     << LogIO::POST;
-      itsFlux = Flux<Double>(1);
+      itsFlux = Flux<double>(1);
     }
   }
   {
@@ -386,7 +387,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       const RecordFieldId shape(shapeString);
       if (record.dataType(shape) != TpRecord) {
 	errorMessage += "\nThe 'shape' field must be a record";
-	return False;
+	return false;
       }      
       const Record& shapeRec = record.asRecord(shape);
       const ComponentType::Shape recType = 
@@ -394,7 +395,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       if (recType >= ComponentType::UNKNOWN_SHAPE) {
 	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' shape\n");
-	return False;
+	return false;
       }
       if (recType != itsShapePtr->type()) {
 	ComponentShape* newShape = ComponentType::construct(recType);
@@ -404,7 +405,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       }
       if (!itsShapePtr->fromRecord(errorMessage, shapeRec)) {
 	errorMessage += "Problem parsing the 'shape' field\n";
-	return False;
+	return false;
       }
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
@@ -413,8 +414,8 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
 	     << "The default is a point component at the J2000 north pole"
 	     << LogIO::POST;
       const Unit deg("deg");
-      itsShapePtr = std::make_shared<PointShape>(MDirection(Quantum<Double>(0.0, deg),
-					      Quantum<Double>(90.0, deg),
+      itsShapePtr = std::make_shared<PointShape>(MDirection(Quantum<double>(0.0, deg),
+					      Quantum<double>(90.0, deg),
 					      MDirection::J2000));
     }
   }
@@ -424,7 +425,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       const RecordFieldId spectrum(spectrumString);
       if (record.dataType(spectrum) != TpRecord) {
 	errorMessage += "\nThe 'spectrum' field must be a record";
-	return False;
+	return false;
       }      
       const Record& spectrumRec = record.asRecord(spectrum);
       const ComponentType::SpectralShape recType = 
@@ -432,7 +433,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       if (recType >= ComponentType::UNKNOWN_SPECTRAL_SHAPE) {
 	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' spectrum\n");
-	return False;
+	return false;
       }
       if (recType != itsSpectrumPtr->type()) {
 	SpectralModel* newSpectrum = ComponentType::construct(recType);
@@ -441,7 +442,7 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
 	delete newSpectrum;
       }
       if (!itsSpectrumPtr->fromRecord(errorMessage, spectrumRec)) {
-	return False;
+	return false;
       }
     } else {
       LogIO logErr(LogOrigin("SkyCompRep", "fromRecord()"));
@@ -458,11 +459,11 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       const RecordFieldId label(labelString);
       if (record.dataType(label) != TpString) {
 	errorMessage += "\nThe 'label' field must be a string";
-	return False;
+	return false;
       }      
       if (record.shape(label) != IPosition(1,1)) {
 	errorMessage += "\nThe 'label' field must have only 1 element";
-	return False;
+	return false;
       } 
       itsLabel = record.asString(label);
     }
@@ -473,34 +474,34 @@ Bool SkyCompRep::fromRecord(std::string& errorMessage,
       const RecordFieldId optionalParameters(optParmString);
       if (record.dataType(optionalParameters) != TpArrayDouble) {
         errorMessage += "\nThe 'optionalParameters' field must be a Double Array";
-        return False;
+        return false;
       } 
       itsOptParms = record.asArrayDouble(optionalParameters);
     }
   }
-  return True;
+  return true;
 }
 
-Bool SkyCompRep::toRecord(std::string& errorMessage,
+bool SkyCompRep::toRecord(std::string& errorMessage,
 			  RecordInterface& record) const {
   {
     Record fluxRec;
     if (!itsFlux.toRecord(errorMessage, fluxRec)) {
-      return False;
+      return false;
     }
     record.defineRecord(RecordFieldId("flux"), fluxRec);
   }
   {
     Record shapeRec;
     if (!itsShapePtr->toRecord(errorMessage, shapeRec)) {
-      return False;
+      return false;
     }
     record.defineRecord(RecordFieldId("shape"), shapeRec);
   }
   {
     Record spectrumRec;
     if (!itsSpectrumPtr->toRecord(errorMessage, spectrumRec)) {
-      return False;
+      return false;
     }
     record.defineRecord(RecordFieldId("spectrum"), spectrumRec);
   }
@@ -511,41 +512,41 @@ Bool SkyCompRep::toRecord(std::string& errorMessage,
     }
   }
   record.define(RecordFieldId("label"), itsLabel);
-  return True;
+  return true;
 }
 
-Bool SkyCompRep::ok() const {
+bool SkyCompRep::ok() const {
   if (itsShapePtr == nullptr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Shape pointer is null"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  if (itsShapePtr->ok() == False) {
+  if (itsShapePtr->ok() == false) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The component shape is not ok"
            << LogIO::POST;
-    return False;
+    return false;
   }
   if (itsSpectrumPtr == nullptr) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "Spectrum pointer is null"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  if (itsSpectrumPtr->ok() == False) {
+  if (itsSpectrumPtr->ok() == false) {
     LogIO logErr(LogOrigin("SkyCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The component spectrum is not ok"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
 
 
 void SkyCompRep::fromPixel (
-		Double& facToJy, const Vector<Double>& parameters,
+		double& facToJy, const Vector<double>& parameters,
 		const Unit& brightnessUnitIn,
         const GaussianBeam& restoringBeam,
         const CoordinateSystem& cSys,
@@ -581,14 +582,14 @@ void SkyCompRep::fromPixel (
     		  parameters.nelements() != 3,
     	  "Wrong number of parameters for Point shape"
        );
-      Vector<Double> pars(2);
+      Vector<double> pars(2);
       pars(0) = parameters(1);
       pars(1) = parameters(2);
       PointShape pointShape;
       pointShape.fromPixel(pars, dirCoord);
       setShape(pointShape);
 //
-      Quantum<Double> value(parameters(0)*facToJy, Unit("Jy"));
+      Quantum<double> value(parameters(0)*facToJy, Unit("Jy"));
       itsFlux.setUnit(Unit("Jy"));
       itsFlux.setValue (value, stokes);
    } else if (componentShape==ComponentType::GAUSSIAN || componentShape==ComponentType::DISK) {
@@ -598,11 +599,11 @@ void SkyCompRep::fromPixel (
      );
 
 // Do x,y,major,minor,pa
-      Vector<Double> pars(5);
-      for (uInt i=0; i<5; i++) {
+      Vector<double> pars(5);
+      for (unsigned int i=0; i<5; i++) {
     	  pars(i) = parameters(i+1);
       }
-      Quantum<Double> majorAxis, minorAxis, pa;
+      Quantum<double> majorAxis, minorAxis, pa;
       if (componentShape==ComponentType::GAUSSIAN) {
          GaussianShape shp;
          shp.fromPixel (pars, dirCoord);
@@ -618,8 +619,8 @@ void SkyCompRep::fromPixel (
          minorAxis = shp.minorAxis();
          pa = shp.positionAngle();
       }
-      Quantum<Double> peakFlux(parameters(0), brightnessUnitIn);
-      Quantum<Double> integralFlux = 
+      Quantum<double> peakFlux(parameters(0), brightnessUnitIn);
+      Quantum<double> integralFlux =
            SkyCompRep::peakToIntegralFlux (dirCoord, componentShape, peakFlux,
                                            majorAxis, minorAxis, restoringBeam);
       itsFlux.setUnit(integralFlux.getFullUnit());   
@@ -642,7 +643,7 @@ void SkyCompRep::fromPixel (
    setSpectrum(constSpec);
 }
 
-Vector<Double> SkyCompRep::toPixel (const Unit& brightnessUnitOut,
+Vector<double> SkyCompRep::toPixel (const Unit& brightnessUnitOut,
                                     const GaussianBeam& restoringBeam,
                                     const CoordinateSystem& cSys,
                                     Stokes::StokesTypes stokes) const
@@ -659,7 +660,7 @@ Vector<Double> SkyCompRep::toPixel (const Unit& brightnessUnitOut,
 
 // Find DirectionCoordinate
   
-   Int dirCoordinate = cSys.findCoordinate(Coordinate::DIRECTION);
+   int dirCoordinate = cSys.findCoordinate(Coordinate::DIRECTION);
    if (dirCoordinate==-1) {
       os << "CoordinateSystem does not contain a DirectionCoordinate" << LogIO::EXCEPTION;
    } 
@@ -668,51 +669,51 @@ Vector<Double> SkyCompRep::toPixel (const Unit& brightnessUnitOut,
 // Do x,y, and possibly major,minor,pa (disk/gaussian)
 
    const ComponentShape& componentShape = shape();
-   Vector<Double> pars = componentShape.toPixel(dirCoord);
-   Vector<Double> parameters(1+pars.nelements());
-   for (uInt i=0; i<pars.nelements(); i++) parameters[i+1] = pars[i];
+   Vector<double> pars = componentShape.toPixel(dirCoord);
+   Vector<double> parameters(1+pars.nelements());
+   for (unsigned int i=0; i<pars.nelements(); i++) parameters[i+1] = pars[i];
 
 // Now do Flux
 
    ComponentType::Shape type = componentShape.type();
    if (type==ComponentType::POINT) {
-      Flux<Double> f = flux();
-      Quantum<Double> fluxPeak = f.value (stokes, True);
+      Flux<double> f = flux();
+      Quantum<double> fluxPeak = f.value (stokes, true);
       parameters(0) = fluxPeak.getValue();                    // Jy
    } else if (type==ComponentType::GAUSSIAN || type==ComponentType::DISK) {
       
 // Define /beam and /pixel units.
 
-      Bool integralInJy = True;
+      bool integralInJy = true;
       Unit brightnessUnits = defineBrightnessUnits(os, brightnessUnitOut, dirCoord,
                                                                restoringBeam, integralInJy);
                                               
 // Get Flux (integral) for particular Stokes. 
 
-      Flux<Double> f = flux();
-      Quantum<Double> fluxIntegral = f.value (stokes, True);
+      Flux<double> f = flux();
+      Quantum<double> fluxIntegral = f.value (stokes, true);
    
 // Find peak value. Because we have defined /beam and /pixel units
 // above we can use Quanta mathematics to get the answer we want
 
-      Double fac;
+      double fac;
       if (type==ComponentType::GAUSSIAN) { 
-         fac = C::pi / 4.0 / log(2.0);
+         fac = std::numbers::pi / 4.0 / log(2.0);
       } else if (type==ComponentType::DISK) {
-         fac = C::pi;
+         fac = std::numbers::pi;
       } else {
          fac = 1.0;
       }
 //
       const TwoSidedShape& ts = dynamic_cast<const TwoSidedShape&>(componentShape);
-      Quantum<Double> major2 = ts.majorAxis();
+      Quantum<double> major2 = ts.majorAxis();
       major2.convert(Unit("rad"));
-      Quantum<Double> minor2 = ts.minorAxis();
+      Quantum<double> minor2 = ts.minorAxis();
       minor2.convert(Unit("rad"));
 //
-      Quantum<Double> tmp = major2 * minor2;
+      Quantum<double> tmp = major2 * minor2;
       tmp.scale(fac);
-      Quantum<Double> fluxPeak = fluxIntegral / tmp;           // /beam or /pixel units divided out here
+      Quantum<double> fluxPeak = fluxIntegral / tmp;           // /beam or /pixel units divided out here
       fluxPeak.convert(brightnessUnits);
       parameters(0) = fluxPeak.getValue();
       
@@ -727,14 +728,14 @@ Unit SkyCompRep::defineBrightnessUnits (
 	LogIO& os, const Unit& brightnessUnitIn,
 	const DirectionCoordinate& dirCoord,
 	const GaussianBeam& restoringBeam,
-	const Bool integralIsJy
+	const bool integralIsJy
 ) {
 	// Define "pixel" units
 	Vector<std::string> units(2);
 	units.set("rad");
 	DirectionCoordinate dirCoord2 = dirCoord;
 	dirCoord2.setWorldAxisUnits(units);
-	Vector<Double> inc = dirCoord2.increment();
+	Vector<double> inc = dirCoord2.increment();
 
 	// Define "beam" units if needed
 	// ugh this gets confusing because of the static nature of UnitMap. In some
@@ -743,7 +744,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 		if (! restoringBeam.isNull()) {
 			// GaussianBeam rB = restoringBeam;
 			// Double fac = C::pi / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
-			Double fac = restoringBeam.getArea("rad2");
+			double fac = restoringBeam.getArea("rad2");
             UnitMap::putUser("beam", UnitVal(fac,std::string("rad2")));
 		}
 		else {
@@ -792,9 +793,9 @@ void SkyCompRep::undefineBrightnessUnits()
 Quantity SkyCompRep::peakToIntegralFlux (
 	const DirectionCoordinate& dirCoord,
 	const ComponentType::Shape componentShape,
-	const Quantum<Double>& peakFlux,
-	const Quantum<Double>& majorAxis,
-	const Quantum<Double>& minorAxis,
+	const Quantum<double>& peakFlux,
+	const Quantum<double>& majorAxis,
+	const Quantum<double>& minorAxis,
 	const GaussianBeam& restoringBeam) {
 	LogIO os(LogOrigin("SkyCompRep", "peakToIntegralFlux()"));
       
@@ -802,7 +803,7 @@ Quantity SkyCompRep::peakToIntegralFlux (
 
 	Unit unitIn = peakFlux.getFullUnit();
 	std::string unitName = unitIn.getName();
-	Bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
+	bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 
 	Unit brightnessUnit = SkyCompRep::defineBrightnessUnits(
 		os, unitIn, dirCoord, restoringBeam, integralIsJy
@@ -811,10 +812,10 @@ Quantity SkyCompRep::peakToIntegralFlux (
 
 	Quantity tmp(peakFlux.getValue(), brightnessUnit);
 	if (componentShape==ComponentType::GAUSSIAN) {
-		tmp.scale(C::pi / 4.0 / log(2.0));
+		tmp.scale(std::numbers::pi / 4.0 / log(2.0));
 	}
 	else if (componentShape==ComponentType::DISK) {
-		tmp.scale(C::pi);
+		tmp.scale(std::numbers::pi);
 	}
 	else {
 		SkyCompRep::undefineBrightnessUnits();
@@ -871,7 +872,7 @@ Quantity SkyCompRep::integralToPeakFlux (
 	// Define /beam and /pixel units.
 
 	std::string unitName = brightnessUnit.getName();
-	Bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
+	bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 	Unit unitIn = SkyCompRep::defineBrightnessUnits(
 		os, brightnessUnit, dirCoord,
 		restoringBeam, integralIsJy
@@ -882,10 +883,10 @@ Quantity SkyCompRep::integralToPeakFlux (
 	// Now scale
 
 	if (componentShape==ComponentType::GAUSSIAN) {
-		tmp.scale(4.0 * log(2.0) / C::pi);
+		tmp.scale(4.0 * log(2.0) / std::numbers::pi);
 	}
 	else if (componentShape==ComponentType::DISK) {
-		tmp.scale(1.0 / C::pi);
+		tmp.scale(1.0 / std::numbers::pi);
 	}
 	else {
 		SkyCompRep::undefineBrightnessUnits();
@@ -905,7 +906,7 @@ Quantity SkyCompRep::integralToPeakFlux (
 	return peakFlux;
 }
 
-Double SkyCompRep::convertToJy (const Unit& brightnessUnit)
+double SkyCompRep::convertToJy (const Unit& brightnessUnit)
 {
    LogIO os(LogOrigin("SkyCompRep", __FUNCTION__));
 // We need to find the ratio that converts the input peak brightness
@@ -922,20 +923,20 @@ Double SkyCompRep::convertToJy (const Unit& brightnessUnit)
    UnitMap::putUser("pixel", UnitVal(1.0,std::string("")));
    UnitMap::putUser("beam",  UnitVal(1.0,std::string("")));
    unitIn = Unit(unitIn.getName());                // Tell system to update this unit
-   Quantum<Double> tmp(1.0, unitIn);
-   Double facToJy = 1.0;
+   Quantum<double> tmp(1.0, unitIn);
+   double facToJy = 1.0;
    if (tmp.isConform(Unit("Jy"))) {
-      Quantum<Double> tmp2(tmp);
+      Quantum<double> tmp2(tmp);
       tmp2.convert("Jy");   
       facToJy = tmp2.getValue() / tmp.getValue();
    }
    else if (tmp.isConform(Unit("Jy.m/s"))) {
-	   Quantum<Double> tmp2(tmp);
+	   Quantum<double> tmp2(tmp);
 	   tmp2.convert("Jy.km/s");
 	   facToJy = tmp2.getValue() / tmp.getValue();
    }
    else if (tmp.isConform(Unit("K"))) {
-   	   Quantum<Double> tmp2(tmp);
+           Quantum<double> tmp2(tmp);
    	   tmp2.convert("K");
    	   facToJy = tmp2.getValue() / tmp.getValue();
    }

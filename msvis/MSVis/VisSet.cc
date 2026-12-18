@@ -57,9 +57,9 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-  VisSet::VisSet(MeasurementSet& ms,const Block<Int>& columns, 
-		 const Matrix<Int>& chanSelection, Double timeInterval,
-		 Bool compress)
+  VisSet::VisSet(MeasurementSet& ms,const Block<int>& columns,
+		 const Matrix<int>& chanSelection, double timeInterval,
+		 bool compress)
     :ms_p(ms)
   {
     LogSink logSink;
@@ -68,9 +68,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     blockOfMS_p= new Block<MeasurementSet> ();
     blockOfMS_p->resize(1);
     (*blockOfMS_p)[0]=ms_p;
-    multims_p=False;
+    multims_p=false;
     // sort out the channel selection
-    Int nSpw=ms_p.spectralWindow().nrow();
+    int nSpw=ms_p.spectralWindow().nrow();
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
     if(nSpw==0)
       throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
@@ -78,8 +78,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // fill in default selection
     selection_p.row(0)=0; //start
     selection_p.row(1)=msSpW.numChan().getColumn(); 
-    for (uInt i=0; i<chanSelection.ncolumn(); i++) {
-      Int spw=chanSelection(2,i);
+    for (unsigned int i=0; i<chanSelection.ncolumn(); i++) {
+      int spw=chanSelection(2,i);
       if (spw>=0 && spw<nSpw && chanSelection(0,i)>=0 && 
 	  chanSelection(0,i)+chanSelection(1,i)<=selection_p(1,spw)) {
 	// looks like a valid selection, implement it
@@ -88,7 +88,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       }
     }
 
-    Bool init=True;
+    bool init=true;
     
     // Add scratch columns
     if (init) {
@@ -108,7 +108,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     
     iter_p=new VisIter(ms_p,columns,timeInterval);
-    for (uInt spw=0; spw<selection_p.ncolumn(); spw++) {
+    for (unsigned int spw=0; spw<selection_p.ncolumn(); spw++) {
       iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
     }
 
@@ -118,10 +118,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
 
-  VisSet::VisSet(MeasurementSet& ms,const Block<Int>& columns, 
-		 const Matrix<Int>& chanSelection,
-		 Bool addScratch,
-		 Double timeInterval, Bool compress)
+  VisSet::VisSet(MeasurementSet& ms,const Block<int>& columns,
+		 const Matrix<int>& chanSelection,
+		 bool addScratch,
+		 double timeInterval, bool compress)
     :ms_p(ms)
   {
     LogSink logSink;
@@ -130,9 +130,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     blockOfMS_p= new Block<MeasurementSet> ();
     blockOfMS_p->resize(1);
     (*blockOfMS_p)[0]=ms_p;
-    multims_p=False;
+    multims_p=false;
     // sort out the channel selection
-    Int nSpw=ms_p.spectralWindow().nrow();
+    int nSpw=ms_p.spectralWindow().nrow();
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
     if(nSpw==0)
       throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
@@ -140,8 +140,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // fill in default selection
     selection_p.row(0)=0; //start
     selection_p.row(1)=msSpW.numChan().getColumn(); 
-    for (uInt i=0; i<chanSelection.ncolumn(); i++) {
-      Int spw=chanSelection(2,i);
+    for (unsigned int i=0; i<chanSelection.ncolumn(); i++) {
+      int spw=chanSelection(2,i);
       if (spw>=0 && spw<nSpw && chanSelection(0,i)>=0 && 
 	  chanSelection(0,i)+chanSelection(1,i)<=selection_p(1,spw)) {
 	// looks like a valid selection, implement it
@@ -150,15 +150,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       }
     }
 
-    Bool init=True;
+    bool init=true;
     if (ms.tableDesc().isColumn("MODEL_DATA")) {
       TableColumn col(ms,"MODEL_DATA");
       if (col.keywordSet().isDefined("CHANNEL_SELECTION")) {
-	Matrix<Int> storedSelection;
+	Matrix<int> storedSelection;
 	col.keywordSet().get("CHANNEL_SELECTION",storedSelection);
 	if (selection_p.shape()==storedSelection.shape() && 
 	    allEQ(selection_p,storedSelection)) {
-	  init=False;
+	  init=false;
 	} 
       }
     }
@@ -183,7 +183,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Generate the VisIter
     iter_p=new VisIter(ms_p,columns,timeInterval);
-    for (uInt spw=0; spw<selection_p.ncolumn(); spw++) {
+    for (unsigned int spw=0; spw<selection_p.ncolumn(); spw++) {
       iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
     }
 
@@ -193,30 +193,30 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   }
   
-  VisSet::VisSet(Block<MeasurementSet>& mss,const Block<Int>& columns, 
-                 const Block< Matrix<Int> >& chanSelection, Bool addScratch,
-		 Double timeInterval,
-		 Bool compress)
+  VisSet::VisSet(Block<MeasurementSet>& mss,const Block<int>& columns,
+                 const Block< Matrix<int> >& chanSelection, bool addScratch,
+		 double timeInterval,
+		 bool compress)
   {
     
-    multims_p=True;
+    multims_p=true;
     blockOfMS_p = &mss;
-    Int numMS=mss.nelements();
+    int numMS=mss.nelements();
     ms_p=mss[numMS-1];
     
-    Block<Vector<Int> > blockNGroup(numMS);
-    Block<Vector<Int> > blockStart(numMS);
-    Block<Vector<Int> > blockWidth(numMS);
-    Block<Vector<Int> > blockIncr(numMS);
-    Block<Vector<Int> > blockSpw(numMS);
+    Block<Vector<int> > blockNGroup(numMS);
+    Block<Vector<int> > blockStart(numMS);
+    Block<Vector<int> > blockWidth(numMS);
+    Block<Vector<int> > blockIncr(numMS);
+    Block<Vector<int> > blockSpw(numMS);
     
-    for (Int k=0; k < numMS; ++k){
+    for (int k=0; k < numMS; ++k){
       // sort out the channel selection
-      Int nSpw=mss[k].spectralWindow().nrow();
+      int nSpw=mss[k].spectralWindow().nrow();
       if(nSpw==0)
       throw(AipsError(std::string("There is no valid spectral windows in "+mss[k].tableName())));
-      blockNGroup[k]=Vector<Int> (nSpw,1);
-      blockIncr[k]=Vector<Int> (nSpw,1);
+      blockNGroup[k]=Vector<int> (nSpw,1);
+      blockIncr[k]=Vector<int> (nSpw,1);
       // At this stage select all spw
       blockSpw[k].resize(nSpw);
       indgen(blockSpw[k]);
@@ -234,8 +234,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       blockStart[k]=selection_p.row(0);
       blockWidth[k].resize(selection_p.row(1).nelements());
       blockWidth[k]=selection_p.row(1);
-      for (uInt i=0; i<chanSelection[k].ncolumn(); i++) {
-	Int spw=chanSelection[k](2,i);
+      for (unsigned int i=0; i<chanSelection[k].ncolumn(); i++) {
+	int spw=chanSelection[k](2,i);
 	if (spw>=0 && spw<nSpw && chanSelection[k](0,i)>=0 && 
 	    chanSelection[k](0,i)+chanSelection[k](1,i)<=selection_p(1,spw)) {
 	  // looks like a valid selection, implement it
@@ -252,7 +252,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			  blockSpw);
 
     if(addScratch){
-        for (Int k=0; k < numMS ; ++k){
+        for (int k=0; k < numMS ; ++k){
             addScratchCols(mss[k], compress);
         }
     }
@@ -267,22 +267,22 @@ VisSet::VisSet(ROVisibilityIterator& vi){
   blockOfMS_p= new Block<MeasurementSet> ();
   blockOfMS_p->resize(1);
   (*blockOfMS_p)[0]=ms_p;
-  multims_p=False;
-  Block<Int> columns(0);
-  Double timeInterval=0.0;
+  multims_p=false;
+  Block<int> columns(0);
+  double timeInterval=0.0;
   iter_p=new VisIter(ms_p,columns,timeInterval);
-  Block<Vector<Int> > ngroup;
-  Block<Vector<Int> > start;
-  Block<Vector<Int> > width;
-  Block<Vector<Int> > incr;
-  Block<Vector<Int> > spws;
+  Block<Vector<int> > ngroup;
+  Block<Vector<int> > start;
+  Block<Vector<int> > width;
+  Block<Vector<int> > incr;
+  Block<Vector<int> > spws;
   vi.getChannelSelection(ngroup,start,width,incr,spws);
   iter_p->selectChannel(ngroup,start,width,incr,spws);
   
 }
 
-VisSet::VisSet(MeasurementSet& ms, const Matrix<Int>& chanSelection, 
-	       Double timeInterval)
+VisSet::VisSet(MeasurementSet& ms, const Matrix<int>& chanSelection,
+	       double timeInterval)
   :ms_p(ms)
 {
     LogSink logSink;
@@ -291,9 +291,9 @@ VisSet::VisSet(MeasurementSet& ms, const Matrix<Int>& chanSelection,
     blockOfMS_p= new Block<MeasurementSet> ();
     blockOfMS_p->resize(1);
     (*blockOfMS_p)[0]=ms_p;
-    multims_p=False;
+    multims_p=false;
     // sort out the channel selection
-    Int nSpw=ms_p.spectralWindow().nrow();
+    int nSpw=ms_p.spectralWindow().nrow();
     if(nSpw==0)
       throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
     ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
@@ -301,8 +301,8 @@ VisSet::VisSet(MeasurementSet& ms, const Matrix<Int>& chanSelection,
     // fill in default selection
     selection_p.row(0)=0; //start
     selection_p.row(1)=msSpW.numChan().getColumn(); 
-    for (uInt i=0; i<chanSelection.ncolumn(); i++) {
-      Int spw=chanSelection(2,i);
+    for (unsigned int i=0; i<chanSelection.ncolumn(); i++) {
+      int spw=chanSelection(2,i);
       if (spw>=0 && spw<nSpw && chanSelection(0,i)>=0 && 
 	  chanSelection(0,i)+chanSelection(1,i)<=selection_p(1,spw)) {
 	// looks like a valid selection, implement it
@@ -313,29 +313,29 @@ VisSet::VisSet(MeasurementSet& ms, const Matrix<Int>& chanSelection,
 
     
 
-    Block<Int> columns(0);
+    Block<int> columns(0);
 
     iter_p=new VisIter(ms_p,columns,timeInterval);
-    for (uInt spw=0; spw<selection_p.ncolumn(); spw++) {
+    for (unsigned int spw=0; spw<selection_p.ncolumn(); spw++) {
       iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
     }
 
 
 }
 
-VisSet::VisSet(const VisSet& vs,const Block<Int>& columns, 
-	       Double timeInterval)
+VisSet::VisSet(const VisSet& vs,const Block<int>& columns,
+	       double timeInterval)
 {
     ms_p=vs.ms_p;
     blockOfMS_p=new Block<MeasurementSet>();
     blockOfMS_p->resize(1);
     (*blockOfMS_p)[0]=ms_p;
-    multims_p=False;
+    multims_p=false;
     selection_p.resize(vs.selection_p.shape());
     selection_p=vs.selection_p;
 
     iter_p=new VisIter(ms_p,columns,timeInterval);
-    for (uInt spw=0; spw<selection_p.ncolumn(); spw++) {
+    for (unsigned int spw=0; spw<selection_p.ncolumn(); spw++) {
       iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
     }
 }
@@ -347,7 +347,7 @@ VisSet& VisSet::operator=(const VisSet& other)
 
     blockOfMS_p= new Block<MeasurementSet> ();
     blockOfMS_p->resize(other.blockOfMS_p->nelements());
-    for (uInt k=0; k < blockOfMS_p->nelements() ; ++k)
+    for (unsigned int k=0; k < blockOfMS_p->nelements() ; ++k)
       (*blockOfMS_p)[k]= (*(other.blockOfMS_p))[k];
 
     selection_p.resize(other.selection_p.shape());
@@ -368,7 +368,7 @@ VisSet::~VisSet() {
 };
 
 
-void VisSet::resetVisIter(const Block<Int>& columns, Double timeInterval) 
+void VisSet::resetVisIter(const Block<int>& columns, double timeInterval)
 {
 
   // Delete existing VisIter:
@@ -378,13 +378,13 @@ void VisSet::resetVisIter(const Block<Int>& columns, Double timeInterval)
   iter_p=new VisIter(ms_p,columns,timeInterval);
 
   // Inform new VisIter of channel selection
-  for (uInt spw=0; spw<selection_p.ncolumn(); spw++) {
+  for (unsigned int spw=0; spw<selection_p.ncolumn(); spw++) {
     iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
   }
 
 }
 
-void VisSet::initCalSet(Int calSet)
+void VisSet::initCalSet(int calSet)
 {
   LogSink logSink;
   LogMessage message(LogOrigin("VisSet","VisSet"));
@@ -392,15 +392,15 @@ void VisSet::initCalSet(Int calSet)
   message.message("Initializing MODEL_DATA (to unity) and CORRECTED_DATA (to DATA)");
   logSink.post(message);
 
-  Vector<Int> lastCorrType;
-  Vector<Bool> zero;
-  Int nRows(0);
+  Vector<int> lastCorrType;
+  Vector<bool> zero;
+  int nRows(0);
   iter_p->setRowBlocking(10000);
   for (iter_p->originChunks(); iter_p->moreChunks(); iter_p->nextChunk()) {
 
       // figure out which correlations to set to 1. and 0. for the model.
-      Vector<Int> corrType; iter_p->corrType(corrType);
-      uInt nCorr = corrType.nelements();
+      Vector<int> corrType; iter_p->corrType(corrType);
+      unsigned int nCorr = corrType.nelements();
       if (nCorr != lastCorrType.nelements() ||
           !allEQ(corrType, lastCorrType)) {
 	
@@ -408,7 +408,7 @@ void VisSet::initCalSet(Int calSet)
         lastCorrType=corrType;
         zero.resize(nCorr);
 	
-        for (uInt i=0; i<nCorr; i++) 
+        for (unsigned int i=0; i<nCorr; i++)
           {
             zero[i]=(corrType[i]==Stokes::RL || corrType[i]==Stokes::LR ||
                      corrType[i]==Stokes::XY || corrType[i]==Stokes::YX);
@@ -428,7 +428,7 @@ void VisSet::initCalSet(Int calSet)
 	  // Set MODEL_DATA
           data.set(1.0);
 	  if (ntrue(zero)>0) {
-	    for (uInt i=0; i < nCorr; i++) {
+	    for (unsigned int i=0; i < nCorr; i++) {
               if (zero[i]) data(Slice(i), Slice(), Slice()) = Complex(0.0,0.0);
 	    }
 	  }
@@ -457,17 +457,17 @@ void VisSet::flush() {
 VisIter& VisSet::iter() { return *iter_p; }
 
 // Set or reset the channel selection on all iterators
-void VisSet::selectChannel(Int nGroup,Int start, Int width, Int increment, 
-			   Int spectralWindow) {
+void VisSet::selectChannel(int nGroup,int start, int width, int increment,
+			   int spectralWindow) {
 
   // Delegate, with callOrigin=True:
-  VisSet::selectChannel(nGroup,start,width,increment,spectralWindow,True);
+  VisSet::selectChannel(nGroup,start,width,increment,spectralWindow,true);
 
 }
 
-void VisSet::selectChannel(Int nGroup,Int start, Int width, Int increment, 
-			   Int spectralWindow,
-			   Bool callOrigin)
+void VisSet::selectChannel(int nGroup,int start, int width, int increment,
+			   int spectralWindow,
+			   bool callOrigin)
 {
   iter_p->selectChannel(nGroup,start,width,increment,spectralWindow); 
   if (callOrigin) iter_p->origin();
@@ -477,19 +477,19 @@ void VisSet::selectChannel(Int nGroup,Int start, Int width, Int increment,
 
 }
 
-void VisSet::selectChannel(const Matrix<Int>& chansel) {
+void VisSet::selectChannel(const Matrix<int>& chansel) {
 
   // This doesn't handle multiple selections per spw!
 
   LogSink logSink;
   LogMessage message(LogOrigin("VisSet","selectChannel"));
 
-  for (uInt ispw=0;ispw<chansel.nrow();++ispw) {
-    const Int& spw=chansel(ispw,0);
-    const Int& start=chansel(ispw,1);
-    const Int& end=chansel(ispw,2);
-    Int nchan=end-start+1;
-    const Int& step=chansel(ispw,3);
+  for (unsigned int ispw=0;ispw<chansel.nrow();++ispw) {
+    const int& spw=chansel(ispw,0);
+    const int& start=chansel(ispw,1);
+    const int& end=chansel(ispw,2);
+    int nchan=end-start+1;
+    const int& step=chansel(ispw,3);
     
     ostringstream os;
     os << ".  Spw " << spw << ":" << start << "~" << end 
@@ -497,7 +497,7 @@ void VisSet::selectChannel(const Matrix<Int>& chansel) {
     message.message(os.str());
     logSink.post(message);
     
-    this->selectChannel(1,start,nchan,step,spw,False);
+    this->selectChannel(1,start,nchan,step,spw,false);
   }
 
 }
@@ -512,7 +512,7 @@ void VisSet::selectAllChans() {
   logSink.post(message);
 
   ROMSSpWindowColumns msSpW(ms_p.spectralWindow());
-  Int nSpw=msSpW.nrow();
+  int nSpw=msSpW.nrow();
   if(nSpw==0)
     throw(AipsError(std::string("There is no valid spectral windows in "+ms_p.tableName())));
   selection_p.resize(2,nSpw);
@@ -521,12 +521,12 @@ void VisSet::selectAllChans() {
   selection_p.row(1)=msSpW.numChan().getColumn(); 
 
   // Pass to the VisIter... 
-  for (uInt spw=0; spw<selection_p.ncolumn(); ++spw) {
+  for (unsigned int spw=0; spw<selection_p.ncolumn(); ++spw) {
     iter_p->selectChannel(1,selection_p(0,spw),selection_p(1,spw),0,spw);
   }
 }
 
-Int VisSet::numberAnt()  
+int VisSet::numberAnt()
 {  
   if(iter_p->newMS()){
     ms_p=(*blockOfMS_p)[iter_p->msId()];
@@ -534,7 +534,7 @@ Int VisSet::numberAnt()
   
   return ((MeasurementSet&)ms_p).antenna().nrow(); // for single (sub)array only..
 }
-Int VisSet::numberFld()  
+int VisSet::numberFld()
 {
 
   if(iter_p->newMS()){
@@ -542,7 +542,7 @@ Int VisSet::numberFld()
   }
   return ((MeasurementSet&)ms_p).field().nrow(); 
 }
-Int VisSet::numberSpw()  
+int VisSet::numberSpw()
 {
 
   if(iter_p->newMS()){
@@ -550,26 +550,26 @@ Int VisSet::numberSpw()
   }
   return ((MeasurementSet&)ms_p).spectralWindow().nrow(); 
 }
-Vector<Int> VisSet::startChan() const
+Vector<int> VisSet::startChan() const
 {
 
   return selection_p.row(0);
 }
-Vector<Int> VisSet::numberChan() const 
+Vector<int> VisSet::numberChan() const
 {
   return selection_p.row(1); 
 }
-Int VisSet::numberCoh() const 
+int VisSet::numberCoh() const
 {
 
-  Int numcoh=0;
-  for (uInt k=0; k < blockOfMS_p->nelements(); ++k){
+  int numcoh=0;
+  for (unsigned int k=0; k < blockOfMS_p->nelements(); ++k){
     numcoh+=(*blockOfMS_p)[k].nrow();
   }
   return numcoh;
 }
 
-void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
+void VisSet::addCalSet(MeasurementSet& ms, bool compress) {
 
     // Add and initialize calibration set (comprising a set of CORRECTED_DATA 
     // and MODEL_DATA columns) to the MeasurementSet.
@@ -585,7 +585,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         TableColumn* data;
         const bool data_is_float = ms.tableDesc().isColumn(MS::columnName(MS::FLOAT_DATA));
         if (data_is_float) {
-            data = new ArrayColumn<Float> (ms, MS::columnName(MS::FLOAT_DATA));
+            data = new ArrayColumn<float> (ms, MS::columnName(MS::FLOAT_DATA));
         } else {
             data = new ArrayColumn<Complex> (ms, MS::columnName(MS::DATA));
         };
@@ -598,18 +598,18 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         std::string dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
-        Bool tiled = ((dataManType.find("Tiled") != std::string::npos));
-        Bool simpleTiling = False;
+        bool tiled = ((dataManType.find("Tiled") != std::string::npos));
+        bool simpleTiling = false;
   
 
         if (tiled) {
             ROTiledStManAccessor tsm(ms, dataManGroup);
-            uInt nHyper = tsm.nhypercubes();
+            unsigned int nHyper = tsm.nhypercubes();
             // Find smallest tile shape
-            Int lowestProduct=INT_MAX,highestProduct=-INT_MAX;
-            Int lowestId=0, highestId=0;
-            for (uInt id=0; id < nHyper; id++) {
-                Int product = tsm.getTileShape(id).product();
+            int lowestProduct=INT_MAX,highestProduct=-INT_MAX;
+            int lowestId=0, highestId=0;
+            for (unsigned int id=0; id < nHyper; id++) {
+                int product = tsm.getTileShape(id).product();
                 if (product > 0 && (product < lowestProduct)) {
                     lowestProduct = product;
                     lowestId = id;
@@ -635,9 +635,9 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
             // Untiled, or tiled at a higher than expected dimensionality
             // Use a canonical tile shape of 1 MB size
 
-            Int maxNchan = max (numberChan());
-            Int tileSize = maxNchan/10 + 1;
-            Int nCorr = data->shape(0)(0);
+            int maxNchan = max (numberChan());
+            int tileSize = maxNchan/10 + 1;
+            int nCorr = data->shape(0)(0);
             dataTileShape = IPosition(3, nCorr, tileSize, 131072/nCorr/tileSize + 1);
         };
   
@@ -650,12 +650,12 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
         IPosition modelTileShape = dataTileShape;
         if (compress) {
-            tdModelComp.addColumn(ArrayColumnDesc<Int>(colModel+"_COMPRESSED",
+            tdModelComp.addColumn(ArrayColumnDesc<int>(colModel+"_COMPRESSED",
                                                        "model data compressed",2));
-            tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_SCALE"));
-            tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_OFFSET"));
+            tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_SCALE"));
+            tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_OFFSET"));
             ccModel = new CompressComplex(colModel, colModel+"_COMPRESSED",
-                                          colModel+"_SCALE", colModel+"_OFFSET", True);
+                                          colModel+"_SCALE", colModel+"_OFFSET", true);
 
             StandardStMan modelScaleStMan("ModelScaleOffset");
             ms.addColumn(tdModelScale, modelScaleStMan);
@@ -687,12 +687,12 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
         IPosition corrTileShape = dataTileShape;
         if (compress) {
-            tdCorrComp.addColumn(ArrayColumnDesc<Int>(colCorr+"_COMPRESSED",
+            tdCorrComp.addColumn(ArrayColumnDesc<int>(colCorr+"_COMPRESSED",
                                                       "corrected data compressed",2));
-            tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_SCALE"));
-            tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_OFFSET"));
+            tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_SCALE"));
+            tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_OFFSET"));
             ccCorr = new CompressComplex(colCorr, colCorr+"_COMPRESSED",
-                                         colCorr+"_SCALE", colCorr+"_OFFSET", True);
+                                         colCorr+"_SCALE", colCorr+"_OFFSET", true);
 
             StandardStMan corrScaleStMan("CorrScaleOffset");
             ms.addColumn(tdCorrScale, corrScaleStMan);
@@ -718,16 +718,16 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
         ArrayColumn<Complex> correctedData(ms, "CORRECTED_DATA");
 
         // Get data description column
-        ScalarColumn<Int> dd_col = MSMainColumns(ms).dataDescId();
+        ScalarColumn<int> dd_col = MSMainColumns(ms).dataDescId();
 
         // Get polarization column in dd table
-        ScalarColumn<Int> pol_col = MSDataDescColumns(ms.dataDescription()).polarizationId();
+        ScalarColumn<int> pol_col = MSDataDescColumns(ms.dataDescription()).polarizationId();
 
         // Get correlation column
-        ArrayColumn<Int> corr_col(MSColumns(ms).polarization().corrType());
+        ArrayColumn<int> corr_col(MSColumns(ms).polarization().corrType());
 
         Matrix<Complex> model_vis;
-        Int last_dd_id = 0;
+        int last_dd_id = 0;
         /* Initialize last_dd_id to something that
            causes the model_vis to be (re-)computed
            for the first MS row
@@ -736,7 +736,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
             last_dd_id = dd_col(0) + 1;
         }
 
-        for (uInt row=0; row < ms.nrow(); row++) {
+        for (unsigned int row=0; row < ms.nrow(); row++) {
 
             IPosition rowShape=data->shape(row);  // shape of (FLOAT_)DATA column
 
@@ -747,8 +747,8 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
 
             if (data_is_float) {
                 /* Convert to complex for the CORRECTED_DATA column */
-                Matrix<Float> f(rowShape);
-                dynamic_cast<ArrayColumn<Float>*>(data)->get(row, f);
+                Matrix<float> f(rowShape);
+                dynamic_cast<ArrayColumn<float>*>(data)->get(row, f);
 
                 for (unsigned i = 0; (int)i < f.shape()(0); i++)
                     for (unsigned j = 0; (int)j < f.shape()(1); j++)
@@ -762,7 +762,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
 
             // figure out which correlations to set to 1. and 0. for the model.
             // Only do that, if the ddid changed since the last row
-            Int dd_id = dd_col(row);
+            int dd_id = dd_col(row);
 
             if (dd_id != last_dd_id) {
       
@@ -770,15 +770,15 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
 
                 model_vis.resize(rowShape);
 
-                Int pol_id = pol_col(dd_id);
-                Vector<Int> corrType = corr_col(pol_id);
+                int pol_id = pol_col(dd_id);
+                Vector<int> corrType = corr_col(pol_id);
       
                 //cerr << "row = " << row << ", dd = " << dd_id << ", pol = " << pol_id << ", corr = " << corrType << endl;
       
-                Vector<Int> lastCorrType;
-                Vector<Bool> zero;
+                Vector<int> lastCorrType;
+                Vector<bool> zero;
       
-                uInt nCorr = corrType.nelements();
+                unsigned int nCorr = corrType.nelements();
                 if (nCorr != lastCorrType.nelements() ||
                     !allEQ(corrType, lastCorrType)) {
         
@@ -786,7 +786,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
                     lastCorrType = corrType;
                     zero.resize(nCorr);
         
-                    for (uInt i=0; i<nCorr; i++) 
+                    for (unsigned int i=0; i<nCorr; i++)
                         {
                             zero[i]=(corrType[i]==Stokes::RL || corrType[i]==Stokes::LR ||
                                      corrType[i]==Stokes::XY || corrType[i]==Stokes::YX);
@@ -795,7 +795,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
       
                 model_vis = Complex(1.0,0.0);
       
-                for (uInt i=0; i < nCorr; i++) {
+                for (unsigned int i=0; i < nCorr; i++) {
                     if (zero[i]) {
                         model_vis(Slice(i), Slice()) = Complex(0.0, 0.0);
                     }
@@ -816,7 +816,7 @@ void VisSet::addCalSet(MeasurementSet& ms, Bool compress) {
   return;
 }
 
-void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
+void VisSet::addCalSet2(MeasurementSet& ms, bool compress) {
 
     // Add but DO NOT INITIALIZE calibration set (comprising a set of CORRECTED_DATA 
     // and MODEL_DATA columns) to the MeasurementSet.
@@ -832,7 +832,7 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       TableColumn* data;
       const bool data_is_float = ms.tableDesc().isColumn(MS::columnName(MS::FLOAT_DATA));
       if (data_is_float) {
-	data = new ArrayColumn<Float> (ms, MS::columnName(MS::FLOAT_DATA));
+	data = new ArrayColumn<float> (ms, MS::columnName(MS::FLOAT_DATA));
       } else {
 	data = new ArrayColumn<Complex> (ms, MS::columnName(MS::DATA));
       };
@@ -845,18 +845,18 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       std::string dataManGroup = cdesc.dataManagerGroup();
       
       IPosition dataTileShape;
-      Bool tiled = ((dataManType.find("Tiled") != std::string::npos));
-      Bool simpleTiling = False;
+      bool tiled = ((dataManType.find("Tiled") != std::string::npos));
+      bool simpleTiling = false;
       
       
       if (tiled) {
 	ROTiledStManAccessor tsm(ms, dataManGroup);
-	uInt nHyper = tsm.nhypercubes();
+	unsigned int nHyper = tsm.nhypercubes();
 	// Find smallest tile shape
-	Int lowestProduct=INT_MAX,highestProduct=-INT_MAX;
-	Int lowestId=0, highestId=0;
-	for (uInt id=0; id < nHyper; id++) {
-	  Int product = tsm.getTileShape(id).product();
+	int lowestProduct=INT_MAX,highestProduct=-INT_MAX;
+	int lowestId=0, highestId=0;
+	for (unsigned int id=0; id < nHyper; id++) {
+	  int product = tsm.getTileShape(id).product();
 	  if (product > 0 && (product < lowestProduct)) {
 	    lowestProduct = product;
 	    lowestId = id;
@@ -882,9 +882,9 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
 	// Untiled, or tiled at a higher than expected dimensionality
 	// Use a canonical tile shape of 1 MB size
 	
-	Int maxNchan = max (numberChan());
-	Int tileSize = maxNchan/10 + 1;
-	Int nCorr = data->shape(0)(0);
+	int maxNchan = max (numberChan());
+	int tileSize = maxNchan/10 + 1;
+	int nCorr = data->shape(0)(0);
 	dataTileShape = IPosition(3, nCorr, tileSize, 131072/nCorr/tileSize + 1);
       };
       
@@ -900,12 +900,12 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
       IPosition modelTileShape = dataTileShape;
       if (compress) {
-	tdModelComp.addColumn(ArrayColumnDesc<Int>(colModel+"_COMPRESSED",
+	tdModelComp.addColumn(ArrayColumnDesc<int>(colModel+"_COMPRESSED",
 						   "model data compressed",2));
-	tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_SCALE"));
-	tdModelScale.addColumn(ScalarColumnDesc<Float>(colModel+"_OFFSET"));
+	tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_SCALE"));
+	tdModelScale.addColumn(ScalarColumnDesc<float>(colModel+"_OFFSET"));
 	ccModel = new CompressComplex(colModel, colModel+"_COMPRESSED",
-				      colModel+"_SCALE", colModel+"_OFFSET", True);
+				      colModel+"_SCALE", colModel+"_OFFSET", true);
 	
 	StandardStMan modelScaleStMan("ModelScaleOffset");
 	ms.addColumn(tdModelScale, modelScaleStMan);
@@ -935,12 +935,12 @@ void VisSet::addCalSet2(MeasurementSet& ms, Bool compress) {
       tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
       IPosition corrTileShape = dataTileShape;
       if (compress) {
-	tdCorrComp.addColumn(ArrayColumnDesc<Int>(colCorr+"_COMPRESSED",
+	tdCorrComp.addColumn(ArrayColumnDesc<int>(colCorr+"_COMPRESSED",
 						  "corrected data compressed",2));
-	tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_SCALE"));
-	tdCorrScale.addColumn(ScalarColumnDesc<Float>(colCorr+"_OFFSET"));
+	tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_SCALE"));
+	tdCorrScale.addColumn(ScalarColumnDesc<float>(colCorr+"_OFFSET"));
 	ccCorr = new CompressComplex(colCorr, colCorr+"_COMPRESSED",
-				     colCorr+"_SCALE", colCorr+"_OFFSET", True);
+				     colCorr+"_SCALE", colCorr+"_OFFSET", true);
 	
 	StandardStMan corrScaleStMan("CorrScaleOffset");
 	ms.addColumn(tdCorrScale, corrScaleStMan);
@@ -975,7 +975,7 @@ void VisSet::removeCalSet(MeasurementSet& ms) {
   colNames(0)=MS::columnName(MS::MODEL_DATA);
   colNames(1)=MS::columnName(MS::CORRECTED_DATA);
 
-  for (uInt j=0; j<colNames.nelements(); j++) {
+  for (unsigned int j=0; j<colNames.nelements(); j++) {
     if (ms.tableDesc().isColumn(colNames(j))) {
       ms.removeColumn(colNames(j));
     };
@@ -991,15 +991,15 @@ void VisSet::removeCalSet(MeasurementSet& ms) {
   };
 }
 
-void VisSet::addScratchCols(MeasurementSet& ms, Bool compress){
+void VisSet::addScratchCols(MeasurementSet& ms, bool compress){
 
   LogSink logSink;
   LogMessage message(LogOrigin("VisSet","VisSet"));
 
   //function to add scratchy column
-  Bool init=True;
+  bool init=true;
 
-  Int nSpw=ms.spectralWindow().nrow();
+  int nSpw=ms.spectralWindow().nrow();
   MSSpWindowColumns msSpW(ms.spectralWindow());
   selection_p.resize(2,nSpw);
   // fill in default selection
@@ -1008,11 +1008,11 @@ void VisSet::addScratchCols(MeasurementSet& ms, Bool compress){
   if (ms.tableDesc().isColumn("MODEL_DATA")) {
     TableColumn col(ms,"MODEL_DATA");
     if (col.keywordSet().isDefined("CHANNEL_SELECTION")) {
-      Matrix<Int> storedSelection;
+      Matrix<int> storedSelection;
       col.keywordSet().get("CHANNEL_SELECTION",storedSelection);
       if (selection_p.shape()==storedSelection.shape() && 
 	  allEQ(selection_p,storedSelection)) {
-	init=False;
+	init=false;
       } 
     }
   }

@@ -41,21 +41,21 @@ void MSUVWGenerator::fill_bl_an(Vector<MVBaseline>& bl_an_p)
   nant_p = antPositions_p.table().nrow();
   logSink() << LogIO::DEBUG1 << "nant_p: " << nant_p << LogIO::POST;
 
-  Double max_baseline = -1.0;
-  Double bl_len;
+  double max_baseline = -1.0;
+  double bl_len;
  
-  const ScalarColumn<Double>& antDiams = antColumns_p.dishDiameter();
-  Double smallestDiam = antDiams(0);
-  Double secondSmallestDiam = antDiams(0);
+  const ScalarColumn<double>& antDiams = antColumns_p.dishDiameter();
+  double smallestDiam = antDiams(0);
+  double secondSmallestDiam = antDiams(0);
   
   bl_an_p.resize(nant_p);
-  for(uInt an = 0; an < nant_p; ++an){
+  for(unsigned int an = 0; an < nant_p; ++an){
     // MVBaselines are basically xyz Vectors, not Measures.
     bl_an_p[an] = MVBaseline(refpos_p.getValue(), antPositions_p(an).getValue());
 
     // MVBaseline has functions to return the length, but Manhattan distances
     // are good enough for this, and faster than a sqrt.
-    Vector<Double> bluvw(bl_an_p[an].getValue());
+    Vector<double> bluvw(bl_an_p[an].getValue());
     bl_len = std::fabs(bluvw[0]) + std::fabs(bluvw[1]) + std::fabs(bluvw[2]);
 
     if(bl_len > max_baseline)
@@ -90,8 +90,8 @@ void MSUVWGenerator::fill_bl_an(Vector<MVBaseline>& bl_an_p)
     sqrt(smallestDiam * secondSmallestDiam) / max_baseline;
 }  
 
-void MSUVWGenerator::uvw_an(const MEpoch& timeCentroid, const Int fldID,
-                            const Bool WSRTConvention)
+void MSUVWGenerator::uvw_an(const MEpoch& timeCentroid, const int fldID,
+                            const bool WSRTConvention)
 {
   const MDirection& phasedir = msc_p.field().phaseDirMeas(fldID);
   MeasFrame  measFrame(refpos_p, timeCentroid, phasedir);
@@ -112,7 +112,7 @@ void MSUVWGenerator::uvw_an(const MEpoch& timeCentroid, const Int fldID,
   // bl_csys_p's frame
   MBaseline::Convert elconv(basMeas, bl_csys_p);
 
-  for(uInt i = 0; i < nant_p; ++i){
+  for(unsigned int i = 0; i < nant_p; ++i){
     //TODO: (Soon!) Antenna offsets are not handled yet.
     basMeas.set(bl_an_p[i], basref);
     MBaseline basOutFrame = elconv(basMeas);
@@ -137,30 +137,30 @@ void MSUVWGenerator::uvw_an(const MEpoch& timeCentroid, const Int fldID,
 
 // antUVW_p must be set up for the correct timeCentroid and phase direction by
 // uvw_an() before calling this.
-void MSUVWGenerator::uvw_bl(const uInt ant1, const uInt feed1,
-			    const uInt ant2, const uInt feed2,
-			    Array<Double>& uvw)
+void MSUVWGenerator::uvw_bl(const unsigned int ant1, const unsigned int feed1,
+			    const unsigned int ant2, const unsigned int feed2,
+			    Array<double>& uvw)
 {
   //uvw.resize(3);      // Probably redundant.  Does it significantly slow things down?
   //TODO: Feed offsets are not handled yet.
   uvw = antUVW_p[ant2] - antUVW_p[ant1];
 }
 
-Bool MSUVWGenerator::make_uvws(const Vector<Int> flds)
+bool MSUVWGenerator::make_uvws(const Vector<int> flds)
 {
-  ArrayColumn<Double>&      UVWcol   = msc_p.uvw();  
+  ArrayColumn<double>&      UVWcol   = msc_p.uvw();
   const ScalarMeasColumn<MEpoch>& timeCentMeas = msc_p.timeCentroidMeas();
-  const ScalarColumn<Int> fieldID(msc_p.fieldId());
-  const ScalarColumn<Int> ant1(msc_p.antenna1());
-  const ScalarColumn<Int> ant2(msc_p.antenna2());
-  const ScalarColumn<Int> feed1(msc_p.feed1());
-  const ScalarColumn<Int> feed2(msc_p.feed2());
-  const ScalarColumn<Int> obsID(msc_p.observationId());
+  const ScalarColumn<int> fieldID(msc_p.fieldId());
+  const ScalarColumn<int> ant1(msc_p.antenna1());
+  const ScalarColumn<int> ant2(msc_p.antenna2());
+  const ScalarColumn<int> feed1(msc_p.feed1());
+  const ScalarColumn<int> feed2(msc_p.feed2());
+  const ScalarColumn<int> obsID(msc_p.observationId());
 
   // Use a time ordered index to minimize the number of calls to uvw_an.
   // TODO: use field as a secondary sort key.
-  Vector<uInt> tOI;
-  GenSortIndirect<Double>::sort(tOI, msc_p.timeCentroid().getColumn());
+  Vector<unsigned int> tOI;
+  GenSortIndirect<double>::sort(tOI, msc_p.timeCentroid().getColumn());
 
   // Having uvw_an() calculate positions for each antenna for every field is
   // somewhat inefficient since in a multiconfig MS not all antennas will be
@@ -175,18 +175,18 @@ Bool MSUVWGenerator::make_uvws(const Vector<Int> flds)
   logSink() << LogIO::DEBUG1 << "timeRes_p: " << timeRes_p << LogIO::POST;
 
   try{
-    Bool oldWsrtConvention = (msc_p.observation().telescopeName()(obsID(tOI[0])) ==
+    bool oldWsrtConvention = (msc_p.observation().telescopeName()(obsID(tOI[0])) ==
                               "WSRT");
 
     // Ensure a call to uvw_an on the 1st iteration.
     const Unit sec("s");
-    Double oldTime = timeCentMeas(tOI[0]).get(sec).getValue() - 2.0 * timeRes_p;
-    Int    oldFld  = -2;
-    for(uInt row = 0; row < msc_p.nrow(); ++row){
-      uInt   toir = tOI[row];
-      Double currTime = timeCentMeas(toir).get(sec).getValue();
-      Int    currFld  = fieldID(toir);
-      Bool   newWsrtConvention = (msc_p.observation().telescopeName()(obsID(toir)) ==
+    double oldTime = timeCentMeas(tOI[0]).get(sec).getValue() - 2.0 * timeRes_p;
+    int    oldFld  = -2;
+    for(unsigned int row = 0; row < msc_p.nrow(); ++row){
+      unsigned int   toir = tOI[row];
+      double currTime = timeCentMeas(toir).get(sec).getValue();
+      int    currFld  = fieldID(toir);
+      bool   newWsrtConvention = (msc_p.observation().telescopeName()(obsID(toir)) ==
                                   "WSRT");
 
       if(currTime - oldTime > timeRes_p || currFld != oldFld

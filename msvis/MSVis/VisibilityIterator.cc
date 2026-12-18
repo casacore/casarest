@@ -60,14 +60,14 @@ ROVisibilityIterator::ROVisibilityIterator()
 // const of MS is cast away, but we don't actually change it.
 // (just to share code between RO version and RW version of iterator)
 ROVisibilityIterator::ROVisibilityIterator(const MeasurementSet &ms,
-					   const Block<Int>& sortColumns,
-					   Double timeInterval)
+					   const Block<int>& sortColumns,
+					   double timeInterval)
     : msIter_p(ms,sortColumns,timeInterval),selRows_p(0, 0),
-curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(False),
-msIterAtOrigin_p(False),stateOk_p(False),freqCacheOK_p(False),
-floatDataFound_p(False),
-      msHasWtSp_p(False),
-      lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(False)
+curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(false),
+msIterAtOrigin_p(false),stateOk_p(false),freqCacheOK_p(false),
+floatDataFound_p(false),
+      msHasWtSp_p(false),
+      lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(false)
 {
   initsinglems(ms);
 }
@@ -76,16 +76,16 @@ floatDataFound_p(False),
 void ROVisibilityIterator::initsinglems(const MeasurementSet &ms){
 
   //  cout << "addDefaultSortColumns = False!" << endl;
-  asyncEnabled_p = False;
+  asyncEnabled_p = false;
   This = (ROVisibilityIterator*)this;
-  isMultiMS_p=False;
+  isMultiMS_p=false;
   msCounter_p=0;
-  Block<Vector<Int> > blockNGroup(1);
-  Block<Vector<Int> > blockStart(1);
-  Block<Vector<Int> > blockWidth(1);
-  Block<Vector<Int> > blockIncr(1);
-  Block<Vector<Int> > blockSpw(1);
-  Int nspw=msIter_p.msColumns().spectralWindow().nrow();
+  Block<Vector<int> > blockNGroup(1);
+  Block<Vector<int> > blockStart(1);
+  Block<Vector<int> > blockWidth(1);
+  Block<Vector<int> > blockIncr(1);
+  Block<Vector<int> > blockSpw(1);
+  int nspw=msIter_p.msColumns().spectralWindow().nrow();
   blockNGroup[0].resize(nspw);
   blockNGroup[0].set(1);
   blockStart[0].resize(nspw);
@@ -104,63 +104,63 @@ void ROVisibilityIterator::initsinglems(const MeasurementSet &ms){
 
 }
 ROVisibilityIterator::ROVisibilityIterator(const MeasurementSet &ms,
-					   const Block<Int>& sortColumns,
-                                           const Bool addDefaultSort,
-					   Double timeInterval)
+					   const Block<int>& sortColumns,
+                                           const bool addDefaultSort,
+					   double timeInterval)
  :msIter_p(ms,sortColumns,timeInterval, addDefaultSort),selRows_p(0, 0),
-curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(False),
-msIterAtOrigin_p(False),stateOk_p(False),freqCacheOK_p(False),
-  floatDataFound_p(False),
-  msHasWtSp_p(False),
-  lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(False)
+curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(false),
+msIterAtOrigin_p(false),stateOk_p(false),freqCacheOK_p(false),
+  floatDataFound_p(false),
+  msHasWtSp_p(false),
+  lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(false)
 {
   initsinglems(ms);
 }
 
 
 ROVisibilityIterator::ROVisibilityIterator(const Block<MeasurementSet> &mss,
-					   const Block<Int>& sortColumns,
-					   Double timeInterval)
+					   const Block<int>& sortColumns,
+					   double timeInterval)
 : msIter_p(mss,sortColumns,timeInterval),selRows_p(0, 0),
-curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(False),
-msIterAtOrigin_p(False),stateOk_p(False),freqCacheOK_p(False),
-floatDataFound_p(False),
-  msHasWtSp_p(False),
-  lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(False)
+curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(false),
+msIterAtOrigin_p(false),stateOk_p(false),freqCacheOK_p(false),
+floatDataFound_p(false),
+  msHasWtSp_p(false),
+  lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(false)
 {
   initmultims(mss);
 }
 
 ROVisibilityIterator::ROVisibilityIterator(const Block<MeasurementSet> &mss,
-					   const Block<Int>& sortColumns, const Bool addDefaultSort,
-					   Double timeInterval)
+					   const Block<int>& sortColumns, const bool addDefaultSort,
+					   double timeInterval)
   : msIter_p(mss,sortColumns,timeInterval,addDefaultSort),selRows_p(0, 0),
-curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(False),
-msIterAtOrigin_p(False),stateOk_p(False),freqCacheOK_p(False),
-    floatDataFound_p(False),
-    msHasWtSp_p(False),
-    lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(False)
+curChanGroup_p(0),nChan_p(0),nRowBlocking_p(0),initialized_p(false),
+msIterAtOrigin_p(false),stateOk_p(false),freqCacheOK_p(false),
+    floatDataFound_p(false),
+    msHasWtSp_p(false),
+    lastfeedpaUT_p(0),lastazelUT_p(0),velSelection_p(false)
 {
   initmultims(mss);
 }
 
 void ROVisibilityIterator::initmultims(const Block<MeasurementSet> &mss){
 
-  asyncEnabled_p = False;
+  asyncEnabled_p = false;
   This = (ROVisibilityIterator*)this; 
   msCounter_p=0;
-  isMultiMS_p=True;
-  Int numMS=mss.nelements();
-  Block<Vector<Int> > blockNGroup(numMS);
-  Block<Vector<Int> > blockStart(numMS);
-  Block<Vector<Int> > blockWidth(numMS);
-  Block<Vector<Int> > blockIncr(numMS);
-  Block<Vector<Int> > blockSpw(numMS);
+  isMultiMS_p=true;
+  int numMS=mss.nelements();
+  Block<Vector<int> > blockNGroup(numMS);
+  Block<Vector<int> > blockStart(numMS);
+  Block<Vector<int> > blockWidth(numMS);
+  Block<Vector<int> > blockIncr(numMS);
+  Block<Vector<int> > blockSpw(numMS);
   measurementSets_p.clear();
 
-  for (Int k=0; k < numMS; ++k){
+  for (int k=0; k < numMS; ++k){
     ROMSSpWindowColumns msSpW(mss[k].spectralWindow());
-    Int nspw=msSpW.nrow();
+    int nspw=msSpW.nrow();
     blockNGroup[k].resize(nspw);
     blockNGroup[k].set(1);
     blockStart[k].resize(nspw);
@@ -295,19 +295,19 @@ ROVisibilityIterator::operator=(const ROVisibilityIterator& other)
 }
 
 void
-ROVisibilityIterator::setAsyncEnabled (Bool enabled)
+ROVisibilityIterator::setAsyncEnabled (bool enabled)
 {
     asyncEnabled_p = enabled;
 }
 
-Bool
+bool
 ROVisibilityIterator::isAsyncEnabled () const
 {
     return asyncEnabled_p;
 }
 
 
-void ROVisibilityIterator::setRowBlocking(Int nRow)
+void ROVisibilityIterator::setRowBlocking(int nRow)
 {
   nRowBlocking_p=nRow;
 }
@@ -321,13 +321,13 @@ void ROVisibilityIterator::origin()
     originChunks();
   } else {
     curChanGroup_p=0;
-    newChanGroup_p=True;
+    newChanGroup_p=true;
     curStartRow_p=0;
-    freqCacheOK_p=False;
-    flagOK_p = weightSpOK_p = False;
+    freqCacheOK_p=false;
+    flagOK_p = weightSpOK_p = false;
     visOK_p.resize(3);
-    visOK_p = False;
-    floatDataCubeOK_p = False;
+    visOK_p = false;
+    floatDataCubeOK_p = false;
     setSelTable();
     attachColumns(attachTable());
     getTopoFreqs();
@@ -341,23 +341,23 @@ void ROVisibilityIterator::origin()
 void
 ROVisibilityIterator::originChunks()
 {
-    originChunks (False);
+    originChunks (false);
 }
 
 
 void
-ROVisibilityIterator::originChunks(Bool forceRewind)
+ROVisibilityIterator::originChunks(bool forceRewind)
 {
-    initialized_p=True;
+    initialized_p=true;
     
     if (forceRewind){
-        msIterAtOrigin_p = False;
+        msIterAtOrigin_p = false;
     }
     
     if (!msIterAtOrigin_p) {
 
         msIter_p.origin();
-        msIterAtOrigin_p=True;
+        msIterAtOrigin_p=true;
 
         while ((! isInSelectedSPW (msIter_p.spectralWindowId())) &&
                 msIter_p.more()){
@@ -365,7 +365,7 @@ ROVisibilityIterator::originChunks(Bool forceRewind)
             msIter_p++;
         }
 
-        stateOk_p=False;
+        stateOk_p=false;
         msCounter_p=msId();
 
     }
@@ -375,31 +375,31 @@ ROVisibilityIterator::originChunks(Bool forceRewind)
     setTileCache();
 }
 
-Bool ROVisibilityIterator::isInSelectedSPW(const Int& spw){
+bool ROVisibilityIterator::isInSelectedSPW(const int& spw){
   
-  for (uInt k=0; k < blockSpw_p[msId()].nelements() ; ++k){
+  for (unsigned int k=0; k < blockSpw_p[msId()].nelements() ; ++k){
     if(spw==blockSpw_p[msId()][k])
-      return True;
+      return true;
   }
-  return False;
+  return false;
 }
 
 void ROVisibilityIterator::advance()
 {
-  newChanGroup_p=False;
-  flagOK_p = False;
-  visOK_p = False;
-  floatDataCubeOK_p = False;
-  weightSpOK_p = False;
+  newChanGroup_p=false;
+  flagOK_p = false;
+  visOK_p = false;
+  floatDataCubeOK_p = false;
+  weightSpOK_p = false;
   curStartRow_p=curEndRow_p+1;
   if (curStartRow_p>=curTableNumRow_p) {
     if (++curChanGroup_p >= curNumChanGroup_p) {
       curChanGroup_p--;
-      more_p=False;
+      more_p=false;
     } else {
       curStartRow_p=0;
-      newChanGroup_p=True;
-      freqCacheOK_p=False;
+      newChanGroup_p=true;
+      freqCacheOK_p=false;
       updateSlicer();
     }
   }
@@ -420,15 +420,15 @@ ROVisibilityIterator& ROVisibilityIterator::nextChunk()
       while( (!isInSelectedSPW(msIter_p.spectralWindowId()))
 	     && (msIter_p.more()))
 	msIter_p++;
-      stateOk_p=False;
+      stateOk_p=false;
     }
       
     if(msIter_p.newMS()){
       msCounter_p=msId();
       doChannelSelection();
     }
-    msIterAtOrigin_p=False;
-    stateOk_p=False;
+    msIterAtOrigin_p=false;
+    stateOk_p=false;
   }
   if (msIter_p.more()) {
     setState();
@@ -473,20 +473,20 @@ ROVisibilityIterator::getTopoFreqs()
 
         MRadialVelocity obsRV = msd_p.obsVel(); // get obs velocity in required frame
 
-        Double obsVel=cFromBETA_p(obsRV.toDoppler()).getValue().get().getValue();
+        double obsVel=cFromBETA_p(obsRV.toDoppler()).getValue().get().getValue();
             // convert to doppler in required definition and get out in m/s
 
         // Now compute corresponding TOPO freqs
 
         selFreq_p.resize(nVelChan_p);
         lsrFreq_p.resize(nVelChan_p);
-        Double v0 = vStart_p.getValue(), dv=vInc_p.getValue();
+        double v0 = vStart_p.getValue(), dv=vInc_p.getValue();
 
         if (aips_debug) cout << "obsVel="<<obsVel<<endl;
 
-        for (Int i=0; i<nVelChan_p; i++) {
+        for (int i=0; i<nVelChan_p; i++) {
 
-            Double vTopo = v0 + i*dv - obsVel;
+            double vTopo = v0 + i*dv - obsVel;
             MDoppler dTopo(Quantity(vTopo,"m/s"), vDef_p);
             selFreq_p(i) = MFrequency::fromDoppler
                     (dTopo,msIter_p.restFrequency().getValue()).getValue().getValue();
@@ -503,7 +503,7 @@ ROVisibilityIterator::getTopoFreqs()
 }
 
 void
-ROVisibilityIterator::getTopoFreqs(Vector<Double> & lsrFreq, Vector<Double> & selFreq)
+ROVisibilityIterator::getTopoFreqs(Vector<double> & lsrFreq, Vector<double> & selFreq)
 {
     getTopoFreqs ();
     lsrFreq.assign (lsrFreq_p);
@@ -519,10 +519,10 @@ void ROVisibilityIterator::setState()
   curTableNumRow_p = msIter_p.table().nrow();
   // get the times for this (major) iteration, so we can do (minor) 
   // iteration by constant time (needed for VisBuffer averaging).
-  ScalarColumn<Double> lcolTime(msIter_p.table(),MS::columnName(MS::TIME));
+  ScalarColumn<double> lcolTime(msIter_p.table(),MS::columnName(MS::TIME));
   time_p.resize(curTableNumRow_p); 
   lcolTime.getColumn(time_p);
-  ScalarColumn<Double> lcolTimeInterval(msIter_p.table(),
+  ScalarColumn<double> lcolTimeInterval(msIter_p.table(),
 					  MS::columnName(MS::INTERVAL));
   timeInterval_p.resize(curTableNumRow_p); 
   lcolTimeInterval.getColumn(timeInterval_p);
@@ -543,11 +543,11 @@ void ROVisibilityIterator::setState()
     msd_p.setFieldCenter(msIter_p.phaseCenter());
   }
   if ( msIter_p.newDataDescriptionId() || msIterAtOrigin_p) {
-    Int spw=msIter_p.spectralWindowId();
+    int spw=msIter_p.spectralWindowId();
     nChan_p=msColumns().spectralWindow().numChan()(spw);
     nPol_p=msColumns().polarization().numCorr()(msIter_p.polarizationId());
 
-    if (Int(numChanGroup_p.nelements())<= spw || 
+    if (int(numChanGroup_p.nelements())<= spw ||
 	numChanGroup_p[spw] == 0) {
       // no selection set yet, set default = all
       // for a reference MS this will normally be set appropriately in VisSet
@@ -555,10 +555,10 @@ void ROVisibilityIterator::setState()
     }
     channelGroupSize_p=chanWidth_p[spw];
     curNumChanGroup_p=numChanGroup_p[spw];
-    freqCacheOK_p=False;
+    freqCacheOK_p=false;
   }
 
-  stateOk_p=True;
+  stateOk_p=true;
 }
 
 const MSDerivedValues &
@@ -572,15 +572,15 @@ void ROVisibilityIterator::updateSlicer()
 {
   
   if(msIter_p.newMS()){
-    numChanGroup_p.resize(0, True, False);
+    numChanGroup_p.resize(0, true, false);
     doChannelSelection();
   }
   
   // set the Slicer to get the selected part of spectrum out of the table
-  Int spw=msIter_p.spectralWindowId();
+  int spw=msIter_p.spectralWindowId();
   //Fixed what i think was a confusion between chanWidth and chanInc
   // 2007/11/12
-  Int start=chanStart_p[spw]+curChanGroup_p*chanWidth_p[spw];
+  int start=chanStart_p[spw]+curChanGroup_p*chanWidth_p[spw];
   AlwaysAssert(start>=0 && start+channelGroupSize_p<=nChan_p,AipsError);
   //  slicer_p=Slicer(Slice(),Slice(start,channelGroupSize_p));
   // above is slow, use IPositions instead.
@@ -612,7 +612,7 @@ void ROVisibilityIterator::setTileCache(){
     const ColumnDescSet& cds=thems.tableDesc().columnDescSet();
 
     // Get the first row number for this DDID.
-    uInt startrow = msIter_p.table().rowNumbers()(0);
+    unsigned int startrow = msIter_p.table().rowNumbers()(0);
 
     Vector<std::string> columns(8);
     // complex
@@ -628,10 +628,10 @@ void ROVisibilityIterator::setTileCache(){
     // double
     columns(7)=MS::columnName(MS::UVW);
     //
-for (uInt k=0; k< columns.nelements(); ++k){
+for (unsigned int k=0; k< columns.nelements(); ++k){
       if (cds.isDefined(columns(k))) {
 	std::string dataManType="";
-	dataManType=RODataManAccessor(thems, columns[k], True).dataManagerType();
+	dataManType=RODataManAccessor(thems, columns[k], true).dataManagerType();
 	//have to do something special about weight_spectrum as it tend to exist but 
 	//has no valid data
 	if(columns[k]==MS::columnName(MS::WEIGHT_SPECTRUM))
@@ -662,7 +662,7 @@ for (uInt k=0; k< columns.nelements(); ++k){
 	if((dataManType.find("Tiled") != std::string::npos) ){
 	  try {
 	    
-	    ROTiledStManAccessor tacc(thems, columns[k], True);
+	    ROTiledStManAccessor tacc(thems, columns[k], true);
 	    
 
 	    /*
@@ -676,14 +676,14 @@ for (uInt k=0; k< columns.nelements(); ++k){
 	    */
 	    //One tile only for now ...seems to work faster
 	    tacc.clearCaches();
-	    Bool setCache=True;
-	    for (uInt jj=0 ; jj <  tacc.nhypercubes(); ++jj){
+	    bool setCache=true;
+	    for (unsigned int jj=0 ; jj <  tacc.nhypercubes(); ++jj){
 	      if (tacc.getBucketSize(jj)==0){
-	    	setCache=False;
+                setCache=false;
 	      }
 	    }
 	    if(useSlicer_p)
-	      setCache=True;
+	      setCache=true;
 	    ///If some bucketSize is 0...there is trouble in setting cache
 	    ///but if slicer is used it gushes anyways if one does not set cache
 	    ///need to fix the 0 bucket size in the filler anyways...then this is not needed
@@ -805,9 +805,9 @@ ROVisibilityIterator::attachColumns(const Table &t)
 
   if (cds.isDefined(MS::columnName(MS::FLOAT_DATA))) {
     colFloatVis.attach(t, MS::columnName(MS::FLOAT_DATA));
-    floatDataFound_p=True;
+    floatDataFound_p=true;
   } else {
-    floatDataFound_p=False;
+    floatDataFound_p=false;
   }
 
   if (cds.isDefined("MODEL_DATA")) 
@@ -855,7 +855,7 @@ void ROVisibilityIterator::update_rowIds() const
       
       Vector<rownr_t> msIter_rowIds(msIter_p.table().rowNumbers(msIter_p.ms()));
 
-      for (uInt i = 0; i < rowIds_p.nelements(); i++) {
+      for (unsigned int i = 0; i < rowIds_p.nelements(); i++) {
           rowIds_p(i) = msIter_rowIds(rowIds_p(i));
       }
   }
@@ -863,7 +863,7 @@ void ROVisibilityIterator::update_rowIds() const
 }
 
 
-Int
+int
 ROVisibilityIterator::getDataDescriptionId () const
 {
 	return msIter_p.dataDescriptionId();
@@ -876,17 +876,17 @@ ROVisibilityIterator::getMeasurementSet() const
 	return msIter_p.ms();
 }
 
-Int
+int
 ROVisibilityIterator::getMeasurementSetId() const
 {
 	return msIter_p.msId();
 }
 
 
-Int
+int
 ROVisibilityIterator::getNAntennas () const
 {
-	Int nAntennas = msIter_p.receptorAngle().shape()(1);
+	int nAntennas = msIter_p.receptorAngle().shape()(1);
 
 	return nAntennas;
 }
@@ -899,12 +899,12 @@ ROVisibilityIterator::getMEpoch () const
     return mEpoch;
 }
 
-Vector<Float>
+Vector<float>
 ROVisibilityIterator::getReceptor0Angle ()
 {
-	Int nAntennas = getNAntennas();
+	int nAntennas = getNAntennas();
 
-	Vector<Float> receptor0Angle (nAntennas);
+	Vector<float> receptor0Angle (nAntennas);
 
 	for (int i = 0; i < nAntennas; i++)
 	  receptor0Angle [i] = msIter_p.receptorAngle()(0,i);
@@ -932,78 +932,78 @@ Vector<rownr_t>& ROVisibilityIterator::rowIds(Vector<rownr_t>& rowids) const
 }
 
 
-Vector<Int>& ROVisibilityIterator::antenna1(Vector<Int>& ant1) const
+Vector<int>& ROVisibilityIterator::antenna1(Vector<int>& ant1) const
 {
   ant1.resize(curNumRow_p);
   getCol(colAntenna1, ant1);
   return ant1;
 }
 
-Vector<Int>& ROVisibilityIterator::antenna2(Vector<Int>& ant2) const
+Vector<int>& ROVisibilityIterator::antenna2(Vector<int>& ant2) const
 {
   ant2.resize(curNumRow_p);
   getCol(colAntenna2, ant2);
   return ant2;
 }
 
-Vector<Int>& ROVisibilityIterator::feed1(Vector<Int>& fd1) const
+Vector<int>& ROVisibilityIterator::feed1(Vector<int>& fd1) const
 {
   fd1.resize(curNumRow_p);
   getCol(colFeed1, fd1);
   return fd1;
 }
 
-Vector<Int>& ROVisibilityIterator::feed2(Vector<Int>& fd2) const
+Vector<int>& ROVisibilityIterator::feed2(Vector<int>& fd2) const
 {
   fd2.resize(curNumRow_p);
   getCol(colFeed2, fd2);
   return fd2;
 }
 
-Vector<Int>& ROVisibilityIterator::channel(Vector<Int>& chan) const
+Vector<int>& ROVisibilityIterator::channel(Vector<int>& chan) const
 {
-  Int spw = msIter_p.spectralWindowId();
+  int spw = msIter_p.spectralWindowId();
   chan.resize(channelGroupSize_p);
-  Int inc=chanInc_p[spw] <= 0 ? 1 : chanInc_p[spw];
-  for (Int i=0; i<channelGroupSize_p; i++) {
+  int inc=chanInc_p[spw] <= 0 ? 1 : chanInc_p[spw];
+  for (int i=0; i<channelGroupSize_p; i++) {
     chan(i)=chanStart_p[spw]+curChanGroup_p*chanWidth_p[spw]+i*inc;
   }
   return chan;
 }
 
-Vector<Int>& ROVisibilityIterator::corrType(Vector<Int>& corrTypes) const
+Vector<int>& ROVisibilityIterator::corrType(Vector<int>& corrTypes) const
 {
-  Int polId = msIter_p.polarizationId();
-  msIter_p.msColumns().polarization().corrType().get(polId,corrTypes,True);
+  int polId = msIter_p.polarizationId();
+  msIter_p.msColumns().polarization().corrType().get(polId,corrTypes,true);
   return corrTypes;
 }
 
-Cube<Bool>& ROVisibilityIterator::flag(Cube<Bool>& flags) const
+Cube<bool>& ROVisibilityIterator::flag(Cube<bool>& flags) const
 {
   if (velSelection_p) {
     if (!flagOK_p) {
       // need to do the interpolation
       getInterpolatedVisFlagWeight(Corrected);
-      This->flagOK_p = True;
-      This->visOK_p[Corrected] = True;
-      This->weightSpOK_p = True;
+      This->flagOK_p = true;
+      This->visOK_p[Corrected] = true;
+      This->weightSpOK_p = true;
       if(floatDataFound_p){
         getInterpolatedFloatDataFlagWeight();
-        This->floatDataCubeOK_p = True;
+        This->floatDataCubeOK_p = true;
       }
     }
     flags.resize(flagCube_p.shape());  flags=flagCube_p; 
   } else {
-    if (useSlicer_p) getCol(colFlag, slicer_p,flags,True);
-    else getCol(colFlag, flags,True);
+    if (useSlicer_p) getCol(colFlag, slicer_p,flags,true);
+    else getCol(colFlag, flags,true);
   }
   return flags;
 }
 
-Matrix<Bool>& ROVisibilityIterator::flag(Matrix<Bool>& flags) const
+Matrix<bool>& ROVisibilityIterator::flag(Matrix<bool>& flags) const
 {
-  if (useSlicer_p) getCol(colFlag, slicer_p,This->flagCube_p,True);
-  else getCol(colFlag, This->flagCube_p,True);
+  if (useSlicer_p) getCol(colFlag, slicer_p,This->flagCube_p,true);
+  else getCol(colFlag, This->flagCube_p,true);
   flags.resize(channelGroupSize_p,curNumRow_p);
   // need to optimize this...
   //for (Int row=0; row<curNumRow_p; row++) {
@@ -1014,14 +1014,14 @@ Matrix<Bool>& ROVisibilityIterator::flag(Matrix<Bool>& flags) const
   //    }
   //  }
   //}
-  Bool deleteIt1;
-  Bool deleteIt2;
-  const Bool* pcube=This->flagCube_p.getStorage(deleteIt1);
-  Bool* pflags=flags.getStorage(deleteIt2);
-  for (uInt row=0; row<curNumRow_p; row++) {
-    for (Int chn=0; chn<channelGroupSize_p; chn++) {
+  bool deleteIt1;
+  bool deleteIt2;
+  const bool* pcube=This->flagCube_p.getStorage(deleteIt1);
+  bool* pflags=flags.getStorage(deleteIt2);
+  for (unsigned int row=0; row<curNumRow_p; row++) {
+    for (int chn=0; chn<channelGroupSize_p; chn++) {
       *pflags=*pcube++;
-      for (Int pol=1; pol<nPol_p; pol++, pcube++) {
+      for (int pol=1; pol<nPol_p; pol++, pcube++) {
 	*pflags = *pcube ? *pcube : *pflags;
       }
       pflags++;
@@ -1032,7 +1032,7 @@ Matrix<Bool>& ROVisibilityIterator::flag(Matrix<Bool>& flags) const
   return flags;
 }
 
-Array<Bool>& ROVisibilityIterator::flagCategory(Array<Bool>& flagCategories) const
+Array<bool>& ROVisibilityIterator::flagCategory(Array<bool>& flagCategories) const
 {
   if(colFlagCategory.isNull() || !colFlagCategory.isDefined(0)){ // It often is.
     flagCategories.resize();    // Zap it.
@@ -1043,64 +1043,64 @@ Array<Bool>& ROVisibilityIterator::flagCategory(Array<Bool>& flagCategories) con
     }
     else{
       if(useSlicer_p)
-        getCol(colFlagCategory, slicer_p, flagCategories, True);
+        getCol(colFlagCategory, slicer_p, flagCategories, true);
       else
-        getCol(colFlagCategory, flagCategories, True);
+        getCol(colFlagCategory, flagCategories, true);
     }
   }
   return flagCategories;
 }
 
-Vector<Bool>& ROVisibilityIterator::flagRow(Vector<Bool>& rowflags) const
+Vector<bool>& ROVisibilityIterator::flagRow(Vector<bool>& rowflags) const
 {
   rowflags.resize(curNumRow_p);
   getCol(colFlagRow, rowflags);
   return rowflags;
 }
 
-Vector<Int>& ROVisibilityIterator::observationId(Vector<Int>& obsIDs) const
+Vector<int>& ROVisibilityIterator::observationId(Vector<int>& obsIDs) const
 {
     obsIDs.resize(curNumRow_p);
     getCol(colObservation, obsIDs);
     return obsIDs;
 }
 
-Vector<Int>& ROVisibilityIterator::processorId(Vector<Int>& procIDs) const
+Vector<int>& ROVisibilityIterator::processorId(Vector<int>& procIDs) const
 {
     procIDs.resize(curNumRow_p);
     getCol(colProcessor, procIDs);
     return procIDs;
 }
 
-Vector<Int>& ROVisibilityIterator::scan(Vector<Int>& scans) const
+Vector<int>& ROVisibilityIterator::scan(Vector<int>& scans) const
 {
     scans.resize(curNumRow_p);
     getCol(colScan, scans);
     return scans;
 }
 
-Vector<Int>& ROVisibilityIterator::stateId(Vector<Int>& stateIds) const
+Vector<int>& ROVisibilityIterator::stateId(Vector<int>& stateIds) const
 {
     stateIds.resize(curNumRow_p);
     getCol(colState, stateIds);
     return stateIds;
 }
 
-Vector<Double>&
-ROVisibilityIterator::frequency(Vector<Double>& freq) const
+Vector<double>&
+ROVisibilityIterator::frequency(Vector<double>& freq) const
 {
     if (velSelection_p) {
         freq.resize(nVelChan_p);
         freq=selFreq_p;
     } else {
         if (!freqCacheOK_p) {
-            This->freqCacheOK_p=True;
-            Int spw = msIter_p.spectralWindowId();
+            This->freqCacheOK_p=true;
+            int spw = msIter_p.spectralWindowId();
             This->frequency_p.resize(channelGroupSize_p);
-            const Vector<Double>& chanFreq=msIter_p.frequency();
-            Int start=chanStart_p[spw];
-            Int inc=chanInc_p[spw] <= 0 ? 1 : chanInc_p[spw];
-            for (Int i=0; i<channelGroupSize_p; i++) {
+            const Vector<double>& chanFreq=msIter_p.frequency();
+            int start=chanStart_p[spw];
+            int inc=chanInc_p[spw] <= 0 ? 1 : chanInc_p[spw];
+            for (int i=0; i<channelGroupSize_p; i++) {
                 This->frequency_p(i)=chanFreq(start+curChanGroup_p*chanWidth_p[spw]+i*inc);
             }
         }
@@ -1110,7 +1110,7 @@ ROVisibilityIterator::frequency(Vector<Double>& freq) const
     return freq;
 }
 
-Vector<Double>& ROVisibilityIterator::lsrFrequency(Vector<Double>& freq) const
+Vector<double>& ROVisibilityIterator::lsrFrequency(Vector<double>& freq) const
 {
   if (velSelection_p) {
     freq.resize(nVelChan_p);
@@ -1122,7 +1122,7 @@ Vector<Double>& ROVisibilityIterator::lsrFrequency(Vector<Double>& freq) const
   return freq;
 }
 
-Vector<Double>& ROVisibilityIterator::time(Vector<Double>& t) const
+Vector<double>& ROVisibilityIterator::time(Vector<double>& t) const
 {
   t.resize(curNumRow_p);
 
@@ -1131,21 +1131,21 @@ Vector<Double>& ROVisibilityIterator::time(Vector<Double>& t) const
   return t;
 }
 
-Vector<Double>& ROVisibilityIterator::timeCentroid(Vector<Double>& t) const
+Vector<double>& ROVisibilityIterator::timeCentroid(Vector<double>& t) const
 {
   t.resize(curNumRow_p);
   getCol(colTimeCentroid, t);
   return t;
 }
 
-Vector<Double>& ROVisibilityIterator::timeInterval(Vector<Double>& t) const
+Vector<double>& ROVisibilityIterator::timeInterval(Vector<double>& t) const
 {
   t.resize(curNumRow_p);
   getCol(colTimeInterval, t);
   return t;
 }
 
-Vector<Double>& ROVisibilityIterator::exposure(Vector<Double>& expo) const
+Vector<double>& ROVisibilityIterator::exposure(Vector<double>& expo) const
 {
   expo.resize(curNumRow_p);
   getCol(colExposure, expo);
@@ -1158,9 +1158,9 @@ ROVisibilityIterator::visibility(Cube<Complex>& vis, DataColumn whichOne) const
   if (velSelection_p) {
     if (!visOK_p[whichOne]) {
       getInterpolatedVisFlagWeight(whichOne);
-      This->visOK_p[whichOne] = True;
-      This->flagOK_p = True;
-      This->weightSpOK_p = True;
+      This->visOK_p[whichOne] = true;
+      This->flagOK_p = true;
+      This->weightSpOK_p = true;
     }
     vis.resize(visCube_p.shape()); vis=visCube_p;
   } else { 
@@ -1175,16 +1175,16 @@ ROVisibilityIterator::visibility(Cube<Complex>& vis, DataColumn whichOne) const
 void swapyz(Cube<Complex>& out, const Cube<Complex>& in)
 {
   IPosition inShape=in.shape();
-  uInt nx=inShape(0),ny=inShape(2),nz=inShape(1);
+  unsigned int nx=inShape(0),ny=inShape(2),nz=inShape(1);
   out.resize(nx,ny,nz);
-  Bool deleteIn,deleteOut;
+  bool deleteIn,deleteOut;
   const Complex* pin = in.getStorage(deleteIn);
   Complex* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nz; iz++, zOffset+=nx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<ny; iy++, yOffset+=nx*nz) {
-      for (uInt ix=0; ix<nx; ix++) pout[i++] = pin[ix+yOffset];
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nz; iz++, zOffset+=nx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<ny; iy++, yOffset+=nx*nz) {
+      for (unsigned int ix=0; ix<nx; ix++) pout[i++] = pin[ix+yOffset];
     }
   }
   out.putStorage(pout,deleteOut);
@@ -1192,32 +1192,32 @@ void swapyz(Cube<Complex>& out, const Cube<Complex>& in)
 }
 
 // helper function to swap the y and z axes of a Cube
-void swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+void swapyz(Cube<bool>& out, const Cube<bool>& in)
 {
   IPosition inShape=in.shape();
-  uInt nx=inShape(0),ny=inShape(2),nz=inShape(1);
+  unsigned int nx=inShape(0),ny=inShape(2),nz=inShape(1);
   out.resize(nx,ny,nz);
-  Bool deleteIn,deleteOut;
-  const Bool* pin = in.getStorage(deleteIn);
-  Bool* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nz; iz++, zOffset+=nx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<ny; iy++, yOffset+=nx*nz) {
-      for (uInt ix=0; ix<nx; ix++) pout[i++] = pin[ix+yOffset];
+  bool deleteIn,deleteOut;
+  const bool* pin = in.getStorage(deleteIn);
+  bool* pout = out.getStorage(deleteOut);
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nz; iz++, zOffset+=nx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<ny; iy++, yOffset+=nx*nz) {
+      for (unsigned int ix=0; ix<nx; ix++) pout[i++] = pin[ix+yOffset];
     }
   }
 }
 
-Cube<Float>&
-ROVisibilityIterator::floatData(Cube<Float>& fcube) const
+Cube<float>&
+ROVisibilityIterator::floatData(Cube<float>& fcube) const
 {
   if(velSelection_p){
     if(!floatDataCubeOK_p){
       getInterpolatedFloatDataFlagWeight();
-      This->floatDataCubeOK_p = True;
-      This->flagOK_p = True;
-      This->weightSpOK_p = True;
+      This->floatDataCubeOK_p = true;
+      This->flagOK_p = true;
+      This->weightSpOK_p = true;
     }
     fcube.resize(floatDataCube_p.shape());
     fcube = floatDataCube_p;
@@ -1232,17 +1232,17 @@ ROVisibilityIterator::floatData(Cube<Float>& fcube) const
 }
 
 // transpose a matrix
-void transpose(Matrix<Float>& out, const Matrix<Float>& in)
+void transpose(Matrix<float>& out, const Matrix<float>& in)
 {
-  uInt ny=in.nrow(), nx=in.ncolumn();
+  unsigned int ny=in.nrow(), nx=in.ncolumn();
   out.resize(nx,ny);
-  Bool deleteIn,deleteOut;
-  const Float* pin = in.getStorage(deleteIn);
-  Float* pout = out.getStorage(deleteOut);
-  uInt i=0;
-  for (uInt iy=0; iy<ny; iy++) {
-    uInt yOffset=0;
-    for (uInt ix=0; ix<nx; ix++, yOffset+=ny) pout[i++] = pin[iy+yOffset];
+  bool deleteIn,deleteOut;
+  const float* pin = in.getStorage(deleteIn);
+  float* pout = out.getStorage(deleteOut);
+  unsigned int i=0;
+  for (unsigned int iy=0; iy<ny; iy++) {
+    unsigned int yOffset=0;
+    for (unsigned int ix=0; ix<nx; ix++, yOffset+=ny) pout[i++] = pin[iy+yOffset];
   }
   out.putStorage(pout,deleteOut);
   in.freeStorage(pin,deleteIn);
@@ -1253,20 +1253,20 @@ void ROVisibilityIterator::getInterpolatedVisFlagWeight(DataColumn whichOne)
   // get vis, flags & weights
   // tricky.. to avoid recursion we need to set velSelection_p to False
   // temporarily.
-  This->velSelection_p = False; 
+  This->velSelection_p = false;
   visibility(This->visCube_p, whichOne);
   flag(This->flagCube_p); 
   imagingWeight(This->imagingWeight_p);
-  Vector<Double> freq; frequency(freq);
-  This->velSelection_p = True;
+  Vector<double> freq; frequency(freq);
+  This->velSelection_p = true;
 
   // now interpolate visibilities, using selFreq as the sample points
   // we should have two options: flagging output points that have
   // any flagged inputs or interpolating across flagged data.
   // Convert frequencies to float (removing offset to keep accuracy) 
   // so we can multiply them with Complex numbers to do the interpolation.
-  Block<Float> xfreq(channelGroupSize_p),sfreq(nVelChan_p); 
-  Int i;
+  Block<float> xfreq(channelGroupSize_p),sfreq(nVelChan_p);
+  int i;
   for (i=0; i<channelGroupSize_p; i++) xfreq[i]=freq(i)-freq(0);
   for (i=0; i<nVelChan_p; i++) sfreq[i]=selFreq_p(i)-freq(0);
   // we should probably be using the flags for weight interpolation as well
@@ -1274,21 +1274,21 @@ void ROVisibilityIterator::getInterpolatedVisFlagWeight(DataColumn whichOne)
   // (AND the flags-> weight flagged if all flagged?)
   Cube<Complex> vis,intVis;
   swapyz(vis,visCube_p);
-  Cube<Bool> flag,intFlag;
+  Cube<bool> flag,intFlag;
   swapyz(flag,flagCube_p);
-  Matrix<Float> wt,intWt;
+  Matrix<float> wt,intWt;
   transpose(wt,imagingWeight_p);
-  InterpolateArray1D<Float,Complex>::InterpolationMethod method1=
-    InterpolateArray1D<Float,Complex>::linear;
-  InterpolateArray1D<Float,Float>::InterpolationMethod method2=
-    InterpolateArray1D<Float,Float>::linear;
+  InterpolateArray1D<float,Complex>::InterpolationMethod method1=
+    InterpolateArray1D<float,Complex>::linear;
+  InterpolateArray1D<float,float>::InterpolationMethod method2=
+    InterpolateArray1D<float,float>::linear;
   if (vInterpolation_p=="nearest") {
-    method1=InterpolateArray1D<Float,Complex>::nearestNeighbour;
-    method2= InterpolateArray1D<Float,Float>::nearestNeighbour;
+    method1=InterpolateArray1D<float,Complex>::nearestNeighbour;
+    method2= InterpolateArray1D<float,float>::nearestNeighbour;
   }
-  InterpolateArray1D<Float,Complex>::
+  InterpolateArray1D<float,Complex>::
     interpolate(intVis,intFlag,sfreq,xfreq,vis,flag,method1);
-  InterpolateArray1D<Float,Float>::interpolate(intWt,sfreq,xfreq,wt,method2);
+  InterpolateArray1D<float,float>::interpolate(intWt,sfreq,xfreq,wt,method2);
   swapyz(This->visCube_p,intVis);
   swapyz(This->flagCube_p,intFlag);
   transpose(This->imagingWeight_p,intWt);
@@ -1299,36 +1299,36 @@ void ROVisibilityIterator::getInterpolatedFloatDataFlagWeight() const
   // get floatData, flags & weights
   // tricky.. to avoid recursion we need to set velSelection_p to False
   // temporarily.
-  This->velSelection_p = False; 
+  This->velSelection_p = false;
   floatData(This->floatDataCube_p);
   flag(This->flagCube_p); 
   //imagingWeight(This->imagingWeight_p);
-  Vector<Double> freq; frequency(freq);
-  This->velSelection_p = True;
+  Vector<double> freq; frequency(freq);
+  This->velSelection_p = true;
 
   // now interpolate floatData, using selFreq as the sample points
   // we should have two options: flagging output points that have
   // any flagged inputs or interpolating across flagged data.
   // Convert frequencies to float (removing offset to keep accuracy) 
   // so we can multiply them with Complex numbers to do the interpolation.
-  Block<Float> xfreq(channelGroupSize_p),sfreq(nVelChan_p); 
-  Int i;
+  Block<float> xfreq(channelGroupSize_p),sfreq(nVelChan_p);
+  int i;
   for (i=0; i<channelGroupSize_p; i++) xfreq[i]=freq(i)-freq(0);
   for (i=0; i<nVelChan_p; i++) sfreq[i]=selFreq_p(i)-freq(0);
   // we should probably be using the flags for weight interpolation as well
   // but it's not clear how to combine the 4 pol flags into one.
   // (AND the flags-> weight flagged if all flagged?)
-  Cube<Float> floatData, intFloatData;
+  Cube<float> floatData, intFloatData;
   swapyz(floatData, floatDataCube_p);
-  Cube<Bool> flag, intFlag;
+  Cube<bool> flag, intFlag;
   swapyz(flag, flagCube_p);
   //Matrix<Float> wt, intWt;
   //transpose(wt,imagingWeight_p);
-  InterpolateArray1D<Float, Float>::InterpolationMethod method =
-    InterpolateArray1D<Float,Float>::linear;
+  InterpolateArray1D<float, float>::InterpolationMethod method =
+    InterpolateArray1D<float,float>::linear;
   if(vInterpolation_p == "nearest")
-    method = InterpolateArray1D<Float, Float>::nearestNeighbour;
-  InterpolateArray1D<Float, Float>::
+    method = InterpolateArray1D<float, float>::nearestNeighbour;
+  InterpolateArray1D<float, float>::
     interpolate(intFloatData, intFlag, sfreq, xfreq, floatData, flag, method);
   //InterpolateArray1D<Float,Float>::interpolate(intWt,sfreq,xfreq,wt,method);
   swapyz(This->floatDataCube_p,intFloatData);
@@ -1347,19 +1347,19 @@ void ROVisibilityIterator::getDataColumn(DataColumn whichOne,
   switch (whichOne) {
   case Observed:
     if (floatDataFound_p) {
-      Cube<Float> dataFloat;
-      getCol(colFloatVis, slicer,dataFloat,True);
+      Cube<float> dataFloat;
+      getCol(colFloatVis, slicer,dataFloat,true);
       data.resize(dataFloat.shape());
       convertArray(data,dataFloat);
     } else {
-      getCol(colVis, slicer,data,True);
+      getCol(colVis, slicer,data,true);
     }
     break;
   case Corrected:
-    getCol(colCorrVis, slicer,data,True);
+    getCol(colCorrVis, slicer,data,true);
     break;
   case Model:
-    getCol(colModelVis, slicer,data,True);
+    getCol(colModelVis, slicer,data,true);
     break;
   }
  
@@ -1373,36 +1373,36 @@ void ROVisibilityIterator::getDataColumn(DataColumn whichOne,
   switch (whichOne) {
   case Observed:
     if (floatDataFound_p) {
-      Cube<Float> dataFloat;
-      getCol(colFloatVis, dataFloat,True);
+      Cube<float> dataFloat;
+      getCol(colFloatVis, dataFloat,true);
       data.resize(dataFloat.shape());
       convertArray(data,dataFloat);
     } else {
-      getCol(colVis, data,True);
+      getCol(colVis, data,true);
     }
     break;
   case Corrected:
-    getCol(colCorrVis, data,True);
+    getCol(colCorrVis, data,true);
     break;
   case Model:
-    getCol(colModelVis, data,True);
+    getCol(colModelVis, data,true);
     break;
   }
 }  
 
 void ROVisibilityIterator::getFloatDataColumn(const Slicer& slicer,
-                                              Cube<Float>& data) const
+                                              Cube<float>& data) const
 {
   // Return FLOAT_DATA as real Floats.
   if(floatDataFound_p)
-    getCol(colFloatVis, slicer, data, True);
+    getCol(colFloatVis, slicer, data, true);
 }
 
-void ROVisibilityIterator::getFloatDataColumn(Cube<Float>& data) const
+void ROVisibilityIterator::getFloatDataColumn(Cube<float>& data) const
 {
   // Return FLOAT_DATA as real Floats.
   if(floatDataFound_p)
-    getCol(colFloatVis, data, True);
+    getCol(colFloatVis, data, true);
 }  
 
 Matrix<CStokesVector>& 
@@ -1412,7 +1412,7 @@ ROVisibilityIterator::visibility(Matrix<CStokesVector>& vis,
   if (useSlicer_p) getDataColumn(whichOne,slicer_p,This->visCube_p);
   else getDataColumn(whichOne,This->visCube_p);
   vis.resize(channelGroupSize_p,curNumRow_p);
-  Bool deleteIt;
+  bool deleteIt;
   Complex* pcube=This->visCube_p.getStorage(deleteIt);
   if (deleteIt) cerr<<"Problem in ROVisIter::visibility - deleteIt True"<<endl;
   // Here we cope in a limited way with cases where not all 4 
@@ -1421,8 +1421,8 @@ ROVisibilityIterator::visibility(Matrix<CStokesVector>& vis,
   // The cross terms are zero filled in these cases.
   switch (nPol_p) {
   case 4: {
-    for (uInt row=0; row<curNumRow_p; row++) {
-      for (Int chn=0; chn<channelGroupSize_p; chn++,pcube+=4) {
+    for (unsigned int row=0; row<curNumRow_p; row++) {
+      for (int chn=0; chn<channelGroupSize_p; chn++,pcube+=4) {
 	vis(chn,row)=pcube;
       }
     }
@@ -1430,8 +1430,8 @@ ROVisibilityIterator::visibility(Matrix<CStokesVector>& vis,
   }
   case 2: {
     vis.set(Complex(0.,0.));
-    for (uInt row=0; row<curNumRow_p; row++) {
-      for (Int chn=0; chn<channelGroupSize_p; chn++,pcube+=2) {
+    for (unsigned int row=0; row<curNumRow_p; row++) {
+      for (int chn=0; chn<channelGroupSize_p; chn++,pcube+=2) {
 	CStokesVector& v=vis(chn,row);
 	v(0)=*pcube; 
 	v(3)=*(pcube+1); 
@@ -1441,8 +1441,8 @@ ROVisibilityIterator::visibility(Matrix<CStokesVector>& vis,
   }
   case 1: {
     vis.set(Complex(0.,0.));
-    for (uInt row=0; row<curNumRow_p; row++) {
-      for (Int chn=0; chn<channelGroupSize_p; chn++,pcube++) {
+    for (unsigned int row=0; row<curNumRow_p; row++) {
+      for (int chn=0; chn<channelGroupSize_p; chn++,pcube++) {
 	CStokesVector& v=vis(chn,row);
 	v(0)=v(3)=*pcube; 
       }
@@ -1452,32 +1452,32 @@ ROVisibilityIterator::visibility(Matrix<CStokesVector>& vis,
   return vis;
 }
 
-Vector<RigidVector<Double,3> >& 
-ROVisibilityIterator::uvw(Vector<RigidVector<Double,3> >& uvwvec) const
+Vector<RigidVector<double,3> >&
+ROVisibilityIterator::uvw(Vector<RigidVector<double,3> >& uvwvec) const
 {
     uvwvec.resize(curNumRow_p);
-    getColArray<Double>(colUVW, This->uvwMat_p, True);
+    getColArray<double>(colUVW, This->uvwMat_p, true);
     // get a pointer to the raw storage for quick access
-    Bool deleteIt;
-    Double* pmat=This->uvwMat_p.getStorage(deleteIt);
-    for (uInt row=0; row<curNumRow_p; row++, pmat+=3) uvwvec(row)=pmat;
+    bool deleteIt;
+    double* pmat=This->uvwMat_p.getStorage(deleteIt);
+    for (unsigned int row=0; row<curNumRow_p; row++, pmat+=3) uvwvec(row)=pmat;
     return uvwvec;
 }
 
-Matrix<Double>& ROVisibilityIterator::uvwMat(Matrix<Double>& uvwmat) const
+Matrix<double>& ROVisibilityIterator::uvwMat(Matrix<double>& uvwmat) const
 {
-    getCol(colUVW, uvwmat,True);
+    getCol(colUVW, uvwmat,true);
     return uvwmat;
 }
 
 // Fill in parallactic angle.
-Vector<Float>
-ROVisibilityIterator::feed_pa(Double time) const
+Vector<float>
+ROVisibilityIterator::feed_pa(double time) const
 {
 	//  LogMessage message(LogOrigin("ROVisibilityIterator","feed_pa"));
 
 	// Absolute UT
-	Double ut=time;
+	double ut=time;
 
 	if (ut!=lastfeedpaUT_p) {
 
@@ -1488,9 +1488,9 @@ ROVisibilityIterator::feed_pa(Double time) const
 
 		MEpoch mEpoch=msIter_p.msColumns().timeMeas()(0);
 
-		Int nAnt = msIter_p.receptorAngle().shape()(1);
+		int nAnt = msIter_p.receptorAngle().shape()(1);
 
-		Vector<Float> receptor0Angle (nAnt, 0);
+		Vector<float> receptor0Angle (nAnt, 0);
 
 		for (int i = 0; i < nAnt; i++)
 			receptor0Angle [i] = msIter_p.receptorAngle()(0,i);
@@ -1500,10 +1500,10 @@ ROVisibilityIterator::feed_pa(Double time) const
 	return feedpa_p;
 }
 
-Vector<Float>
-ROVisibilityIterator::feed_paCalculate(Double time, MSDerivedValues & msd,
-  									   Int nAntennas, const MEpoch & mEpoch0,
-									   const Vector<Float> & receptor0Angle)
+Vector<float>
+ROVisibilityIterator::feed_paCalculate(double time, MSDerivedValues & msd,
+                                                                           int nAntennas, const MEpoch & mEpoch0,
+									   const Vector<float> & receptor0Angle)
 {
 	MEpoch mEpoch = mEpoch0;
 
@@ -1513,9 +1513,9 @@ ROVisibilityIterator::feed_paCalculate(Double time, MSDerivedValues & msd,
 
 	// Calculate pa for all antennas.
 
-	Vector<Float> feedpa (nAntennas);
+	Vector<float> feedpa (nAntennas);
 
-	for (Int iant=0; iant<nAntennas; iant++) {
+	for (int iant=0; iant<nAntennas; iant++) {
 
 		msd.setAntenna(iant);
 		feedpa (iant) = msd.parAngle();
@@ -1535,13 +1535,13 @@ ROVisibilityIterator::feed_paCalculate(Double time, MSDerivedValues & msd,
 }
 
 // Fill in parallactic angle.
-const Float&
-ROVisibilityIterator::parang0(Double time) const
+const float&
+ROVisibilityIterator::parang0(double time) const
 {
 	//  LogMessage message(LogOrigin("ROVisibilityIterator","parang0"));
 
 	// Absolute UT
-	Double ut=time;
+	double ut=time;
 
 	if (ut!=lastfeedpaUT_p) {
 
@@ -1555,8 +1555,8 @@ ROVisibilityIterator::parang0(Double time) const
 	return parang0_p;
 }
 
-Float
-ROVisibilityIterator::parang0Calculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
+float
+ROVisibilityIterator::parang0Calculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
 {
 	MEpoch mEpoch = mEpoch0;
 
@@ -1565,7 +1565,7 @@ ROVisibilityIterator::parang0Calculate (Double time, MSDerivedValues & msd, cons
 
     // Calculate pa for all antennas.
     msd.setAntenna(-1);
-    Float parang0 = msd.parAngle();
+    float parang0 = msd.parAngle();
 
     if (aips_debug) 
       cout<<"At time: "<<MVTime(mEpoch.getValue())<<
@@ -1576,13 +1576,13 @@ ROVisibilityIterator::parang0Calculate (Double time, MSDerivedValues & msd, cons
 
 
 // Fill in parallactic angle (NO FEED PA offset!).
-Vector<Float>
-ROVisibilityIterator::parang(Double time) const
+Vector<float>
+ROVisibilityIterator::parang(double time) const
 {
 	//  LogMessage message(LogOrigin("ROVisibilityIterator","parang"));
 
 	// Absolute UT
-	Double ut=time;
+	double ut=time;
 
 	if (ut!=lastfeedpaUT_p) {
 
@@ -1592,7 +1592,7 @@ ROVisibilityIterator::parang(Double time) const
 		// get the Epoch reference from the column
 
 		MEpoch mEpoch=msIter_p.msColumns().timeMeas()(0);
-		Int nAnt = msIter_p.receptorAngle().shape()(1);
+		int nAnt = msIter_p.receptorAngle().shape()(1);
 
 		This->parang_p = parangCalculate (time, This->msd_p, nAnt, mEpoch);
 
@@ -1600,8 +1600,8 @@ ROVisibilityIterator::parang(Double time) const
 	return parang_p;
 }
 
-Vector<Float>
-ROVisibilityIterator::parangCalculate (Double time, MSDerivedValues & msd, int nAntennas, const MEpoch mEpoch0)
+Vector<float>
+ROVisibilityIterator::parangCalculate (double time, MSDerivedValues & msd, int nAntennas, const MEpoch mEpoch0)
 {
 	MEpoch mEpoch= mEpoch0;
 	mEpoch.set(MVEpoch(Quantity(time, "s")));
@@ -1610,9 +1610,9 @@ ROVisibilityIterator::parangCalculate (Double time, MSDerivedValues & msd, int n
 
 	// Calculate pa for all antennas.
 
-	Vector<Float> parang (nAntennas);
+	Vector<float> parang (nAntennas);
 
-	for (Int iant=0; iant<nAntennas; iant++){
+	for (int iant=0; iant<nAntennas; iant++){
 
 		msd.setAntenna(iant);
 		parang (iant) = msd.parAngle();
@@ -1629,17 +1629,17 @@ ROVisibilityIterator::parangCalculate (Double time, MSDerivedValues & msd, int n
 // Fill in azimuth/elevation of the antennas.
 // Cloned from feed_pa, we need to check that this is all correct!
 Vector<MDirection>
-ROVisibilityIterator::azel(Double time) const
+ROVisibilityIterator::azel(double time) const
 {
 	//  LogMessage message(LogOrigin("ROVisibilityIterator","azel"));
 
 	// Absolute UT
-	Double ut=time;
+	double ut=time;
 
 	if (ut!=lastazelUT_p) {
 
 		This->lastazelUT_p=ut;
-		Int nAnt = msIter_p.receptorAngle().shape()(1);
+		int nAnt = msIter_p.receptorAngle().shape()(1);
 		MEpoch mEpoch=msIter_p.msColumns().timeMeas()(0);
 
 		azelCalculate (ut, This->msd_p, This->azel_p, nAnt, mEpoch);
@@ -1649,8 +1649,8 @@ ROVisibilityIterator::azel(Double time) const
 }
 
 void
-ROVisibilityIterator::azelCalculate (Double time, MSDerivedValues & msd, Vector<MDirection> & azel,
-		                             Int nAnt, const MEpoch & mEpoch0)
+ROVisibilityIterator::azelCalculate (double time, MSDerivedValues & msd, Vector<MDirection> & azel,
+		                             int nAnt, const MEpoch & mEpoch0)
 {
 	// Refactored into a static method to allow VisBufferAsync to use
 
@@ -1664,7 +1664,7 @@ ROVisibilityIterator::azelCalculate (Double time, MSDerivedValues & msd, Vector<
 
 	azel.resize (nAnt);
 
-	for (Int iant=0;iant<nAnt;iant++) {
+	for (int iant=0;iant<nAnt;iant++) {
 		msd.setAntenna(iant);
 		azel(iant) = msd.azel();
 		if (aips_debug) {
@@ -1678,12 +1678,12 @@ ROVisibilityIterator::azelCalculate (Double time, MSDerivedValues & msd, Vector<
 // Fill in azimuth/elevation of the antennas.
 // Cloned from feed_pa, we need to check that this is all correct!
 MDirection
-ROVisibilityIterator::azel0(Double time) const
+ROVisibilityIterator::azel0(double time) const
 {
   //  LogMessage message(LogOrigin("ROVisibilityIterator","azel0"));
 
   // Absolute UT
-  Double ut=time;
+  double ut=time;
 
   if (ut!=lastazelUT_p) {
 
@@ -1698,7 +1698,7 @@ ROVisibilityIterator::azel0(Double time) const
 }
 
 void
-ROVisibilityIterator::azel0Calculate (Double time, MSDerivedValues & msd,
+ROVisibilityIterator::azel0Calculate (double time, MSDerivedValues & msd,
 		                              MDirection & azel0, const MEpoch & mEpoch0)
 {
 	// Refactored into a static method to allow VisBufferAsync to use
@@ -1721,13 +1721,13 @@ ROVisibilityIterator::azel0Calculate (Double time, MSDerivedValues & msd,
 }
 
 // Hour angle at specified time.
-Double
-ROVisibilityIterator::hourang(Double time) const
+double
+ROVisibilityIterator::hourang(double time) const
 {
   //  LogMessage message(LogOrigin("ROVisibilityIterator","azel"));
 
   // Absolute UT
-  Double ut=time;
+  double ut=time;
 
   if (ut!=lastazelUT_p) {
 
@@ -1744,8 +1744,8 @@ ROVisibilityIterator::hourang(Double time) const
   return hourang_p;
 }
 
-Double
-ROVisibilityIterator::hourangCalculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
+double
+ROVisibilityIterator::hourangCalculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0)
 {
     MEpoch mEpoch = mEpoch0;
 
@@ -1755,14 +1755,14 @@ ROVisibilityIterator::hourangCalculate (Double time, MSDerivedValues & msd, cons
 
     msd.setAntenna(-1);
 
-    Double hourang = msd.hourAngle();
+    double hourang = msd.hourAngle();
 
     return hourang;
 }
 
-Vector<Float>& ROVisibilityIterator::sigma(Vector<Float>& sig) const
+Vector<float>& ROVisibilityIterator::sigma(Vector<float>& sig) const
 {
-  Matrix<Float> sigmat;
+  Matrix<float> sigmat;
   getCol(colSigma, sigmat);
   // Do a rough average of the parallel hand polarizations to get a single 
   // sigma. Should do this properly someday, or return all values
@@ -1773,18 +1773,18 @@ Vector<Float>& ROVisibilityIterator::sigma(Vector<Float>& sig) const
   return sig;
 }
 
-Matrix<Float>& ROVisibilityIterator::sigmaMat(Matrix<Float>& sigmat) const
+Matrix<float>& ROVisibilityIterator::sigmaMat(Matrix<float>& sigmat) const
 {
   sigmat.resize(nPol_p,curNumRow_p);
   getCol(colSigma, sigmat);
   return sigmat;
 }
 
-Vector<Float>& ROVisibilityIterator::weight(Vector<Float>& wt) const
+Vector<float>& ROVisibilityIterator::weight(Vector<float>& wt) const
 {
   // Take average of parallel hand polarizations for now.
   // Later convert weight() to return full polarization dependence
-  Matrix<Float> polWeight;
+  Matrix<float> polWeight;
   getCol(colWeight, polWeight);
   wt.resize(polWeight.ncolumn());
   wt=polWeight.row(0);
@@ -1793,7 +1793,7 @@ Vector<Float>& ROVisibilityIterator::weight(Vector<Float>& wt) const
   return wt;
 }
 
-Matrix<Float>& ROVisibilityIterator::weightMat(Matrix<Float>& wtmat) const
+Matrix<float>& ROVisibilityIterator::weightMat(Matrix<float>& wtmat) const
 {
   wtmat.resize(nPol_p,curNumRow_p);
   getCol(colWeight, wtmat);
@@ -1801,7 +1801,7 @@ Matrix<Float>& ROVisibilityIterator::weightMat(Matrix<Float>& wtmat) const
 }
 
 
-Bool ROVisibilityIterator::existsWeightSpectrum()
+bool ROVisibilityIterator::existsWeightSpectrum()
 {
   if(msIter_p.newMS()){ // Cache to avoid testing unnecessarily.
     try{
@@ -1824,14 +1824,14 @@ Bool ROVisibilityIterator::existsWeightSpectrum()
       // }
     }
     catch (AipsError x) {
-      msHasWtSp_p = False;
+      msHasWtSp_p = false;
     } 
   }
   return msHasWtSp_p;
 }
 
 
-Cube<Float>& ROVisibilityIterator::weightSpectrum(Cube<Float>& wtsp) const
+Cube<float>& ROVisibilityIterator::weightSpectrum(Cube<float>& wtsp) const
 {
   if (!colWeightSpectrum.isNull()) {
     wtsp.resize(nPol_p,nChan_p,curNumRow_p);
@@ -1842,28 +1842,28 @@ Cube<Float>& ROVisibilityIterator::weightSpectrum(Cube<Float>& wtsp) const
   return wtsp;
 }
 
-Matrix<Float>& ROVisibilityIterator::imagingWeight(Matrix<Float>& wt) const
+Matrix<float>& ROVisibilityIterator::imagingWeight(Matrix<float>& wt) const
 {
     if(imwgt_p.getType() == "none")
         throw(AipsError("Programmer Error... imaging weights not set"));
-    Vector<Float> weightvec;
+    Vector<float> weightvec;
     weight(weightvec);
-    Matrix<Bool> flagmat;
+    Matrix<bool> flagmat;
     flag(flagmat);
     wt.resize(flagmat.shape());
     if(imwgt_p.getType()=="uniform"){
-        Vector<Double> fvec;
+        Vector<double> fvec;
         frequency(fvec);
-        Matrix<Double> uvwmat;
+        Matrix<double> uvwmat;
         uvwMat(uvwmat);
         imwgt_p.weightUniform(wt, flagmat, uvwmat, fvec, weightvec, msId(), fieldId());
         if(imwgt_p.doFilter())
 	    imwgt_p.filter(wt, flagmat, uvwmat, fvec, weightvec);
     }
     else if(imwgt_p.getType()=="radial"){
-        Vector<Double> fvec;
+        Vector<double> fvec;
         frequency(fvec);
-        Matrix<Double> uvwmat;
+        Matrix<double> uvwmat;
         uvwMat(uvwmat);
         imwgt_p.weightRadial(wt, flagmat, uvwmat, fvec, weightvec);
         if(imwgt_p.doFilter())
@@ -1872,9 +1872,9 @@ Matrix<Float>& ROVisibilityIterator::imagingWeight(Matrix<Float>& wt) const
     else{
 	imwgt_p.weightNatural(wt, flagmat, weightvec);
 	if(imwgt_p.doFilter()){
-            Matrix<Double> uvwmat;
+            Matrix<double> uvwmat;
             uvwMat(uvwmat);
-            Vector<Double> fvec;
+            Vector<double> fvec;
             frequency(fvec);
             imwgt_p.filter(wt, flagmat, uvwmat, fvec, weightvec);
 
@@ -1884,19 +1884,19 @@ Matrix<Float>& ROVisibilityIterator::imagingWeight(Matrix<Float>& wt) const
     return wt;
 }
 
-Int ROVisibilityIterator::nSubInterval() const
+int ROVisibilityIterator::nSubInterval() const
 {
 // Return the number of sub-intervals in the current chunk,
 // i.e. the number of unique time stamps
 //
   // Find all unique times in time_p
-  Int retval=0;
-  uInt nTimes=time_p.nelements();
+  int retval=0;
+  unsigned int nTimes=time_p.nelements();
   if (nTimes > 0) {
   
-    Vector<Double> times(time_p); /* Do not change time_p, make a copy */
-    Bool deleteIt;
-    Double *tp = times.getStorage(deleteIt);
+    Vector<double> times(time_p); /* Do not change time_p, make a copy */
+    bool deleteIt;
+    double *tp = times.getStorage(deleteIt);
 
     std::sort(tp, tp + nTimes);
     
@@ -1910,22 +1910,22 @@ Int ROVisibilityIterator::nSubInterval() const
 }
 
 ROVisibilityIterator& 
-ROVisibilityIterator::selectVelocity (Int nChan,
+ROVisibilityIterator::selectVelocity (int nChan,
                                       const MVRadialVelocity& vStart,
                                       const MVRadialVelocity& vInc,
                                       MRadialVelocity::Types rvType,
                                       MDoppler::Types dType,
-                                      Bool precise)
+                                      bool precise)
 {
     if (!initialized_p) {
         // initialize the base iterator only (avoid recursive call to originChunks)
         if (!msIterAtOrigin_p) {
             msIter_p.origin();
-            msIterAtOrigin_p=True;
-            stateOk_p=False;
+            msIterAtOrigin_p=true;
+            stateOk_p=false;
         }
     }
-    velSelection_p=True;
+    velSelection_p=true;
     nVelChan_p=nChan;
     vStart_p=vStart;
     vInc_p=vInc;
@@ -1944,35 +1944,35 @@ ROVisibilityIterator::selectVelocity (Int nChan,
 
 
 ROVisibilityIterator&  
-ROVisibilityIterator::selectChannel(Int nGroup, Int start, Int width, 
-                                    Int increment, Int spectralWindow)
+ROVisibilityIterator::selectChannel(int nGroup, int start, int width,
+                                    int increment, int spectralWindow)
 {
 
     if (!initialized_p) {
         // initialize the base iterator only (avoid recursive call to originChunks)
         if (!msIterAtOrigin_p) {
             msIter_p.origin();
-            msIterAtOrigin_p=True;
-            stateOk_p=False;
+            msIterAtOrigin_p=true;
+            stateOk_p=false;
         }
     }
-    Int spw=spectralWindow;
+    int spw=spectralWindow;
     if (spw<0) spw = msIter_p.spectralWindowId();
-    Int n = numChanGroup_p.nelements();
+    int n = numChanGroup_p.nelements();
     if(n==0){
-        blockSpw_p.resize(1, True, False);
+        blockSpw_p.resize(1, true, false);
         blockSpw_p[0].resize(1);
         blockSpw_p[0][0]=spw;
-        blockNumChanGroup_p.resize(1,True,False);
+        blockNumChanGroup_p.resize(1,true,false);
         blockNumChanGroup_p[0].resize(1);
         blockNumChanGroup_p[0][0]=nGroup;
-        blockChanStart_p.resize(1, True, False);
+        blockChanStart_p.resize(1, true, false);
         blockChanStart_p[0].resize(1);
         blockChanStart_p[0][0]=start;
-        blockChanWidth_p.resize(1, True, False);
+        blockChanWidth_p.resize(1, true, false);
         blockChanWidth_p[0].resize(1);
         blockChanWidth_p[0][0]=width;
-        blockChanInc_p.resize(1, True, False);
+        blockChanInc_p.resize(1, true, false);
         blockChanInc_p[0].resize(1);
         blockChanInc_p[0][0]=increment;
         msCounter_p=0;
@@ -1981,26 +1981,26 @@ ROVisibilityIterator::selectChannel(Int nGroup, Int start, Int width,
 
     }
     else{
-        Bool hasSpw=False;
-        Int spwIndex=-1;
-        for (uInt k = 0; k < blockSpw_p[0].nelements(); ++k){
+        bool hasSpw=false;
+        int spwIndex=-1;
+        for (unsigned int k = 0; k < blockSpw_p[0].nelements(); ++k){
             if(spw==blockSpw_p[0][k]){
-                hasSpw=True;
+                hasSpw=true;
                 spwIndex=k;
                 break;
             }
         }
         if(!hasSpw){
-            Int nspw=blockSpw_p[0].nelements()+1;
-            blockSpw_p[0].resize(nspw, True);
+            int nspw=blockSpw_p[0].nelements()+1;
+            blockSpw_p[0].resize(nspw, true);
             blockSpw_p[0][nspw-1]=spw;
-            blockNumChanGroup_p[0].resize(nspw,True);
+            blockNumChanGroup_p[0].resize(nspw,true);
             blockNumChanGroup_p[0][nspw-1]=nGroup;
-            blockChanStart_p[0].resize(nspw, True);
+            blockChanStart_p[0].resize(nspw, true);
             blockChanStart_p[0][nspw-1]=start;
-            blockChanWidth_p[0].resize(nspw, True);
+            blockChanWidth_p[0].resize(nspw, true);
             blockChanWidth_p[0][nspw-1]=width;
-            blockChanInc_p[0].resize(nspw, True);
+            blockChanInc_p[0].resize(nspw, true);
             blockChanInc_p[0][nspw-1]=increment;
         }
         else{
@@ -2015,12 +2015,12 @@ ROVisibilityIterator::selectChannel(Int nGroup, Int start, Int width,
     }
     if (spw >= n) {
         // we need to resize the blocks
-        Int newn = max(2,max(2*n,spw+1));
+        int newn = max(2,max(2*n,spw+1));
         numChanGroup_p.resize(newn);
         chanStart_p.resize(newn);
         chanWidth_p.resize(newn);
         chanInc_p.resize(newn);
-        for (Int i = n; i<newn; i++) numChanGroup_p[i] = 0;
+        for (int i = n; i<newn; i++) numChanGroup_p[i] = 0;
     }
     chanStart_p[spw] = start;
     chanWidth_p[spw] = width;
@@ -2049,11 +2049,11 @@ ROVisibilityIterator::selectChannel(Int nGroup, Int start, Int width,
 }
 
 ROVisibilityIterator&  
-ROVisibilityIterator::selectChannel(Block<Vector<Int> >& blockNGroup, 
-				    Block<Vector<Int> >& blockStart, 
-				    Block<Vector<Int> >& blockWidth, 
-				    Block<Vector<Int> >& blockIncr,
-				    Block<Vector<Int> >& blockSpw)
+ROVisibilityIterator::selectChannel(Block<Vector<int> >& blockNGroup,
+				    Block<Vector<int> >& blockStart,
+				    Block<Vector<int> >& blockWidth,
+				    Block<Vector<int> >& blockIncr,
+				    Block<Vector<int> >& blockSpw)
 {
   /*
   No longer needed
@@ -2064,23 +2064,23 @@ ROVisibilityIterator::selectChannel(Block<Vector<Int> >& blockNGroup,
   }
   */
 
-  blockNumChanGroup_p.resize(0, True, False);
+  blockNumChanGroup_p.resize(0, true, false);
   blockNumChanGroup_p=blockNGroup;
-  blockChanStart_p.resize(0, True, False);
+  blockChanStart_p.resize(0, true, false);
   blockChanStart_p=blockStart;
-  blockChanWidth_p.resize(0, True, False);
+  blockChanWidth_p.resize(0, true, false);
   blockChanWidth_p=blockWidth;
-  blockChanInc_p.resize(0, True, False);
+  blockChanInc_p.resize(0, true, false);
   blockChanInc_p=blockIncr;
-  blockSpw_p.resize(0, True, False);
+  blockSpw_p.resize(0, true, false);
   blockSpw_p=blockSpw;
 
   if (!initialized_p) {
     // initialize the base iterator only (avoid recursive call to originChunks)
     if (!msIterAtOrigin_p) {
       msIter_p.origin();
-      msIterAtOrigin_p=True;
-      stateOk_p=False;
+      msIterAtOrigin_p=true;
+      stateOk_p=false;
     }
   }    
 
@@ -2096,7 +2096,7 @@ ROVisibilityIterator::selectChannel(Block<Vector<Int> >& blockNGroup,
       while((!isInSelectedSPW(msIter_p.spectralWindowId())) 
 	    && (msIter_p.more()))
 	msIter_p++;
-      stateOk_p=False;
+      stateOk_p=false;
     }
     
   }
@@ -2107,22 +2107,22 @@ ROVisibilityIterator::selectChannel(Block<Vector<Int> >& blockNGroup,
 
 
 void
-ROVisibilityIterator::getChannelSelection(Block< Vector<Int> >& blockNGroup,
-                                          Block< Vector<Int> >& blockStart,
-                                          Block< Vector<Int> >& blockWidth,
-                                          Block< Vector<Int> >& blockIncr,
-                                          Block< Vector<Int> >& blockSpw){
+ROVisibilityIterator::getChannelSelection(Block< Vector<int> >& blockNGroup,
+                                          Block< Vector<int> >& blockStart,
+                                          Block< Vector<int> >& blockWidth,
+                                          Block< Vector<int> >& blockIncr,
+                                          Block< Vector<int> >& blockSpw){
 
 
-    blockNGroup.resize(0, True, False);
+    blockNGroup.resize(0, true, false);
     blockNGroup=blockNumChanGroup_p;
-    blockStart.resize(0, True, False);
+    blockStart.resize(0, true, false);
     blockStart=blockChanStart_p;
-    blockWidth.resize(0, True, False);
+    blockWidth.resize(0, true, false);
     blockWidth=blockChanWidth_p;
-    blockIncr.resize(0, True, False);
+    blockIncr.resize(0, true, false);
     blockIncr=blockChanInc_p;
-    blockSpw.resize(0, True, False);
+    blockSpw.resize(0, true, false);
     blockSpw=blockSpw_p;
 
 
@@ -2133,18 +2133,18 @@ void  ROVisibilityIterator::doChannelSelection()
 
 
   
-  for (uInt k=0; k < blockSpw_p[msCounter_p].nelements(); ++k){
-    Int spw=blockSpw_p[msCounter_p][k];
+  for (unsigned int k=0; k < blockSpw_p[msCounter_p].nelements(); ++k){
+    int spw=blockSpw_p[msCounter_p][k];
     if (spw<0) spw = msIter_p.spectralWindowId();
-    Int n = numChanGroup_p.nelements();
+    int n = numChanGroup_p.nelements();
     if (spw >= n) {
       // we need to resize the blocks
-      Int newn = max(2,max(2*n,spw+1));
-      numChanGroup_p.resize(newn, True, True);
-      chanStart_p.resize(newn, True, True);
-      chanWidth_p.resize(newn, True, True);
-      chanInc_p.resize(newn, True, True);
-      for (Int i = n; i<newn; i++) numChanGroup_p[i] = 0;
+      int newn = max(2,max(2*n,spw+1));
+      numChanGroup_p.resize(newn, true, true);
+      chanStart_p.resize(newn, true, true);
+      chanWidth_p.resize(newn, true, true);
+      chanInc_p.resize(newn, true, true);
+      for (int i = n; i<newn; i++) numChanGroup_p[i] = 0;
     }
    
     chanStart_p[spw] = blockChanStart_p[msCounter_p][k];
@@ -2155,9 +2155,9 @@ void  ROVisibilityIterator::doChannelSelection()
     curNumChanGroup_p = blockNumChanGroup_p[msCounter_p][k];
     
   }
-  Int spw=msIter_p.spectralWindowId();
-  Int spIndex=-1;
-  for (uInt k=0; k < blockSpw_p[msCounter_p].nelements(); ++k){
+  int spw=msIter_p.spectralWindowId();
+  int spIndex=-1;
+  for (unsigned int k=0; k < blockSpw_p[msCounter_p].nelements(); ++k){
     if(spw==blockSpw_p[msCounter_p][k]){
       spIndex=k;
       break;
@@ -2176,23 +2176,23 @@ void  ROVisibilityIterator::doChannelSelection()
 }
 
 void
-ROVisibilityIterator::getSpwInFreqRange(Block<Vector<Int> >& spw,
-                                        Block<Vector<Int> >& start,
-                                        Block<Vector<Int> >& nchan,
-                                        Double freqStart,
-                                        Double freqEnd,
-                                        Double freqStep)
+ROVisibilityIterator::getSpwInFreqRange(Block<Vector<int> >& spw,
+                                        Block<Vector<int> >& start,
+                                        Block<Vector<int> >& nchan,
+                                        double freqStart,
+                                        double freqEnd,
+                                        double freqStep)
 {
     // This functionality was relocated from MSIter in order to support this operation
     // within the VI to make the ROVisibilityIteratorAsync implementation feasible.
 
     int nMS = measurementSets_p.size();
 
-    spw.resize(nMS, True, False);
-    start.resize(nMS, True, False);
-    nchan.resize(nMS, True, False);
+    spw.resize(nMS, true, false);
+    start.resize(nMS, true, false);
+    nchan.resize(nMS, true, false);
 
-    for (Int k=0; k < nMS; ++k){
+    for (int k=0; k < nMS; ++k){
         MSSpwIndex spwIn(measurementSets_p[k]->spectralWindow());
 
         spwIn.matchFrequencyRange(freqStart-0.5*freqStep, freqEnd+0.5*freqStep, spw[k], start[k], nchan[k]);
@@ -2206,21 +2206,21 @@ ROVisibilityIterator::getMeasurementSets () const
 }
 
 
-void ROVisibilityIterator::allSelectedSpectralWindows(Vector<Int>& spws, Vector<Int>& nvischan){
+void ROVisibilityIterator::allSelectedSpectralWindows(Vector<int>& spws, Vector<int>& nvischan){
 
   spws.resize();
   spws=blockSpw_p[msId()];
   nvischan.resize();
   nvischan.resize(max(spws)+1);
   nvischan.set(-1);
-  for (uInt k=0; k < spws.nelements(); ++k){
+  for (unsigned int k=0; k < spws.nelements(); ++k){
       nvischan[spws[k]]=chanWidth_p[spws[k]];
   }
 }
 
 void
-ROVisibilityIterator::lsrFrequency(const Int& spw, Vector<Double>& freq,
-                                   Bool& convert)
+ROVisibilityIterator::lsrFrequency(const int& spw, Vector<double>& freq,
+                                   bool& convert)
 {
     // This method is not good for conversion between frames which are extremely
     // time dependent over the course of the observation e.g topo to lsr unless
@@ -2240,8 +2240,8 @@ ROVisibilityIterator::lsrFrequency(const Int& spw, Vector<Double>& freq,
 
     //chanFreq=msIter_p.msColumns().spectralWindow().chanFreq()(spw);
 
-    const ArrayColumn <Double> & chanFreqs = msIter_p.msColumns().spectralWindow().chanFreq();
-    const ScalarColumn<Int> & obsMFreqTypes= msIter_p.msColumns().spectralWindow().measFreqRef();
+    const ArrayColumn <double> & chanFreqs = msIter_p.msColumns().spectralWindow().chanFreq();
+    const ScalarColumn<int> & obsMFreqTypes= msIter_p.msColumns().spectralWindow().measFreqRef();
     MEpoch ep;
     ScalarMeasColumn<MEpoch>(msIter_p.table(), MS::columnName(MS::TIME)).get(curStartRow_p, ep); // Setting epoch to iteration's first one
     MPosition obsPos = msIter_p.telescopePosition();
@@ -2253,21 +2253,21 @@ ROVisibilityIterator::lsrFrequency(const Int& spw, Vector<Double>& freq,
 }
 
 void
-ROVisibilityIterator::lsrFrequency (const Int& spw,
-                                    Vector<Double>& freq,
-                                    Bool& convert,
-                                    const Block<Int> & chanStart,
-                                    const Block<Int> & chanWidth,
-                                    const Block<Int> & chanInc,
-                                    const Block<Int> & numChanGroup,
-                                    const ArrayColumn <Double> & chanFreqs,
-                                    const ScalarColumn<Int> & obsMFreqTypes,
+ROVisibilityIterator::lsrFrequency (const int& spw,
+                                    Vector<double>& freq,
+                                    bool& convert,
+                                    const Block<int> & chanStart,
+                                    const Block<int> & chanWidth,
+                                    const Block<int> & chanInc,
+                                    const Block<int> & numChanGroup,
+                                    const ArrayColumn <double> & chanFreqs,
+                                    const ScalarColumn<int> & obsMFreqTypes,
                                     const MEpoch & ep,
                                     const MPosition & obsPos,
                                     const MDirection & dir)
 {
 
-    Vector<Double> chanFreq(0);
+    Vector<double> chanFreq(0);
     chanFreq = chanFreqs (spw);
 
     //chanFreq=msIter_p.msColumns().spectralWindow().chanFreq()(spw);
@@ -2275,7 +2275,7 @@ ROVisibilityIterator::lsrFrequency (const Int& spw,
     //Assuming that the spectral windows selected is not a reference ms from
     //visset ...as this will have a start chan offseted may be.
 
-    Int start=chanStart[spw];
+    int start=chanStart[spw];
     freq.resize(chanWidth[spw]);
     MFrequency::Types obsMFreqType= (MFrequency::Types) (obsMFreqTypes (spw));
     MeasFrame frame(ep, obsPos, dir);
@@ -2283,11 +2283,11 @@ ROVisibilityIterator::lsrFrequency (const Int& spw,
                               MFrequency::Ref(MFrequency::LSRK, frame));
 
     if(obsMFreqType != MFrequency::LSRK){
-        convert=True;
+        convert=true;
     }
 
-    for (Int i=0; i<chanWidth[spw]; i++) {
-        Int inc=chanInc[spw] <= 0 ? 1 : chanInc[spw] ;
+    for (int i=0; i<chanWidth[spw]; i++) {
+        int inc=chanInc[spw] <= 0 ? 1 : chanInc[spw] ;
         if(convert){
             freq[i]=tolsr(chanFreq(start+
                                    (numChanGroup[spw]-1)*chanWidth[spw]+i*inc)).
@@ -2301,15 +2301,15 @@ ROVisibilityIterator::lsrFrequency (const Int& spw,
 }
 
 void
-ROVisibilityIterator::getLsrInfo (Block<Int> & channelStart,
-                                  Block<Int> & channelWidth,
-                                  Block<Int> & channelIncrement,
-                                  Block<Int> & channelGroupNumber,
-                                  const ArrayColumn <Double> * & chanFreqs,
-                                  const ScalarColumn<Int> * & obsMFreqTypes,
+ROVisibilityIterator::getLsrInfo (Block<int> & channelStart,
+                                  Block<int> & channelWidth,
+                                  Block<int> & channelIncrement,
+                                  Block<int> & channelGroupNumber,
+                                  const ArrayColumn <double> * & chanFreqs,
+                                  const ScalarColumn<int> * & obsMFreqTypes,
                                   MPosition & observatoryPositon,
                                   MDirection & phaseCenter,
-                                  Bool & velocitySelection) const
+                                  bool & velocitySelection) const
 {
     channelStart = chanStart_p;
     channelWidth = chanWidth_p;
@@ -2354,25 +2354,25 @@ void ROVisibilityIterator::detachVisBuffer(VisBuffer& vb)
   }
 }
 
-Int ROVisibilityIterator::numberAnt(){
+int ROVisibilityIterator::numberAnt(){
   return msColumns().antenna().nrow(); // for single (sub)array only..
 }
 
-Int ROVisibilityIterator::numberSpw(){
+int ROVisibilityIterator::numberSpw(){
   return msColumns().spectralWindow().nrow();
 }
 
-Int ROVisibilityIterator::numberDDId(){
+int ROVisibilityIterator::numberDDId(){
   return msColumns().dataDescription().nrow(); 
 }
 
-Int ROVisibilityIterator::numberPol(){
+int ROVisibilityIterator::numberPol(){
   return msColumns().polarization().nrow(); 
 }
 
-Int ROVisibilityIterator::numberCoh(){
-  Int numcoh=0;
-  for (uInt k=0; k < uInt(msIter_p.numMS()) ; ++k){
+int ROVisibilityIterator::numberCoh(){
+  int numcoh=0;
+  for (unsigned int k=0; k < static_cast<unsigned int>(msIter_p.numMS()) ; ++k){
     numcoh+=msIter_p.ms(k).nrow();
   }
   return numcoh;
@@ -2380,65 +2380,65 @@ Int ROVisibilityIterator::numberCoh(){
 }
 
 template<class T>
-void ROVisibilityIterator::getColScalar(const ScalarColumn<T> &column, Vector<T> &array, Bool resize) const
+void ROVisibilityIterator::getColScalar(const ScalarColumn<T> &column, Vector<T> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
     return;
 }
 
-void ROVisibilityIterator::getCol(const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ScalarColumn<bool> &column, Vector<bool> &array, bool resize) const
 {
-    getColScalar<Bool>(column, array, resize);
+    getColScalar<bool>(column, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ScalarColumn<int> &column, Vector<int> &array, bool resize) const
 {
-    getColScalar<Int>(column, array, resize);
+    getColScalar<int>(column, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ScalarColumn<double> &column, Vector<double> &array, bool resize) const
 {
-    getColScalar<Double>(column, array, resize);
+    getColScalar<double>(column, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<bool> &column, Array<bool> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Float> &column, Array<Float> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<float> &column, Array<float> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
 }
 
 template<class T>
-void ROVisibilityIterator::getColArray(const ArrayColumn<T> &column, Array<T> &array, Bool resize) const
+void ROVisibilityIterator::getColArray(const ArrayColumn<T> &column, Array<T> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
     return;
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Double> &column, Array<Double> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<double> &column, Array<double> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, slicer, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, slicer, array, resize);
 }
 
-void ROVisibilityIterator::getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize) const
+void ROVisibilityIterator::getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize) const
 {
     column.getColumnCells(selRows_p, slicer, array, resize);
 }
@@ -2502,8 +2502,8 @@ void ROVisibilityIterator::slurp() const
                   dmInfo.subRecord(i).get("TYPE", dm_type);
                   // cout << "dm_type = " << dm_type << endl;
 
-                  Bool can_exceed_nr_buckets = False;
-                  uInt num_buckets = msIter_p.ms().nrow(); 
+                  bool can_exceed_nr_buckets = false;
+                  unsigned int num_buckets = msIter_p.ms().nrow();
                   // One bucket is at least one row, so this is enough
 
                   if (dm_type == "IncrementalStMan") {
@@ -2535,27 +2535,27 @@ void ROVisibilityIterator::slurp() const
 VisibilityIterator::VisibilityIterator() {}
 
 VisibilityIterator::VisibilityIterator(MeasurementSet &MS, 
-				       const Block<Int>& sortColumns, 
-				       Double timeInterval)
+				       const Block<int>& sortColumns,
+				       double timeInterval)
  :ROVisibilityIterator(MS, sortColumns, timeInterval)
 {
 }
 
 VisibilityIterator::VisibilityIterator(MeasurementSet &MS, 
-				       const Block<Int>& sortColumns, const Bool addDefSort,
-				       Double timeInterval)
+				       const Block<int>& sortColumns, const bool addDefSort,
+				       double timeInterval)
  :ROVisibilityIterator(MS, sortColumns, addDefSort, timeInterval)
 {
 }
 VisibilityIterator::VisibilityIterator(Block<MeasurementSet>& mss, 
-				       const Block<Int>& sortColumns, 
-				       Double timeInterval)
+				       const Block<int>& sortColumns,
+				       double timeInterval)
 :ROVisibilityIterator(mss, sortColumns, timeInterval)
 {
 }
 VisibilityIterator::VisibilityIterator(Block<MeasurementSet>& mss, 
-				       const Block<Int>& sortColumns, const Bool addDefSort,
-				       Double timeInterval)
+				       const Block<int>& sortColumns, const bool addDefSort,
+				       double timeInterval)
  :ROVisibilityIterator(mss, sortColumns, addDefSort, timeInterval)
 {
 }
@@ -2611,10 +2611,10 @@ void VisibilityIterator::attachColumns(const Table &t)
     RWcolVis.attach(t, MS::columnName(MS::DATA));
   }
   if (cds.isDefined(MS::columnName(MS::FLOAT_DATA))) {
-    floatDataFound_p=True;
+    floatDataFound_p=true;
     RWcolFloatVis.attach(t, MS::columnName(MS::FLOAT_DATA));
   } else {
-    floatDataFound_p=False;
+    floatDataFound_p=false;
   }
   if (cds.isDefined("MODEL_DATA")) 
     RWcolModelVis.attach(t, "MODEL_DATA");
@@ -2628,20 +2628,20 @@ void VisibilityIterator::attachColumns(const Table &t)
   RWcolFlagRow.attach(t, MS::columnName(MS::FLAG_ROW));
 }
 
-void VisibilityIterator::setFlag(const Matrix<Bool>& flag)
+void VisibilityIterator::setFlag(const Matrix<bool>& flag)
 {
   // use same value for all polarizations
   flagCube_p.resize(nPol_p,channelGroupSize_p,curNumRow_p);
-  Bool deleteIt;
-  Bool* p=flagCube_p.getStorage(deleteIt);
-  const Bool* pflag=flag.getStorage(deleteIt);
-  if (Int(flag.nrow())!=channelGroupSize_p) {
+  bool deleteIt;
+  bool* p=flagCube_p.getStorage(deleteIt);
+  const bool* pflag=flag.getStorage(deleteIt);
+  if (int(flag.nrow())!=channelGroupSize_p) {
     throw(AipsError("VisIter::setFlag(flag) - inconsistent number of channels"));
   }
   
-  for (uInt row=0; row<curNumRow_p; row++) {
-    for (Int chn=0; chn<channelGroupSize_p; chn++) {
-      for (Int pol=0; pol<nPol_p; pol++) {
+  for (unsigned int row=0; row<curNumRow_p; row++) {
+    for (int chn=0; chn<channelGroupSize_p; chn++) {
+      for (int pol=0; pol<nPol_p; pol++) {
 	*p++=*pflag;
       }
       pflag++;
@@ -2651,13 +2651,13 @@ void VisibilityIterator::setFlag(const Matrix<Bool>& flag)
   else putCol(RWcolFlag, flagCube_p);
 }
 
-void VisibilityIterator::setFlag(const Cube<Bool>& flags)
+void VisibilityIterator::setFlag(const Cube<bool>& flags)
 {
   if (useSlicer_p) putCol(RWcolFlag, slicer_p,flags);
   else putCol(RWcolFlag, flags);
 }
 
-void VisibilityIterator::setFlagRow(const Vector<Bool>& rowflags)
+void VisibilityIterator::setFlagRow(const Vector<bool>& rowflags)
 {
     putCol(RWcolFlagRow, rowflags);
 }
@@ -2674,16 +2674,16 @@ void VisibilityIterator::setVis(const Matrix<CStokesVector> & vis,
   //  if (!preselected_p) {
   //    throw(AipsError("VisIter::setVis(vis) - cannot change original data"));
   //  }
-  if (Int(vis.nrow())!=channelGroupSize_p) {
+  if (int(vis.nrow())!=channelGroupSize_p) {
     throw(AipsError("VisIter::setVis(vis) - inconsistent number of channels"));
   }
   // we need to reform the vis matrix to a cube before we can use
   // putColumn to a Matrix column
   visCube_p.resize(nPol_p,channelGroupSize_p,curNumRow_p);
-  Bool deleteIt;
+  bool deleteIt;
   Complex* p=visCube_p.getStorage(deleteIt);
-  for (uInt row=0; row<curNumRow_p; row++) {
-    for (Int chn=0; chn<channelGroupSize_p; chn++) {
+  for (unsigned int row=0; row<curNumRow_p; row++) {
+    for (int chn=0; chn<channelGroupSize_p; chn++) {
       const CStokesVector& v=vis(chn,row);
       switch (nPol_p) {
       case 4: *p++=v(0); *p++=v(1); *p++=v(2); *p++=v(3); break;     
@@ -2697,7 +2697,7 @@ void VisibilityIterator::setVis(const Matrix<CStokesVector> & vis,
 }
 
 void VisibilityIterator::setVisAndFlag(const Cube<Complex>& vis,
-				       const Cube<Bool>& flag,
+				       const Cube<bool>& flag,
 				       DataColumn whichOne)
 {
   if (velSelection_p) {
@@ -2726,74 +2726,74 @@ void VisibilityIterator::setVis(const Cube<Complex>& vis, DataColumn whichOne)
   }
 }
 
-void VisibilityIterator::setWeight(const Vector<Float>& weight)
+void VisibilityIterator::setWeight(const Vector<float>& weight)
 {
   // No polarization dependence for now
-  Matrix<Float> polWeight;
+  Matrix<float> polWeight;
   getCol(colWeight, polWeight);
-  for (Int i=0; i<nPol_p; i++) {
-    Vector<Float> r=polWeight.row(i);
+  for (int i=0; i<nPol_p; i++) {
+    Vector<float> r=polWeight.row(i);
     r=weight;
   }
   putCol(RWcolWeight, polWeight);
 }
 
-void VisibilityIterator::setWeightMat(const Matrix<Float>& weightMat)
+void VisibilityIterator::setWeightMat(const Matrix<float>& weightMat)
 {
   putCol(RWcolWeight, weightMat);
 }
 
-void VisibilityIterator::setWeightSpectrum(const Cube<Float>& weightSpectrum)
+void VisibilityIterator::setWeightSpectrum(const Cube<float>& weightSpectrum)
 {
   if (!colWeightSpectrum.isNull()) {
     putCol(RWcolWeightSpectrum, weightSpectrum);
   }
 }
 
-void VisibilityIterator::setSigma(const Vector<Float>& sigma)
+void VisibilityIterator::setSigma(const Vector<float>& sigma)
 {
-  Matrix<Float> sigmat;
+  Matrix<float> sigmat;
   getCol(colSigma, sigmat);
-  for (Int i=0; i < nPol_p; i++) {
-    Vector<Float> r = sigmat.row(i);
+  for (int i=0; i < nPol_p; i++) {
+    Vector<float> r = sigmat.row(i);
     r = sigma;
   }
   putCol(RWcolSigma, sigmat);
 }
 
-void VisibilityIterator::setSigmaMat(const Matrix<Float>& sigMat)
+void VisibilityIterator::setSigmaMat(const Matrix<float>& sigMat)
 {
   putCol(RWcolSigma, sigMat);
 }
 
 void VisibilityIterator::setInterpolatedVisFlag(const Cube<Complex>& vis, 
-						const Cube<Bool>& flag)
+						const Cube<bool>& flag)
 {
   // get the frequencies to interpolate to
-  velSelection_p = False; 
-  Vector<Double> freq; frequency(freq);
-  velSelection_p = True;
+  velSelection_p = false;
+  Vector<double> freq; frequency(freq);
+  velSelection_p = true;
 
   // now interpolate visibilities, using freq as the sample points
   // we should have two options: flagging output points that have
   // any flagged inputs or interpolating across flagged data.
   // Convert frequencies to float (removing offset to keep accuracy) 
   // so we can multiply them with Complex numbers to do the interpolation.
-  Block<Float> xfreq(channelGroupSize_p),sfreq(nVelChan_p); 
-  Int i;
+  Block<float> xfreq(channelGroupSize_p),sfreq(nVelChan_p);
+  int i;
   for (i=0; i<channelGroupSize_p; i++) xfreq[i]=freq(i)-freq(0);
   for (i=0; i<nVelChan_p; i++) sfreq[i]=selFreq_p(i)-freq(0);
   // set up the Functionals for the interpolation
   Cube<Complex> swapVis,intVis;
   swapyz(swapVis,vis);
-  Cube<Bool> swapFlag,intFlag;
+  Cube<bool> swapFlag,intFlag;
   swapyz(swapFlag,flag);
-  InterpolateArray1D<Float,Complex>::InterpolationMethod method1=
-    InterpolateArray1D<Float,Complex>::linear;
+  InterpolateArray1D<float,Complex>::InterpolationMethod method1=
+    InterpolateArray1D<float,Complex>::linear;
   if (vInterpolation_p=="nearest") {
-    method1=InterpolateArray1D<Float,Complex>::nearestNeighbour;
+    method1=InterpolateArray1D<float,Complex>::nearestNeighbour;
   }
-  InterpolateArray1D<Float,Complex>::
+  InterpolateArray1D<float,Complex>::
     interpolate(intVis,intFlag,xfreq,sfreq,swapVis,swapFlag,method1);
   swapyz(visCube_p,intVis);
   swapyz(flagCube_p,intFlag);
@@ -2801,31 +2801,31 @@ void VisibilityIterator::setInterpolatedVisFlag(const Cube<Complex>& vis,
 
 
 
-void VisibilityIterator::setInterpolatedWeight(const Matrix<Float>& wt)
+void VisibilityIterator::setInterpolatedWeight(const Matrix<float>& wt)
 {
   // get the frequencies to interpolate to
-  velSelection_p = False; 
-  Vector<Double> freq; frequency(freq);
-  velSelection_p = True;
+  velSelection_p = false;
+  Vector<double> freq; frequency(freq);
+  velSelection_p = true;
 
   // now interpolate weights, using freq as the sample points
   // we should have two options: flagging output points that have
   // any flagged inputs or interpolating across flagged data.
   // Convert frequencies to float (removing offset to keep accuracy) 
   // so we can multiply them with Complex numbers to do the interpolation.
-  Block<Float> xfreq(channelGroupSize_p),sfreq(nVelChan_p); 
-  Int i;
+  Block<float> xfreq(channelGroupSize_p),sfreq(nVelChan_p);
+  int i;
   for (i=0; i<channelGroupSize_p; i++) xfreq[i]=freq(i)-freq(0);
   for (i=0; i<nVelChan_p; i++) sfreq[i]=selFreq_p(i)-freq(0);
   // set up the Functionals for the interpolation
-  Matrix<Float> twt,intWt;
+  Matrix<float> twt,intWt;
   transpose(twt,wt);
-  InterpolateArray1D<Float,Float>::InterpolationMethod method2=
-    InterpolateArray1D<Float,Float>::linear;
+  InterpolateArray1D<float,float>::InterpolationMethod method2=
+    InterpolateArray1D<float,float>::linear;
   if (vInterpolation_p=="nearest") {
-    method2= InterpolateArray1D<Float,Float>::nearestNeighbour;
+    method2= InterpolateArray1D<float,float>::nearestNeighbour;
   }
-  InterpolateArray1D<Float,Float>::
+  InterpolateArray1D<float,float>::
     interpolate(intWt,xfreq,sfreq,twt,method2);
   transpose(imagingWeight_p,intWt);
 }
@@ -2841,7 +2841,7 @@ void VisibilityIterator::putDataColumn(DataColumn whichOne,
   switch (whichOne) {
   case Observed:
     if (floatDataFound_p) {
-      Cube<Float> dataFloat=real(data);
+      Cube<float> dataFloat=real(data);
       putCol(RWcolFloatVis, slicer,dataFloat);
     } else {
       putCol(RWcolVis, slicer,data);
@@ -2864,7 +2864,7 @@ void VisibilityIterator::putDataColumn(DataColumn whichOne,
   switch (whichOne) {
   case Observed:
     if (floatDataFound_p) {
-      Cube<Float> dataFloat=real(data);
+      Cube<float> dataFloat=real(data);
       putCol(RWcolFloatVis, dataFloat);
     } else {
       putCol(RWcolVis, data);
@@ -2879,23 +2879,23 @@ void VisibilityIterator::putDataColumn(DataColumn whichOne,
   }
 }  
 
-void VisibilityIterator::putColScalar(ScalarColumn<Bool> &column, const Vector<Bool> &array)
+void VisibilityIterator::putColScalar(ScalarColumn<bool> &column, const Vector<bool> &array)
 {
     column.putColumnCells(selRows_p, array);
     return;
 }
 
-void VisibilityIterator::putCol(ScalarColumn<Bool> &column, const Vector<Bool> &array)
+void VisibilityIterator::putCol(ScalarColumn<bool> &column, const Vector<bool> &array)
 {
     putColScalar(column, array);
 }
 
-void VisibilityIterator::putCol(ArrayColumn<Bool> &column, const Array<Bool> &array)
+void VisibilityIterator::putCol(ArrayColumn<bool> &column, const Array<bool> &array)
 {
     column.putColumnCells(selRows_p, array);
 }
 
-void VisibilityIterator::putCol(ArrayColumn<Float> &column, const Array<Float> &array)
+void VisibilityIterator::putCol(ArrayColumn<float> &column, const Array<float> &array)
 {
     column.putColumnCells(selRows_p, array);
 }
@@ -2905,12 +2905,12 @@ void VisibilityIterator::putCol(ArrayColumn<Complex> &column, const Array<Comple
     column.putColumnCells(selRows_p, array);
 }
 
-void VisibilityIterator::putCol(ArrayColumn<Bool> &column, const Slicer &slicer, const Array<Bool> &array)
+void VisibilityIterator::putCol(ArrayColumn<bool> &column, const Slicer &slicer, const Array<bool> &array)
 {
     column.putColumnCells(selRows_p, slicer, array);
 }
 
-void VisibilityIterator::putCol(ArrayColumn<Float> &column, const Slicer &slicer, const Array<Float> &array)
+void VisibilityIterator::putCol(ArrayColumn<float> &column, const Slicer &slicer, const Array<float> &array)
 {
     column.putColumnCells(selRows_p, slicer, array);
 }
@@ -2925,14 +2925,14 @@ ROVisibilityIterator::AsyncEnabler::AsyncEnabler (ROVisibilityIterator & rovi)
 : roVisibilityIterator_p (& rovi)
 {
     oldEnabledState_p = roVisibilityIterator_p->isAsyncEnabled();
-    roVisibilityIterator_p->setAsyncEnabled (True);
+    roVisibilityIterator_p->setAsyncEnabled (true);
 }
 
 ROVisibilityIterator::AsyncEnabler::AsyncEnabler (ROVisibilityIterator * rovi)
 : roVisibilityIterator_p (rovi)
 {
     oldEnabledState_p = roVisibilityIterator_p->isAsyncEnabled();
-    roVisibilityIterator_p->setAsyncEnabled (True);
+    roVisibilityIterator_p->setAsyncEnabled (true);
 }
 
 ROVisibilityIterator::AsyncEnabler::~AsyncEnabler ()

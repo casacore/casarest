@@ -39,17 +39,17 @@ using namespace casacore::async;
 
 namespace casacore {
 
-ThreadCoordinatorBase::ThreadCoordinatorBase (Int nThreads, bool logStates)
+ThreadCoordinatorBase::ThreadCoordinatorBase (int nThreads, bool logStates)
   : barrier_p (new boost::barrier(nThreads)),
     logStates_p (logStates),
     mutex_p (new Mutex()),
     nThreads_p (nThreads),
     nThreadsAtBarrier_p (0),
     nThreadsDispatched_p (0),
-    readyForWork_p (False),
+    readyForWork_p (false),
     stateChanged_p (new Condition ()),
-    workCompleted_p (False),
-    workToBeDone_p (False)
+    workCompleted_p (false),
+    workToBeDone_p (false)
 {}
 
 ThreadCoordinatorBase::~ThreadCoordinatorBase ()
@@ -65,8 +65,8 @@ ThreadCoordinatorBase::dispatchWork ()
 
   installWorkInfo (); // have subclass install work info for distribution
 
-  workToBeDone_p = True;
-  workCompleted_p = False;
+  workToBeDone_p = true;
+  workCompleted_p = false;
   stateChanged_p->broadcast ();
 }
 
@@ -97,7 +97,7 @@ ThreadCoordinatorBase::logState (const std::string & tag) const
     }
 }
 
-Bool
+bool
 ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
 {
 
@@ -114,7 +114,7 @@ ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
       MutexLocker ml (* mutex_p);
       ++ nThreadsAtBarrier_p;
       if (nThreadsAtBarrier_p == nThreads_p){
-          workCompleted_p = True;
+          workCompleted_p = true;
           nThreadsAtBarrier_p = 0;
           stateChanged_p->broadcast();
       }
@@ -125,7 +125,7 @@ ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
   MutexLocker ml (* mutex_p);
 
   if (! readyForWork_p){
-      readyForWork_p = True;
+      readyForWork_p = true;
       stateChanged_p->broadcast();
   }
 
@@ -140,10 +140,10 @@ ThreadCoordinatorBase::waitForWork (const Thread * thisThread)
   ++ nThreadsDispatched_p;
   if (nThreadsDispatched_p == nThreads_p){
       nThreadsDispatched_p = 0;
-      workToBeDone_p = False;
+      workToBeDone_p = false;
   }
 
-  readyForWork_p = False;
+  readyForWork_p = false;
 
   //  logState ("waitForWork (end wait)");
 

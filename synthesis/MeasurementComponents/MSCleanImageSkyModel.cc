@@ -55,21 +55,21 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-MSCleanImageSkyModel::MSCleanImageSkyModel(const Int nscales,  const Int stoplargenegatives, const Int stoppointmode, const Float smallScaleBias)
+MSCleanImageSkyModel::MSCleanImageSkyModel(const int nscales,  const int stoplargenegatives, const int stoppointmode, const float smallScaleBias)
   : method_p(NSCALES), nscales_p(nscales), userScaleSizes_p(0), stopLargeNegatives_p(stoplargenegatives), stopPointMode_p(stoppointmode), smallScaleBias_p(smallScaleBias)
 {
-  modified_p=True;
-  donePSF_p=False;
+  modified_p=true;
+  donePSF_p=false;
 
 };
 
-  MSCleanImageSkyModel::MSCleanImageSkyModel(const Vector<Float>& userScaleSizes, const Int stoplarge, const Int stoppoint, const Float smallScaleBias)
+  MSCleanImageSkyModel::MSCleanImageSkyModel(const Vector<float>& userScaleSizes, const int stoplarge, const int stoppoint, const float smallScaleBias)
     : method_p(USERVECTOR), nscales_p(0), userScaleSizes_p(userScaleSizes), 
   stopLargeNegatives_p(stoplarge), stopPointMode_p(stoppoint),
   smallScaleBias_p(smallScaleBias)
 {
-  modified_p=True;
-  donePSF_p=False;
+  modified_p=true;
+  donePSF_p=false;
 
 };
 
@@ -79,7 +79,7 @@ MSCleanImageSkyModel::~MSCleanImageSkyModel()
 };
 
 // Clean solver
-Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
+bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 
 
   LogIO os(LogOrigin("MSCleanImageSkyModel","solve"));
@@ -102,7 +102,7 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 
 
   if(numberIterations() <1){
-    return True;
+    return true;
   }
   
   
@@ -111,7 +111,7 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
   }
   
 
-  Vector<Float> scaleSizes(0);  
+  Vector<float> scaleSizes(0);
   if (method_p == USERVECTOR) {
     if (userScaleSizes_p.nelements() <= 0) {
       os << LogIO::SEVERE 
@@ -119,7 +119,7 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	 << LogIO::POST;
     }
     os << "Creating scales from uservector method: " << LogIO::POST;
-    for(uInt scale=0; scale < userScaleSizes_p.nelements(); scale++) {
+    for(unsigned int scale=0; scale < userScaleSizes_p.nelements(); scale++) {
       os << "scale " << scale << " = " << userScaleSizes_p(scale)
 	 << " pixels" << LogIO::POST;
     }
@@ -130,24 +130,24 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
       " scales from powerlaw nscales method" << LogIO::POST;
     scaleSizes(0) = 0.0;
     os << "scale 1 = 0.0 pixels " << LogIO::POST;
-    Float scaleInc = 2.0;
-    for (Int scale=1; scale<nscales_p;scale++) {
+    float scaleInc = 2.0;
+    for (int scale=1; scale<nscales_p;scale++) {
       scaleSizes(scale) =
-	scaleInc * pow(10.0, (Float(scale)-2.0)/2.0);
+	scaleInc * pow(10.0, (float(scale)-2.0)/2.0);
       os << "scale " << scale+1 << " = " << scaleSizes(scale)
 	 << " pixels" << LogIO::POST;
     }  
   }
 
-  Int npol=image(0).shape()(2);
-  Int nchan=image(0).shape()(3);
+  int npol=image(0).shape()(2);
+  int nchan=image(0).shape()(3);
   
   AlwaysAssert((npol==1)||(npol==2)||(npol==3)||(npol==4), AipsError);  
   IPosition blcDirty(image(0).shape().nelements(), 0);
   IPosition trcDirty(image(0).shape()-1);
 
   if(hasMask(0)) {
-    Int masknpol=mask(0).shape()(2);
+    int masknpol=mask(0).shape()(2);
     if(masknpol>1) {
       if(masknpol!=npol) {
 	os << "Mask has more than one polarization but not the same as the image" << LogIO::EXCEPTION;
@@ -156,7 +156,7 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	os << "Mask is a cube in polarization - will use appropriate plane for each polarization" << LogIO::POST;
       }
     }
-    Int masknchan=mask(0).shape()(3);
+    int masknchan=mask(0).shape()(3);
     if(masknchan>1) {
       if(masknchan!=nchan) {
 	os << "Mask has more than one channel but not the same as the image" << LogIO::EXCEPTION;
@@ -167,9 +167,9 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
     }
   }
   
-  Int converged=0;
+  int converged=0;
   // Loop over all channels and polarizations
-  for (Int chan=0; chan<nchan; chan++) {
+  for (int chan=0; chan<nchan; chan++) {
 
     if(nchan>1) {
      os<<"Processing channel "<<chan<<" of  0 to "<<nchan-1<<LogIO::POST;
@@ -180,8 +180,8 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
       blcDirty(3) = chan; trcDirty(3) = chan;
       blcDirty(2) = 0; trcDirty(2) = 0;
       LCBox firstPolPlane(blcDirty, trcDirty, image(0).shape());
-      SubImage<Float> subPsf(PSF(0), firstPolPlane);
-      Float psfmax;
+      SubImage<float> subPsf(PSF(0), firstPolPlane);
+      float psfmax;
       {
          LatticeExprNode node = max(subPsf);
          psfmax = node.getFloat();
@@ -190,8 +190,8 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
       if(psfmax==0.0) { // PSF is not valid
          os << "No data for this channel: skipping" << LogIO::POST;
     } else { // PSF is valid.
-     SubImage<Float> subMask;
-     for (Int pol=0; pol<npol; pol++) { // Run MS-Clean on each polarization
+     SubImage<float> subMask;
+     for (int pol=0; pol<npol; pol++) { // Run MS-Clean on each polarization
  	 blcDirty(2) = pol; trcDirty(2) = pol;
 	 if(npol>1) {
 	    os<<"Processing polarization "<<pol+1<<" of "<<npol<<LogIO::POST;
@@ -199,18 +199,18 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 
 
 	LCBox onePlane(blcDirty, trcDirty, image(0).shape());
-	SubImage<Float> subDirty(residual(0), onePlane, True);
+	SubImage<float> subDirty(residual(0), onePlane, true);
 	ImageMSCleaner cleaner(subPsf, subDirty);
 	
 
-	Bool doClean=True;
+	bool doClean=true;
 	std::string algorithm="msclean";
 	if(hasMask(0)) {
 	  IPosition blcMask(mask(0).shape().nelements(), 0);
 	  IPosition trcMask(mask(0).shape()-1);
 
-	  Int masknpol=mask(0).shape()(2);
-	  Int masknchan=mask(0).shape()(3);
+	  int masknpol=mask(0).shape()(2);
+	  int masknchan=mask(0).shape()(3);
   
 	  if(masknpol==npol) {
 	    blcMask(2)=pol;
@@ -229,17 +229,17 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	    trcMask(3)=0;
 	  }
 	  LCBox maskPlane(blcMask, trcMask, mask(0).shape());
-	  subMask=SubImage<Float>( mask(0), maskPlane, False); 
+	  subMask=SubImage<float>( mask(0), maskPlane, false);
 	  // Check for empty mask
 	  LatticeExprNode sumMask = sum(subMask);
 	  if(sumMask.getFloat()==0.0) {
 	    os << LogIO::WARN << "Mask is specified but empty - no cleaning performed" << LogIO::POST;
-	    doClean=False;
+	    doClean=false;
 	  }
 	  else {
 	    cleaner.setMask(subMask);
 	    //Using mask so the user knows best.
-	    cleaner.ignoreCenterBox(True);
+	    cleaner.ignoreCenterBox(true);
 	    algorithm="fullmsclean";
 	  }
 	}
@@ -247,7 +247,7 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	
 
 	if(doClean) {
-	  SubImage<Float> subImage(image(0), onePlane, True);
+	  SubImage<float> subImage(image(0), onePlane, true);
 	  
 	  if (method_p == USERVECTOR) {
 	    cleaner.setscales(userScaleSizes_p);   
@@ -261,25 +261,25 @@ Bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	  if(stopLargeNegatives_p >0)
 	    cleaner.stopAtLargeScaleNegative();
 	  
-	  converged=cleaner.clean(subImage, algorithm, numberIterations(),gain(),  Quantity(threshold(), "Jy"), Quantity(0.0, "%"), True);
-	  Int stoplarge=stopLargeNegatives_p;
+	  converged=cleaner.clean(subImage, algorithm, numberIterations(),gain(),  Quantity(threshold(), "Jy"), Quantity(0.0, "%"), true);
+	  int stoplarge=stopLargeNegatives_p;
 	  while( (converged==-2) && stoplarge > 0){
 	    --stoplarge;
 	    converged=cleaner.clean(subImage, algorithm, numberIterations(),gain(),  
-				    Quantity(threshold(), "Jy"), Quantity(0, "%"),True);
+				    Quantity(threshold(), "Jy"), Quantity(0, "%"),true);
 	  }
 	  // calculate residuals 
 	  
 	  LatticeModel lm(subImage);
 	  LatConvEquation eqn(subPsf, subDirty);
-	  TempLattice<Float> restl( subDirty.shape() );
+	  TempLattice<float> restl( subDirty.shape() );
 	  eqn.residual(restl, lm);
 	  subDirty.copyData(restl);
 	}
      }// end of polarization loop
     }// end of if (valid psf)
   }// end of channel loop
-  modified_p=True;
+  modified_p=true;
 
   return(converged);
 };

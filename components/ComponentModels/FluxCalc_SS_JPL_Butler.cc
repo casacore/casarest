@@ -27,6 +27,7 @@
 
 //#include <components/ComponentModels/FluxStandard.h>
 #include <components/ComponentModels/FluxCalc_SS_JPL_Butler.h>
+#include <numbers>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <components/ComponentModels/ComponentType.h>
@@ -87,7 +88,7 @@ FluxCalc_SS_JPL_Butler::~FluxCalc_SS_JPL_Butler()
 // Default destructor
 }
 
-Bool FluxCalc_SS_JPL_Butler::setObjNum()
+bool FluxCalc_SS_JPL_Butler::setObjNum()
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "setObjNum"));
 
@@ -100,7 +101,7 @@ Bool FluxCalc_SS_JPL_Butler::setObjNum()
   
   std::string lname = name_p;
   casacore::ToLowerCaseInPlace(lname);
-  Bool matched = true;
+  bool matched = true;
   
   if(lname == "mercury")
     objnum_p = FluxCalc_SS_JPL_Butler::Mercury;
@@ -154,7 +155,7 @@ Bool FluxCalc_SS_JPL_Butler::setObjNum()
   return matched;
 }
 
-Bool FluxCalc_SS_JPL_Butler::getName(std::string& output) const
+bool FluxCalc_SS_JPL_Butler::getName(std::string& output) const
 {
   if(!hasName_p)
     return false;
@@ -162,7 +163,7 @@ Bool FluxCalc_SS_JPL_Butler::getName(std::string& output) const
   return true;
 }
 
-Bool FluxCalc_SS_JPL_Butler::getTime(MEpoch& output) const
+bool FluxCalc_SS_JPL_Butler::getTime(MEpoch& output) const
 {
   if(!hasTime_p)
     return false;
@@ -180,7 +181,7 @@ void FluxCalc_SS_JPL_Butler::setTime(const MEpoch& time)
   hasEphemInfo_p = false;  
 }
 
-ComponentType::Shape FluxCalc_SS_JPL_Butler::getShape(Double& angdiam)
+ComponentType::Shape FluxCalc_SS_JPL_Butler::getShape(double& angdiam)
 {
   if(!hasEphemInfo_p && !readEphem())
     return ComponentType::UNKNOWN_SHAPE;
@@ -198,9 +199,9 @@ MDirection FluxCalc_SS_JPL_Butler::getDirection()
 				Quantity(dec_p, "deg")), MDirection::J2000);
 }
 
-Double FluxCalc_SS_JPL_Butler::getHeliocentricDist()
+double FluxCalc_SS_JPL_Butler::getHeliocentricDist()
 {
-  Double dist;
+  double dist;
 
   if(!hasEphemInfo_p && !readEphem())
     dist = -1.0;
@@ -211,12 +212,12 @@ Double FluxCalc_SS_JPL_Butler::getHeliocentricDist()
   return dist;
 }
 
-uInt FluxCalc_SS_JPL_Butler::n_known() const
+unsigned int FluxCalc_SS_JPL_Butler::n_known() const
 {
   return N_KNOWN;
 }
 
-Bool FluxCalc_SS_JPL_Butler::readEphem()
+bool FluxCalc_SS_JPL_Butler::readEphem()
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "readEphem"));
 
@@ -236,13 +237,13 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
 
   // Look for tabpat, in order, in '.', user.ephemerides.directory, and
   // Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons").
-  uInt nephdirs = 1;
+  unsigned int nephdirs = 1;
   std::string userpath;
-  Bool foundUserDir = Aipsrc::find(userpath, "user.ephemerides.directory");
+  bool foundUserDir = Aipsrc::find(userpath, "user.ephemerides.directory");
   if(foundUserDir)
     ++nephdirs;
   std::string horpath;
-  Bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
+  bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
   if(foundStd)
     ++nephdirs;
   
@@ -253,11 +254,11 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
   if(foundStd)
     ephdirs[nephdirs - 1] = horpath;  // nephdirs = 2 + foundUserDir
 
-  Bool foundObj = false;
-  Bool found = false;        // = foundObj && right time. 	 
+  bool foundObj = false;
+  bool found = false;        // = foundObj && right time.
   Path path; 	 
   std::string edir(".");
-  for(uInt pathnum = 0; pathnum < nephdirs && !found; ++pathnum){ 	 
+  for(unsigned int pathnum = 0; pathnum < nephdirs && !found; ++pathnum){
     edir = ephdirs[pathnum]; 	 
 	  	 
     os << LogIO::NORMAL2
@@ -267,7 +268,7 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
   
     const Directory hordir(edir);
     DirectoryIterator dirIter(hordir, Regex(tabpat));
-    uInt firstTimeStart = name_p.length() + 1;  // The + 1 is for the _.
+    unsigned int firstTimeStart = name_p.length() + 1;  // The + 1 is for the _.
     Regex timeUnitPat("[ydhms]");
 
     while(!dirIter.pastEnd()){
@@ -278,14 +279,14 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
       // Look for, respectively, the positions of '--', 'd', and '.' in
       // '-12345--67890dUTC.tab'.  Note that, just to be tricky, the times in
       // this example are negative. 
-      uInt firstTimeLen = basename.find('-', firstTimeStart + 1) - firstTimeStart;
-      uInt lastTimeLen = casacore::RegexIndex(basename, timeUnitPat,
+      unsigned int firstTimeLen = basename.find('-', firstTimeStart + 1) - firstTimeStart;
+      unsigned int lastTimeLen = casacore::RegexIndex(basename, timeUnitPat,
 				       firstTimeStart + firstTimeLen + 1)
 	- firstTimeStart - firstTimeLen - 1;
-      uInt unitPos  = firstTimeStart + firstTimeLen + 1 + lastTimeLen;
+      unsigned int unitPos  = firstTimeStart + firstTimeLen + 1 + lastTimeLen;
     
-      Double firstTime = casacore::StringToDouble(basename.substr(firstTimeStart, firstTimeLen));
-      Double lastTime = casacore::StringToDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
+      double firstTime = casacore::StringToDouble(basename.substr(firstTimeStart, firstTimeLen));
+      double lastTime = casacore::StringToDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
 							 lastTimeLen));
       Unit unit(basename[unitPos]);
       std::string ref(basename.substr(unitPos + 1,
@@ -298,12 +299,12 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
 	 << LogIO::POST;
     
       MEpoch::Types refEnum;
-      Bool refIsValid = MEpoch::getType(refEnum, ref);
+      bool refIsValid = MEpoch::getType(refEnum, ref);
     
       if(refIsValid){
 	MEpoch::Convert mtimeToDirFrame(time_p, MEpoch::Ref(refEnum));
 	MEpoch mtimeInDirFrame(mtimeToDirFrame());
-	Double dtime = mtimeInDirFrame.get(unit).getValue();
+	double dtime = mtimeInDirFrame.get(unit).getValue();
 
 	if(dtime <= lastTime && dtime >= firstTime){
 	  found = true;
@@ -349,7 +350,7 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
   const Table tab(abspath);
   const TableRecord ks(tab.keywordSet());
 
-  Bool got_q = true;
+  bool got_q = true;
   temperature_p = MeasComet::get_Quantity_keyword(ks, "T_mean", "K", got_q);
   if(!got_q)
     temperature_p = -1;  // Hopefully a model for the obj will supply a
@@ -364,10 +365,10 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
   }
 
   // Find the row numbers with the right MJDs.
-  ScalarColumn<Double> mjd(tab, "MJD");
-  uInt rowbef;
-  uInt rowclosest;
-  uInt rowaft;
+  ScalarColumn<double> mjd(tab, "MJD");
+  unsigned int rowbef;
+  unsigned int rowclosest;
+  unsigned int rowaft;
   if(!get_row_numbers(rowbef, rowclosest, rowaft, mjd)){
     os << LogIO::SEVERE
        << "The table does not appear to cover the right time."
@@ -375,65 +376,65 @@ Bool FluxCalc_SS_JPL_Butler::readEphem()
     return false;
   }
 
-  Double tm1 = mjd(rowbef);
-  Double t0  = mjd(rowclosest);
-  Double tp1 = mjd(rowaft);
-  Double f = time_p.get("d").getValue() - t0;
-  Double dt = tp1 - tm1;
-  Double tp1mt0 = tp1 - t0;
-  Double t0mtm1 = t0 - tm1;
+  double tm1 = mjd(rowbef);
+  double t0  = mjd(rowclosest);
+  double tp1 = mjd(rowaft);
+  double f = time_p.get("d").getValue() - t0;
+  double dt = tp1 - tm1;
+  double tp1mt0 = tp1 - t0;
+  double t0mtm1 = t0 - tm1;
 
   // The distance from Earth to the object, in AU, is mandatory.
   // JPL calls it delta, and MeasComet calls it Rho.
   hasEphemInfo_p = found && get_interpolated_value(delta_p, "Rho",
                                                    tab, rowbef, rowclosest,
                                                    rowaft, f, dt, tp1mt0,
-                                                   t0mtm1, True);
+                                                   t0mtm1, true);
 
   // Heliocentric distance, in AU.
   has_r_p = get_interpolated_value(r_p, "r", tab, rowbef, rowclosest, rowaft,
-                                   f, dt, tp1mt0, t0mtm1, False);
+                                   f, dt, tp1mt0, t0mtm1, false);
 
   // Illumination, in %.
   has_illu_p = get_interpolated_value(illu_p, "illu", tab, rowbef, rowclosest,
-                                      rowaft, f, dt, tp1mt0, t0mtm1, False);
+                                      rowaft, f, dt, tp1mt0, t0mtm1, false);
   if(has_illu_p)
     has_illu_p *= 0.01;  // Convert it to a fraction.
 
   // RA, in deg.
   has_ra_p = get_interpolated_value(ra_p, "RA", tab, rowbef, rowclosest,
-                                    rowaft, f, dt, tp1mt0, t0mtm1, False);
+                                    rowaft, f, dt, tp1mt0, t0mtm1, false);
 
   // Declination, in deg.
   has_dec_p = get_interpolated_value(dec_p, "DEC", tab, rowbef, rowclosest,
-                                     rowaft, f, dt, tp1mt0, t0mtm1, False);
+                                     rowaft, f, dt, tp1mt0, t0mtm1, false);
 
   return found;
 }
 
-Bool FluxCalc_SS_JPL_Butler::get_interpolated_value(Double& val,
+bool FluxCalc_SS_JPL_Butler::get_interpolated_value(double& val,
                                                     const std::string& colname,
                                                     const Table& tab,
-                                                    const uInt rowbef,
-                                                    const uInt rowclosest,
-                                                    const uInt rowaft,
-                                                    const Double f,
-                                                    const Double dt,
-                                                    const Double tp1mt0,
-                                                    const Double t0mtm1,
-                                                    const Bool verbose)
+                                                    const unsigned int rowbef,
+                                                    const unsigned int rowclosest,
+                                                    const unsigned int rowaft,
+                                                    const double f,
+                                                    const double dt,
+                                                    const double tp1mt0,
+                                                    const double t0mtm1,
+                                                    const bool verbose)
 {
-  Bool foundIt = False;
+  bool foundIt = false;
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "get_interpolated_value"));
 
   if(tab.actualTableDesc().isColumn(colname)){
-    Double myf = f;
-    Double d2y = 0.0;
+    double myf = f;
+    double d2y = 0.0;
 
-    ScalarColumn<Double> col(tab, colname);
-    Double col_m1 = col(rowbef);
-    Double col_0  = col(rowclosest);
-    Double col_p1 = col(rowaft);
+    ScalarColumn<double> col(tab, colname);
+    double col_m1 = col(rowbef);
+    double col_0  = col(rowclosest);
+    double col_p1 = col(rowaft);
     
     if(dt > 0){
       myf /= dt;
@@ -453,7 +454,7 @@ Bool FluxCalc_SS_JPL_Butler::get_interpolated_value(Double& val,
       myf = 0.0;
     }
     val = col_0 + myf * (col_p1 - col_m1 + myf * d2y);
-    foundIt = True;
+    foundIt = true;
   }
   else
     os << LogIO::NORMAL
@@ -462,23 +463,23 @@ Bool FluxCalc_SS_JPL_Butler::get_interpolated_value(Double& val,
   return foundIt;
 }
 
-Bool FluxCalc_SS_JPL_Butler::get_row_numbers(uInt& rowbef, uInt& rowclosest,
-					     uInt& rowaft,
-					     const ScalarColumn<Double>& mjd)
+bool FluxCalc_SS_JPL_Butler::get_row_numbers(unsigned int& rowbef, unsigned int& rowclosest,
+					     unsigned int& rowaft,
+					     const ScalarColumn<double>& mjd)
 {
   // MeasComet requires a constant time increment, but since
   // FluxCalc_SS_JPL_Butler is expected to only need to use the time once, it's
   // not too expensive to allow tables with varying time increments.  As long
   // as mjd is monotonically increasing, the search is at worst O(log(n)).
 
-  Double mjd0 = mjd(0);
-  Double dmjd = mjd0;
-  Int ndates = mjd.nrow();      // Don't bother trying uInts in this 
-  Int step = 1;                 // function - it just leads to several
-  Long rn = 0;                  // compiler warnings.
+  double mjd0 = mjd(0);
+  double dmjd = mjd0;
+  int ndates = mjd.nrow();      // Don't bother trying uInts in this
+  int step = 1;                 // function - it just leads to several
+  long rn = 0;                  // compiler warnings.
 
-  Int ub = ndates - 1;
-  Double the_time = time_p.get("d").getValue();
+  int ub = ndates - 1;
+  double the_time = time_p.get("d").getValue();
 
   if(mjd(ub) < the_time){
     return false;
@@ -487,7 +488,7 @@ Bool FluxCalc_SS_JPL_Butler::get_row_numbers(uInt& rowbef, uInt& rowclosest,
     rn = ub;
     step = 0;	// Prevents going through the while loop below.
   }
-  Int lb = 0;
+  int lb = 0;
   if(mjd(0) > the_time){
     return false;
   }
@@ -496,7 +497,7 @@ Bool FluxCalc_SS_JPL_Butler::get_row_numbers(uInt& rowbef, uInt& rowclosest,
     step = 0;	// Prevents going through the while loop below.
   }    
 
-  Int i;
+  int i;
   for(i = 1; dmjd == mjd0 && i < ndates; ++i)
     dmjd = mjd(i);
   if(i > 1)
@@ -511,9 +512,9 @@ Bool FluxCalc_SS_JPL_Butler::get_row_numbers(uInt& rowbef, uInt& rowclosest,
       rn = ndates - 1;
   }
 
-  Double mjdrn = mjd(rn);
-  Bool increasing = mjdrn < the_time;
-  Int paranoia = 0;
+  double mjdrn = mjd(rn);
+  bool increasing = mjdrn < the_time;
+  int paranoia = 0;
 
   while(step && paranoia < ndates){
     if(mjdrn < the_time){
@@ -560,11 +561,11 @@ Bool FluxCalc_SS_JPL_Butler::get_row_numbers(uInt& rowbef, uInt& rowclosest,
   return true;
 }
 
-ComponentType::Shape FluxCalc_SS_JPL_Butler::compute(Vector<Flux<Double> >& values,
-                                                     Vector<Flux<Double> >& errors,
-                                                     Double& angdiam,
+ComponentType::Shape FluxCalc_SS_JPL_Butler::compute(Vector<Flux<double> >& values,
+                                                     Vector<Flux<double> >& errors,
+                                                     double& angdiam,
                                                      const Vector<MFrequency>& mfreqs,
-						     const Bool report)
+						     const bool report)
 {
   // LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute"));
 
@@ -593,7 +594,7 @@ ComponentType::Shape FluxCalc_SS_JPL_Butler::compute(Vector<Flux<Double> >& valu
     compute_neptune(values, errors, angdiam, mfreqs);
     break;
   default:
-    Bool success = compute_constant_temperature(values, errors, angdiam, mfreqs,
+    bool success = compute_constant_temperature(values, errors, angdiam, mfreqs,
 						report);
     if(!success)
       return ComponentType::UNKNOWN_SHAPE;
@@ -602,24 +603,24 @@ ComponentType::Shape FluxCalc_SS_JPL_Butler::compute(Vector<Flux<Double> >& valu
   return rettype;
 }
 
-void FluxCalc_SS_JPL_Butler::compute_BB(Vector<Flux<Double> >& values,
-                                        Vector<Flux<Double> >& errors,
-                                        const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_BB(Vector<Flux<double> >& values,
+                                        Vector<Flux<double> >& errors,
+                                        const double angdiam,
                                         const Vector<MFrequency>& mfreqs)
 {
-  const uInt nfreqs = mfreqs.nelements();
-  Quantum<Double> temperature(temperature_p, "K");
+  const unsigned int nfreqs = mfreqs.nelements();
+  Quantum<double> temperature(temperature_p, "K");
 
   // The real peak frequency is about 2.82 x this.
-  Quantum<Double> freq_peak(QC::k() * temperature / QC::h());
+  Quantum<double> freq_peak(QC::k() * temperature / QC::h());
 
-  Quantum<Double> rocd2(0.5 * angdiam);	// Dimensionless for now.
+  Quantum<double> rocd2(0.5 * angdiam);	// Dimensionless for now.
 
   rocd2 /= QC::c();	// Don't put this in the c'tor, it'll give the wrong answer.
   rocd2 *= rocd2;
 
   // Frequency independent factor.
-  Quantum<Double> freq_ind_fac(2.0e26 * QC::h() * C::pi * rocd2);
+  Quantum<double> freq_ind_fac(2.0e26 * QC::h() * std::numbers::pi * rocd2);
 
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_BB"));
   os << LogIO::DEBUG1
@@ -634,11 +635,11 @@ void FluxCalc_SS_JPL_Butler::compute_BB(Vector<Flux<Double> >& values,
 
   const Unit jy("Jy");
 
-  for(uInt f = 0; f < nfreqs; ++f){
-    Quantum<Double> freq(mfreqs[f].get(hertz_p));
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    Quantum<double> freq(mfreqs[f].get(hertz_p));
     
     values[f].setUnit(jy);
-    Double fd = (freq_ind_fac * freq * freq * freq).getValue() /
+    double fd = (freq_ind_fac * freq * freq * freq).getValue() /
                 (exp((freq / freq_peak).getValue()) - 1.0);
     os << LogIO::DEBUG1
        << "f.d.(" << freq.getValue() << " Hz" << ") = " << fd
@@ -648,20 +649,20 @@ void FluxCalc_SS_JPL_Butler::compute_BB(Vector<Flux<Double> >& values,
   }
 }
 
-void FluxCalc_SS_JPL_Butler::compute_GB(Vector<Flux<Double> >& values,
-                                        Vector<Flux<Double> >& errors,
-                                        const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_GB(Vector<Flux<double> >& values,
+                                        Vector<Flux<double> >& errors,
+                                        const double angdiam,
                                         const Vector<MFrequency>& mfreqs,
-                                        const Vector<Double>& temps)
+                                        const Vector<double>& temps)
 {
-  const uInt nfreqs = mfreqs.nelements();
-  Quantum<Double> rocd2(0.5 * angdiam);	// Dimensionless for now.
+  const unsigned int nfreqs = mfreqs.nelements();
+  Quantum<double> rocd2(0.5 * angdiam);	// Dimensionless for now.
 
   rocd2 /= QC::c();	// Don't put this in the c'tor, it'll give the wrong answer.
   rocd2 *= rocd2;
 
   // Frequency independent factor.
-  Quantum<Double> freq_ind_fac(2.0e26 * QC::h() * C::pi * rocd2);
+  Quantum<double> freq_ind_fac(2.0e26 * QC::h() * std::numbers::pi * rocd2);
 
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_GB"));
   os << LogIO::DEBUG1
@@ -672,8 +673,8 @@ void FluxCalc_SS_JPL_Butler::compute_GB(Vector<Flux<Double> >& values,
 
   const Unit jy("Jy");
 
-  for(uInt f = 0; f < nfreqs; ++f){
-    Quantum<Double> freq(mfreqs[f].get(hertz_p));
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    Quantum<double> freq(mfreqs[f].get(hertz_p));
 
     // Guard against wayward extrapolations (possible with compute_venus()),
     // but do not emit a warning here; there may be many frequencies with bad
@@ -684,13 +685,13 @@ void FluxCalc_SS_JPL_Butler::compute_GB(Vector<Flux<Double> >& values,
     // minimum temperature, but it is *a* reasonable mininum temperature, and I
     // want to avoid division by zero.
     //
-    Quantum<Double> temperature(max(temps[f], 2.7), "K");
+    Quantum<double> temperature(max(temps[f], 2.7), "K");
 
     // The real peak frequency is about 2.82 x this.
-    Quantum<Double> freq_peak(QC::k() * temperature / QC::h());
+    Quantum<double> freq_peak(QC::k() * temperature / QC::h());
     
     values[f].setUnit(jy);
-    Double fd = (freq_ind_fac * freq * freq * freq).getValue() /
+    double fd = (freq_ind_fac * freq * freq * freq).getValue() /
                 (exp((freq / freq_peak).getValue()) - 1.0);
     values[f].setValue(fd);
     errors[f].setValue(0.0);
@@ -710,20 +711,20 @@ void FluxCalc_SS_JPL_Butler::compute_GB(Vector<Flux<Double> >& values,
      << LogIO::POST;
 }
 
-void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<Double> >& values,
-					   Vector<Flux<Double> >& errors,
-					   const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<double> >& values,
+					   Vector<Flux<double> >& errors,
+					   const double angdiam,
 					   const Vector<MFrequency>& mfreqs)
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_venus"));
-  const uInt nfreqs = mfreqs.nelements();
-  Vector<Double> temps(nfreqs);
-  Vector<Float> ghzfreqs(nfreqs);
+  const unsigned int nfreqs = mfreqs.nelements();
+  Vector<double> temps(nfreqs);
+  Vector<float> ghzfreqs(nfreqs);
 
-  Float minfreq = 0.303;
-  Float maxfreq = 350.0;
-  for(uInt f = 0; f < nfreqs; ++f){
-    Float ghzfreq = 1.0e-9 * mfreqs[f].get(hertz_p).getValue();
+  float minfreq = 0.303;
+  float maxfreq = 350.0;
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    float ghzfreq = 1.0e-9 * mfreqs[f].get(hertz_p).getValue();
 
     if(ghzfreq < minfreq)
       minfreq = ghzfreq;
@@ -732,11 +733,11 @@ void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<Double> >& values,
     ghzfreqs[f] = ghzfreq;
   }
   
-  const uInt nmeas = 75;
+  const unsigned int nmeas = 75;
 
   // GHz.  Nominally const, but there is no constructor for making a Block from
   // a const C array.
-  Float measfreqarr[nmeas] = {350.000, 318.182, 289.256, 262.960, 239.055,
+  float measfreqarr[nmeas] = {350.000, 318.182, 289.256, 262.960, 239.055,
 			      217.322, 197.566, 179.605, 163.278, 148.434,
 			      134.940, 122.673, 111.521, 101.383,  92.166,
 			       83.787,  76.170,  69.246,  62.951,  57.228,
@@ -751,12 +752,12 @@ void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<Double> >& values,
 			        1.149,   1.045,   0.950,   0.864,   0.785,
 			        0.714,   0.649,   0.590,   0.536,   0.487,
 			        0.443,   0.403,   0.366,   0.333,   0.303};
-  Float *measfreqptr = measfreqarr;		// Need a referenceable pointer.
-  const Block<Float> measfreqblk(nmeas, measfreqptr, false);
+  float *measfreqptr = measfreqarr;		// Need a referenceable pointer.
+  const Block<float> measfreqblk(nmeas, measfreqptr, false);
 
   // Double to match the type of temps.  Nominally const, but there is no
   // constructor for making a Block from a const C array.
-  Double meastbarr[nmeas] = {270.2, 273.8, 277.7, 282.0, 286.8,
+  double meastbarr[nmeas] = {270.2, 273.8, 277.7, 282.0, 286.8,
 			     292.1, 297.6, 303.5, 309.7, 316.1,
 			     322.8, 329.6, 336.6, 343.7, 351.1,
 			     358.7, 366.7, 374.9, 383.6, 392.7,
@@ -771,15 +772,15 @@ void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<Double> >& values,
 			     592.0, 586.0, 580.0, 575.0, 570.0,
 			     565.0, 560.0, 555.0, 550.0, 545.0,
 			     540.0, 535.0, 530.0, 525.0, 520.0};
-  Double *meastbptr = meastbarr;
-  const Block<Double> meastbblk(nmeas, meastbptr, false);
+  double *meastbptr = meastbarr;
+  const Block<double> meastbblk(nmeas, meastbptr, false);
 
   // Just let it extrapolate if necessary; the temperature_p given in the
   // ephemeris (735K) is so high that I think it's for the surface.
-  InterpolateArray1D<Float, Double>::interpolate(temps, ghzfreqs,
-						 Vector<Float>(measfreqblk.begin(), measfreqblk.end()),
-						 Vector<Double>(meastbblk.begin(), meastbblk.end()),
-						 InterpolateArray1D<Float, Double>::cubic);
+  InterpolateArray1D<float, double>::interpolate(temps, ghzfreqs,
+						 Vector<float>(measfreqblk.begin(), measfreqblk.end()),
+						 Vector<double>(meastbblk.begin(), meastbblk.end()),
+						 InterpolateArray1D<float, double>::cubic);
 
   if(minfreq < 0.303)
     os << LogIO::WARN
@@ -799,19 +800,19 @@ void FluxCalc_SS_JPL_Butler::compute_venus(Vector<Flux<Double> >& values,
   compute_GB(values, errors, angdiam, mfreqs, temps);
 }
 
-void FluxCalc_SS_JPL_Butler::compute_jupiter(Vector<Flux<Double> >& values,
-                                             Vector<Flux<Double> >& errors,
-                                             const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_jupiter(Vector<Flux<double> >& values,
+                                             Vector<Flux<double> >& errors,
+                                             const double angdiam,
                                              const Vector<MFrequency>& mfreqs)
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_jupiter"));
-  Bool outOfFreqRange = false;
-  const uInt nfreqs = mfreqs.nelements();
-  Vector<Double> temps(nfreqs);
+  bool outOfFreqRange = false;
+  const unsigned int nfreqs = mfreqs.nelements();
+  Vector<double> temps(nfreqs);
 
-  for(uInt f = 0; f < nfreqs; ++f){
-    Double freq = mfreqs[f].get(hertz_p).getValue();
-    Double lambdacm = 100.0 * C::c / freq;      // Wavelength in cm.
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    double freq = mfreqs[f].get(hertz_p).getValue();
+    double lambdacm = 100.0 * C::c / freq;      // Wavelength in cm.
 
     if(lambdacm < 0.1){
       outOfFreqRange = true;
@@ -848,19 +849,19 @@ void FluxCalc_SS_JPL_Butler::compute_jupiter(Vector<Flux<Double> >& values,
   compute_GB(values, errors, angdiam, mfreqs, temps);
 }
 
-void FluxCalc_SS_JPL_Butler::compute_uranus(Vector<Flux<Double> >& values,
-                                            Vector<Flux<Double> >& errors,
-                                            const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_uranus(Vector<Flux<double> >& values,
+                                            Vector<Flux<double> >& errors,
+                                            const double angdiam,
                                             const Vector<MFrequency>& mfreqs)
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_uranus"));
-  Bool outOfFreqRange = false;
-  const uInt nfreqs = mfreqs.nelements();
-  Vector<Double> temps(nfreqs);
+  bool outOfFreqRange = false;
+  const unsigned int nfreqs = mfreqs.nelements();
+  Vector<double> temps(nfreqs);
 
-  for(uInt f = 0; f < nfreqs; ++f){
-    Double freq = mfreqs[f].get(hertz_p).getValue();
-    Double lambdacm = 100.0 * C::c / freq;      // Wavelength in cm.
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    double freq = mfreqs[f].get(hertz_p).getValue();
+    double lambdacm = 100.0 * C::c / freq;      // Wavelength in cm.
 
     if(lambdacm < 0.07){
       outOfFreqRange = true;
@@ -892,18 +893,18 @@ void FluxCalc_SS_JPL_Butler::compute_uranus(Vector<Flux<Double> >& values,
   compute_GB(values, errors, angdiam, mfreqs, temps);
 }
 
-void FluxCalc_SS_JPL_Butler::compute_neptune(Vector<Flux<Double> >& values,
-                                             Vector<Flux<Double> >& errors,
-                                             const Double angdiam,
+void FluxCalc_SS_JPL_Butler::compute_neptune(Vector<Flux<double> >& values,
+                                             Vector<Flux<double> >& errors,
+                                             const double angdiam,
                                              const Vector<MFrequency>& mfreqs)
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_neptune"));
-  Bool outOfFreqRange = false;
-  const uInt nfreqs = mfreqs.nelements();
-  Vector<Double> temps(nfreqs);
+  bool outOfFreqRange = false;
+  const unsigned int nfreqs = mfreqs.nelements();
+  Vector<double> temps(nfreqs);
 
-  for(uInt f = 0; f < nfreqs; ++f){
-    Double freq = 1.0e-9 * mfreqs[f].get(hertz_p).getValue(); // GHz
+  for(unsigned int f = 0; f < nfreqs; ++f){
+    double freq = 1.0e-9 * mfreqs[f].get(hertz_p).getValue(); // GHz
 
     // These temperatures agree well with the ones collected in 
     // http://adsabs.harvard.edu/abs/1995EM&P...67...89S (Spilker)
@@ -946,16 +947,16 @@ void FluxCalc_SS_JPL_Butler::compute_neptune(Vector<Flux<Double> >& values,
   compute_GB(values, errors, angdiam, mfreqs, temps);
 }
 
-Bool FluxCalc_SS_JPL_Butler::compute_constant_temperature(Vector<Flux<Double> >& values,
-							  Vector<Flux<Double> >& errors,
-							  const Double angdiam,
+bool FluxCalc_SS_JPL_Butler::compute_constant_temperature(Vector<Flux<double> >& values,
+							  Vector<Flux<double> >& errors,
+							  const double angdiam,
 							  const Vector<MFrequency>& mfreqs,
-							  const Bool report)
+							  const bool report)
 {
   LogIO os(LogOrigin("FluxCalc_SS_JPL_Butler", "compute_constant_temperature"));
 
-  Bool success = true;
-  Double ephem_temp = temperature_p;    // Store it.
+  bool success = true;
+  double ephem_temp = temperature_p;    // Store it.
 
   switch(objnum_p){
   case FluxCalc_SS_JPL_Butler::Pluto:
@@ -1104,7 +1105,7 @@ Bool FluxCalc_SS_JPL_Butler::compute_constant_temperature(Vector<Flux<Double> >&
   return success;
 }
 
-Bool FluxCalc_SS_JPL_Butler::setObj(const std::string& objname)
+bool FluxCalc_SS_JPL_Butler::setObj(const std::string& objname)
 {
   name_p = objname;
   return setObjNum();

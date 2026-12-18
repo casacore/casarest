@@ -68,26 +68,26 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
 { 
   LogIO os(LogOrigin("VPSkyJones", "VPSkyJones"));
 
-  const uInt nrow = tab.nrow();
+  const unsigned int nrow = tab.nrow();
 
   ScalarColumn<std::string> telCol(tab, "telescope");
-  ScalarColumn<Int> antCol(tab, "antenna");
+  ScalarColumn<int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
     
-  for (uInt i=0; i < nrow; ++i) {
+  for (unsigned int i=0; i < nrow; ++i) {
     // if-operator condition checks that the names are not redundant
     if (indexTelescope(telCol(i))<0) {
      
       std::string name;
       std::string commonpb;
 
-      const Int nameFieldNumber=recCol(i).fieldNumber("name");
+      const int nameFieldNumber=recCol(i).fieldNumber("name");
       if (nameFieldNumber!=-1)
           recCol(i).get(nameFieldNumber,name);      
       
       if (name == "COMMONPB") {
-        const Int commonPBFieldNumber=recCol(i).fieldNumber("commonpb");
+        const int commonPBFieldNumber=recCol(i).fieldNumber("commonpb");
 	AlwaysAssert(commonPBFieldNumber!=-1,AipsError);
 	recCol(i).get(commonPBFieldNumber, commonpb );
       }      
@@ -108,7 +108,7 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
 	  PBMath::whichCommonPBtoUse( tele, freq, band, whichPB, commonPBName );
 	}
 
-	PBMath  myPBMath(tele, False, freq );
+	PBMath  myPBMath(tele, false, freq );
 	setPBMath (telCol(i), myPBMath);	
 
       } else {        
@@ -121,7 +121,7 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms, Table& tab,
 
 
 VPSkyJones::VPSkyJones(MeasurementSet& ms,
-		       Bool makePBs,
+		       bool makePBs,
 		       const Quantity &parAngleInc,
 		       BeamSquint::SquintType doSquint,
 		       const Quantity &skyPositionThreshold) 
@@ -134,7 +134,7 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms,
     ScalarColumn<std::string> telescopesCol(msc.observation().telescopeName());
     
 
-    for (uInt i=0; i < telescopesCol.nrow(); ++i) {
+    for (unsigned int i=0; i < telescopesCol.nrow(); ++i) {
       std::string telescope_p = telescopesCol(i);
       // if-operator condition checks that the names are not redundant
       if (indexTelescope(telescope_p)<0) {
@@ -156,14 +156,14 @@ VPSkyJones::VPSkyJones(MeasurementSet& ms,
 	
 	if(whichPB != PBMath::UNKNOWN){
 	  os << "PB used " << commonPBName << LogIO::POST;
-	    PBMath  myPBMath(telescope_p, False, freq );
+	    PBMath  myPBMath(telescope_p, false, freq );
 	    setPBMath (telescope_p, myPBMath);
 	}
 	else{
 	  //lets do it by diameter
 	  os << "PB used determined from dish-diameter" << LogIO::POST;
-	  Double diam=msc.antenna().dishDiameter()(0);
-	  PBMath myPBMath(diam, False, freq);
+	  double diam=msc.antenna().dishDiameter()(0);
+	  PBMath myPBMath(diam, false, freq);
 	  setPBMath(telescope_p, myPBMath);
 
 	}

@@ -144,7 +144,7 @@ class CEMemProgress;
 //   <li> We need to implement soft Masking
 // </todo>
 
-class CEMemModel: public LinearModel< Lattice<Float> > 
+class CEMemModel: public LinearModel< Lattice<float> >
 {
 
   // Any new entropies derived from Entropy must sign the friend list:
@@ -157,37 +157,37 @@ public:
 
   // Construct the CEMemModel object and initialise the model.
   CEMemModel(Entropy &ent, 
-	     Lattice<Float> & model,
-	     uInt nIntegrations = 10,
-	     Float sigma = 0.001,
-	     Float targetFlux = 1.0,
-	     Bool useFluxConstraint = False,
-	     Bool initializeModel = True,
-	     Bool imagePlane = False);
+	     Lattice<float> & model,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
   // Construct the CEMemModel object, initialise the model and Prior images.
   CEMemModel(Entropy &ent, 
-	     Lattice<Float> & model,
-	     Lattice<Float> & prior,
-	     uInt nIntegrations = 10,
-	     Float sigma = 0.001,
-	     Float targetFlux = 1.0,
-	     Bool useFluxConstraint = False,
-	     Bool initializeModel = True,
-	     Bool imagePlane = False);
+	     Lattice<float> & model,
+	     Lattice<float> & prior,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
   // Construct the CEMemModel object, initialise the model, Prior,
   // and mask images.
   CEMemModel(Entropy &ent, 
-	     Lattice<Float> & model, 
-	     Lattice<Float> & prior,
-	     Lattice<Float> & mask,
-	     uInt nIntegrations = 10,
-	     Float sigma = 0.001,
-	     Float targetFlux = 1.0,
-	     Bool useFluxConstraint = False,
-	     Bool initializeModel = True,
-	     Bool imagePlane = False);
+	     Lattice<float> & model,
+	     Lattice<float> & prior,
+	     Lattice<float> & mask,
+	     unsigned int nIntegrations = 10,
+	     float sigma = 0.001,
+	     float targetFlux = 1.0,
+	     bool useFluxConstraint = false,
+	     bool initializeModel = true,
+	     bool imagePlane = false);
 
 
   // destructor
@@ -204,7 +204,7 @@ public:
 
   //  This needs to be "ResidualEquation", using LatConvEquation as
   //  polymorphism is broken
-  Bool solve(ResidualEquation<Lattice<Float> >  & eqn);
+  bool solve(ResidualEquation<Lattice<float> >  & eqn);
 
   // Set and get various state images and classes
   // <group>
@@ -213,53 +213,53 @@ public:
   void getEntropy(Entropy &myEntropy ) {myEntropy = *itsEntropy_ptr;}
 
   // set or get the Model image
-  Lattice<Float>& getModel() const 
+  Lattice<float>& getModel() const
     { return (*(itsModel_ptr->clone())); }
-  void setModel(const Lattice<Float> & model)
+  void setModel(const Lattice<float> & model)
     { itsModel_ptr = model.clone(); }
 
   // set or get the Prior image
-  Lattice<Float>& getPrior() const 
+  Lattice<float>& getPrior() const
     { return (*(itsPrior_ptr->clone())); }
-  void setPrior(Lattice<Float> & prior);
+  void setPrior(Lattice<float> & prior);
 
   // set or get the Mask image
-  Lattice<Float>& getMask() const 
+  Lattice<float>& getMask() const
     { return (*(itsMask_ptr->clone())); }
-  void setMask(Lattice<Float> & mask);
+  void setMask(Lattice<float> & mask);
   // </group>
 
 
   // set and get alpha and beta
   // <group>
-  Float getAlpha() const { return itsAlpha; }
-  Float getBeta() const { return itsBeta; }
-  void setAlpha(Float alpha) {itsAlpha = alpha; }
-  void setBeta(Float beta) {itsBeta = beta; }
+  float getAlpha() const { return itsAlpha; }
+  float getBeta() const { return itsBeta; }
+  void setAlpha(float alpha) {itsAlpha = alpha; }
+  void setBeta(float beta) {itsBeta = beta; }
   // </group>
 
   // Set various controlling parameters
   // (The most popular controlling parameters are 
   // set in the constructor)
   // <group>
-  Float getTolerance() {return itsTolerance; }
-  void  setTolerance(Float x) { itsTolerance = x; }
-  Float getQ() {return itsQ; }
-  void  setQ(Float x) { itsQ= x; }
-  Float getGain() {return itsGain; }
-  void  setGain(Float x) { itsGain = x; }
-  Float getMaxNormGrad() {return itsMaxNormGrad; }
-  void  setMaxNormGrad(Float x) { itsMaxNormGrad = x; }
-  Int getInitialNumberIterations() {return itsFirstIteration; }
-  void  setInitialNumberIterations(Int x) { itsFirstIteration = x; }
+  float getTolerance() {return itsTolerance; }
+  void  setTolerance(float x) { itsTolerance = x; }
+  float getQ() {return itsQ; }
+  void  setQ(float x) { itsQ= x; }
+  float getGain() {return itsGain; }
+  void  setGain(float x) { itsGain = x; }
+  float getMaxNormGrad() {return itsMaxNormGrad; }
+  void  setMaxNormGrad(float x) { itsMaxNormGrad = x; }
+  int getInitialNumberIterations() {return itsFirstIteration; }
+  void  setInitialNumberIterations(int x) { itsFirstIteration = x; }
   // </group>
 
   // The convergence can also be in terms of the maximum residual
   // (ie, for use in stopping in a major cycle).
-  void setThreshold (const Float x ) { itsThreshold0 = x; }
+  void setThreshold (const float x ) { itsThreshold0 = x; }
   // Thresh doubles in iter iterations
-  void setThresholdSpeedup (const Float iter) {itsThresholdSpeedup = iter; }
-  Float getThreshold();
+  void setThresholdSpeedup (const float iter) {itsThresholdSpeedup = iter; }
+  float getThreshold();
 
   // Set/get the progress display 
   // <group>
@@ -268,12 +268,12 @@ public:
   // </group>
 
   // return the number of iterations completed
-  Int numberIterations () { return itsIteration; }
+  int numberIterations () { return itsIteration; }
 
   // if this MEMModel is constructed in a MF loop, we may need to
   // increment the flux by the last iterations flux
-  void setCycleFlux(Float x) { itsCycleFlux = x; }
-  Float getCycleFlux() { return itsCycleFlux; }
+  void setCycleFlux(float x) { itsCycleFlux = x; }
+  float getCycleFlux() { return itsCycleFlux; }
 
 protected:
 
@@ -283,7 +283,7 @@ protected:
 
   // apply mask to a lattice; returns True if mask is available, 
   // False if not
-  Bool applyMask( Lattice<Float> & lat );
+  bool applyMask( Lattice<float> & lat );
 
   // Helper functions that interface with Entropy routines
   // Access to the entropy should be through this interface; the
@@ -304,7 +304,7 @@ protected:
 
   void relaxMin() { itsRequiredModelMin = itsEntropy_ptr->relaxMin(); }
 
-  Bool testConvergence() { return itsEntropy_ptr->testConvergence(); }
+  bool testConvergence() { return itsEntropy_ptr->testConvergence(); }
 
   // </group>
 
@@ -316,7 +316,7 @@ protected:
   void letEntropyDie() { itsEntropy_ptr = 0; }
 
   // initialize itsStep and itsResidual and other stuff
-  Bool initStuff();
+  bool initStuff();
 
 
   // controls how to change Alpha and Beta
@@ -334,14 +334,14 @@ protected:
   // Generic utility functions
   // <group>
   // check that a single image is onf plausible shape
-  Bool checkImage(const Lattice<Float> *);
+  bool checkImage(const Lattice<float> *);
   // check that the lattices and the underlying tile sizes are consistent
-  Bool checkImages(const Lattice<Float> *one, const Lattice<Float> *other);
+  bool checkImages(const Lattice<float> *one, const Lattice<float> *other);
   // check that all is well in Denmark:
   //     ensure all images are the same size,
   //     ensure we have an entropy,
   //     ensure state variables have reasonable values
-  Bool ok();
+  bool ok();
   // </group>
   
 
@@ -354,91 +354,91 @@ protected:
 
   // take one step: clipped addition of
   // wt1*itsModel + wt2*itsStep
-  void takeStep(Float wt1, Float wt2);
+  void takeStep(float wt1, float wt2);
 
   // Calculate the flux, itsModMin, and itsModMax
-  Float formFlux();
+  float formFlux();
   // </group>
 
   // Determine if the peak residual is less than the getThreshold()
-  Bool testConvergenceThreshold();
+  bool testConvergenceThreshold();
 
   // ------------Private Member Data---------------------
   // functional form of the entropy
   Entropy  *itsEntropy_ptr;   
 
   // form of the Residual method
-  ResidualEquation< Lattice<Float> > * itsResidualEquation_ptr;
+  ResidualEquation< Lattice<float> > * itsResidualEquation_ptr;
 
   // Images:
-  Lattice<Float> * itsModel_ptr;
-  Lattice<Float> * itsPrior_ptr;
-  Lattice<Float> * itsMask_ptr;
+  Lattice<float> * itsModel_ptr;
+  Lattice<float> * itsPrior_ptr;
+  Lattice<float> * itsMask_ptr;
   // Our OWN internal temp images; delete these upon destruction
-  Lattice<Float> * itsStep_ptr;
-  Lattice<Float> * itsResidual_ptr;
+  Lattice<float> * itsStep_ptr;
+  Lattice<float> * itsResidual_ptr;
 
 
   // Controlling parameters
   // <group>
-  Bool itsInitializeModel;
-  uInt itsNumberIterations;
-  Bool  itsDoInit;
-  Float itsSigma;
-  Float itsTargetFlux;  
-  Float itsDefaultLevel;
-  Float itsTargetChisq;
+  bool itsInitializeModel;
+  unsigned int itsNumberIterations;
+  bool  itsDoInit;
+  float itsSigma;
+  float itsTargetFlux;
+  float itsDefaultLevel;
+  float itsTargetChisq;
   // tolerance for convergence
-  Float itsTolerance;	
+  float itsTolerance;
   // N points per beam
-  Float itsQ;		
+  float itsQ;
   // gain for adding step image
-  Float itsGain;	
-  Float itsMaxNormGrad;
+  float itsGain;
+  float itsMaxNormGrad;
   // constrain flux or not?
-  Bool  itsUseFluxConstraint;  
+  bool  itsUseFluxConstraint;
   // is this an image plane problem (like Single Dish or Optical?)
-  Bool  itsDoImagePlane;
-  Float itsThreshold0;
-  Float itsThresholdSpeedup;
-  Float itsCycleFlux; // flux from previous cycles
+  bool  itsDoImagePlane;
+  float itsThreshold0;
+  float itsThresholdSpeedup;
+  float itsCycleFlux; // flux from previous cycles
   // </group>
 
   // State variables
   // <group>  
-  Float itsAlpha;
-  Float itsBeta;
-  Float itsNormGrad;
-  Float itsFlux;
-  Float itsTotalFlux;      // itsCycleFlux + itsFlux
-  Float itsChisq;
+  float itsAlpha;
+  float itsBeta;
+  float itsNormGrad;
+  float itsFlux;
+  float itsTotalFlux;      // itsCycleFlux + itsFlux
+  float itsChisq;
   // sqrt( chi^2/target_chi^2 )
-  Float itsFit;	       
+  float itsFit;
   // sqrt( chi^2/ Npixels )
-  Float itsAFit;       
+  float itsAFit;
   // numerical value of entropy
-  Float itsEntropy;    
+  float itsEntropy;
   // Model is constrained to be >= itsNewMin
-  Float itsRequiredModelMin; 
+  float itsRequiredModelMin;
   // maximum pixel value in model
-  Float itsModelMax;   
+  float itsModelMax;
   // minimum pixel value n model
-  Float itsModelMin;   
-  Float itsLength;
-  Double itsGradDotStep0;
-  Double itsGradDotStep1;
-  uInt   itsIteration;
-  uInt   itsFirstIteration;
+  float itsModelMin;
+  float itsLength;
+  double itsGradDotStep0;
+  double itsGradDotStep1;
+  unsigned int   itsIteration;
+  unsigned int   itsFirstIteration;
   // matrix of gradient dot products
-  Matrix<Double> itsGDG;  
-  Float itsCurrentPeakResidual;
+  Matrix<double> itsGDG;
+  float itsCurrentPeakResidual;
   // </group>
-  Float itsNumberPixels;
+  float itsNumberPixels;
 
 
   // Accesories
   // <group>  
-  Bool itsChoose;
+  bool itsChoose;
   LogIO itsLog;
   // </group>  
 

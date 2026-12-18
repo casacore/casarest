@@ -52,14 +52,14 @@ EPointVisJonesMRec::EPointVisJonesMRec (const Record& inpRec) :
 
 //----------------------------------------------------------------------------
 
-void EPointVisJonesMRec::getPointingOffset(Array<Float>& pointingOffset)
+void EPointVisJonesMRec::getPointingOffset(Array<float>& pointingOffset)
 {
   record().get (MSC::fieldName(MSC::POINTING_OFFSET), pointingOffset);
 };
 
 // //----------------------------------------------------------------------------
 
-void EPointVisJonesMRec::definePointingOffset (const Array<Float>& pointingOffset)
+void EPointVisJonesMRec::definePointingOffset (const Array<float>& pointingOffset)
 {
   Record newRec;
   newRec.define (MSC::fieldName(MSC::POINTING_OFFSET), pointingOffset);

@@ -94,7 +94,7 @@ public:
   MatrixCleaner();
 
   // Create a cleaner for a specific dirty image and PSF
-  MatrixCleaner(const Matrix<Float> & psf, const Matrix<Float> & dirty);
+  MatrixCleaner(const Matrix<float> & psf, const Matrix<float> & dirty);
 
   // The copy constructor uses reference semantics
   MatrixCleaner(const MatrixCleaner& other);
@@ -108,22 +108,22 @@ public:
   //just define the scales...nothing else is done
   //the user will need to call setPsf+makePsfScales+setDirty+makeDirtyScales
   //to be in a good state to clean.
-  void defineScales(const Vector<Float>& scales);
+  void defineScales(const Vector<float>& scales);
   
   //Set the dirty image without calculating convolutions..
   //can be done by calling  makeDirtyScales or setscales if one want to redo the 
   //psfscales too.
-  void setDirty(const Matrix<Float>& dirty);
+  void setDirty(const Matrix<float>& dirty);
   //Calculate the convolutions for the dirt
   //Obviously the 
   void makeDirtyScales();
   // Update the dirty image only (equiv of setDirty + makeDirtyScales)
-  void update(const Matrix<Float> & dirty);
+  void update(const Matrix<float> & dirty);
 
   //change the psf
   //don't forget to redo the setscales or run makePsfScales, 
   //followed by makeDirtyScales 
-  void setPsf(const Matrix<Float>& psf);
+  void setPsf(const Matrix<float>& psf);
   //calculate the convolutions of the psf 
   void makePsfScales();
   
@@ -131,10 +131,10 @@ public:
   // The 2 functions below assume you have the dirty image and the psf set
   // the convolutions are calculated automatically and the masks ones too 
   // if it is set ....kept so as to be compatible function wise with LatticeCleaner
-  Bool setscales(const Int nscales, const Float scaleInc=1.0);
+  bool setscales(const int nscales, const float scaleInc=1.0);
 
   // Set a specific set of scales
-  Bool setscales(const Vector<Float> & scales);
+  bool setscales(const Vector<float> & scales);
 
   
  
@@ -150,20 +150,20 @@ public:
   // choose - unused at the moment, specify False. Original meaning is
   // to allow interactive decision on whether to continue iterations.
   // This method always returns True.
-  Bool setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& aThreshold,
+  bool setcontrol(CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const Quantity& aThreshold,
 		  const Quantity& fThreshold);
 
   // This version of the method disables stopping on fractional threshold
-  Bool setcontrol(CleanEnums::CleanType cleanType, const Int niter,
-		  const Float gain, const Quantity& threshold);
+  bool setcontrol(CleanEnums::CleanType cleanType, const int niter,
+		  const float gain, const Quantity& threshold);
 
   // return how many iterations we did do
-  Int iteration() const { return itsIteration; }
-  Int numberIterations() const { return itsIteration; }
+  int iteration() const { return itsIteration; }
+  int numberIterations() const { return itsIteration; }
 
   // what iteration number to start on
-  void startingIteration(const Int starting = 0) {itsStartingIter = starting; }
+  void startingIteration(const int starting = 0) {itsStartingIter = starting; }
 
   // Clean an image. 
   //return value gives you a hint of what's happening
@@ -172,7 +172,7 @@ public:
   // -1 = not converged and stopped on cleaning consecutive smallest scale
   // -2 = not converged and either large scale hit negative or diverging 
   // -3 = clean is diverging rather than converging 
-  Int clean(Matrix<Float> & model, Bool doPlotProgress=False);
+  int clean(Matrix<float> & model, bool doPlotProgress=false);
 
   // Set the mask
   // mask - input mask lattice
@@ -183,9 +183,9 @@ public:
   // to implement cleaning based on the signal-to-noise as opposed to the standard cleaning
   // based on the flux. The default threshold value is 0.9, which ensures the behavior of the
   // code is exactly the same as before this parameter has been introduced.
-  void setMask(Matrix<Float> & mask, const Float& maskThreshold = 0.9);
+  void setMask(Matrix<float> & mask, const float& maskThreshold = 0.9);
   // Call the function below if the psf is changed ..no need to setMask again
-  Bool makeScaleMasks();
+  bool makeScaleMasks();
 
   // remove the mask;
   // useful when keeping object and sending a new dirty image to clean 
@@ -196,7 +196,7 @@ public:
   // (This is useful when multiscale clean is being used
   // inside a major cycle for MF or WF algorithms)
   // if True, the full image deconvolution will be attempted
-  void ignoreCenterBox(Bool huh) { itsIgnoreCenterBox = huh; }
+  void ignoreCenterBox(bool huh) { itsIgnoreCenterBox = huh; }
 
   // Consider the case of a point source: 
   // the flux on all scales is the same, and the first scale will be chosen.
@@ -206,22 +206,22 @@ public:
   // an ad hoc manner, multiplying the maxima found at each scale by
   // 1.0 - itsSmallScaleBias * itsScaleSizes(scale)/itsScaleSizes(nScalesToClean-1);
   // Typical bias values range from 0.2 to 1.0.
-  void setSmallScaleBias(const Float x=0.5) { itsSmallScaleBias = x; }
+  void setSmallScaleBias(const float x=0.5) { itsSmallScaleBias = x; }
 
   // During early iterations of a cycled MS Clean in mosaicing, it common
   // to come across an ocsilatory pattern going between positive and
   // negative in the large scale.  If this is set, we stop at the first
   // negative in the largest scale.
-  void stopAtLargeScaleNegative() {itsStopAtLargeScaleNegative = True; }
+  void stopAtLargeScaleNegative() {itsStopAtLargeScaleNegative = true; }
 
   // Some algorithms require that the cycles be terminated when the image
   // is dominated by point sources; if we get nStopPointMode of the
   // smallest scale components in a row, we terminate the cycles
-  void stopPointMode(Int nStopPointMode) {itsStopPointMode = nStopPointMode; }
+  void stopPointMode(int nStopPointMode) {itsStopPointMode = nStopPointMode; }
 
   // After completion of cycle, querry this to find out if we stopped because
   // of stopPointMode
-  Bool queryStopPointMode() const {return itsDidStopPointMode; }
+  bool queryStopPointMode() const {return itsDidStopPointMode; }
 
   // speedup() will speed the clean iteration by raising the
   // threshold.  This may be required if the threshold is
@@ -231,39 +231,39 @@ public:
   // threshold(iteration) = threshold(0) 
   //                        * ( exp( (iteration - startingiteration)/Ndouble )/ 2.718 )
   // If speedup() is NOT invoked, no effect on threshold
-  void speedup(const Float Ndouble);
+  void speedup(const float Ndouble);
 
   // Look at what WE think the residuals look like
   // Assumes the first scale is zero-sized
-  Matrix<Float>  residual() { return itsDirtyConvScales[0]; }
+  Matrix<float>  residual() { return itsDirtyConvScales[0]; }
 
   // Method to return threshold, including any speedup factors
-  Float threshold() const;
+  float threshold() const;
 
   // Method to return the strength optimum achieved at the last clean iteration
   // The output of this method makes sense only if it is called after clean
-  Float strengthOptimum() const { return itsStrengthOptimum; }
+  float strengthOptimum() const { return itsStrengthOptimum; }
 
   // Helper function to optimize adding
   //static void addTo(Matrix<Float>& to, const Matrix<Float> & add);
 
 protected:
   // Make sure that the peak of the Psf is within the image
-  Bool validatePsf(const Matrix<Float> & psf);
+  bool validatePsf(const Matrix<float> & psf);
 
   // Make an array of the specified scale
-  void makeScale(Matrix<Float>& scale, const Float& scaleSize);
+  void makeScale(Matrix<float>& scale, const float& scaleSize);
   
   // Make Spheroidal function for scale images
-  Float spheroidal(Float nu);
+  float spheroidal(float nu);
   
   // Find the Peak of the matrix
-  static Bool findMaxAbs(const Matrix<Float>& lattice,
-                         Float& maxAbs, IPosition& posMax);
+  static bool findMaxAbs(const Matrix<float>& lattice,
+                         float& maxAbs, IPosition& posMax);
 
   // Find the Peak of the lattice, applying a mask
-  Bool findMaxAbsMask(const Matrix<Float>& lattice, const Matrix<Float>& mask,
-                             Float& maxAbs, IPosition& posMax);
+  bool findMaxAbsMask(const Matrix<float>& lattice, const Matrix<float>& mask,
+                             float& maxAbs, IPosition& posMax);
 
   // Helper function to reduce the box sizes until the have the same   
   // size keeping the centers intact  
@@ -272,17 +272,17 @@ protected:
 
 
   CleanEnums::CleanType itsCleanType;
-  Float itsGain;
-  Int itsMaxNiter;      // maximum possible number of iterations
-  Quantum<Double> itsThreshold;
-  std::shared_ptr<Matrix<Float> > itsMask;
+  float itsGain;
+  int itsMaxNiter;      // maximum possible number of iterations
+  Quantum<double> itsThreshold;
+  std::shared_ptr<Matrix<float> > itsMask;
   IPosition itsPositionPeakPsf;
-  Float itsSmallScaleBias;
-  Block<Matrix<Float> > itsScaleMasks;
+  float itsSmallScaleBias;
+  Block<Matrix<float> > itsScaleMasks;
   Block<Matrix<Complex> > itsScaleXfrs;
-  Bool itsScalesValid;
-  Int itsNscales;
-  Float itsMaskThreshold;
+  bool itsScalesValid;
+  int itsNscales;
+  float itsMaskThreshold;
 private:
 
   //# The following functions are used in various places in the code and are
@@ -292,59 +292,59 @@ private:
   //# because all information must be supplied in the input arguments
 
 
-  std::shared_ptr<Matrix<Float> > itsDirty;
+  std::shared_ptr<Matrix<float> > itsDirty;
   std::shared_ptr<Matrix<Complex> >itsXfr;
 
-  Vector<Float> itsScaleSizes;
+  Vector<float> itsScaleSizes;
 
-  Block<Matrix<Float> > itsScales;
-  Block<Matrix<Float> > itsPsfConvScales;
-  Block<Matrix<Float> > itsDirtyConvScales;
-
-
-  Int itsIteration;	// what iteration did we get to?
-  Int itsStartingIter;	// what iteration did we get to?
-  Quantum<Double> itsFracThreshold;
-
-  Float itsMaximumResidual;
-  Float itsStrengthOptimum;
+  Block<Matrix<float> > itsScales;
+  Block<Matrix<float> > itsPsfConvScales;
+  Block<Matrix<float> > itsDirtyConvScales;
 
 
-  Vector<Float> itsTotalFluxScale;
-  Float itsTotalFlux;
+  int itsIteration;	// what iteration did we get to?
+  int itsStartingIter;	// what iteration did we get to?
+  Quantum<double> itsFracThreshold;
+
+  float itsMaximumResidual;
+  float itsStrengthOptimum;
+
+
+  Vector<float> itsTotalFluxScale;
+  float itsTotalFlux;
 
   // Memory to be allocated per TempLattice
-  Double itsMemoryMB;
+  double itsMemoryMB;
 
   // Let the user choose whether to stop
-  Bool itsChoose;
+  bool itsChoose;
 
   // Threshold speedup factors:
-  Bool  itsDoSpeedup;  // if false, threshold does not change with iteration
-  Float itsNDouble;
+  bool  itsDoSpeedup;  // if false, threshold does not change with iteration
+  float itsNDouble;
 
   //# Stop now?
   //#//  Bool stopnow();   Removed on 8-Apr-2004 by GvD
 
   // Calculate index into PsfConvScales
-  Int index(const Int scale, const Int otherscale);
+  int index(const int scale, const int otherscale);
   
-  Bool destroyScales();
-  Bool destroyMasks();
+  bool destroyScales();
+  bool destroyMasks();
 
 
   
-  Bool itsIgnoreCenterBox;
-  Bool itsStopAtLargeScaleNegative;
-  Int itsStopPointMode;
-  Bool itsDidStopPointMode;
-  Bool itsJustStarting;
+  bool itsIgnoreCenterBox;
+  bool itsStopAtLargeScaleNegative;
+  int itsStopPointMode;
+  bool itsDidStopPointMode;
+  bool itsJustStarting;
 
   // threshold for masks. If negative, mask values are used as weights and no pixels are
   // discarded (although effectively they would be discarded if the mask value is 0.)
 
   IPosition psfShape_p;
-  Bool noClean_p;
+  bool noClean_p;
 
 };
 

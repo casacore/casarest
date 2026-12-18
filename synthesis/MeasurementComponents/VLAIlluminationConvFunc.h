@@ -44,31 +44,31 @@ namespace casacore
     VLAIlluminationConvFunc(std::string fileName);
     VLAIlluminationConvFunc()
       :IlluminationConvFunc(),convFunc_p(),resolution()
-    {pbRead_p=False;};
-    VLAIlluminationConvFunc(Int n):IlluminationConvFunc(n)    {pbRead_p=False;};
+    {pbRead_p=false;};
+    VLAIlluminationConvFunc(int n):IlluminationConvFunc(n)    {pbRead_p=false;};
     ~VLAIlluminationConvFunc() {};
 
-    void load(std::string &fileName,Vector<Int>& whichStokes,
-	      Float overSampling=20,Bool putCoords=True);
+    void load(std::string &fileName,Vector<int>& whichStokes,
+	      float overSampling=20,bool putCoords=true);
     void storeImg(std::string &fileName,ImageInterface<Complex>& img);
-    void storeImg(std::string &fileName,ImageInterface<Float>& img);
+    void storeImg(std::string &fileName,ImageInterface<float>& img);
     void store(std::string &fileName);
     void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
-    void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
+    void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
     void storePB(std::string& fileName);
 
-    Bool pbReady() {return pbRead_p;}
+    bool pbReady() {return pbRead_p;}
 
     CoordinateSystem makeUVCoords(CoordinateSystem& imageCoordSys,
 				   IPosition& shape);
     void regridApeture(CoordinateSystem& skyCS, IPosition& skyShape, TempImage<Complex>& uvGrid, 
-		       const VisBuffer& vb,Bool doSquint=True);
-    void applyPB(ImageInterface<Float>& pbImage, const VisBuffer& vb);
+		       const VisBuffer& vb,bool doSquint=true);
+    void applyPB(ImageInterface<float>& pbImage, const VisBuffer& vb);
     void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb);
-    void ftAperture(std::string& fileName, Vector<Int>& whichStokes,
-		   Float& overSampling, const CoordinateSystem& coordSys);
+    void ftAperture(std::string& fileName, Vector<int>& whichStokes,
+		   float& overSampling, const CoordinateSystem& coordSys);
 
     /*
     virtual CF_TYPE getValue(Double *coord,
@@ -84,14 +84,14 @@ namespace casacore
     */	  
   private:
     
-    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Float>& outImg);
+    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<float>& outImg);
     void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Complex>& outImg);
 
     TempImage<Complex> convFunc_p;
     //    TempImage<Float> reAperture_p, imAperture_p;
-    Vector<Double> resolution;
-    Bool pbRead_p;
-    Float freq_p;
+    Vector<double> resolution;
+    bool pbRead_p;
+    float freq_p;
   };
 
 };

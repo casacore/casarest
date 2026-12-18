@@ -75,7 +75,7 @@ public:
 
 	//# Constants
 	// Sigma to FWHM conversion factor
-	static const Double SigmaToFWHM;
+	static const double SigmaToFWHM;
 
 	//# Constructors
 
@@ -85,8 +85,8 @@ public:
 	//   <li> AipsError if type not GAUSSIAN
 	// </thrown>
 	GaussianSpectralElement(
-		const Double ampl, const Double center,
-		const Double sigma
+		const double ampl, const double center,
+		const double sigma
 	);
 
 	// Construct the given tp with the given param
@@ -94,7 +94,7 @@ public:
 	//   <li> AipsError if incorrect number of parameters (e.g. not 3 for GAUSSIAN)
 	//   <li> AipsError if sigma == 0.0
 	// </thrown>
-	GaussianSpectralElement(const Vector<Double> &param);
+	GaussianSpectralElement(const Vector<double> &param);
 	// Copy constructor (deep copy)
 	// <thrown>
 	//   <li> AipsError if sigma == 0.0
@@ -115,41 +115,41 @@ public:
 	// Evaluate the value of the element at x
 	//Double operator()(const Double x) const;
 
-	Double getSigma() const;
-	Double getFWHM() const;
+	double getSigma() const;
+	double getFWHM() const;
 
-	Double getSigmaErr() const;
-	Double getFWHMErr() const;
+	double getSigmaErr() const;
+	double getFWHMErr() const;
 
 
-	void setSigma(Double sigma);
-	void setFWHM(Double fwhm);
+	void setSigma(double sigma);
+	void setFWHM(double fwhm);
 
-	void fixSigma(const Bool fix=True);
+	void fixSigma(const bool fix=true);
 
-	Bool fixedSigma() const;
+	bool fixedSigma() const;
 
-	Double getIntegral() const;
+	double getIntegral() const;
 
 	// Save to a record.   For Gaussian elements,
 	// the width is defined as a FWHM in the record interface.
-	Bool toRecord(RecordInterface &out) const;
+	bool toRecord(RecordInterface &out) const;
 
 	// Sigma to FWHM
 	// Convert from sigma to FWHM and vice versa
 	// <group>
-	static Double sigmaFromFWHM (const Double fwhm);
+	static double sigmaFromFWHM (const double fwhm);
 
-	static Double sigmaToFWHM (const Double sigma);
+	static double sigmaToFWHM (const double sigma);
 	// </group>
 
-	void set(const Vector<Double>& v);
+	void set(const Vector<double>& v);
 
 private:
 	// need to overrride SpectralElement::_set() because _param[2] is sigma
 	// but the second param of the corresponding Gaussian1D function is the
 	// FWHM :(
-	void _set(const Vector<Double>& v);
+	void _set(const Vector<double>& v);
 
 };
 

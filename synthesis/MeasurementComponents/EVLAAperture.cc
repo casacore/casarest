@@ -65,7 +65,7 @@ namespace casacore{
       }
     return *this;
   }
-  Int EVLAAperture::getVLABandID(Double& freq,std::string&telescopeName, const CoordinateSystem& skyCoord)
+  int EVLAAperture::getVLABandID(double& freq,std::string&telescopeName, const CoordinateSystem& skyCoord)
   {
     if (telescopeName=="VLA")
       {
@@ -80,7 +80,7 @@ namespace casacore{
     else 
       if (telescopeName=="EVLA")
 	{
-	  Double refFreq = skyCoord.spectralCoordinate(skyCoord.findCoordinate(Coordinate::SPECTRAL)).referenceValue()(0);
+	  double refFreq = skyCoord.spectralCoordinate(skyCoord.findCoordinate(Coordinate::SPECTRAL)).referenceValue()(0);
 
 	  if      ((refFreq >= 1.0E9) && (refFreq <= 2.0E9)) return BeamCalc_EVLA_L;
 	  else if ((freq >=2.0E9) && (freq <=4.0E9))         return BeamCalc_EVLA_S;
@@ -98,10 +98,10 @@ namespace casacore{
   
   int EVLAAperture::getVisParams(const VisBuffer& vb,const CoordinateSystem& im)
   {
-    Double Freq;
+    double Freq;
 
     Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
-    for(uInt nt=0;nt<telescopeNames.nelements();nt++)
+    for(unsigned int nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
@@ -122,7 +122,7 @@ namespace casacore{
     Freq = vb.msColumns().spectralWindow().refFrequency()(0);
     Diameter_p=0;
     Nant_p     = vb.msColumns().antenna().nrow();
-    for (Int i=0; i < Nant_p; i++)
+    for (int i=0; i < Nant_p; i++)
       if (!vb.msColumns().antenna().flagRow()(i))
 	{
 	  Diameter_p = vb.msColumns().antenna().dishDiameter()(i);
@@ -138,19 +138,19 @@ namespace casacore{
 	Diameter_p=25.0;
       }
     
-    Double Lambda=C::c/Freq;
+    double Lambda=C::c/Freq;
     HPBW = Lambda/(Diameter_p*sqrt(log(2.0)));
     sigma = 1.0/(HPBW*HPBW);
     //    awEij.setSigma(sigma);
-    Int bandID = getVLABandID(Freq,telescopeNames(0),im);
+    int bandID = getVLABandID(Freq,telescopeNames(0),im);
     return bandID;
   }
   
-  Int EVLAAperture::makePBPolnCoords(const VisBuffer&vb,
-				     const Int& convSize,
-				     const Int& convSampling,
+  int EVLAAperture::makePBPolnCoords(const VisBuffer&vb,
+				     const int& convSize,
+				     const int& convSampling,
 				     const CoordinateSystem& skyCoord,
-				     const Int& skyNx, const Int& skyNy,
+				     const int& skyNx, const int& skyNy,
 				     CoordinateSystem& feedCoord)
   //				     Vector<Int>& cfStokes)
   {
@@ -160,17 +160,17 @@ namespace casacore{
     // the ideal illumination pattern. We want this on a fine grid in
     // the UV plane
     //
-    Int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate dc=skyCoord.directionCoordinate(directionIndex);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
-    sampling*=Double(convSampling);
-    sampling*=Double(skyNx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(skyNx)/double(convSize);
     dc.setIncrement(sampling);
     
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -180,21 +180,21 @@ namespace casacore{
     //
     // Make an image with circular polarization axis.
     //
-    Int NPol=0,M,N=0;
+    int NPol=0,M,N=0;
     M=polMap_p_base.nelements();
-    for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) NPol++;
-    Vector<Int> poln(NPol);
+    for(int i=0;i<M;i++) if (polMap_p_base(i) > -1) NPol++;
+    Vector<int> poln(NPol);
     
-    Int index;
-    Vector<Int> inStokes;
+    int index;
+    Vector<int> inStokes;
     index = feedCoord.findCoordinate(Coordinate::STOKES);
     inStokes = feedCoord.stokesCoordinate(index).stokes();
     N = 0;
     try
       {
-	for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) {poln(N) = vb.corrType()(i);N++;}
+	for(int i=0;i<M;i++) if (polMap_p_base(i) > -1) {poln(N) = vb.corrType()(i);N++;}
 	StokesCoordinate polnCoord(poln);
-	Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
+	int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
 	feedCoord.replaceCoordinate(polnCoord,StokesIndex);
 	//	cfStokes = poln;
       }
@@ -207,22 +207,22 @@ namespace casacore{
     return NPol;
   }
   
-  Bool EVLAAperture::findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R)
+  bool EVLAAperture::findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
   {
-    Double NSteps;
-    Int PixInc=1;
+    double NSteps;
+    int PixInc=1;
     Vector<Complex> vals;
     IPosition ndx(4,origin,0,0,0);
-    Bool found=False;
+    bool found=false;
     IPosition cfShape=func.shape();
-    Int convSize = cfShape(0);
+    int convSize = cfShape(0);
     for(R=convSize/4;R>1;R--)
       {
 	NSteps = 90*R/PixInc; //Check every PixInc pixel along a
 	//circle of radious R
-	vals.resize((Int)(NSteps+0.5));
+	vals.resize((int)(NSteps+0.5));
 	vals=0;
-	for(Int th=0;th<NSteps;th++)
+	for(int th=0;th<NSteps;th++)
 	  {
 	    ndx(0)=(int)(origin + R*sin(2.0*M_PI*th*PixInc/R));
 	    ndx(1)=(int)(origin + R*cos(2.0*M_PI*th*PixInc/R));
@@ -231,32 +231,32 @@ namespace casacore{
 	      vals(th)=func(ndx);
 	  }
 	if (max(abs(vals)) > threshold)
-	  {found=True;break;}
+	  {found=true;break;}
       }
     return found;
   }
   
   void EVLAAperture::applySky(ImageInterface<Complex>& outImages,
 			      const VisBuffer& vb, 
-			      const Bool doSquint,
-			      const Int& cfKey)
+			      const bool doSquint,
+			      const int& cfKey)
   {
     VLACalcIlluminationConvFunc vlaPB;
-    Long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
+    long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
     vlaPB.setMaximumCacheSize(cachesize);
-    Int bandID=getVisParams(vb,outImages.coordinates());
+    int bandID=getVisParams(vb,outImages.coordinates());
     vlaPB.applyPB(outImages, vb, bandID, doSquint);
   }
 
-  void EVLAAperture::applySky(ImageInterface<Float>& outImages,
+  void EVLAAperture::applySky(ImageInterface<float>& outImages,
 			      const VisBuffer& vb, 
-			      const Bool doSquint,
-			      const Int& cfKey)
+			      const bool doSquint,
+			      const int& cfKey)
   {
     VLACalcIlluminationConvFunc vlaPB;
-    Long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
+    long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
     vlaPB.setMaximumCacheSize(cachesize);
-    Int bandID=getVisParams(vb,outImages.coordinates());
+    int bandID=getVisParams(vb,outImages.coordinates());
     vlaPB.applyPB(outImages, vb, bandID, doSquint);
   }
   

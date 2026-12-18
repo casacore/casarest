@@ -65,7 +65,7 @@ StandardTsys::StandardTsys(VisSet& vs) :
   
 }
 
-StandardTsys::StandardTsys(const Int& nAnt) :
+StandardTsys::StandardTsys(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   BJones(nAnt)
@@ -86,8 +86,8 @@ void StandardTsys::setSpecify(const Record& specify) {
     throw(AipsError("The SYSCAL subtable is not present in the specified MS."));
 
   // Not actually applying or solving
-  setSolved(False);
-  setApplied(False);
+  setSolved(false);
+  setApplied(false);
 
   // Collect Cal table parameters
   if (specify.isDefined("caltable")) {
@@ -105,7 +105,7 @@ void StandardTsys::setSpecify(const Record& specify) {
 	    << LogIO::POST;
   
 
-  Vector<Int> nSlot(nSpw(),0);
+  Vector<int> nSlot(nSpw(),0);
 
   // Count slots per spw, and set nChan  
   Block<std::string> columns(2);
@@ -132,12 +132,12 @@ void StandardTsys::setSpecify(const Record& specify) {
   }
 
   // Iterate
-  Int iter=0;
+  int iter=0;
   while (!sysCalIter.pastEnd()) {
     MSSysCal mssc(sysCalIter.table());
     MSSysCalColumns sccol(mssc);
 
-    Int ispw=sccol.spectralWindowId()(0);
+    int ispw=sccol.spectralWindowId()(0);
     nSlot(ispw)++;
 
     sysCalIter.next();
@@ -151,11 +151,11 @@ void StandardTsys::setSpecify(const Record& specify) {
   inflate(nChanParList(),startChanList(),nSlot);
 
   // Set parOK,etc. to true
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (cs().nTime(ispw)>0) {
       cs().par(ispw).set(0.0);
-      cs().parOK(ispw)=True;
-      cs().solutionOK(ispw)=True;
+      cs().parOK(ispw)=true;
+      cs().solutionOK(ispw)=true;
     }
   }
 
@@ -167,7 +167,7 @@ void StandardTsys::specify(const Record& specify) {
   if (!Table::isReadable(sysCalTabName_))
     throw(AipsError("The SYSCAL subtable is not present in the specified MS. Tsys unavailable."));
   // Keep a count of the number of Tsys found per spw/ant
-  Matrix<Int> tsyscount(nSpw(),nElem(),0);
+  Matrix<int> tsyscount(nSpw(),nElem(),0);
 
   Block<std::string> columns(2);
   columns[0] = "TIME";
@@ -176,20 +176,20 @@ void StandardTsys::specify(const Record& specify) {
   TableIterator sysCalIter(sysCalTab,columns);
 
   // Iterate
-  Int iter(0);
-  Vector<Int> islot(nSpw(),0);
+  int iter(0);
+  Vector<int> islot(nSpw(),0);
   while (!sysCalIter.pastEnd()) {
     MSSysCal mssc(sysCalIter.table());
     MSSysCalColumns sccol(mssc);
 
-    Int ispw=sccol.spectralWindowId()(0);
-    Double timestamp=sccol.time()(0);
-    Double interval=sccol.interval()(0);
+    int ispw=sccol.spectralWindowId()(0);
+    double timestamp=sccol.time()(0);
+    double interval=sccol.interval()(0);
 
-    Vector<Int> ants;
+    Vector<int> ants;
     sccol.antennaId().getColumn(ants);
 
-    Cube<Float> tsys;
+    Cube<float> tsys;
     sccol.tsysSpectrum().getColumn(tsys);
     IPosition tsysshape(tsys.shape());
 
@@ -207,7 +207,7 @@ void StandardTsys::specify(const Record& specify) {
 	 << endl;
   */
 
-    Int slot=islot(ispw);
+    int slot=islot(ispw);
 
     cs().fieldId(ispw)(slot)=-1;
     cs().time(ispw)(slot)=timestamp;
@@ -224,16 +224,16 @@ void StandardTsys::specify(const Record& specify) {
     cs().fit(ispw)(slot)=1.0;
     cs().fitwt(ispw)(slot)=1.0;
 
-    for (uInt iant=0;iant<ants.nelements();++iant) {
+    for (unsigned int iant=0;iant<ants.nelements();++iant) {
 
-      Array<Float> currtsys(tsys.xyPlane(iant));
-      Int thisant=ants(iant);
+      Array<float> currtsys(tsys.xyPlane(iant));
+      int thisant=ants(iant);
 
       IPosition blc4(4,0,             0,             thisant,slot);
       IPosition trc4(4,tsysshape(0)-1,tsysshape(1)-1,thisant,slot);
       Array<Complex> currpar(cs().par(ispw)(blc4,trc4).nonDegenerate(2));
       convertArray(currpar,currtsys);
-      cs().parOK(ispw)(blc4,trc4).nonDegenerate(2)= True;
+      cs().parOK(ispw)(blc4,trc4).nonDegenerate(2)= true;
       cs().parErr(ispw)(blc4,trc4).nonDegenerate(2)= 0.0;
       cs().parSNR(ispw)(blc4,trc4).nonDegenerate(2)= 1.0;
 
@@ -241,7 +241,7 @@ void StandardTsys::specify(const Record& specify) {
       ++tsyscount(ispw,thisant);
 
     }
-    cs().solutionOK(ispw)(slot) = True;
+    cs().solutionOK(ispw)(slot) = true;
 
     // increment spw-dep slot counter
     ++islot(ispw);
@@ -251,8 +251,8 @@ void StandardTsys::specify(const Record& specify) {
   }
 
   logSink() << "Tsys counts per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> tsyscountspw(tsyscount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> tsyscountspw(tsyscount.row(ispw));
     if (sum(tsyscountspw)>0)
       logSink() << "Spw " << ispw << ": " << tsyscountspw 
 		<< " (" << sum(tsyscountspw) << ")" 
@@ -296,7 +296,7 @@ EVLAGainTsys::EVLAGainTsys(VisSet& vs) :
   
 }
 
-EVLAGainTsys::EVLAGainTsys(const Int& nAnt) :
+EVLAGainTsys::EVLAGainTsys(const int& nAnt) :
   VisCal(nAnt), 
   VisMueller(nAnt),
   GJones(nAnt)
@@ -319,8 +319,8 @@ void EVLAGainTsys::setSpecify(const Record& specify) {
     throw(AipsError("The CALDEVICE subtable is not present in the specified MS."));
 
   // Not actually applying or solving
-  setSolved(False);
-  setApplied(False);
+  setSolved(false);
+  setApplied(false);
 
   // Collect Cal table parameters
   if (specify.isDefined("caltable")) {
@@ -338,7 +338,7 @@ void EVLAGainTsys::setSpecify(const Record& specify) {
     	    << " table from MS SYSPOWER/CALDEVICE subtables."
 	    << LogIO::POST;
   
-  Vector<Int> nSlot(nSpw(),0);
+  Vector<int> nSlot(nSpw(),0);
 
   // Count slots per spw, and set nChan  
   Block<std::string> columns(2);
@@ -348,13 +348,13 @@ void EVLAGainTsys::setSpecify(const Record& specify) {
   TableIterator sysPowIter(sysPowTab,columns);
 
   // Iterate
-  Int iter=0;
+  int iter=0;
   while (!sysPowIter.pastEnd()) {
     Table itab(sysPowIter.table());
 
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
 
-    Int ispw=spwCol(0);
+    int ispw=spwCol(0);
     nSlot(ispw)++;
 
     sysPowIter.next();
@@ -384,7 +384,7 @@ void EVLAGainTsys::specify(const Record& specify) {
   fillTcals();
 
   // Keep a count of the number of Tsys found per spw/ant
-  Matrix<Int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
+  Matrix<int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
 
   Block<std::string> columns(2);
   columns[0] = "TIME";
@@ -393,27 +393,27 @@ void EVLAGainTsys::specify(const Record& specify) {
   TableIterator sysPowIter(sysPowTab,columns);
 
   // Iterate
-  Int iter(0);
-  Vector<Int> islot(nSpw(),0);
+  int iter(0);
+  Vector<int> islot(nSpw(),0);
   while (!sysPowIter.pastEnd()) {
 
     Table itab(sysPowIter.table());
 
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
-    ScalarColumn<Double> timeCol(itab,"TIME");
-    ScalarColumn<Double> intervalCol(itab,"INTERVAL");
-    ScalarColumn<Int> antCol(itab,"ANTENNA_ID");
-    ArrayColumn<Float> swsumCol(itab,"SWITCHED_SUM");
-    ArrayColumn<Float> swdiffCol(itab,"SWITCHED_DIFF");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<double> timeCol(itab,"TIME");
+    ScalarColumn<double> intervalCol(itab,"INTERVAL");
+    ScalarColumn<int> antCol(itab,"ANTENNA_ID");
+    ArrayColumn<float> swsumCol(itab,"SWITCHED_SUM");
+    ArrayColumn<float> swdiffCol(itab,"SWITCHED_DIFF");
 
-    Int ispw=spwCol(0);
-    Double timestamp=timeCol(0);
-    Double interval=intervalCol(0);
+    int ispw=spwCol(0);
+    double timestamp=timeCol(0);
+    double interval=intervalCol(0);
 
-    Vector<Int> ants;
+    Vector<int> ants;
     antCol.getColumn(ants);
 
-    Matrix<Float> psum,pdif;
+    Matrix<float> psum,pdif;
     swsumCol.getColumn(psum);
     swdiffCol.getColumn(pdif);
     IPosition psumshape(psum.shape());
@@ -422,9 +422,9 @@ void EVLAGainTsys::specify(const Record& specify) {
     AlwaysAssert(psumshape.isEqual(pdifshape),AipsError);
 
     // the number of receptors
-    Int nrec=psumshape(0);
+    int nrec=psumshape(0);
 
-    Int slot=islot(ispw);
+    int slot=islot(ispw);
 
     cs().fieldId(ispw)(slot)=-1;
     cs().time(ispw)(slot)=timestamp;
@@ -441,15 +441,15 @@ void EVLAGainTsys::specify(const Record& specify) {
     cs().fit(ispw)(slot)=1.0;
     cs().fitwt(ispw)(slot)=1.0;
   
-    Bool anyantgood(False);
-    for (uInt iant=0;iant<ants.nelements();++iant) {
-      Int thisant=ants(iant);
-      Vector<Float> currpsum(psum.column(iant));
-      Vector<Float> currpdif(pdif.column(iant));
-      Vector<Float> currtcal(tcals_.xyPlane(ispw).column(thisant));
+    bool anyantgood(false);
+    for (unsigned int iant=0;iant<ants.nelements();++iant) {
+      int thisant=ants(iant);
+      Vector<float> currpsum(psum.column(iant));
+      Vector<float> currpdif(pdif.column(iant));
+      Vector<float> currtcal(tcals_.xyPlane(ispw).column(thisant));
 
       // If any of the required values are goofy, we'll skip this antenna
-      Bool good=(allGT(currtcal,FLT_MIN) &&
+      bool good=(allGT(currtcal,FLT_MIN) &&
 		 allGT(currpdif,FLT_MIN) &&
 		 allGT(currpsum,FLT_MIN));
 
@@ -458,7 +458,7 @@ void EVLAGainTsys::specify(const Record& specify) {
 	++badcount(ispw,thisant);
       else {
 
-	anyantgood=True;
+	anyantgood=true;
 	IPosition blc4(4,0,0,thisant,slot);
 	//	IPosition trc4(4,1,0,thisant,slot);
 	//	IPosition stp4(4,1,1,1,1);
@@ -466,14 +466,14 @@ void EVLAGainTsys::specify(const Record& specify) {
 	IPosition stp4(4,nrec,1,1,1);
 	Vector<Complex> currgain(cs().par(ispw)(blc4,trc4,stp4).nonDegenerate(1));
 	convertArray(currgain,sqrt(currpdif/currtcal));
-	cs().parOK(ispw)(blc4,trc4,stp4).nonDegenerate(2)= True;
+	cs().parOK(ispw)(blc4,trc4,stp4).nonDegenerate(2)= true;
 	cs().parErr(ispw)(blc4,trc4,stp4).nonDegenerate(2)= 0.0;
 	cs().parSNR(ispw)(blc4,trc4,stp4).nonDegenerate(2)= 1.0;
 	
 	blc4(0)=1;
 	Vector<Complex> currtsys(cs().par(ispw)(blc4,trc4,stp4).nonDegenerate(1));
 	convertArray(currtsys,currtcal*currpsum/currpdif/2.0);
-	cs().parOK(ispw)(blc4,trc4,stp4).nonDegenerate(2)= True;
+	cs().parOK(ispw)(blc4,trc4,stp4).nonDegenerate(2)= true;
 	cs().parErr(ispw)(blc4,trc4,stp4).nonDegenerate(2)= 0.0;
 	cs().parSNR(ispw)(blc4,trc4,stp4).nonDegenerate(2)= 1.0;
 
@@ -492,8 +492,8 @@ void EVLAGainTsys::specify(const Record& specify) {
   }
 
   logSink() << "GOOD gain counts per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> goodcountspw(goodcount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> goodcountspw(goodcount.row(ispw));
     if (sum(goodcountspw)>0)
       logSink() << "  Spw " << ispw << ": " << goodcountspw 
 		<< " (" << sum(goodcountspw) << ")" 
@@ -503,8 +503,8 @@ void EVLAGainTsys::specify(const Record& specify) {
   }
 
   logSink() << "BAD gain counts per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Int> badcountspw(badcount.row(ispw));
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<int> badcountspw(badcount.row(ispw));
     if (sum(badcountspw)>0)
       logSink() << "  Spw " << ispw << ": " << badcountspw 
 		<< " (" << sum(badcountspw) << ")" 
@@ -512,15 +512,15 @@ void EVLAGainTsys::specify(const Record& specify) {
   }
 
   logSink() << "BAD gain count FRACTION per spw for antenna Ids 0-"<<nElem()-1<<":" << LogIO::POST;
-  for (Int ispw=0;ispw<nSpw();++ispw) {
-    Vector<Float> badcountspw(badcount.row(ispw).shape());
-    Vector<Float> goodcountspw(goodcount.row(ispw).shape());
+  for (int ispw=0;ispw<nSpw();++ispw) {
+    Vector<float> badcountspw(badcount.row(ispw).shape());
+    Vector<float> goodcountspw(goodcount.row(ispw).shape());
     convertArray(badcountspw,badcount.row(ispw));
     convertArray(goodcountspw,goodcount.row(ispw));
     if (sum(badcountspw)>0.0f || sum(goodcountspw)>0.0f) {
-      Vector<Float> fracbad=badcountspw/(badcountspw+goodcountspw);
+      Vector<float> fracbad=badcountspw/(badcountspw+goodcountspw);
       fracbad=floor(1000.0f*fracbad)/1000.0f;
-      Float fracbadsum=sum(badcountspw)/(sum(badcountspw)+sum(goodcountspw));
+      float fracbadsum=sum(badcountspw)/(sum(badcountspw)+sum(goodcountspw));
       fracbadsum=floor(1000.0f*fracbadsum)/1000.0f;
       logSink() << "  Spw " << ispw << ": " << fracbad
 		<< " (" << fracbadsum << ")" 
@@ -546,25 +546,25 @@ void EVLAGainTsys::fillTcals() {
   tcals_.set(-1.0f);
 
   // Iterate over CALDEVICE table
-  Int iter(0);
-  Vector<Int> islot(nSpw(),0);
+  int iter(0);
+  Vector<int> islot(nSpw(),0);
   while (!calDevIter.pastEnd()) {
 
     Table itab(calDevIter.table());
 
-    ScalarColumn<Int> spwCol(itab,"SPECTRAL_WINDOW_ID");
-    ScalarColumn<Double> timeCol(itab,"TIME");
-    ScalarColumn<Double> intervalCol(itab,"INTERVAL");
-    ScalarColumn<Int> antCol(itab,"ANTENNA_ID");
-    ScalarColumn<Int> numLoadCol(itab,"NUM_CAL_LOAD");
+    ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
+    ScalarColumn<double> timeCol(itab,"TIME");
+    ScalarColumn<double> intervalCol(itab,"INTERVAL");
+    ScalarColumn<int> antCol(itab,"ANTENNA_ID");
+    ScalarColumn<int> numLoadCol(itab,"NUM_CAL_LOAD");
 
-    ArrayColumn<Float> noiseCalCol(itab,"NOISE_CAL");
+    ArrayColumn<float> noiseCalCol(itab,"NOISE_CAL");
 
-    Int ispw=spwCol(0);
-    Int iant=antCol(0);
-    Int nTcal=noiseCalCol(0).nelements();
+    int ispw=spwCol(0);
+    int iant=antCol(0);
+    int nTcal=noiseCalCol(0).nelements();
     
-    Vector<Float> thisTcal=noiseCalCol(0);
+    Vector<float> thisTcal=noiseCalCol(0);
 
     if (nTcal==1) {
       AlwaysAssert(thisTcal.nelements()==1,AipsError);
@@ -592,12 +592,12 @@ void EVLAGainTsys::calcAllJones() {
 
 void EVLAGainTsys::syncWtScale() {
 
-  Int nPolWt=currCPar().shape()(0)/2;
+  int nPolWt=currCPar().shape()(0)/2;
 
   currWtScale().resize(nPolWt,nAnt());
 
   Matrix<Complex> cCP(currCPar().nonDegenerate(0));
-  Matrix<Float> Tsys(nPolWt,nAnt());
+  Matrix<float> Tsys(nPolWt,nAnt());
   Tsys=real(cCP(Slice(1,2,2),Slice()));
   Tsys(Tsys<FLT_MIN)=1.0;
 

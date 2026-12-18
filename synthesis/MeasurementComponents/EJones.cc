@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/EJones.h>
+#include <numbers>
 #include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -78,7 +79,7 @@ EGainCurve::EGainCurve(VisSet& vs) :
     calTableName()=Aipsrc::aipsRoot() + "/data/nrao/VLA/GainCurves";
     // Strip any ea/va baloney from the MS antenna names so 
     //  they match the integers (as strings) in the GainCurves table
-    for (uInt iant=0;iant<antnames_.nelements();++iant) {
+    for (unsigned int iant=0;iant<antnames_.nelements();++iant) {
       const auto firstDigit = casacore::RegexIndex(antnames_(iant), RXint);
       antnames_(iant) = firstDigit == std::string::npos
         ? std::string() : antnames_(iant).substr(firstDigit);
@@ -87,7 +88,7 @@ EGainCurve::EGainCurve(VisSet& vs) :
     }
   }
 
-  Vector<Double> timerange(obscol.timeRange()(0));
+  Vector<double> timerange(obscol.timeRange()(0));
   obstime_ = timerange(0);
 
   const ROMSSpWindowColumns& spwcol(mscol.spectralWindow());
@@ -119,7 +120,7 @@ void EGainCurve::setApply(const Record& applypar) {
                                  && rawgaintab.col("ETIME") > obstime_);
 
   // ...for each spw:
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
 
     currSpw()=ispw;
 
@@ -139,11 +140,11 @@ void EGainCurve::setApply(const Record& applypar) {
   */
       // Find nominal gain curve
       //  Nominal antenna is named "0" (this is a VLA convention)
-      Matrix<Float> nomgain(4,2,0.0);
+      Matrix<float> nomgain(4,2,0.0);
       {
         Table nomgaintab = freqgaintab(freqgaintab.col("ANTENNA")=="0");
         if (nomgaintab.nrow() > 0) {
-          ArrayColumn<Float> gain(nomgaintab,"GAIN");
+          ArrayColumn<float> gain(nomgaintab,"GAIN");
           nomgain=gain(0);
         } else {
           // nominal gain is unity
@@ -154,16 +155,16 @@ void EGainCurve::setApply(const Record& applypar) {
 
       currRPar().resize(nPar(),1,nAnt());
       currParOK().resize(nPar(),1,nAnt());
-      currParOK()=True;
+      currParOK()=true;
 
-      ArrayIterator<Float> piter(currRPar(),1);
+      ArrayIterator<float> piter(currRPar(),1);
 
-      for (Int iant=0; iant<nAnt(); iant++,piter.next()) {
+      for (int iant=0; iant<nAnt(); iant++,piter.next()) {
 
 	// Select antenna by name
         Table antgaintab = freqgaintab(freqgaintab.col("ANTENNA")==antnames_(iant));
         if (antgaintab.nrow() > 0) {
-          ArrayColumn<Float> gain(antgaintab,"GAIN");
+          ArrayColumn<float> gain(antgaintab,"GAIN");
 	  piter.array().nonDegenerate().reform(gain(0).shape())=gain(0);
         } else {
 	  piter.array().nonDegenerate().reform(nomgain.shape())=nomgain;
@@ -215,9 +216,9 @@ void EGainCurve::calcPar() {
 
   za().resize(nAnt());
   Vector<MDirection> antazel(vb().azel(currTime()));
-  Double* a=za().data();
-  for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/C::pi;
+  double* a=za().data();
+  for (int iant=0;iant<nAnt();++iant,++a)
+    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/std::numbers::pi;
 
   // Pars now valid, matrices not yet
   validateP();
@@ -231,25 +232,25 @@ void EGainCurve::calcAllJones() {
 
   // Nominally no gain curve effect
   currJElem()=Complex(1.0);
-  currJElemOK()=False;
+  currJElemOK()=false;
 
   Complex* J=currJElem().data();
-  Bool*    JOk=currJElemOK().data();
-  Float*  c=currRPar().data();
-  Double* a=za().data();
+  bool*    JOk=currJElemOK().data();
+  float*  c=currRPar().data();
+  double* a=za().data();
 
-  Double loss, ang;
-  for (Int iant=0; iant<nAnt(); ++iant,++a)
-    for (Int ipol=0;ipol<2;++ipol,++J,++JOk) {
-      loss=Double(*c);
+  double loss, ang;
+  for (int iant=0; iant<nAnt(); ++iant,++a)
+    for (int ipol=0;ipol<2;++ipol,++J,++JOk) {
+      loss=double(*c);
       ++c;
       ang=1.0;
-      for (Int ipar=1;ipar<4;++ipar,++c) {
+      for (int ipar=1;ipar<4;++ipar,++c) {
 	ang*=(*a);
 	loss+=((*c)*ang);
       }
       (*J) = Complex(loss);
-      (*JOk) = True;
+      (*JOk) = true;
     }
   
 }

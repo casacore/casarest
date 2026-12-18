@@ -34,7 +34,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //----------------------------------------------------------------------------
 
 CalDescBuffer::CalDescBuffer() :
-  connectedToIter_p(False), calDescCol_p(NULL)
+  connectedToIter_p(false), calDescCol_p(NULL)
 {
 // Null constructor
 // Output to private data:
@@ -72,7 +72,7 @@ CalDescBuffer::CalDescBuffer() :
 //----------------------------------------------------------------------------
 
 CalDescBuffer::CalDescBuffer (CalIterBase& calIter) :
-  connectedToIter_p(True), calDescCol_p(NULL)
+  connectedToIter_p(true), calDescCol_p(NULL)
 {
 // Construct from a calibration table iterator
 // Input:
@@ -143,23 +143,23 @@ void CalDescBuffer::invalidate()
 //    msNameOK_p         Bool               MeasurementSet name cache ok
 //
   // Set all cache flags to false
-  numSpwOK_p = False;
-  numChanOK_p = False;
-  numReceptorsOK_p = False;
-  nJonesOK_p = False;
-  spwIdOK_p = False;
-  chanFreqMeasOK_p = False;
-  measFreqRefOK_p = False;
-  chanWidthQuantOK_p = False;
-  chanRangeOK_p = False;
-  polznTypeOK_p = False;
-  jonesTypeOK_p = False;
-  msNameOK_p = False;
+  numSpwOK_p = false;
+  numChanOK_p = false;
+  numReceptorsOK_p = false;
+  nJonesOK_p = false;
+  spwIdOK_p = false;
+  chanFreqMeasOK_p = false;
+  measFreqRefOK_p = false;
+  chanWidthQuantOK_p = false;
+  chanRangeOK_p = false;
+  polznTypeOK_p = false;
+  jonesTypeOK_p = false;
+  msNameOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numSpw()
+Vector<int>& CalDescBuffer::numSpw()
 {
 // NUM_SPW data field accessor
 // Input from private data:
@@ -170,7 +170,7 @@ Vector<Int>& CalDescBuffer::numSpw()
   if (connectedToIter()) {
     if (!numSpwOK_p) {
       calDescCol()->numSpw().getColumn (numSpw_p);
-      numSpwOK_p = True;
+      numSpwOK_p = true;
     };
   };
   return numSpw_p;
@@ -178,7 +178,7 @@ Vector<Int>& CalDescBuffer::numSpw()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numChan()
+Vector<int>& CalDescBuffer::numChan()
 {
 // NUM_CHAN data field accessor
 // Input from private data:
@@ -189,7 +189,7 @@ Vector<Int>& CalDescBuffer::numChan()
   if (connectedToIter()) {
     if (!numChanOK_p) {
       calDescCol()->numChan().getColumn (numChan_p);
-      numChanOK_p = True;
+      numChanOK_p = true;
     };
   };
   return numChan_p;
@@ -197,7 +197,7 @@ Vector<Int>& CalDescBuffer::numChan()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::numReceptors()
+Vector<int>& CalDescBuffer::numReceptors()
 {
 // NUM_RECEPTORS data field accessor
 // Input from private data:
@@ -208,7 +208,7 @@ Vector<Int>& CalDescBuffer::numReceptors()
   if (connectedToIter()) {
     if (!numReceptorsOK_p) {
       calDescCol()->numReceptors().getColumn (numReceptors_p);
-      numReceptorsOK_p = True;
+      numReceptorsOK_p = true;
     };
   };
   return numReceptors_p;
@@ -216,7 +216,7 @@ Vector<Int>& CalDescBuffer::numReceptors()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::nJones()
+Vector<int>& CalDescBuffer::nJones()
 {
 // N_JONES data field accessor
 // Input from private data:
@@ -227,7 +227,7 @@ Vector<Int>& CalDescBuffer::nJones()
   if (connectedToIter()) {
     if (!nJonesOK_p) {
       calDescCol()->nJones().getColumn (nJones_p);
-      nJonesOK_p = True;
+      nJonesOK_p = true;
     };
   };
   return nJones_p;
@@ -235,7 +235,7 @@ Vector<Int>& CalDescBuffer::nJones()
 
 //----------------------------------------------------------------------------
 
-Matrix<Int>& CalDescBuffer::spwId()
+Matrix<int>& CalDescBuffer::spwId()
 {
 // NUM_SPW data field accessor
 // Input from private data:
@@ -246,7 +246,7 @@ Matrix<Int>& CalDescBuffer::spwId()
   if (connectedToIter()) {
     if (!spwIdOK_p) {
       calDescCol()->spwId().getColumn (spwId_p);
-      spwIdOK_p = True;
+      spwIdOK_p = true;
     };
   };
   return spwId_p;
@@ -264,7 +264,7 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!chanFreqMeasOK_p) {
-      uInt nrow = calDescCol()->numSpw().nrow();
+      unsigned int nrow = calDescCol()->numSpw().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<MFrequency> rowChanFreq;
@@ -274,12 +274,12 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
       chanFreqMeas_p.resize(rowShape);
       IPosition start = rowShape;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	start(0) = row;
 	calDescCol()->chanFreqMeas().get (row, rowChanFreq);
 	chanFreqMeas_p(start,rowShape) = rowChanFreq.copy();
       };
-      chanFreqMeasOK_p = True;
+      chanFreqMeasOK_p = true;
     };
   };
   return chanFreqMeas_p;
@@ -287,7 +287,7 @@ Array<MFrequency>& CalDescBuffer::chanFreqMeas()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalDescBuffer::measFreqRef()
+Vector<int>& CalDescBuffer::measFreqRef()
 {
 // MEAS_FREQ_REF data field accessor
 // Input from private data:
@@ -298,7 +298,7 @@ Vector<Int>& CalDescBuffer::measFreqRef()
   if (connectedToIter()) {
     if (!measFreqRefOK_p) {
       calDescCol()->measFreqRef().getColumn (measFreqRef_p);
-      measFreqRefOK_p = True;
+      measFreqRefOK_p = true;
     };
   };
   return measFreqRef_p;
@@ -316,7 +316,7 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
   // Fill local cache for this column if cache not valid
   if (connectedToIter()) {
     if (!chanWidthQuantOK_p) {
-      uInt nrow = calDescCol()->numSpw().nrow();
+      unsigned int nrow = calDescCol()->numSpw().nrow();
 
       // Assume fixed shape for Array calibration columns
       Array<Quantity> rowChanWidth;
@@ -326,12 +326,12 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
       chanWidthQuant_p.resize(rowShape);
       IPosition start = rowShape;
       
-      for (uInt row = 0; row < nrow; row++) {
+      for (unsigned int row = 0; row < nrow; row++) {
 	start(0) = row;
 	calDescCol()->chanWidthQuant().get (row, rowChanWidth);
 	chanWidthQuant_p(start,rowShape) = rowChanWidth.copy();
       };
-      chanWidthQuantOK_p = True;
+      chanWidthQuantOK_p = true;
     };
   };
   return chanWidthQuant_p;
@@ -339,7 +339,7 @@ Array<Quantity>& CalDescBuffer::chanWidthQuant()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalDescBuffer::chanRange()
+Array<int>& CalDescBuffer::chanRange()
 {
 // CHAN_RANGE data field accessor
 // Input from private data:
@@ -350,7 +350,7 @@ Array<Int>& CalDescBuffer::chanRange()
   if (connectedToIter()) {
     if (!chanRangeOK_p) {
       calDescCol()->chanRange().getColumn (chanRange_p);
-      chanRangeOK_p = True;
+      chanRangeOK_p = true;
     };
   };
   return chanRange_p;
@@ -369,7 +369,7 @@ Matrix<std::string>& CalDescBuffer::polznType()
   if (connectedToIter()) {
     if (!polznTypeOK_p) {
       calDescCol()->polznType().getColumn (polznType_p);
-      polznTypeOK_p = True;
+      polznTypeOK_p = true;
     };
   };
   return polznType_p;
@@ -388,7 +388,7 @@ Vector<std::string>& CalDescBuffer::jonesType()
   if (connectedToIter()) {
     if (!jonesTypeOK_p) {
       calDescCol()->jonesType().getColumn (jonesType_p);
-      jonesTypeOK_p = True;
+      jonesTypeOK_p = true;
     };
   };
   return jonesType_p;
@@ -407,7 +407,7 @@ Vector<std::string>& CalDescBuffer::msName()
   if (connectedToIter()) {
     if (!msNameOK_p) {
       calDescCol()->msName().getColumn (msName_p);
-      msNameOK_p = True;
+      msNameOK_p = true;
     };
   };
   return msName_p;

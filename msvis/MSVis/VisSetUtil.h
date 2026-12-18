@@ -70,19 +70,19 @@ class VisSetUtil {
   
 public:
   // Calculate sensitivity
-  static void Sensitivity(VisSet &vs, Quantity& pointsourcesens, Double& relativesens,
-			  Double& sumwt);
+  static void Sensitivity(VisSet &vs, Quantity& pointsourcesens, double& relativesens,
+			  double& sumwt);
   static void Sensitivity(ROVisibilityIterator &vi, Quantity& pointsourcesens, 
-			  Double& relativesens,
-			  Double& sumwt);
+			  double& relativesens,
+			  double& sumwt);
   // Hanning smoothing of spectral channels
   static void HanningSmooth(VisSet &vs, const std::string& dataCol="corrected",
-			    const Bool& doFlagAndWeight=True);
+			    const bool& doFlagAndWeight=true);
   static void HanningSmooth(VisibilityIterator &vi, const std::string& dataCol="corrected",
-			    const Bool& doFlagAndWeight=True);
+			    const bool& doFlagAndWeight=true);
   // Subtract/add model from/to corrected visibility data
-  static void UVSub(VisSet &vs, Bool reverse=False);
-  static void UVSub(VisibilityIterator &vs, Bool reverse=False);
+  static void UVSub(VisSet &vs, bool reverse=false);
+  static void UVSub(VisibilityIterator &vs, bool reverse=false);
 };
 
 } //# NAMESPACE CASACORE - END

@@ -75,12 +75,12 @@ PSkyEquation::PSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, ComponentFTM
 
 PSkyEquation::PSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, FTMachine& ift, ComponentFTMachine& cft): SkyEquation(sm, vs, ft, ift, cft){ };
 
-Bool PSkyEquation::solveSkyModel(){
- Bool result=sm_->solve(*this);
+bool PSkyEquation::solveSkyModel(){
+ bool result=sm_->solve(*this);
  return result;
 }
 
-void PSkyEquation::predict(Bool incremental) {
+void PSkyEquation::predict(bool incremental) {
   // Parallelized model coherence prediction
 
   LogIO os(LogOrigin("PSkyEquation", "parallelPredict", WHERE));
@@ -91,10 +91,10 @@ void PSkyEquation::predict(Bool incremental) {
   AlwaysAssert(vs_, AipsError);
   PredictAlgorithm  predictVis;
   std::string errorString;
-  Bool allDone, assigned; 
-  Int rank;
+  bool allDone, assigned;
+  int rank;
   
-  for (Int model=0;model<sm_->numberOfModels();model++) {     
+  for (int model=0;model<sm_->numberOfModels();model++) {
       if(incremental){
         StokesImageUtil::From(sm_->cImage(model), sm_->deltaImage(model));
       }
@@ -104,14 +104,14 @@ void PSkyEquation::predict(Bool incremental) {
   }  
 
   // Now do the images
-  for (Int model=0;model<sm_->numberOfModels();model++) {      
+  for (int model=0;model<sm_->numberOfModels();model++) {
 
     // Don't bother with empty images except for the first one
     if((model==0)||!sm_->isEmpty(model)) {
         assigned = applicator.nextAvailProcess(predictVis, rank);
      while (!assigned) {
       rank = applicator.nextProcessDone(predictVis, allDone);
-      Int modelDone;
+      int modelDone;
       applicator.get(modelDone);
       Record container_received; 
       applicator.get(container_received);
@@ -148,7 +148,7 @@ void PSkyEquation::predict(Bool incremental) {
 
   rank = applicator.nextProcessDone(predictVis, allDone);
   while (!allDone) {
-    Int modelDone;
+    int modelDone;
     applicator.get(modelDone);
     Record container_received; 
     applicator.get(container_received);
@@ -158,7 +158,7 @@ void PSkyEquation::predict(Bool incremental) {
   };
 }
 
-void PSkyEquation::gradientsChiSquared(Bool incremental) {
+void PSkyEquation::gradientsChiSquared(bool incremental) {
 
   AlwaysAssert(ok(),AipsError);
 
@@ -175,21 +175,21 @@ void PSkyEquation::gradientsChiSquared(Bool incremental) {
   //ROVisIter& vi(vs_->iter());
   unlock();
 
-  for (Int model=0;model<sm_->numberOfModels();model++) {   
+  for (int model=0;model<sm_->numberOfModels();model++) {
     scaleImage(model, incremental);
   }
 
   std::string errorString;
   ResidualAlgorithm  residualVis;
-  Bool allDone, assigned;
-  Int rank;
+  bool allDone, assigned;
+  int rank;
 
-  for (Int model=0;model<sm_->numberOfModels();model++) {      
+  for (int model=0;model<sm_->numberOfModels();model++) {
    if(sm_->isSolveable(model)) {
      assigned = applicator.nextAvailProcess(residualVis, rank);
      while (!assigned) {
        rank = applicator.nextProcessDone(residualVis, allDone);
-       Int modelDone;
+       int modelDone;
        applicator.get(modelDone);
        Record image_container;
        applicator.get(image_container);
@@ -228,7 +228,7 @@ void PSkyEquation::gradientsChiSquared(Bool incremental) {
      tempimage.toRecord(errorString, container_image);
      applicator.put(container_image);
      // Send FT Machine info
-     Bool withImage=False;
+     bool withImage=false;
      Record container_ft;
      ift_->toRecord(errorString, container_ft, withImage);
      applicator.put(container_ft);
@@ -245,7 +245,7 @@ void PSkyEquation::gradientsChiSquared(Bool incremental) {
   rank = applicator.nextProcessDone(residualVis, allDone);
 
   while (!allDone) {
-    Int modelDone;
+    int modelDone;
     applicator.get(modelDone);
 
     Record image_container;

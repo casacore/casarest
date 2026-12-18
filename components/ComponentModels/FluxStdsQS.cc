@@ -41,9 +41,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // estimated.
 
 
-Bool FluxStdBaars::setSourceCoeffs()
+bool FluxStdBaars::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FCQS::Source srcEnum = getSrcEnum();
@@ -65,9 +65,9 @@ Bool FluxStdBaars::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerley90::setSourceCoeffs()
+bool FluxStdPerley90::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FCQS::Source srcEnum = getSrcEnum();
@@ -89,9 +89,9 @@ Bool FluxStdPerley90::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyTaylor95::setSourceCoeffs()
+bool FluxStdPerleyTaylor95::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("MHz");
   FCQS::Source srcEnum = getSrcEnum();
@@ -113,9 +113,9 @@ Bool FluxStdPerleyTaylor95::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyTaylor99::setSourceCoeffs()
+bool FluxStdPerleyTaylor99::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("GHz");
   FCQS::Source srcEnum = getSrcEnum();
@@ -148,9 +148,9 @@ Bool FluxStdPerleyTaylor99::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyButler2010::setSourceCoeffs()
+bool FluxStdPerleyButler2010::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   
   setFreqUnit("GHz");
   FCQS::Source srcEnum = getSrcEnum();
@@ -180,9 +180,9 @@ Bool FluxStdPerleyButler2010::setSourceCoeffs()
   return found;
 }
 
-Bool FluxStdPerleyButler2013::setSourceCoeffs()
+bool FluxStdPerleyButler2013::setSourceCoeffs()
 {
-  Bool found = true;
+  bool found = true;
   setFreqUnit("GHz");
   FCQS::Source srcEnum = getSrcEnum();
   //Vector<Float> coeffs(5), coefferrs(5);

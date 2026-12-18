@@ -85,9 +85,9 @@ class SimpleComponentFTMachine : public ComponentFTMachine {
 public:
 
   // Get actual coherence 
-  virtual void get(VisBuffer& vb, const ComponentList& compList, Int row=-1);
+  virtual void get(VisBuffer& vb, const ComponentList& compList, int row=-1);
   // Get actual coherence 
-  virtual void get(VisBuffer& vb, SkyComponent& skycomponent, Int row=-1);
+  virtual void get(VisBuffer& vb, SkyComponent& skycomponent, int row=-1);
 
 protected:
 

@@ -60,7 +60,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // AWVisResampler& operator=(const AWVisResampler& other) 
     // {copy(other);return *this;}
 
-    virtual void setCFMaps(const Vector<Int>& cfMap, const Vector<Int>& conjCFMap)
+    virtual void setCFMaps(const Vector<int>& cfMap, const Vector<int>& conjCFMap)
     {SETVEC(cfMap_p,cfMap);SETVEC(conjCFMap_p,conjCFMap);}
 
     // virtual void setConvFunc(const CFStore& cfs) {convFuncStore_p = cfs;};
@@ -76,22 +76,22 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Note that the following calls allow using any CFStore object
     // for gridding while de-gridding uses the internal
     // convFuncStore_p object.
-    virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, Matrix<Double>& sumwt,
-			    const Bool& dopsf, CFStore& cfs)
+    virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, Matrix<double>& sumwt,
+			    const bool& dopsf, CFStore& cfs)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,cfs);}
 
-    virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, Matrix<Double>& sumwt,
-			    const Bool& dopsf, CFStore& cfs)
+    virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, Matrix<double>& sumwt,
+			    const bool& dopsf, CFStore& cfs)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,cfs);}
     //
     // Simulating defaulting CFStore arguemnt in the above calls to convFuncStore_p
     //
-    virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, Matrix<Double>& sumwt,
-			    const Bool& dopsf)
+    virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, Matrix<double>& sumwt,
+			    const bool& dopsf)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,convFuncStore_p);}
 
-    virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, Matrix<Double>& sumwt,
-			    const Bool& dopsf)
+    virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, Matrix<double>& sumwt,
+			    const bool& dopsf)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,convFuncStore_p);}
 
     //
@@ -102,8 +102,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual void GridToData(VBStore& vbs,const Array<Complex>& griddedData); 
     //    virtual void GridToData(VBStore& vbs, Array<Complex>& griddedData); 
   protected:
-    virtual Complex getConvFuncVal(const Cube<Double>& convFunc, const Matrix<Double>& uvw, 
-				   const Int& irow, const Vector<Int>& pixel)
+    virtual Complex getConvFuncVal(const Cube<double>& convFunc, const Matrix<double>& uvw,
+				   const int& irow, const Vector<int>& pixel)
     {
       (void)uvw; (void)irow;return convFunc(pixel[0],pixel[1],pixel[2]);
     }
@@ -118,24 +118,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // CFStore convFuncStore_p;
     // //    Int inc0_p, inc1_p, inc2_p, inc3_p;
     // Vector<Int> inc_p;
-    Vector<Int> cfMap_p, conjCFMap_p;
-    Vector<Int> gridInc_p, cfInc_p;
+    Vector<int> cfMap_p, conjCFMap_p;
+    Vector<int> gridInc_p, cfInc_p;
     //
     // Re-sample the griddedData on the VisBuffer (a.k.a de-gridding).
     //
     template <class T>
     void DataToGridImpl_p(Array<T>& griddedData, VBStore& vb,  
-			  Matrix<Double>& sumwt,const Bool& dopsf, const CFStore& cfs=CFStore());
+			  Matrix<double>& sumwt,const bool& dopsf, const CFStore& cfs=CFStore());
 
-    void sgrid(Vector<Double>& pos, Vector<Int>& loc, Vector<Int>& off, 
-    	       Complex& phasor, const Int& irow, const Matrix<Double>& uvw, 
-    	       const Double& dphase, const Double& freq, 
-    	       const Vector<Double>& scale, const Vector<Double>& offset,
-    	       const Vector<Float>& sampling);
+    void sgrid(Vector<double>& pos, Vector<int>& loc, Vector<int>& off,
+               Complex& phasor, const int& irow, const Matrix<double>& uvw,
+               const double& dphase, const double& freq,
+               const Vector<double>& scale, const Vector<double>& offset,
+               const Vector<float>& sampling);
 
-    inline Bool onGrid (const Int& nx, const Int& ny, const Int& nw, 
-    			const Vector<Int>& loc, 
-    			const Vector<Int>& support)
+    inline bool onGrid (const int& nx, const int& ny, const int& nw,
+                        const Vector<int>& loc,
+                        const Vector<int>& support)
     {
       return (((loc(0)-support[0]) >= 0 ) && ((loc(0)+support[0]) < nx) &&
     	      ((loc(1)-support[1]) >= 0 ) && ((loc(1)+support[1]) < ny) &&
@@ -161,7 +161,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     // The following two methods are called in the innermost loop.
     inline Complex getFrom4DArray(const Complex *__restrict__& store,
-    				  const Vector<Int>& iPos, const Vector<Int>& inc)
+                                  const Vector<int>& iPos, const Vector<int>& inc)
     {
       return *(store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]));
       //      return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];
@@ -169,7 +169,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     template <class T>
     void addTo4DArray(T *__restrict__& store,
-    		      const Int *__restrict__& iPos, const Vector<Int>& inc, 
+                      const int *__restrict__& iPos, const Vector<int>& inc,
 		      Complex& nvalue, Complex& wt) __restrict__
     {
       // T *tmp=store+(iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]);
@@ -182,9 +182,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // co-ordinate system.  For the accuracies already required for
     // EVLA and ALMA, this is not useful.  Leaving it hear for now....
     //
-    Bool reindex(const Vector<Int>& in, Vector<Int>& out,
-		 const Double& sinDPA, const Double& cosDPA,
-		 const Vector<Int>& Origin, const Vector<Int>& size);
+    bool reindex(const Vector<int>& in, Vector<int>& out,
+		 const double& sinDPA, const double& cosDPA,
+		 const Vector<int>& Origin, const Vector<int>& size);
 
   };
 }; //# NAMESPACE CASACORE - END

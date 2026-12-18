@@ -71,13 +71,13 @@ public:
 protected:
 
   // EGainCurve has eight Float pars per ant (4 per pol)
-  virtual Int nPar() { return 8; };
+  virtual int nPar() { return 8; };
 
   // Jones matrix elements are NOT trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Access to z.a. data
-  Vector<Double>& za() { return za_; };
+  Vector<double>& za() { return za_; };
 
   // Calculate parameters (in this case, the z.a.)
   virtual void calcPar();
@@ -91,15 +91,15 @@ private:
   using SolvableVisJones::setApply;  
 
   // The observation start time (for selecting gain curves)
-  Double obstime_;
+  double obstime_;
 
   // The ant name list (for selecting gain curves)
   Vector<std::string> antnames_;
 
   // The spw ref frequencies (for selecting gain curves)
-  Vector<Double> spwfreqs_;
+  Vector<double> spwfreqs_;
 
-  Vector<Double> za_;
+  Vector<double> za_;
   
 };
 

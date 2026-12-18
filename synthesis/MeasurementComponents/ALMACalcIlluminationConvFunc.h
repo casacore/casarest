@@ -50,53 +50,53 @@ namespace casacore{
   public:
 
     ALMACalcIlluminationConvFunc();
-    ALMACalcIlluminationConvFunc(Int n):IlluminationConvFunc(n)
-      {pbRead_p=False;};
+    ALMACalcIlluminationConvFunc(int n):IlluminationConvFunc(n)
+      {pbRead_p=false;};
     ~ALMACalcIlluminationConvFunc() 
       {delete ap.aperture;};
 
-    void setBandID(Int bandID) {ap.band=(ALMABeamCalcBandCode)bandID;}
+    void setBandID(int bandID) {ap.band=(ALMABeamCalcBandCode)bandID;}
 
     void loadFromImage(std::string &fileName);
     void getIdealConvFunc(Array<Complex>& buf);
     void ftAperture(TempImage<Complex>& uvgrid);
-    void ftAperture() {ftAperture(convFunc_p); pbRead_p=True;};
+    void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
     void storePB(std::string& fileName);
 
-    Bool pbReady() {return pbRead_p;}
+    bool pbReady() {return pbRead_p;}
 
     CoordinateSystem makeUVCoords(CoordinateSystem& imageCoordSys,
-				  IPosition& shape, Double refFreq=-1.0);
+				  IPosition& shape, double refFreq=-1.0);
     void regridAperture(CoordinateSystem& skyCS, 
 			IPosition& skyShape, 
 			TempImage<Complex>& uvGrid, 
 			const VisBuffer& vb,
-			Bool doSquint=True,Int bandID=-1);
+			bool doSquint=true,int bandID=-1);
     void regridAperture(CoordinateSystem& skyCS,
 			IPosition& skyShape,
 			TempImage<Complex>& uvGrid,
 			const VisBuffer &vb,
-			const Vector<Float>& paList,
-			Bool doSquint, Int bandID);
-    void applyPB(ImageInterface<Float>& pbImage, const VisBuffer& vb, Bool doSquint=False);
-    void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb, Bool doSquint=True);
+			const Vector<float>& paList,
+			bool doSquint, int bandID);
+    void applyPB(ImageInterface<float>& pbImage, const VisBuffer& vb, bool doSquint=false);
+    void applyPB(ImageInterface<Complex>& pbImage, const VisBuffer& vb, bool doSquint=true);
     void skyMuller(ImageInterface<Complex>& skyJones);
 
-    Int getALMABandId(const Double& freq);
+    int getALMABandId(const double& freq);
     virtual void prepareConvFunction(const VisBuffer& vb, CFStore& cfs){};
 
   private:
     
-    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Float>& outImg, Bool Square=False);
-    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Complex>& outImg, Bool Square=False);
+    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<float>& outImg, bool Square=false);
+    void fillPB(ImageInterface<Complex>& inImg, ImageInterface<Complex>& outImg, bool Square=false);
 
     TempImage<Complex> convFunc_p;
-    Vector<Double> resolution;
-    Bool pbRead_p;
-    Float freq_p,lastPA;
+    Vector<double> resolution;
+    bool pbRead_p;
+    float freq_p,lastPA;
     struct ALMAApertureCalcParams ap;
 
-    Bool haveCannedResponses;
+    bool haveCannedResponses;
 
   };
 

@@ -7,181 +7,181 @@
 #endif
   
   extern "C" { 
-    void gpbwproj(Double *uvw,
-		  Double *dphase,
+    void gpbwproj(double *uvw,
+		  double *dphase,
 		  const Complex *values,
-		  Int *nvispol,
-		  Int *nvischan,
-		  Int *dopsf,
-		  const Int *flag,
-		  const Int *rflag,
-		  const Float *weight,
-		  Int *nrow,
-		  Int *rownum,
-		  Double *scale,
-		  Double *offset,
+		  int *nvispol,
+		  int *nvischan,
+		  int *dopsf,
+		  const int *flag,
+		  const int *rflag,
+		  const float *weight,
+		  int *nrow,
+		  int *rownum,
+		  double *scale,
+		  double *offset,
 		  Complex *grid,
-		  Int *nx,
-		  Int *ny,
-		  Int *npol,
-		  Int *nchan,
-		  const Double *freq,
-		  const Double *c,
-		  Int *support,
-		  Int *convsize,
-		  Int *sampling,
-		  Int *wconvsize,
+		  int *nx,
+		  int *ny,
+		  int *npol,
+		  int *nchan,
+		  const double *freq,
+		  const double *c,
+		  int *support,
+		  int *convsize,
+		  int *sampling,
+		  int *wconvsize,
 		  Complex *convfunc,
-		  Int *chanmap,
-		  Int *polmap,
-		  Int *polused,
-		  Double *sumwt,
-		  Int *ant1,
-		  Int *ant2,
-		  Int *nant,
-		  Int *scanno,
-		  Double *sigma,
-		  Float *raoff,
-		  Float *decoff,
-		  Double *area,
-		  Int *doGrad,
-		  Int *doPointingCorrection,
-		  Int *nPA,
-		  Int *paIndex,
-		  Int *CFMap,
-		  Int *ConjCFMap,
-		  Double *currentCFPA, Double *actualPA,Double *cfRefFreq_p);
-    void dpbwproj(Double *uvw,
-		  Double *dphase,
+		  int *chanmap,
+		  int *polmap,
+		  int *polused,
+		  double *sumwt,
+		  int *ant1,
+		  int *ant2,
+		  int *nant,
+		  int *scanno,
+		  double *sigma,
+		  float *raoff,
+		  float *decoff,
+		  double *area,
+		  int *doGrad,
+		  int *doPointingCorrection,
+		  int *nPA,
+		  int *paIndex,
+		  int *CFMap,
+		  int *ConjCFMap,
+		  double *currentCFPA, double *actualPA,double *cfRefFreq_p);
+    void dpbwproj(double *uvw,
+		  double *dphase,
 		  Complex *values,
-		  Int *nvispol,
-		  Int *nvischan,
-		  const Int *flag,
-		  const Int *rflag,
-		  Int *nrow,
-		  Int *rownum,
-		  Double *scale,
-		  Double *offset,
+		  int *nvispol,
+		  int *nvischan,
+		  const int *flag,
+		  const int *rflag,
+		  int *nrow,
+		  int *rownum,
+		  double *scale,
+		  double *offset,
 		  const Complex *grid,
-		  Int *nx,
-		  Int *ny,
-		  Int *npol,
-		  Int *nchan,
-		  const Double *freq,
-		  const Double *c,
-		  Int *support,
-		  Int *convsize,
-		  Int *sampling,
-		  Int *wconvsize,
+		  int *nx,
+		  int *ny,
+		  int *npol,
+		  int *nchan,
+		  const double *freq,
+		  const double *c,
+		  int *support,
+		  int *convsize,
+		  int *sampling,
+		  int *wconvsize,
 		  Complex *convfunc,
-		  Int *chanmap,
-		  Int *polmap,
-		  Int *polused,
-		  Int *ant1, 
-		  Int *ant2, 
-		  Int *nant, 
-		  Int *scanno,
-		  Double *sigma, 
-		  Float *raoff, Float *decoff,
-		  Double *area, 
-		  Int *dograd,
-		  Int *doPointingCorrection,
-		  Int *nPA,
-		  Int *paIndex,
-		  Int *CFMap,
-		  Int *ConjCFMap,
-		  Double *currentCFPA, Double *actualPA, Double *cfRefFreq_p);
-    void dpbwgrad(Double *uvw,
-		  Double *dphase,
+		  int *chanmap,
+		  int *polmap,
+		  int *polused,
+		  int *ant1,
+		  int *ant2,
+		  int *nant,
+		  int *scanno,
+		  double *sigma,
+		  float *raoff, float *decoff,
+		  double *area,
+		  int *dograd,
+		  int *doPointingCorrection,
+		  int *nPA,
+		  int *paIndex,
+		  int *CFMap,
+		  int *ConjCFMap,
+		  double *currentCFPA, double *actualPA, double *cfRefFreq_p);
+    void dpbwgrad(double *uvw,
+		  double *dphase,
 		  Complex *values,
-		  Int *nvispol,
-		  Int *nvischan,
+		  int *nvispol,
+		  int *nvischan,
 		  Complex *gazvalues,
 		  Complex *gelvalues,
-		  Int *doconj,
-		  const Int *flag,
-		  const Int *rflag,
-		  Int *nrow,
-		  Int *rownum,
-		  Double *scale,
-		  Double *offset,
+		  int *doconj,
+		  const int *flag,
+		  const int *rflag,
+		  int *nrow,
+		  int *rownum,
+		  double *scale,
+		  double *offset,
 		  const Complex *grid,
-		  Int *nx,
-		  Int *ny,
-		  Int *npol,
-		  Int *nchan,
-		  const Double *freq,
-		  const Double *c,
-		  Int *support,
-		  Int *convsize,
-		  Int *sampling,
-		  Int *wconvsize,
+		  int *nx,
+		  int *ny,
+		  int *npol,
+		  int *nchan,
+		  const double *freq,
+		  const double *c,
+		  int *support,
+		  int *convsize,
+		  int *sampling,
+		  int *wconvsize,
 		  Complex *convfunc,
-		  Int *chanmap,
-		  Int *polmap,
-		  Int *polused,
-		  Int *ant1, 
-		  Int *ant2, 
-		  Int *nant, 
-		  Int *scanno,
-		  Double *sigma, 
-		  Float *raoff, Float *decoff,
-		  Double *area, 
-		  Int *dograd,
-		  Int *doPointingCorrection,
-		  Int *nPA,
-		  Int *paIndex,
-		  Int *CFMap,
-		  Int *ConjCFMap,
-		  Double *currentCFPA, Double *actualPA, Double *cfRefFreq_p);
+		  int *chanmap,
+		  int *polmap,
+		  int *polused,
+		  int *ant1,
+		  int *ant2,
+		  int *nant,
+		  int *scanno,
+		  double *sigma,
+		  float *raoff, float *decoff,
+		  double *area,
+		  int *dograd,
+		  int *doPointingCorrection,
+		  int *nPA,
+		  int *paIndex,
+		  int *CFMap,
+		  int *ConjCFMap,
+		  double *currentCFPA, double *actualPA, double *cfRefFreq_p);
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectFT::runFortranGet(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectFT::runFortranGet(Matrix<double>& uvw,Vector<double>& dphase,
 				   Cube<Complex>& visdata,
 				   IPosition& s,
 				   //				Cube<Complex>& gradVisAzData,
 				   //				Cube<Complex>& gradVisElData,
 				   //				IPosition& gradS,
-				   Int& Conj,
-				   Cube<Int>& flags,Vector<Int>& rowFlags,
-				   Int& rownr,Vector<Double>& actualOffset,
+				   int& Conj,
+				   Cube<int>& flags,Vector<int>& rowFlags,
+				   int& rownr,Vector<double>& actualOffset,
 				   Array<Complex>* dataPtr,
-				   Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				   VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				   Double& sigma,
-				   Array<Float>& l_off,
-				   Array<Float>& m_off,
-				   Double area,
-				   Int& doGrad,
-				   Int paIndex)
+				   int& aNx, int& aNy, int& npol, int& nchan,
+				   VisBuffer& vb,int& Nant_p, int& scanNo,
+				   double& sigma,
+				   Array<float>& l_off,
+				   Array<float>& m_off,
+				   double area,
+				   int& doGrad,
+				   int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "runFortranGet"));
     (void)Conj; //To supress the warning
     enum whichGetStorage {RAOFF,DECOFF,UVW,DPHASE,VISDATA,GRADVISAZ,GRADVISEL,
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,CONJCFMAP,CFMAP};
-    Vector<Bool> deleteThem(21);
+    Vector<bool> deleteThem(21);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *visdata_p, *dataPtr_p, *f_convFunc_p;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    double actualPA;
     
-    Vector<Int> ConjCFMap, CFMap;
+    Vector<int> ConjCFMap, CFMap;
     /*
       ConjCFMap = CFMap = polMap;
       CFMap = makeConjPolMap(vb);
     */
-    Int N;
+    int N;
     actualPA = getVBPA(vb);
 
     N=polMap.nelements();
     CFMap = polMap; ConjCFMap = polMap;
-    for(Int i=0;i<N;i++) CFMap[i] = polMap[N-i-1];
+    for(int i=0;i<N;i++) CFMap[i] = polMap[N-i-1];
     
     Array<Complex> rotatedConvFunc;
 //     SynthesisUtils::rotateComplexArray(log_l, convFunc_p, cfs_p.coordSys,
@@ -221,8 +221,8 @@
     m_off_p    = m_off.getStorage(deleteThem(DECOFF));
     
     //    Int npa=convSupport.shape()(2),actualConvSize;
-    Int npa=1,actualConvSize;
-    Int paIndex_Fortran = paIndex;
+    int npa=1,actualConvSize;
+    int paIndex_Fortran = paIndex;
     actualConvSize = cfs_p.data->shape()(0);
     
     //    IPosition shp=convSupport.shape();
@@ -276,64 +276,64 @@
 	     ,&actualPA,&cfRefFreq_p
 	     );
     
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
     visdata.putStorage(visdata_p,deleteThem(VISDATA));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr->freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectFT::runFortranGetGrad(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectFT::runFortranGetGrad(Matrix<double>& uvw,Vector<double>& dphase,
 				       Cube<Complex>& visdata,
 				       IPosition& s,
 				       Cube<Complex>& gradVisAzData,
 				       Cube<Complex>& gradVisElData,
 				       //				     IPosition& gradS,
-				       Int& Conj,
-				       Cube<Int>& flags,Vector<Int>& rowFlags,
-				       Int& rownr,Vector<Double>& actualOffset,
+				       int& Conj,
+				       Cube<int>& flags,Vector<int>& rowFlags,
+				       int& rownr,Vector<double>& actualOffset,
 				       Array<Complex>* dataPtr,
-				       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				       VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				       Double& sigma,
-				       Array<Float>& l_off,
-				       Array<Float>& m_off,
-				       Double area,
-				       Int& doGrad,
-				       Int paIndex)
+				       int& aNx, int& aNy, int& npol, int& nchan,
+				       VisBuffer& vb,int& Nant_p, int& scanNo,
+				       double& sigma,
+				       Array<float>& l_off,
+				       Array<float>& m_off,
+				       double area,
+				       int& doGrad,
+				       int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "runFortranGetGrad"));
     enum whichGetStorage {RAOFF,DECOFF,UVW,DPHASE,VISDATA,GRADVISAZ,GRADVISEL,
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,CONJCFMAP,CFMAP};
-    Vector<Bool> deleteThem(21);
+    Vector<bool> deleteThem(21);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *visdata_p, *dataPtr_p, *f_convFunc_p;
     Complex *gradVisAzData_p, *gradVisElData_p;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    double actualPA;
 
-    Vector<Int> ConjCFMap, CFMap;
+    Vector<int> ConjCFMap, CFMap;
     actualPA = getVBPA(vb);
     ConjCFMap = polMap;
     makeCFPolMap(vb,cfStokes_p,CFMap);
@@ -372,8 +372,8 @@
     m_off_p    = m_off.getStorage(deleteThem(DECOFF));
     
     //    Int npa=convSupport.shape()(2),actualConvSize;
-    Int npa=1,actualConvSize;
-    Int paIndex_Fortran = paIndex;
+    int npa=1,actualConvSize;
+    int paIndex_Fortran = paIndex;
     actualConvSize = cfs_p.data->shape()(0);
     
     //    IPosition shp=convSupport.shape();
@@ -427,53 +427,53 @@
 	     ,&actualPA,&cfRefFreq_p
 	     );
 
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
     visdata.putStorage(visdata_p,deleteThem(VISDATA));
     gradVisAzData.putStorage(gradVisAzData_p,deleteThem(GRADVISAZ));
     gradVisElData.putStorage(gradVisElData_p,deleteThem(GRADVISEL));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr->freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectFT::runFortranPut(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectFT::runFortranPut(Matrix<double>& uvw,Vector<double>& dphase,
 				   const Complex& visdata,
 				   IPosition& s,
 				   //				Cube<Complex>& gradVisAzData,
 				   //				Cube<Complex>& gradVisElData,
 				   //				IPosition& gradS,
-				   Int& Conj,
-				   Cube<Int>& flags,Vector<Int>& rowFlags,
-				   const Matrix<Float>& weight,
-				   Int& rownr,Vector<Double>& actualOffset,
+				   int& Conj,
+				   Cube<int>& flags,Vector<int>& rowFlags,
+				   const Matrix<float>& weight,
+				   int& rownr,Vector<double>& actualOffset,
 				   Array<Complex>& dataPtr,
-				   Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				   const VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				   Double& sigma,
-				   Array<Float>& l_off,
-				   Array<Float>& m_off,
-				   Matrix<Double>& sumWeight,
-				   Double& area,
-				   Int& doGrad,
-				   Int& doPSF,
-				   Int paIndex)
+				   int& aNx, int& aNy, int& npol, int& nchan,
+				   const VisBuffer& vb,int& Nant_p, int& scanNo,
+				   double& sigma,
+				   Array<float>& l_off,
+				   Array<float>& m_off,
+				   Matrix<double>& sumWeight,
+				   double& area,
+				   int& doGrad,
+				   int& doPSF,
+				   int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "runFortranPut"));
 
@@ -482,19 +482,19 @@
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,WEIGHT,
 			  SUMWEIGHT,CONJCFMAP,CFMAP};
-    Vector<Bool> deleteThem(23);
+    Vector<bool> deleteThem(23);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *dataPtr_p, *f_convFunc_p;
     //  Complex *gradVisAzData_p, *gradVisElData_p;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Float *weight_p;Double *sumwt_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    float *weight_p;double *sumwt_p;
+    double actualPA;
     const Complex *visdata_p=&visdata;
     
-    Vector<Int> ConjCFMap, CFMap;
+    Vector<int> ConjCFMap, CFMap;
     actualPA = getVBPA(vb);
     ConjCFMap = polMap;
 
@@ -524,23 +524,23 @@
     uvScale_p       = uvScale.getStorage(deleteThem(UVSCALE));
     actualOffset_p  = actualOffset.getStorage(deleteThem(ACTUALOFFSET));
     dataPtr_p       = dataPtr.getStorage(deleteThem(DATAPTR));
-    vb_freq_p       = (Double *)(vb.frequency().getStorage(deleteThem(VBFREQ)));
+    vb_freq_p       = (double *)(vb.frequency().getStorage(deleteThem(VBFREQ)));
     convSupport_p   = cfs_p.xSupport.getStorage(deleteThem(CONVSUPPORT));
     //    f_convFunc_p      = convFunc_p.getStorage(deleteThem(CONVFUNC));
     f_convFunc_p      = rotatedConvFunc.getStorage(deleteThem(CONVFUNC));
     chanMap_p       = chanMap.getStorage(deleteThem(CHANMAP));
     polMap_p        = polMap.getStorage(deleteThem(POLMAP));
-    vb_ant1_p       = (Int *)(vb.antenna1().getStorage(deleteThem(VBANT1)));
-    vb_ant2_p       = (Int *)(vb.antenna2().getStorage(deleteThem(VBANT2)));
+    vb_ant1_p       = (int *)(vb.antenna1().getStorage(deleteThem(VBANT1)));
+    vb_ant2_p       = (int *)(vb.antenna2().getStorage(deleteThem(VBANT2)));
     l_off_p     = l_off.getStorage(deleteThem(RAOFF));
     m_off_p    = m_off.getStorage(deleteThem(DECOFF));
-    weight_p        = (Float *)(weight.getStorage(deleteThem(WEIGHT)));
+    weight_p        = (float *)(weight.getStorage(deleteThem(WEIGHT)));
     sumwt_p         = sumWeight.getStorage(deleteThem(SUMWEIGHT));
     
     
     //    Int npa=convSupport.shape()(2),actualConvSize;
-    Int npa=1,actualConvSize;
-    Int paIndex_Fortran = paIndex; 
+    int npa=1,actualConvSize;
+    int paIndex_Fortran = paIndex;
     actualConvSize = cfs_p.data->shape()(0);
     
     //    IPosition shp=convSupport.shape();
@@ -597,28 +597,28 @@
 	     ,&actualPA,&cfRefFreq_p
 	     );
     
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
     //  visdata.putStorage(visdata_p,deleteThem(VISDATA));
     //  gradVisAzData.putStorage(gradVisAzData_p,deleteThem(GRADVISAZ));
     //  gradVisElData.putStorage(gradVisElData_p,deleteThem(GRADVISEL));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr.freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
-    weight.freeStorage((const Float*&)weight_p,deleteThem(WEIGHT));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
+    weight.freeStorage((const float*&)weight_p,deleteThem(WEIGHT));
     sumWeight.putStorage(sumwt_p,deleteThem(SUMWEIGHT));
   }

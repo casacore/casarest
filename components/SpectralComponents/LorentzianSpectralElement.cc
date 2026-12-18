@@ -27,6 +27,7 @@
 
 //# Includes
 #include <components/SpectralComponents/LorentzianSpectralElement.h>
+#include <numbers>
 #include <memory>
 
 #include <casacore/casa/BasicSL/Constants.h>
@@ -38,10 +39,10 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 LorentzianSpectralElement::LorentzianSpectralElement()
-: PCFSpectralElement(SpectralElement::LORENTZIAN, Vector<Double>(3)) {
+: PCFSpectralElement(SpectralElement::LORENTZIAN, Vector<double>(3)) {
 	_setFunction(
-		std::shared_ptr<Lorentzian1D<Double> >(
-			new Lorentzian1D<Double>(1)
+		std::shared_ptr<Lorentzian1D<double> >(
+			new Lorentzian1D<double>(1)
 		)
 	);
 	setAmpl(1);
@@ -50,28 +51,28 @@ LorentzianSpectralElement::LorentzianSpectralElement()
 }
 
 LorentzianSpectralElement::LorentzianSpectralElement(
-	const Double ampl,
-	const Double center, const Double fwhm
+	const double ampl,
+	const double center, const double fwhm
 ) : PCFSpectralElement(SpectralElement::LORENTZIAN, ampl, center, fwhm) {
 	if (fwhm == 0) {
 		throw AipsError("Lorentzian fwhm cannot equal 0");
 	}
 	_setFunction(
-		std::shared_ptr<Lorentzian1D<Double> >(
-			new Lorentzian1D<Double>(ampl, center, fwhm)
+		std::shared_ptr<Lorentzian1D<double> >(
+			new Lorentzian1D<double>(ampl, center, fwhm)
 		)
 	);
 }
 
 LorentzianSpectralElement::LorentzianSpectralElement(
-	const Vector<Double>& param
+	const Vector<double>& param
 ) : PCFSpectralElement(SpectralElement::LORENTZIAN, param) {
 	if (param[2] == 0) {
 		throw AipsError("Lorentzian fwhm cannot equal 0");
 	}
 	_setFunction(
-		std::shared_ptr<Lorentzian1D<Double> >(
-			new Lorentzian1D<Double>(param[AMP], param[CENTER], param[WIDTH])
+		std::shared_ptr<Lorentzian1D<double> >(
+			new Lorentzian1D<double>(param[AMP], param[CENTER], param[WIDTH])
 		)
 	);
 }
@@ -95,8 +96,8 @@ LorentzianSpectralElement& LorentzianSpectralElement::operator=(
 	return *this;
 }
 
-Double LorentzianSpectralElement::getIntegral() const {
-	return getAmpl()*getFWHM()*C::pi_2;
+double LorentzianSpectralElement::getIntegral() const {
+	return getAmpl()*getFWHM()*(std::numbers::pi / 2.0);
 }
 
 ostream &operator<<(ostream &os, const LorentzianSpectralElement &elem) {

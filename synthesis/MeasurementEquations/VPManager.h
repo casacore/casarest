@@ -46,85 +46,85 @@ namespace casacore {
       // Destructor
       virtual ~VPManager();
       
-      Bool saveastable(const std::string& tablename);
+      bool saveastable(const std::string& tablename);
 
-      Bool summarizevps(const Bool verbose);
+      bool summarizevps(const bool verbose);
 
 
-      Bool setcannedpb(const std::string& tel,
+      bool setcannedpb(const std::string& tel,
 		       const std::string& other,
-		       const Bool dopb,
+		       const bool dopb,
 		       const std::string& commonpb,
-		       const Bool dosquint, 
+		       const bool dosquint,
 		       const Quantity& paincrement, 
-		       const Bool usesymmetricbeam,
+		       const bool usesymmetricbeam,
 		       Record& rec);
 
-      Bool setpbairy(const std::string& telescope, const std::string& othertelescope,
-		     const Bool dopb, const Quantity& dishdiam, 
+      bool setpbairy(const std::string& telescope, const std::string& othertelescope,
+		     const bool dopb, const Quantity& dishdiam,
 		     const Quantity& blockagediam, 
 		     const Quantity& maxrad, 
 		     const Quantity& reffreq, 
 		     MDirection& squintdir, 
-		     const Quantity& squintreffreq, const Bool dosquint, 
+		     const Quantity& squintreffreq, const bool dosquint,
 		     const Quantity& paincrement, 
-		     const Bool usesymmetricbeam,
+		     const bool usesymmetricbeam,
 		     Record& rec);
 
-      Bool setpbcospoly(const std::string& telescope, const std::string& othertelescope,
-			const Bool dopb, const Vector<Double>& coeff,
-			const Vector<Double>& scale,
+      bool setpbcospoly(const std::string& telescope, const std::string& othertelescope,
+			const bool dopb, const Vector<double>& coeff,
+			const Vector<double>& scale,
 			const Quantity& maxrad,
 			const Quantity& reffreq,
 			const std::string& isthispb,
 			MDirection& squintdir,
-			const Quantity& squintreffreq, const Bool dosquint,
+			const Quantity& squintreffreq, const bool dosquint,
 			const Quantity& paincrement,
-			const Bool usesymmetricbeam,
+			const bool usesymmetricbeam,
 			Record& rec);
 
-      Bool setpbgauss(const std::string& tel, const std::string& other, const Bool dopb,
+      bool setpbgauss(const std::string& tel, const std::string& other, const bool dopb,
 		      const Quantity& halfwidth, const Quantity maxrad, 
 		      const Quantity& reffreq, const std::string& isthispb,
 		      MDirection& squintdir, const Quantity& squintreffreq,
-		      const Bool dosquint, const Quantity& paincrement, 
-		      const Bool usesymmetricbeam, Record& rec);
+		      const bool dosquint, const Quantity& paincrement,
+		      const bool usesymmetricbeam, Record& rec);
 
-      Bool setpbinvpoly(const std::string& telescope, const std::string& othertelescope,
-			const Bool dopb, const Vector<Double>& coeff,
+      bool setpbinvpoly(const std::string& telescope, const std::string& othertelescope,
+			const bool dopb, const Vector<double>& coeff,
 			const Quantity& maxrad,
 			const Quantity& reffreq,
 			const std::string& isthispb,
 			MDirection& squintdir,
-			const Quantity& squintreffreq, const Bool dosquint,
+			const Quantity& squintreffreq, const bool dosquint,
 			const Quantity& paincrement,
-			const Bool usesymmetricbeam,
+			const bool usesymmetricbeam,
 			Record& rec);
 
-      Bool setpbnumeric(const std::string& telescope, const std::string& othertelescope,
-			const Bool dopb, const Vector<Double>& vect,
+      bool setpbnumeric(const std::string& telescope, const std::string& othertelescope,
+			const bool dopb, const Vector<double>& vect,
 			const Quantity& maxrad,
 			const Quantity& reffreq,
 			const std::string& isthispb,
 			MDirection& squintdir,
-			const Quantity& squintreffreq, const Bool dosquint,
+			const Quantity& squintreffreq, const bool dosquint,
 			const Quantity& paincrement,
-			const Bool usesymmetricbeam,
+			const bool usesymmetricbeam,
 			Record &rec);
 
-      Bool setpbimage(const std::string& telescope, const std::string& othertelescope,
-		      const Bool dopb, const std::string& realimage,
+      bool setpbimage(const std::string& telescope, const std::string& othertelescope,
+		      const bool dopb, const std::string& realimage,
 		      const std::string& imagimage, Record& rec);
 
-      Bool setpbpoly(const std::string& telescope, const std::string& othertelescope,
-		     const Bool dopb, const Vector<Double>& coeff,
+      bool setpbpoly(const std::string& telescope, const std::string& othertelescope,
+		     const bool dopb, const Vector<double>& coeff,
 		     const Quantity& maxrad,
 		     const Quantity& reffreq,
 		     const std::string& isthispb,
 		     MDirection& squintdir,
-		     const Quantity& squintreffreq, const Bool dosquint,
+		     const Quantity& squintreffreq, const bool dosquint,
 		     const Quantity& paincrement,
-		     const Bool usesymmetricbeam,
+		     const bool usesymmetricbeam,
 		     Record &rec);
 
     private:

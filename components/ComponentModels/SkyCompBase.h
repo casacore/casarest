@@ -174,8 +174,8 @@ public:
   // frequency then the flux set using this function is the value at the
   // reference frequency.
   // <group>
-  virtual const Flux<Double>& flux() const = 0;
-  virtual Flux<Double>& flux() = 0;
+  virtual const Flux<double>& flux() const = 0;
+  virtual Flux<double>& flux() = 0;
   // </group>
 
   // return a reference to the shape of the component. Because this is a
@@ -210,18 +210,18 @@ public:
   // return a reference to the label associated with this component. The label
   // is a text string for general use.
   // <group>
-  virtual Vector<Double>& optionalParameters() = 0;
-  virtual const Vector<Double>& optionalParameters() const = 0;
+  virtual Vector<double>& optionalParameters() = 0;
+  virtual const Vector<double>& optionalParameters() const = 0;
   // </group>
  
   // Return True if the component parameters are physically plausable. This
   // checks that I, Q, U, & V are all real numbers and if 
   // I^2 >= Q^2 + U^2 + U^2
-  virtual Bool isPhysical() const = 0;
+  virtual bool isPhysical() const = 0;
   
   // Calculate the flux at the specified direction & frequency, in a pixel of
   // specified x & y size.
-  virtual Flux<Double> sample(const MDirection& direction, 
+  virtual Flux<double> sample(const MDirection& direction,
 			      const MVAngle& pixelLatSize, 
 			      const MVAngle& pixelLongSize, 
 			      const MFrequency& centerFrequency) const = 0;
@@ -231,7 +231,7 @@ public:
   // samples argument and this cube must have dimensions of [4, nDirs,
   // nFreqs]. The polarisations are always [I, Q, U, V] and units of the flux
   // added are specified with the reqUnits arguments.
-  virtual void sample(Cube<Double>& samples,
+  virtual void sample(Cube<double>& samples,
 		      const Unit& reqUnit,
 		      const Vector<MVDirection>& directions, 
 		      const MeasRef<MDirection>& dirRef, 
@@ -251,8 +251,8 @@ public:
   // component. This means, for symmetric components where the reference
   // direction is at the centre, that the Fourier transform will always be
   // real.
-  virtual Flux<Double> visibility(const Vector<Double>& uvw,
-				  const Double& frequency) const = 0;
+  virtual Flux<double> visibility(const Vector<double>& uvw,
+				  const double& frequency) const = 0;
 
   // Same as the previous function except that many (u,v,w) points are done at
   // once. The visibilities are returned in the first argument which must have
@@ -263,8 +263,8 @@ public:
   // are the same as the flux of this object, and can be queried using the
   // <src>flux().units()</src> & <src>flux().pol()</src> functions.
   virtual void visibility(Cube<DComplex>& visibilities,
-			  const Matrix<Double>& uvws,
-			  const Vector<Double>& frequencies) const = 0;
+			  const Matrix<double>& uvws,
+			  const Vector<double>& frequencies) const = 0;
 
   // This functions convert between a record and a component.  Derived classes
   // can interpret fields in the record in a class specific way. These
@@ -272,16 +272,16 @@ public:
   // False if the record is malformed and append an error message to the
   // supplied string giving the reason.
   // <group>
-  virtual Bool fromRecord(std::string& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(std::string& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns True if everything is fine
   // otherwise returns False.
-  virtual Bool ok() const = 0;
+  virtual bool ok() const = 0;
 };
 
 } //# NAMESPACE CASACORE - END

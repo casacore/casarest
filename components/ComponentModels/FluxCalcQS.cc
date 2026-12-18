@@ -79,17 +79,17 @@ FluxCalcQS::FluxCalcQS() :
 // Defined even though it's pure virtual; see http://www.gotw.ca/gotw/031.htm
 FluxCalcQS::~FluxCalcQS() { }
 
-Bool FluxCalcQS::operator()(Vector<Flux<Double> >& values,
-                            Vector<Flux<Double> >& errors,
+bool FluxCalcQS::operator()(Vector<Flux<double> >& values,
+                            Vector<Flux<double> >& errors,
                             const Vector<MFrequency>& mfreqs)
 {
-  uInt nfreqs = mfreqs.nelements();
+  unsigned int nfreqs = mfreqs.nelements();
   
   values.resize(nfreqs);
   errors.resize(nfreqs);
 
-  Bool success = true;
-  for(uInt f = 0; f < nfreqs; ++f)
+  bool success = true;
+  for(unsigned int f = 0; f < nfreqs; ++f)
     success &= (*this)(values[f], errors[f], mfreqs[f]);
   return success;
 }
@@ -100,7 +100,7 @@ FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const std::string& srcName) const
 
   for(std::map<FCQS::Source, Vector<std::string> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
-    for(Int i = it->second.nelements(); i--;){
+    for(int i = it->second.nelements(); i--;){
       if((srcName.find(it->second[i]) != std::string::npos)){
         srcEnum = it->first;
         break;
@@ -112,7 +112,7 @@ FluxCalcQS::Source FluxCalcQS::srcNameToEnum(const std::string& srcName) const
   return srcEnum;
 }
 
-Bool FluxCalcQS::setSource(const std::string& sourceName)
+bool FluxCalcQS::setSource(const std::string& sourceName)
 {
   srcEnum_p = srcNameToEnum(sourceName);
   return srcEnum_p != FCQS::UNKNOWN_SOURCE;

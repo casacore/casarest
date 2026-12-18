@@ -33,19 +33,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   class VBStore
   {
   public:
-    VBStore():dopsf_p(False) {};
+    VBStore():dopsf_p(false) {};
     ~VBStore() {};
-    inline Int nRow()              {return nRow_p;};
-    inline Int beginRow()          {return beginRow_p;}
-    inline Int endRow()            {return endRow_p;}
-    inline Bool dopsf()            {return dopsf_p;}
-    inline Bool useCorrected()     {return useCorrected_p;};
-    Matrix<Double>& uvw()          {return uvw_p;};
-    Vector<Bool>& rowFlag()        {return rowFlag_p;};
-    Cube<Bool>& flagCube()         {return flagCube_p;};
-    Matrix<Float>& imagingWeight() {return imagingWeight_p;};
+    inline int nRow()              {return nRow_p;};
+    inline int beginRow()          {return beginRow_p;}
+    inline int endRow()            {return endRow_p;}
+    inline bool dopsf()            {return dopsf_p;}
+    inline bool useCorrected()     {return useCorrected_p;};
+    Matrix<double>& uvw()          {return uvw_p;};
+    Vector<bool>& rowFlag()        {return rowFlag_p;};
+    Cube<bool>& flagCube()         {return flagCube_p;};
+    Matrix<float>& imagingWeight() {return imagingWeight_p;};
     Cube<Complex>& visCube()       {return visCube_p;};
-    Vector<Double>& freq()         {return freq_p;};
+    Vector<double>& freq()         {return freq_p;};
     Cube<Complex>& modelCube()     {return modelCube_p;};
     Cube<Complex>& correctedCube() {return correctedCube_p;};
 
@@ -82,14 +82,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // correctedCube_p.assign(other.correctedCube_p);
     }
 
-    Int nRow_p, beginRow_p, endRow_p;
-    Matrix<Double> uvw_p;
-    Vector<Bool> rowFlag_p;
-    Cube<Bool> flagCube_p;
-    Matrix<Float> imagingWeight_p;
+    int nRow_p, beginRow_p, endRow_p;
+    Matrix<double> uvw_p;
+    Vector<bool> rowFlag_p;
+    Cube<bool> flagCube_p;
+    Matrix<float> imagingWeight_p;
     Cube<Complex> visCube_p, modelCube_p, correctedCube_p;
-    Vector<Double> freq_p;
-    Bool dopsf_p,useCorrected_p;
+    Vector<double> freq_p;
+    bool dopsf_p,useCorrected_p;
   };
 
 } //# NAMESPACE CASACORE - END

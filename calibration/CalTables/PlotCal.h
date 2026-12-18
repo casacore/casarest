@@ -38,7 +38,7 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 // forward declarations:
-template <class T> class PtrBlock;
+template <class T> class Block;
 class Record;
 class PlotOptions;
 class TPConvertTimeX;
@@ -78,61 +78,61 @@ class PlotCal
     virtual ~PlotCal();
 
     //open a calibration table
-    Bool open(std::string tabName);
+    bool open(std::string tabName);
 
     //close...detach from tables but keep tablePlot alive
     void close();
 
     //Clear the plot or panel
-    Bool clearPlot(Int panel=0);
+    bool clearPlot(int panel=0);
 
     // Setting the plot look and feel
-    Bool setPlotParam(Int subplot=111,
-		      const Bool overplot=False,
+    bool setPlotParam(int subplot=111,
+		      const bool overplot=false,
 		      const std::string& iteration="",
-		      const Vector<Double>& plotrange=Vector<Double>(0),
-		      const Bool& showflags=False,
+		      const Vector<double>& plotrange=Vector<double>(0),
+		      const bool& showflags=false,
 		      const std::string& plotsymbol="ro",
 		      const std::string& plotcolor="green",
-		      const Double& markersize=5.0,
-		      const Double& fontsize=10.0);
+		      const double& markersize=5.0,
+		      const double& fontsize=10.0);
     
     // Select on caltable using MSSelection helpers
-    Bool selectCal(const std::string& antenna="",
+    bool selectCal(const std::string& antenna="",
 		   const std::string& field="",
 		   const std::string& spw="",
 		   const std::string& time="",
 		   const std::string& poln="");
 
     //Plot the selection and table
-    Bool oldplot(std::string plottype=std::string("PHASE"),
+    bool oldplot(std::string plottype=std::string("PHASE"),
 		 std::string poltype=std::string(""));
 
-    Bool plot(std::string xaxis="",std::string yaxis="");
+    bool plot(std::string xaxis="",std::string yaxis="");
 
     // Save the plot to an image file.
-    Bool saveFigure( const std::string& filename,
-		     const Int dpi, 
+    bool saveFigure( const std::string& filename,
+		     const int dpi,
 		     const std::string& orientation,
 		     const std::string& papertype,
 		     const std::string& facecolor,
 		     const std::string& edgecolor );
     
     // Trigger next iteration
-    Bool iterPlotNext();
+    bool iterPlotNext();
 
     // stop iterations
-    Bool iterPlotStop( Bool rmplotter );
+    bool iterPlotStop( bool rmplotter );
 
 
     // mark a region
-    Bool markRegion(Int nrows, Int ncols, Int panel, Vector<Double>& region);
+    bool markRegion(int nrows, int ncols, int panel, Vector<double>& region);
 
     // flag the data
-    Bool flagData(Bool direction);
+    bool flagData(bool direction);
 
     // Print Location of data
-    Bool  locateData();
+    bool  locateData();
       
   private:
 
@@ -141,16 +141,16 @@ class PlotCal
     void getAxisTaQL(const std::string& axis,
 		     std::string& taql,
 		     std::string& label);
-    Bool doPlot();
+    bool doPlot();
 
-    Int multiTables(const Table& tablein,
+    int multiTables(const Table& tablein,
 		    Vector<Table>& tablesout,
 		    Vector<std::string>& tablesoutnames,
-		    Vector<Int>& cdlist,
+		    Vector<int>& cdlist,
 		    Block<std::string> colNames);
 
-    void subplotToPanel(const Int& subplot, Int& nrows, Int& ncols,
-			Int& panel);
+    void subplotToPanel(const int& subplot, int& nrows, int& ncols,
+			int& panel);
     //One more function which is very matplotlib specific
     void setPlotSymbols(const std::string& plotsymbol);
 
@@ -160,30 +160,30 @@ class PlotCal
     // Get MS Meta data for labels and locating
     void getMetaRecord();
 
-    Vector<Int> getAntIdx(const std::string& antenna);
-    Vector<Int> getFieldIdx(const std::string& field);
-    Vector<Int> getSpwIdx(const std::string& spw,Matrix<Int>& chanId);
-    Vector<Int> getCalDescIds(const Vector<Int> selspws);
-    Matrix<Double> getTimeRange(const std::string& time);
+    Vector<int> getAntIdx(const std::string& antenna);
+    Vector<int> getFieldIdx(const std::string& field);
+    Vector<int> getSpwIdx(const std::string& spw,Matrix<int>& chanId);
+    Vector<int> getCalDescIds(const Vector<int> selspws);
+    Matrix<double> getTimeRange(const std::string& time);
 
     // get channel freq info for frequency labelling
     void getFreqInfo();
 
     // Handle BPOLY
-    void virtualBPoly( Table& tabG, Int& nchan);
-    Double getChebVal(const Vector<Double>& coeff,
-		      const Double& xinit, const Double& xfinal,
-		      const Double& x);
+    void virtualBPoly( Table& tabG, int& nchan);
+    double getChebVal(const Vector<double>& coeff,
+		      const double& xinit, const double& xfinal,
+		      const double& x);
 
     // Handle GSPLINE
     void virtualGSpline( Table& tabG );
-    Double getSplineVal (Double x, 
-			 Vector<Double>& knots,
-			 Vector<Double>& coeff);
+    double getSplineVal (double x,
+			 Vector<double>& knots,
+			 Vector<double>& coeff);
     // Handle K 
-    Bool timePlotK();
-    void virtualKTab( Table& tabB, Int& nAnt, 
-			       Vector<Int>& ant1hash, Vector<Int>& ant2hash );
+    bool timePlotK();
+    void virtualKTab( Table& tabB, int& nAnt,
+			       Vector<int>& ant1hash, Vector<int>& ant2hash );
 
 
     // Private data
@@ -198,11 +198,11 @@ class PlotCal
     std::string calType_p;
 
 
-    Int nxPanels_p, nyPanels_p; 
-    Bool multiPlot_p;
-    Bool overPlot_p;
+    int nxPanels_p, nyPanels_p;
+    bool multiPlot_p;
+    bool overPlot_p;
     
-    Bool antSel_p, fldSel_p,spwSel_p;
+    bool antSel_p, fldSel_p,spwSel_p;
 
     Record plotopts_p;
     PlotOptions itsPlotOptions;
@@ -212,12 +212,12 @@ class PlotCal
 
     // This is the one that will have a flag column
     Table virtualTab_p;
-    PtrBlock<Table *> overlayTabs_p;
+    Block<Table *> overlayTabs_p;
     Vector<std::string> plotTaQL_p;
     Vector<std::string> label_p;
 
     Vector<std::string> iterAxes_p;
-    Bool iterating_p;
+    bool iterating_p;
 
     std::string title_p;
     std::string titleMain_p, titlePoln_p, titleSpw_p, titleFld_p, titleAnt_p;
@@ -226,13 +226,13 @@ class PlotCal
     // 1 = "L" or "Y"
     // 2 = "diff of phase " or "ratio of amplitude" between R and L or X and Y
     // 3 = "mean" of  "R" and "L" or "X" and "Y"  
-    Int whichPol_p;
+    int whichPol_p;
 
-    Int nCalDesc_p;
-    Matrix<Int> tabSpws_p,chanId_p;
-    Vector<Double> startFreq_p;
-    Vector<Double> stepFreq_p;
-    Vector<Int> nchan_p;
+    int nCalDesc_p;
+    Matrix<int> tabSpws_p,chanId_p;
+    Vector<double> startFreq_p;
+    Vector<double> stepFreq_p;
+    Vector<int> nchan_p;
 
     // The ResetCallBack
     casacore::TPResetCallBack *resetCallBack_p;
@@ -240,11 +240,11 @@ class PlotCal
     // A record containing meta info for callbacks
     Record metaRec_p;
 
-    Vector< Vector<Int> > fldlist_p;
+    Vector< Vector<int> > fldlist_p;
 
-    Bool noMS_p;
+    bool noMS_p;
 
-    Vector<Int> MSstartChan_p;
+    Vector<int> MSstartChan_p;
 
   };
 

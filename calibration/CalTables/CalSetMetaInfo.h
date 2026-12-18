@@ -67,18 +67,18 @@ public:
   {return fullSubTableName(subTableName,rootName);};
 
   void reset(const std::string& root);
-  std::string getAntName(Int ant);
-  std::string getFieldName(Int field);
-  std::string getSpwName(Int spw);
-  Double  getSpwRefFreq(Int spw);
+  std::string getAntName(int ant);
+  std::string getFieldName(int field);
+  std::string getSpwName(int spw);
+  double  getSpwRefFreq(int spw);
   // Vector<Double>  getSpwChanWidth(Int spw);
-  Double  getSpwTotalBandwidth(Int spw);
+  double  getSpwTotalBandwidth(int spw);
 
   Vector<std::string> getFieldNames();
   Vector<std::string> getAntNames();
   Vector<std::string> getSpwNames();
-  Vector<Double> getSpwRefFreqs();
-  Bool verify(CalSetMetaInfo& otherCSMI);
+  Vector<double> getSpwRefFreqs();
+  bool verify(CalSetMetaInfo& otherCSMI);
 
   void copyMetaTables(const std::string& target);
 

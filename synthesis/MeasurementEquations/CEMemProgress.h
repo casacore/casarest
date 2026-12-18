@@ -87,43 +87,43 @@ public:
   
  // people usually don't worry about maximum residual with MEM; we'll do it, though
 
-  void info(const Bool lastcall,
-	    const Int iteration,
-	    const Int numberIterations,
-	    const Lattice<Float>& model,
-	    const Lattice<Float>& resid,
-	    const Float& maximumRes,         
+  void info(const bool lastcall,
+	    const int iteration,
+	    const int numberIterations,
+	    const Lattice<float>& model,
+	    const Lattice<float>& resid,
+	    const float& maximumRes,
 	    const IPosition& posMaximum,
-	    const Float& totalFlux,
-	    const Float& sigma,
-	    const Float& normGrad,
-	    const Float& entropy);
+	    const float& totalFlux,
+	    const float& sigma,
+	    const float& normGrad,
+	    const float& entropy);
   
 protected:
 
 private:
 
-  void basicSetUp(Bool doPlot = False);
+  void basicSetUp(bool doPlot = false);
 
-  void plotOne(const Int iteration, 
-	       const Float sigma, const Float maxResid, 
-	       const Float flux);
+  void plotOne(const int iteration,
+	       const float sigma, const float maxResid,
+	       const float flux);
 
   PGPlotter* itsPgplotter;
 
-  Vector<Float> itsIterationNumbers;
-  Vector<Float> itsTotalFluxes;
-  Vector<Float> itsMaxResiduals;
-  Vector<Float> itsSigmas;
-  Vector<Float> itsNormGrads;
-  Vector<Float> itsEntropies;
-  uInt itsCurrentIndex;
-  uInt itsCurrentTotalIterations;
-  Float itsCurrentFluxScale;
-  Float itsCurrentMaxResidualScale;
-  Float itsCurrentSigmaScale;        
-  Float itsCurrentNormGradScale;        
-  Float itsCurrentEntropyScale;        
+  Vector<float> itsIterationNumbers;
+  Vector<float> itsTotalFluxes;
+  Vector<float> itsMaxResiduals;
+  Vector<float> itsSigmas;
+  Vector<float> itsNormGrads;
+  Vector<float> itsEntropies;
+  unsigned int itsCurrentIndex;
+  unsigned int itsCurrentTotalIterations;
+  float itsCurrentFluxScale;
+  float itsCurrentMaxResidualScale;
+  float itsCurrentSigmaScale;
+  float itsCurrentNormGradScale;
+  float itsCurrentEntropyScale;
 };
 
 

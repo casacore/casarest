@@ -146,13 +146,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // size of the tile used in gridding (cannot be less than
     // 12, 16 works in most cases). 
     // <group>
-    WOnlyProjectFT(Int nFacets, Long cachesize, 
+    WOnlyProjectFT(int nFacets, long cachesize,
 		   std::shared_ptr<CFCache>& cfcache,
 		   std::shared_ptr<ConvolutionFunction>& cf,
 		   std::shared_ptr<VisibilityResampler>& reSampler,
-		   Int tilesize=16, 
-		   Float pbLimit=5e-2,
-		   Bool usezero=False);
+		   int tilesize=16,
+		   float pbLimit=5e-2,
+		   bool usezero=false);
     // </group>
     
     // Construct from a Record containing the WOnlyProjectFT state
@@ -172,14 +172,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // with the version of 'get' that needs the gridded visdata 
     virtual void initializeToVis(ImageInterface<Complex>& image,
 			 const VisBuffer& vb, Array<Complex>& griddedVis,
-			 Vector<Double>& uvscale);
+			 Vector<double>& uvscale);
     
     // Finalize transform to Visibility plane: flushes the image
     // cache and shows statistics if it is being used.
     virtual void finalizeToVis();
     
     // Initialize transform to Sky plane: initializes the image
-    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 			 const VisBuffer& vb);
     
     // Finalize transform to Sky plane: flushes the image
@@ -188,45 +188,45 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual void finalizeToSky();
     
     virtual void initVisBuffer(VisBuffer& vb, Type whichVBColumn);
-    void initVisBuffer(VisBuffer& vb, Type whichVBColumn, Int row);
+    void initVisBuffer(VisBuffer& vb, Type whichVBColumn, int row);
 
     // Get actual coherence from grid by degridding
-    void get(VisBuffer& vb, Int row=-1);
+    void get(VisBuffer& vb, int row=-1);
     
     // Get the coherence from grid return it in the degrid 
     // is used especially when scratch columns are not 
     // present in ms.
     void get(VisBuffer& vb, Cube<Complex>& degrid, 
-	     Array<Complex>& griddedVis, Vector<Double>& scale, 
-	     Int row=-1);
+	     Array<Complex>& griddedVis, Vector<double>& scale,
+	     int row=-1);
     
     
     
     // Put coherence to grid by gridding.
-    void put(const VisBuffer&, TempImage<Complex>&, Vector<Double>&, int,
-	     UVWMachine*, Bool) 
+    void put(const VisBuffer&, TempImage<Complex>&, Vector<double>&, int,
+	     UVWMachine*, bool)
     {
       //    throw(AipsError("WOnlyProjectFT::put is not implemented"));
     }
-    void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+    void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	     FTMachine::Type type=FTMachine::OBSERVED);
     
     // Make the entire image
     void makeImage(FTMachine::Type type,
 		   VisSet& vs,
 		   ImageInterface<Complex>& image,
-		   Matrix<Float>& weight);
+		   Matrix<float>& weight);
     
     // Get the final image: do the Fourier transform and
     // grid-correct, then optionally normalize by the summed weights
-    virtual ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+    virtual ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
 
     // Save and restore the WOnlyProjectFT to and from a record
-    Bool toRecord(RecordInterface& outRec,  Bool withImage=False);
-    Bool fromRecord(const RecordInterface& inRec);
+    bool toRecord(RecordInterface& outRec,  bool withImage=false);
+    bool fromRecord(const RecordInterface& inRec);
     
     // Can this FTMachine be represented by Fourier convolutions?
-    Bool isFourier() {return True;}
+    bool isFourier() {return true;}
     
     //
     // Make a sensitivity image (sensitivityImage), given the gridded
@@ -238,38 +238,38 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // the sum of weights is also not done.
     //
     virtual void makeSensitivityImage(Lattice<Complex>& wtImage,
-				      ImageInterface<Float>& sensitivityImage,
-				      const Matrix<Float>& sumWt=Matrix<Float>(),
-				      const Bool& doFFTNorm=True) {};
+				      ImageInterface<float>& sensitivityImage,
+				      const Matrix<float>& sumWt=Matrix<float>(),
+				      const bool& doFFTNorm=true) {};
     virtual void makeSensitivityImage(const VisBuffer& vb, 
 				      const ImageInterface<Complex>& imageTemplate,
-				      ImageInterface<Float>& sensitivityImage);
+				      ImageInterface<float>& sensitivityImage);
     //
     // Given the sky image (Fourier transform of the visibilities),
     // sum of weights and the sensitivity image, this method replaces
     // the skyImage with the normalized image of the sky.
     //
     virtual void normalizeImage(Lattice<Complex>& skyImage,
-				const Matrix<Double>& sumOfWts,
-				Lattice<Float>& sensitivityImage,
-				Bool fftNorm=True);
+				const Matrix<double>& sumOfWts,
+				Lattice<float>& sensitivityImage,
+				bool fftNorm=true);
     virtual void normalizeImage(Lattice<Complex>& skyImage,
-				const Matrix<Double>& sumOfWts,
-				Lattice<Float>& sensitivityImage,
+				const Matrix<double>& sumOfWts,
+				Lattice<float>& sensitivityImage,
 				Lattice<Complex>& sensitivitySqImage,
-				Bool fftNorm=True);
+				bool fftNorm=true);
     
-    virtual ImageInterface<Float>& getSensitivityImage() {return *avgPB_p;}
-    virtual Matrix<Double>& getSumOfWeights() {return sumWeight;};
+    virtual ImageInterface<float>& getSensitivityImage() {return *avgPB_p;}
+    virtual Matrix<double>& getSumOfWeights() {return sumWeight;};
 
-    Vector<Int>& getPolMap() {return polMap;};
+    Vector<int>& getPolMap() {return polMap;};
     virtual std::string name(){ return "WOnlyProjectFT";};
-    virtual Bool verifyShapes(IPosition shape0, IPosition shape1);
-    virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
+    virtual bool verifyShapes(IPosition shape0, IPosition shape1);
+    virtual void setMiscInfo(const int qualifier){(void)qualifier;};
 
   protected:
     
-    Int nint(Double val) {return Int(floor(val+0.5));};
+    int nint(double val) {return int(floor(val+0.5));};
     // Locate convolution functions on the disk
     //    Int locateConvFunction(const Int Nw, const Float pa);
     //    void cacheConvFunction(Int which, Array<Complex>& cf, CoordinateSystem& coord);
@@ -278,7 +278,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			  const VisBuffer& vb);
     
     // Get the appropriate data pointer
-    Array<Complex>* getDataPointer(const IPosition&, Bool);
+    Array<Complex>* getDataPointer(const IPosition&, bool);
     
     void ok();
     
@@ -286,24 +286,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //    virtual void initPolInfo(const VisBuffer& vb);
     // Is this record on Grid? check both ends. This assumes that the
     // ends bracket the middle
-    Bool recordOnGrid(const VisBuffer& vb, Int rownr) const;
+    bool recordOnGrid(const VisBuffer& vb, int rownr) const;
     
     // Padding in FFT
-    Float padding_p;
+    float padding_p;
     
-    Int nWPlanes_p;
+    int nWPlanes_p;
     // Image cache
     LatticeCache<Complex> * imageCache;
     
     // Sizes
-    Long cachesize;
-    Int tilesize;
+    long cachesize;
+    int tilesize;
     
     // Gridder
-    ConvolveGridder<Double, Complex>* gridder;
+    ConvolveGridder<double, Complex>* gridder;
     
     // Is this tiled?
-    Bool isTiled;
+    bool isTiled;
     
     // Array lattice
     std::shared_ptr<Lattice<Complex> > arrayLattice;
@@ -312,13 +312,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //  whereas for tiled gridding, this points to the image
     std::shared_ptr<Lattice<Complex> > lattice;
     
-    Float maxAbsData;
+    float maxAbsData;
     
     // Useful IPositions
     IPosition centerLoc, offsetLoc;
     
     // Image Scaling and offset
-    Vector<Double> uvScale, uvOffset;
+    Vector<double> uvScale, uvOffset;
     
     // Array for non-tiled gridding
     Array<Complex> griddedData;
@@ -327,7 +327,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     MDirection::Convert* pointingToImage;
     
     // Grid/degrid zero spacing points?
-    Bool usezero_p;
+    bool usezero_p;
     
     //    std::shared_ptr<ConvolutionFunction> telescopeConvFunc_p;
     //    CFStore cfs_p, cfwts_p;
@@ -338,72 +338,72 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // functions pointed to by the elements of convFunctions_p.  The
     // co-ordinates of this array are (W-term, Poln, PA).
     //
-    Int convSize, convSampling, wConvSize, lastIndex_p;
+    int convSize, convSampling, wConvSize, lastIndex_p;
     
     //
     // No. of vis. polarization planes used in making the user defined
     // Stokes images
     //
-    Int maxConvSupport;
+    int maxConvSupport;
 
-    Int Nant_p;
-    Bool makingPSF;
+    int Nant_p;
+    bool makingPSF;
     
-    virtual void runFortranGet(Matrix<Double>& uvw,Vector<Double>& dphase,
+    virtual void runFortranGet(Matrix<double>& uvw,Vector<double>& dphase,
 			       Cube<Complex>& visdata,
 			       IPosition& s,
 			       //Cube<Complex>& gradVisAzData,
 			       //Cube<Complex>& gradVisElData,
 			       //IPosition& gradS,
-			       Int& Conj,
-			       Cube<Int>& flags,Vector<Int>& rowFlags,
-			       Int& rownr,Vector<Double>& actualOffset,
+			       int& Conj,
+			       Cube<int>& flags,Vector<int>& rowFlags,
+			       int& rownr,Vector<double>& actualOffset,
 			       Array<Complex>* dataPtr,
-			       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-			       VisBuffer& vb,Int& Nant_p, Int& scanNo,
-			       Double& sigma,
-			       Array<Float>& raoffsets,
-			       Array<Float>& decoffsets,
-			       Double area,
-			       Int& doGrad,Int paIndex);
-    virtual void runFortranPut(Matrix<Double>& uvw,Vector<Double>& dphase,
+			       int& aNx, int& aNy, int& npol, int& nchan,
+			       VisBuffer& vb,int& Nant_p, int& scanNo,
+			       double& sigma,
+			       Array<float>& raoffsets,
+			       Array<float>& decoffsets,
+			       double area,
+			       int& doGrad,int paIndex);
+    virtual void runFortranPut(Matrix<double>& uvw,Vector<double>& dphase,
 			       const Complex& visdata_p,
 			       IPosition& s,
 			       //Cube<Complex>& gradVisAzData,
 			       //Cube<Complex>& gradVisElData,
 			       //IPosition& gradS,
-		       Int& Conj,
-		       Cube<Int>& flags,Vector<Int>& rowFlags,
-		       const Matrix<Float>& weight,
-		       Int& rownr,Vector<Double>& actualOffset,
+		       int& Conj,
+		       Cube<int>& flags,Vector<int>& rowFlags,
+		       const Matrix<float>& weight,
+		       int& rownr,Vector<double>& actualOffset,
 		       Array<Complex>& dataPtr,
-		       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-		       const VisBuffer& vb,Int& Nant_p, Int& scanNo,
-		       Double& sigma,
-		       Array<Float>& raoffsets,
-		       Array<Float>& decoffsets,
-		       Matrix<Double>& sumWeight,
-		       Double& area,
-		       Int& doGrad,
-		       Int& doPSF,Int paIndex);
-  void runFortranGetGrad(Matrix<Double>& uvw,Vector<Double>& dphase,
+		       int& aNx, int& aNy, int& npol, int& nchan,
+		       const VisBuffer& vb,int& Nant_p, int& scanNo,
+		       double& sigma,
+		       Array<float>& raoffsets,
+		       Array<float>& decoffsets,
+		       Matrix<double>& sumWeight,
+		       double& area,
+		       int& doGrad,
+		       int& doPSF,int paIndex);
+  void runFortranGetGrad(Matrix<double>& uvw,Vector<double>& dphase,
 			 Cube<Complex>& visdata,
 			 IPosition& s,
 			 Cube<Complex>& gradVisAzData,
 			 Cube<Complex>& gradVisElData,
 			 //			 IPosition& gradS,
-			 Int& Conj,
-			 Cube<Int>& flags,Vector<Int>& rowFlags,
-			 Int& rownr,Vector<Double>& actualOffset,
+			 int& Conj,
+			 Cube<int>& flags,Vector<int>& rowFlags,
+			 int& rownr,Vector<double>& actualOffset,
 			 Array<Complex>* dataPtr,
-			 Int& aNx, Int& aNy, Int& npol, Int& nchan,
-			 VisBuffer& vb,Int& Nant_p, Int& scanNo,
-			 Double& sigma,
-			 Array<Float>& l_off,
-			 Array<Float>& m_off,
-			 Double area,
-			 Int& doGrad,
-			 Int paIndex);
+			 int& aNx, int& aNy, int& npol, int& nchan,
+			 VisBuffer& vb,int& Nant_p, int& scanNo,
+			 double& sigma,
+			 Array<float>& l_off,
+			 Array<float>& m_off,
+			 double area,
+			 int& doGrad,
+			 int paIndex);
   };
 } //# NAMESPACE CASACORE - END
     // void makeAntiAliasingOp(Vector<Complex>& val, const Int len, const Double HPBW);

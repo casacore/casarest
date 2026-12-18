@@ -108,22 +108,22 @@ ComponentList::ComponentList()
   :itsList(),
    itsNelements(0),
    itsTable(),
-   itsROFlag(False),
+   itsROFlag(false),
    itsSelectedFlags(),
    itsOrder(),
-   itsAddOptCol(False)
+   itsAddOptCol(false)
 {
   AlwaysAssert(ok(), AipsError);
 }
 
-ComponentList::ComponentList(const Path& fileName, const Bool readOnly)
+ComponentList::ComponentList(const Path& fileName, const bool readOnly)
   :itsList(),
    itsNelements(0),
    itsTable(),
-   itsROFlag(False),
+   itsROFlag(false),
    itsSelectedFlags(),
    itsOrder(),
-   itsAddOptCol(False)
+   itsAddOptCol(false)
 {
   readTable(fileName, readOnly);
   AlwaysAssert(ok(), AipsError);
@@ -142,7 +142,7 @@ ComponentList::ComponentList(const ComponentList& other)
 }
 
 ComponentList::~ComponentList() {
-  if ((itsROFlag == False) && (itsTable.isNull() == False)) {
+  if ((itsROFlag == false) && (itsTable.isNull() == false)) {
     writeTable();
   }
   AlwaysAssert(ok(), AipsError);
@@ -150,7 +150,7 @@ ComponentList::~ComponentList() {
 
 ComponentList& ComponentList::operator=(const ComponentList& other){
   if (this != &other) {
-    if ((itsROFlag == False) && (itsTable.isNull() == False)) {
+    if ((itsROFlag == false) && (itsTable.isNull() == false)) {
       writeTable();
     }
     itsList = other.itsList;
@@ -165,14 +165,14 @@ ComponentList& ComponentList::operator=(const ComponentList& other){
   return *this;
 }
 
-Bool ComponentList::isPhysical(const Vector<Int>& indices) const {
+bool ComponentList::isPhysical(const Vector<int>& indices) const {
   DebugAssert(ok(), AipsError);
 // The static_casts are a workaround for an SGI compiler bug
-  DebugAssert(allGE(static_cast<const Vector<Int> &>(indices), 0), AipsError);
-  DebugAssert(allLT(static_cast<const Vector<Int> &>(indices), 
-		    static_cast<Int>(nelements())), AipsError);
-  Bool retVal = True;
-  uInt c = indices.nelements();
+  DebugAssert(allGE(static_cast<const Vector<int> &>(indices), 0), AipsError);
+  DebugAssert(allLT(static_cast<const Vector<int> &>(indices),
+		    static_cast<int>(nelements())), AipsError);
+  bool retVal = true;
+  unsigned int c = indices.nelements();
   while (retVal && c > 0) {
     c--;
     retVal = itsList[indices(c)].isPhysical();
@@ -180,7 +180,7 @@ Bool ComponentList::isPhysical(const Vector<Int>& indices) const {
   return retVal;
 }
 
-Flux<Double> ComponentList::sample(const MDirection& sampleDir,
+Flux<double> ComponentList::sample(const MDirection& sampleDir,
 				   const MVAngle& pixelLatSize,
 				   const MVAngle& pixelLongSize,
 				   const MFrequency& centerFreq) const {
@@ -188,18 +188,18 @@ Flux<Double> ComponentList::sample(const MDirection& sampleDir,
   const Unit retUnit("Jy");
   const ComponentType::Polarisation retPol(ComponentType::STOKES);
   Vector<DComplex> result(4, DComplex(0,0));
-  Flux<Double> compFlux;
-  for (uInt i = 0; i < nelements(); i++) {
+  Flux<double> compFlux;
+  for (unsigned int i = 0; i < nelements(); i++) {
     compFlux = component(i).sample(sampleDir, pixelLatSize, pixelLongSize,
 				   centerFreq);
     compFlux.convertUnit(retUnit);
     compFlux.convertPol(retPol);
     result += compFlux.value();
   }
-  return Flux<Double>(result, retPol);
+  return Flux<double>(result, retPol);
 }
 
-void ComponentList::sample(Cube<Double>& samples,
+void ComponentList::sample(Cube<double>& samples,
 			   const Unit& reqUnit,
 			   const Vector<MVDirection>& directions, 
 			   const MeasRef<MDirection>& dirRef, 
@@ -208,7 +208,7 @@ void ComponentList::sample(Cube<Double>& samples,
 			   const Vector<MVFrequency>& frequencies,
 			   const MeasRef<MFrequency>& freqRef) const {
   samples = 0.0;
-  for (uInt i = 0; i < nelements(); i++) {
+  for (unsigned int i = 0; i < nelements(); i++) {
     component(i).sample(samples, reqUnit, directions, dirRef,
 			pixelLatSize, pixelLongSize, frequencies, freqRef);
   }
@@ -217,9 +217,9 @@ void ComponentList::sample(Cube<Double>& samples,
 void ComponentList::add(SkyComponent component) {
 //  AlwaysAssert(itsROFlag == False, AipsError);
   DebugAssert(ok(), AipsError);
-  uInt blockSize = itsList.nelements();
+  unsigned int blockSize = itsList.nelements();
   if (itsNelements == blockSize) {
-    const uInt newSize 
+    const unsigned int newSize
       = (blockSize < 50) ? 2 * blockSize + 1 : blockSize + 100;
     itsList.resize(newSize);
     itsSelectedFlags.resize(newSize);
@@ -227,84 +227,84 @@ void ComponentList::add(SkyComponent component) {
   }
   // for limb-darkened disk shape, add an optional col 
   if (component.shape().type()==ComponentType::LDISK) {
-    itsAddOptCol=True;
+    itsAddOptCol=true;
   }
   itsList[itsNelements] = component;
-  itsSelectedFlags[itsNelements] = False;
+  itsSelectedFlags[itsNelements] = false;
   itsOrder[itsNelements] = itsNelements;
   itsNelements++;
 }
 
 void ComponentList::addList(const ComponentList& list) {
-	for (uInt i=0; i<list.nelements(); i++) {
+	for (unsigned int i=0; i<list.nelements(); i++) {
 		add(list.component(i));
 	}
 }
 
 
-void ComponentList::remove(const uInt& index) {
+void ComponentList::remove(const unsigned int& index) {
 //  AlwaysAssert(itsROFlag == False, AipsError);
   AlwaysAssert(index < nelements(), AipsError);
   DebugAssert(ok(), AipsError);
-  uInt realIndex = itsOrder[index];
-  itsSelectedFlags.remove(realIndex, False);
-  itsList.remove(realIndex, False);
-  itsOrder.remove(index, False);
+  unsigned int realIndex = itsOrder[index];
+  itsSelectedFlags.remove(realIndex, false);
+  itsList.remove(realIndex, false);
+  itsOrder.remove(index, false);
   itsNelements--;
-  for (uInt i = 0; i < nelements(); i++) {
+  for (unsigned int i = 0; i < nelements(); i++) {
     if (itsOrder[i] > realIndex) {
       itsOrder[i]--;
     }
   }
 }
 
-void ComponentList::remove(const Vector<Int>& indices) {
-  Vector<Int> zeroCheck(indices);
+void ComponentList::remove(const Vector<int>& indices) {
+  Vector<int> zeroCheck(indices);
   AlwaysAssert(allGE(zeroCheck, 0), AipsError);
-  uInt c = indices.nelements();
-  Vector<uInt> uIndices(c);
+  unsigned int c = indices.nelements();
+  Vector<unsigned int> uIndices(c);
   convertArray(uIndices, indices);
-  GenSort<uInt>::sort(uIndices);
+  GenSort<unsigned int>::sort(uIndices);
   while (c != 0) {
     c--;
     remove(uIndices(c));
   }
 }
 
-uInt ComponentList::nelements() const {
+unsigned int ComponentList::nelements() const {
   return itsNelements;
 }
 
-void ComponentList::deselect(const Vector<Int>& indexes) {
-  for (uInt i = 0; i < indexes.nelements(); i++) {
-    AlwaysAssert(indexes(i) < Int(nelements()), AipsError);
+void ComponentList::deselect(const Vector<int>& indexes) {
+  for (unsigned int i = 0; i < indexes.nelements(); i++) {
+    AlwaysAssert(indexes(i) < int(nelements()), AipsError);
     AlwaysAssert(indexes(i) >= 0, AipsError);
-    itsSelectedFlags[itsOrder[indexes(i)]] = False;
+    itsSelectedFlags[itsOrder[indexes(i)]] = false;
   }
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::select(const Vector<Int>& indexes) {
-  for (uInt i = 0; i < indexes.nelements(); i++) {
-    AlwaysAssert(indexes(i) < Int(nelements()), AipsError);
+void ComponentList::select(const Vector<int>& indexes) {
+  for (unsigned int i = 0; i < indexes.nelements(); i++) {
+    AlwaysAssert(indexes(i) < int(nelements()), AipsError);
     AlwaysAssert(indexes(i) >= 0, AipsError);
-    itsSelectedFlags[itsOrder[indexes(i)]] = True;
+    itsSelectedFlags[itsOrder[indexes(i)]] = true;
   }
   DebugAssert(ok(), AipsError);
 }
 
-Vector<Int> ComponentList::selected() const {
+Vector<int> ComponentList::selected() const {
   DebugAssert(ok(), AipsError);
-  uInt nSelected = 0;
-  for (uInt i = 0; i < nelements(); i++) {
-    if (itsSelectedFlags[i] == True) {
+  unsigned int nSelected = 0;
+  for (unsigned int i = 0; i < nelements(); i++) {
+    if (itsSelectedFlags[i] == true) {
       nSelected++;
     }
   }
-  Vector<Int> retVal(nSelected);
-  uInt s = 0;
-  for (uInt j = 0; j < nelements(); j++) {
-    if (itsSelectedFlags[j] == True) {
+  Vector<int> retVal(nSelected);
+  unsigned int s = 0;
+  for (unsigned int j = 0; j < nelements(); j++) {
+    if (itsSelectedFlags[j] == true) {
       retVal(s) = j;
       s++;
     }
@@ -312,10 +312,10 @@ Vector<Int> ComponentList::selected() const {
   return retVal;
 }
 
-void ComponentList::setLabel(const Vector<Int>& which,
+void ComponentList::setLabel(const Vector<int>& which,
 			     const std::string& newLabel) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).label() = newLabel;
@@ -323,7 +323,7 @@ void ComponentList::setLabel(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::getFlux(Vector<Quantity>& fluxQuant, const Int& which) const {
+void ComponentList::getFlux(Vector<Quantity>& fluxQuant, const int& which) const {
    SkyComponent comp = component(which);
    // each element in the returned vector represents a different polarization.
    // NumericTraits::Conjugate is just a confusing way of saying Complex if you
@@ -332,28 +332,28 @@ void ComponentList::getFlux(Vector<Quantity>& fluxQuant, const Int& which) const
    convertArray(flux,comp.flux().value());
    Unit unit = comp.flux().unit();
    fluxQuant.resize(flux.nelements());
-   for (uInt i=0; i<flux.nelements(); ++i) {
+   for (unsigned int i=0; i<flux.nelements(); ++i) {
        fluxQuant[i] = Quantity(real(flux[i]), unit);
    }
 }
 
-void ComponentList::getFlux(Vector<Quantum<Complex> >& fluxQuant, const Int& which) {
+void ComponentList::getFlux(Vector<Quantum<Complex> >& fluxQuant, const int& which) {
    SkyComponent comp = component(which);
    Vector<Complex> flux(comp.flux().value().nelements());
    convertArray(flux,comp.flux().value());
    Unit unit = comp.flux().unit();
    fluxQuant.resize(flux.nelements());
-   for (uInt i=0; i<flux.nelements(); ++i) {
+   for (unsigned int i=0; i<flux.nelements(); ++i) {
        fluxQuant[i] = Quantum<Complex>(flux[i], unit);
    }
 }
 
    
 
-void ComponentList::setFlux(const Vector<Int>& which,
-			    const Flux<Double>& newFlux) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+void ComponentList::setFlux(const Vector<int>& which,
+			    const Flux<double>& newFlux) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).flux() = newFlux;
@@ -361,7 +361,7 @@ void ComponentList::setFlux(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-Vector<std::string> ComponentList::getStokes(const Int& which) const {
+Vector<std::string> ComponentList::getStokes(const int& which) const {
     SkyComponent comp = component(which);
     ComponentType::Polarisation stokesType = comp.flux().pol();
     Vector<std::string> polarization(4);
@@ -391,10 +391,10 @@ Vector<std::string> ComponentList::getStokes(const Int& which) const {
     return polarization;
 }
 
-void ComponentList::convertFluxUnit(const Vector<Int>& which,
+void ComponentList::convertFluxUnit(const Vector<int>& which,
 				    const Unit& unit) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).flux().convertUnit(unit);
@@ -402,10 +402,10 @@ void ComponentList::convertFluxUnit(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
   
-void ComponentList::convertFluxPol(const Vector<Int>& which,
+void ComponentList::convertFluxPol(const Vector<int>& which,
 				   ComponentType::Polarisation pol) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).flux().convertPol(pol);
@@ -413,11 +413,11 @@ void ComponentList::convertFluxPol(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
  
-void ComponentList::setRefDirection(const Vector<Int>& which,
+void ComponentList::setRefDirection(const Vector<int>& which,
 				    const MVDirection& newDir) {
-  uInt c;
+  unsigned int c;
   MDirection curDir;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     ComponentShape& curShape = component(c).shape();
@@ -428,12 +428,12 @@ void ComponentList::setRefDirection(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setRefDirectionFrame(const Vector<Int>& which,
+void ComponentList::setRefDirectionFrame(const Vector<int>& which,
 					 MDirection::Types newFrame) {
-  uInt c;
+  unsigned int c;
   MDirection curDir;
   const MDirection::Ref newRef(newFrame);
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     ComponentShape& curShape = component(c).shape();
@@ -444,13 +444,13 @@ void ComponentList::setRefDirectionFrame(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::convertRefDirection(const Vector<Int>& which,
+void ComponentList::convertRefDirection(const Vector<int>& which,
 					MDirection::Types newFrame) {
-  uInt c;
+  unsigned int c;
   MDirection::Convert converter;
   converter.setOut(newFrame);
   MDirection curDir;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     ComponentShape& curShape = component(c).shape();
@@ -460,37 +460,37 @@ void ComponentList::convertRefDirection(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-MDirection ComponentList::getRefDirection(Int which) const {
+MDirection ComponentList::getRefDirection(int which) const {
     const ComponentShape& compShape = component(which).shape();
     MDirection refDir = compShape.refDirection();
     return refDir;
 }
 
-void ComponentList::setShape(const Vector<Int>& which,
+void ComponentList::setShape(const Vector<int>& which,
 			     const ComponentShape& newShape) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).setShape(newShape);
     //for limb-darkened disk shape
     if (newShape.type()==ComponentType::LDISK) {
-      itsAddOptCol=True;
+      itsAddOptCol=true;
     }
   }
   DebugAssert(ok(), AipsError);
 }
 
-const ComponentShape* ComponentList::getShape(Int which) const {
+const ComponentShape* ComponentList::getShape(int which) const {
     return component(which).shape().getPtr();
 }
 
 
-void ComponentList::setShapeParms(const Vector<Int>& which,
+void ComponentList::setShapeParms(const Vector<int>& which,
 				  const ComponentShape& newShape) {
-  uInt c;
+  unsigned int c;
   MDirection oldDir;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     SkyComponent& comp = component(c);
@@ -501,11 +501,11 @@ void ComponentList::setShapeParms(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setOptParms(const Vector<Int>& which,
+void ComponentList::setOptParms(const Vector<int>& which,
                                 const ComponentShape& newShape) {
-  uInt c;
-  Vector<Double> optparms;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  Vector<double> optparms;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     SkyComponent& comp = component(c);
@@ -514,16 +514,16 @@ void ComponentList::setOptParms(const Vector<Int>& which,
       optparms = comp.shape().optParameters(); 
       //comp.shape().setOptParameters(optparms);
       component(c).optionalParameters()=optparms;
-      itsAddOptCol=True;
+      itsAddOptCol=true;
     }
   }
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setSpectrum(const Vector<Int>& which,
+void ComponentList::setSpectrum(const Vector<int>& which,
 				const SpectralModel& newSpectrum) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).setSpectrum(newSpectrum);
@@ -531,11 +531,11 @@ void ComponentList::setSpectrum(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setSpectrumParms(const Vector<Int>& which,
+void ComponentList::setSpectrumParms(const Vector<int>& which,
 				     const SpectralModel& newSpectrum) {
-  uInt c;
+  unsigned int c;
   MFrequency oldFreq;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     SkyComponent& comp = component(c);
@@ -546,11 +546,11 @@ void ComponentList::setSpectrumParms(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setRefFrequency(const Vector<Int>& which, 
+void ComponentList::setRefFrequency(const Vector<int>& which,
 				    const MVFrequency& newFreq) {
-  uInt c;
+  unsigned int c;
   MFrequency curFreq;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     SpectralModel& curSpectrum = component(c).spectrum();
@@ -561,12 +561,12 @@ void ComponentList::setRefFrequency(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-void ComponentList::setRefFrequencyFrame(const Vector<Int>& which,
+void ComponentList::setRefFrequencyFrame(const Vector<int>& which,
 					 MFrequency::Types newFrame) {
-  uInt c;
+  unsigned int c;
   MFrequency curFreq;
   const MFrequency::Ref newRef(newFrame);
-  for (uInt i = 0; i < which.nelements(); i++) {
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     SpectralModel& curSpectrum = component(c).spectrum();
@@ -578,10 +578,10 @@ void ComponentList::setRefFrequencyFrame(const Vector<Int>& which,
 }
 
 
-void ComponentList::setRefFrequencyUnit(const Vector<Int>& which,
+void ComponentList::setRefFrequencyUnit(const Vector<int>& which,
 					const Unit& unit) {
-  uInt c;
-  for (uInt i = 0; i < which.nelements(); i++) {
+  unsigned int c;
+  for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
     c = which(i);
     component(c).spectrum().convertFrequencyUnit(unit);
@@ -589,14 +589,14 @@ void ComponentList::setRefFrequencyUnit(const Vector<Int>& which,
   DebugAssert(ok(), AipsError);
 }
 
-SkyComponent& ComponentList::component(const uInt& index) {
+SkyComponent& ComponentList::component(const unsigned int& index) {
 //  AlwaysAssert(itsROFlag == False, AipsError);
   AlwaysAssert(index < nelements(), AipsError);
   DebugAssert(ok(), AipsError);
   return itsList[itsOrder[index]];
 }
 
-const SkyComponent& ComponentList::component(const uInt& index) const {
+const SkyComponent& ComponentList::component(const unsigned int& index) const {
   DebugAssert(ok(), AipsError);
   AlwaysAssert(index < nelements(), AipsError);
   return itsList[itsOrder[index]];
@@ -605,7 +605,7 @@ const SkyComponent& ComponentList::component(const uInt& index) const {
 void ComponentList::rename(const Path& fileName, 
 			   const Table::TableOption option) {
   AlwaysAssert(option != Table::Old, AipsError);
-  AlwaysAssert(itsROFlag == False, AipsError);
+  AlwaysAssert(itsROFlag == false, AipsError);
   DebugAssert(ok(), AipsError);
   if (fileName.length() != 0) {
     // See if this list is associated with a Table. 
@@ -625,7 +625,7 @@ void ComponentList::rename(const Path& fileName,
     if (!itsTable.isNull()) {
       itsTable.markForDelete();
       itsTable = Table();
-      itsROFlag = False;
+      itsROFlag = false;
     }
   }
 }
@@ -634,7 +634,7 @@ ComponentList ComponentList::copy() const {
   DebugAssert(ok(), AipsError);
   ComponentList copiedList;
   SkyComponent currentComp;
-  for (uInt c = 0; c < nelements(); c++) {
+  for (unsigned int c = 0; c < nelements(); c++) {
     currentComp = component(c).copy();
     copiedList.add(currentComp);
   }
@@ -642,12 +642,12 @@ ComponentList ComponentList::copy() const {
 }
 
 void ComponentList::sort(ComponentList::SortCriteria criteria) {
-  Block<Double> val(nelements());
+  Block<double> val(nelements());
   Sort::Order order = Sort::Ascending;
-  Bool doSort = True;
+  bool doSort = true;
   switch (criteria) {
   case ComponentList::FLUX: {
-    for (uInt i = 0; i < nelements(); i++) {
+    for (unsigned int i = 0; i < nelements(); i++) {
       itsList[i].flux().convertPol(ComponentType::STOKES);
       val[i] = abs(itsList[i].flux().value(0u).real());
     }
@@ -657,16 +657,16 @@ void ComponentList::sort(ComponentList::SortCriteria criteria) {
   case ComponentList::POSITION: {
     MDirection compDir;
     MVDirection refDir(0.0, 0.0);
-    Vector<Double> position(2);
-    for (uInt i = 0; i < nelements(); i++) {
+    Vector<double> position(2);
+    for (unsigned int i = 0; i < nelements(); i++) {
       val[i] = refDir.separation(itsList[i].shape().refDirection().getValue());
     }
     order = Sort::Ascending;
     break;
   }
   case ComponentList::POLARISATION: {
-    Vector<Double> f(4);
-    for (uInt i = 0; i < nelements(); i++) {
+    Vector<double> f(4);
+    for (unsigned int i = 0; i < nelements(); i++) {
       itsList[i].flux().value(f);
       if (!nearAbs(f(0), 0.0, DBL_MIN)) {
 	val[i] = sqrt(f(1)*f(1)+f(2)*f(2)+f(3)*f(3))/f(0);
@@ -680,14 +680,14 @@ void ComponentList::sort(ComponentList::SortCriteria criteria) {
   }
   case ComponentList::UNSORTED: 
   case ComponentList::NUMBER_CRITERIA:
-    doSort = False;
+    doSort = false;
     break;
   };
   // The genSort function requires a Vector<uInt> and not a Block<uInt> so
   // I'll create a temporary Vector here which references the data in the
   // 'itsOrder' Block.
   if (doSort) {
-    Vector<uInt> vecOrder(IPosition(1,nelements()), itsOrder.storage(), SHARE);
+    Vector<unsigned int> vecOrder(IPosition(1,nelements()), itsOrder.storage(), SHARE);
     AlwaysAssert(genSort(vecOrder, val, order) == nelements(), 
 		 AipsError);
   }
@@ -705,7 +705,7 @@ std::string ComponentList::name(ComponentList::SortCriteria enumerator) {
 ComponentList::SortCriteria ComponentList::type(const std::string& criteria) {
   std::string canonicalCase(criteria);
   canonicalCase = casacore::capitalize(canonicalCase);
-  for (uInt i = 0; i < ComponentList::NUMBER_CRITERIA; i++) {
+  for (unsigned int i = 0; i < ComponentList::NUMBER_CRITERIA; i++) {
     if (canonicalCase == ComponentList::name((ComponentList::SortCriteria) i)) {
       return (ComponentList::SortCriteria) i;
     }
@@ -713,7 +713,7 @@ ComponentList::SortCriteria ComponentList::type(const std::string& criteria) {
   return ComponentList::UNSORTED;
 }
 
-Bool ComponentList::ok() const {
+bool ComponentList::ok() const {
   // The LogIO class is only constructed if an Error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
@@ -722,42 +722,42 @@ Bool ComponentList::ok() const {
     logErr << LogIO::SEVERE 
 	   << "The list size is inconsistant with its cached size"
            << LogIO::POST;
-     return False;
+     return false;
   }
-  if (itsROFlag == True && itsTable.isNull() == True) {
+  if (itsROFlag == true && itsTable.isNull() == true) {
     LogIO logErr(LogOrigin("ComponentList", "ok()"));
     logErr << LogIO::SEVERE 
 	   << "Only ComponentList's associated with a Table can be readonly"
            << LogIO::POST;
-     return False;
+     return false;
   }
-  if (itsTable.isNull() == False) {
+  if (itsTable.isNull() == false) {
     std::string tablename = itsTable.tableName();
-    if (Table::isReadable(tablename) == False) {
+    if (Table::isReadable(tablename) == false) {
 	LogIO logErr(LogOrigin("ComponentList", "ok()"));
 	logErr << LogIO::SEVERE 
 	       << "Table associated with ComponentList is not readable"
 	       << LogIO::POST;
-	return False;
+	return false;
     }
-    if (itsROFlag == False && Table::isWritable(tablename) == False) {
+    if (itsROFlag == false && Table::isWritable(tablename) == false) {
 	LogIO logErr(LogOrigin("ComponentList", "ok()"));
 	logErr << LogIO::SEVERE 
 	       << "Table associated with ComponentList is not writeable"
 	       << LogIO::POST;
-	return False;
+	return false;
     }
   }
-  for (uInt i = 0; i < itsNelements; i++) {
+  for (unsigned int i = 0; i < itsNelements; i++) {
     if (itsOrder[i] >= itsNelements) {
       LogIO logErr(LogOrigin("ComponentList", "ok()"));
       logErr << LogIO::SEVERE 
 	     << "Cannot index to an element that is outside the list!"
 	     << LogIO::POST;
-      return False;
+      return false;
     }
   }
-  return True;
+  return true;
 }
 
 void ComponentList::createTable(const Path& fileName,
@@ -789,7 +789,7 @@ void ComponentList::createTable(const Path& fileName,
 	shapeCol(shapeName, "Shape of the Component", ColumnDesc::Direct);
       td.addColumn(shapeCol);
       const std::string dirValColName = refDirName;
-      const ArrayColumnDesc<Double> 
+      const ArrayColumnDesc<double>
 	dirValCol(dirValColName, "Reference direction values",
 		  IPosition(1,2), ColumnDesc::Direct);
       td.addColumn(dirValCol);
@@ -804,7 +804,7 @@ void ComponentList::createTable(const Path& fileName,
 	TableMeasDesc<MDirection> dirTMCol(dirValTMCol, dirRefTMCol);
 	dirTMCol.write(td);
       }
-      const ArrayColumnDesc<Double>
+      const ArrayColumnDesc<double>
  	dirErrCol(dirErrName, "Error in the reference direction values",
  		  IPosition(1,2), ColumnDesc::Direct);
       td.addColumn(dirErrCol);
@@ -817,11 +817,11 @@ void ComponentList::createTable(const Path& fileName,
 	dirErrTMCol.write(td);
       }
 
-      const ArrayColumnDesc<Double> 
+      const ArrayColumnDesc<double>
 	shapeParmCol(shapeParName,
 		     "Parameters specific to the component shape", 1);
       td.addColumn(shapeParmCol);
-      const ArrayColumnDesc<Double> 
+      const ArrayColumnDesc<double>
 	shapeErrCol(shapeErrName,
 		     "Error in the shape parameters", 1);
       td.addColumn(shapeErrCol);
@@ -832,7 +832,7 @@ void ComponentList::createTable(const Path& fileName,
 		     ColumnDesc::Direct);
       td.addColumn (freqShapeCol);
       const std::string freqValColName = refFreqName;
-      const ScalarColumnDesc<Double>
+      const ScalarColumnDesc<double>
 	freqValCol(freqValColName, "The reference frequency values", 
 		   ColumnDesc::Direct);
       td.addColumn(freqValCol);
@@ -847,7 +847,7 @@ void ComponentList::createTable(const Path& fileName,
 	TableMeasDesc<MFrequency> freqTMCol(freqValTMCol, freqRefTMCol);
 	freqTMCol.write(td);
       }
-      const ScalarColumnDesc<Double> 
+      const ScalarColumnDesc<double>
  	freqErrCol(freqErrName, "Error in the reference frequency",
 		   ColumnDesc::Direct);
       td.addColumn(freqErrCol);
@@ -859,11 +859,11 @@ void ComponentList::createTable(const Path& fileName,
 	TableQuantumDesc freqErrTMCol(td, freqErrName, freqErrUnitName);
 	freqErrTMCol.write(td);
       }
-      const ArrayColumnDesc<Double> 
+      const ArrayColumnDesc<double>
 	specParmCol(spectParName, 
 		    "Parameters specific to the components spectrum", 1);
       td.addColumn(specParmCol);
-      const ArrayColumnDesc<Double> 
+      const ArrayColumnDesc<double>
  	specErrCol(spectErrName, 
 		   "Errors in the spectral parameters", 1);
       td.addColumn(specErrCol);
@@ -876,7 +876,7 @@ void ComponentList::createTable(const Path& fileName,
     }
   }
   if (itsAddOptCol) {
-    const ArrayColumnDesc<Double>
+    const ArrayColumnDesc<double>
       optParCol(optParColName,"optional parameter column",1,ColumnDesc::Undefined);
     td.addColumn (optParCol);
     td.defineHypercolumn("TiledOptParms",1,stringToVector(optParColName));
@@ -887,7 +887,7 @@ void ComponentList::createTable(const Path& fileName,
     TiledCellStMan optcolsm("TiledOptParms",IPosition(1,1));
     newTable.bindColumn(optParColName,optcolsm);
   }
-  itsTable = Table(newTable, TableLock::AutoLocking, nelements(), False);
+  itsTable = Table(newTable, TableLock::AutoLocking, nelements(), false);
   {
     TableInfo& info(itsTable.tableInfo());
     info.setType(TableInfo::type(TableInfo::COMPONENTLIST));
@@ -898,13 +898,13 @@ void ComponentList::createTable(const Path& fileName,
 }
 
 void ComponentList::writeTable() {
-  if (itsTable.isWritable() == False) {
+  if (itsTable.isWritable() == false) {
     itsTable.reopenRW();
   }
   DebugAssert(itsTable.isWritable(), AipsError);
   {
-    const uInt nRows = itsTable.nrow();
-    const uInt nelem = nelements();
+    const unsigned int nRows = itsTable.nrow();
+    const unsigned int nelem = nelements();
     if (nRows < nelem) {
       itsTable.addRow(nelem - nRows);
     } else if (nRows > nelem) {
@@ -918,18 +918,18 @@ void ComponentList::writeTable() {
   ScalarColumn<std::string> fluxPolCol(itsTable, fluxPolName);
   ScalarColumn<std::string> shapeCol(itsTable, shapeName);
   MDirection::ScalarColumn dirCol(itsTable, refDirName);
-  ArrayColumn<Double> shapeParmCol(itsTable, shapeParName);
+  ArrayColumn<double> shapeParmCol(itsTable, shapeParName);
   ScalarColumn<std::string> specShapeCol(itsTable, spectrumName);
   MFrequency::ScalarColumn freqCol(itsTable, refFreqName);
-  ArrayColumn<Double> specShapeParmCol(itsTable, spectParName); 
+  ArrayColumn<double> specShapeParmCol(itsTable, spectParName);
   ScalarColumn<std::string> labelCol(itsTable, labelName);
   ArrayColumn<DComplex> fluxErrCol;
-  ArrayQuantColumn<Double> dirErrCol;
-  ArrayColumn<Double> shapeErrCol;
-  ScalarQuantColumn<Double> freqErrCol;
-  ArrayColumn<Double> spectErrCol;
+  ArrayQuantColumn<double> dirErrCol;
+  ArrayColumn<double> shapeErrCol;
+  ScalarQuantColumn<double> freqErrCol;
+  ArrayColumn<double> spectErrCol;
   ScalarColumn<TableRecord> specRecord;
-  ArrayColumn<Double> optParCol;
+  ArrayColumn<double> optParCol;
   {
     const ColumnDescSet& cds=itsTable.tableDesc().columnDescSet();
     if (!cds.isDefined(spectralRecordName)) {
@@ -945,7 +945,7 @@ void ComponentList::writeTable() {
     fluxErrCol.attach(itsTable, fluxErrName);
     if (!cds.isDefined(dirErrName)) {
       itsTable.addColumn
-	(ArrayColumnDesc<Double>(dirErrName,
+	(ArrayColumnDesc<double>(dirErrName,
 				 "Error in the reference direction values",
 				 IPosition(1,2), ColumnDesc::Direct));
       itsTable.addColumn
@@ -959,14 +959,14 @@ void ComponentList::writeTable() {
     dirErrCol.attach(itsTable, dirErrName);
     if (!cds.isDefined(shapeErrName)) {
       itsTable.addColumn
-	(ArrayColumnDesc<Double>(shapeErrName,
+	(ArrayColumnDesc<double>(shapeErrName,
 				 "Error in the shape parameters", 1));
     }
     shapeErrCol.attach(itsTable, shapeErrName);
 
     if (!cds.isDefined(freqErrName)) {
       itsTable.addColumn
-	(ScalarColumnDesc<Double>(freqErrName, 
+	(ScalarColumnDesc<double>(freqErrName,
 				  "Error in the reference frequency",
 				  ColumnDesc::Direct));
       itsTable.addColumn
@@ -980,7 +980,7 @@ void ComponentList::writeTable() {
     freqErrCol.attach(itsTable, freqErrName);
     if (!cds.isDefined(spectErrName)) {
       itsTable.addColumn
-	(ArrayColumnDesc<Double>(spectErrName,
+	(ArrayColumnDesc<double>(spectErrName,
 				 "Error in the spectral parameters", 1));
     }
     spectErrCol.attach(itsTable, spectErrName);
@@ -988,7 +988,7 @@ void ComponentList::writeTable() {
     if (itsAddOptCol) {
       if (!cds.isDefined(optParColName)) {
         itsTable.addColumn
-          (ArrayColumnDesc<Double>(optParColName,
+          (ArrayColumnDesc<double>(optParColName,
                                  "Optional parameters", 1));
         //cerr<<"added optional parameter col"<<endl;
       }
@@ -996,10 +996,10 @@ void ComponentList::writeTable() {
     }
   }
   
-  Vector<Quantum<Double> > dirErr(2);
-  for (uInt i = 0; i < nelements(); i++) {
+  Vector<Quantum<double> > dirErr(2);
+  for (unsigned int i = 0; i < nelements(); i++) {
     {
-      const Flux<Double>& flux = component(i).flux();
+      const Flux<double>& flux = component(i).flux();
       fluxValCol.put(i, flux.value());
       fluxUnitCol.put(i, flux.unit().getName());
       fluxPolCol.put(i, ComponentType::name(flux.pol()));
@@ -1044,7 +1044,7 @@ void ComponentList::writeTable() {
   }
 }
 
-void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
+void ComponentList::readTable(const Path& fileName, const bool readOnly) {
   {
     const std::string& fullName = fileName.absoluteName();
     if (readOnly) {
@@ -1062,19 +1062,19 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
   const ScalarColumn<std::string> fluxPolCol(itsTable, fluxPolName);
   const ScalarColumn<std::string> shapeCol(itsTable, shapeName);
   const MDirection::ScalarColumn dirCol(itsTable, refDirName);
-  const ArrayColumn<Double> shapeParmCol(itsTable, shapeParName);
+  const ArrayColumn<double> shapeParmCol(itsTable, shapeParName);
   const ScalarColumn<std::string> specShapeCol(itsTable, spectrumName);
   const MFrequency::ScalarColumn freqCol(itsTable, refFreqName);
-  const ArrayColumn<Double> spectralParmCol(itsTable,spectParName); 
+  const ArrayColumn<double> spectralParmCol(itsTable,spectParName);
   const ScalarColumn<std::string> labelCol(itsTable, labelName);
 
   ArrayColumn<DComplex> fluxErrCol;
-  ArrayQuantColumn<Double> dirErrCol;
-  ArrayColumn<Double> shapeErrCol;
-  ScalarQuantColumn<Double> freqErrCol;
-  ArrayColumn<Double> spectralErrCol;
+  ArrayQuantColumn<double> dirErrCol;
+  ArrayColumn<double> shapeErrCol;
+  ScalarQuantColumn<double> freqErrCol;
+  ArrayColumn<double> spectralErrCol;
   ScalarColumn<TableRecord> specRecord;
-  ArrayColumn<Double> optParmCol;
+  ArrayColumn<double> optParmCol;
   {// Old componentlist tables may not have the error columns
     const ColumnDescSet& cds=itsTable.tableDesc().columnDescSet();
     if (cds.isDefined(fluxErrName)) {
@@ -1102,22 +1102,22 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
   }
 
   SkyComponent currentComp;
-  const uInt nComp = fluxValCol.nrow();
+  const unsigned int nComp = fluxValCol.nrow();
   Vector<DComplex> compFluxValue(4);
-  Vector<Double> shapeParms, spectralParms, optParms;
+  Vector<double> shapeParms, spectralParms, optParms;
   std::string compName, compLabel, compFluxPol, compFluxUnit, compSpectrum;
   MDirection compDir;
   MFrequency compFreq;
-  Vector<Quantum<Double> > newDirErr(2);
-  Quantum<Double> newFreqErr;
-  for (uInt i = 0; i < nComp; i++) {
+  Vector<Quantum<double> > newDirErr(2);
+  Quantum<double> newFreqErr;
+  for (unsigned int i = 0; i < nComp; i++) {
     shapeCol.get(i, compName);
     specShapeCol.get(i, compSpectrum);
     //cout << "CompSpec " << compSpectrum << " shape " <<ComponentType::spectralShape(compSpectrum) <<  endl;
     currentComp = SkyComponent(ComponentType::shape(compName),
  			       ComponentType::spectralShape(compSpectrum));
     {
-      Flux<Double>& compFlux = currentComp.flux();
+      Flux<double>& compFlux = currentComp.flux();
       fluxValCol.get(i, compFluxValue);
       compFlux.setValue(compFluxValue);
       fluxUnitCol.get(i, compFluxUnit); 
@@ -1138,7 +1138,7 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
 	dirErrCol.get(i, newDirErr);
 	compShape.setRefDirectionError(newDirErr(0), newDirErr(1));
       }
-      shapeParmCol.get(i, shapeParms, True);
+      shapeParmCol.get(i, shapeParms, true);
       compShape.setParameters(shapeParms);
       if (!shapeErrCol.isNull()) {
 	shapeErrCol.get(i, shapeParms);
@@ -1161,7 +1161,7 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
 	freqErrCol.get(i, newFreqErr);
 	compSpectrum.setRefFrequencyError(newFreqErr);
       }
-      spectralParmCol.get(i, spectralParms, True);
+      spectralParmCol.get(i, spectralParms, true);
       compSpectrum.setParameters(spectralParms);
       if (!spectralErrCol.isNull()) {
 	spectralErrCol.get(i, spectralParms);
@@ -1175,7 +1175,7 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
       if (!optParmCol.isNull()) {
         if (optParmCol.isDefined(i)) {
           ComponentShape& compShape2 = currentComp.shape();
-          optParmCol.get(i,optParms,True);
+          optParmCol.get(i,optParms,true);
           compShape2.setOptParameters(optParms); 
           currentComp.optionalParameters()=optParms;
         }
@@ -1187,12 +1187,12 @@ void ComponentList::readTable(const Path& fileName, const Bool readOnly) {
   itsROFlag = readOnly;
 }
 
-Bool ComponentList::toRecord(std::string& error, RecordInterface& outRec) const {
+bool ComponentList::toRecord(std::string& error, RecordInterface& outRec) const {
 
-  Bool retval=True;
+  bool retval=true;
 
   outRec.define("nelements", itsNelements);
-  for (uInt k=0; k < itsNelements; ++k){ 
+  for (unsigned int k=0; k < itsNelements; ++k){
     Record componentContainer;
     retval= (retval && component(k).toRecord(error, componentContainer));
     std::string componentId=std::string("component")+casacore::ValueToString(k);
@@ -1203,23 +1203,23 @@ Bool ComponentList::toRecord(std::string& error, RecordInterface& outRec) const 
 
 }
 
-Bool ComponentList::fromRecord(std::string& error, const RecordInterface& inRec){
+bool ComponentList::fromRecord(std::string& error, const RecordInterface& inRec){
 
-	Bool retval= True;
+	bool retval= true;
 	if(itsNelements > 0){
 		LogIO logErr(LogOrigin("ComponentList", "fromRecord()"));
 		logErr << LogIO::SEVERE
 		<< "Trying to overwrite a non-empty componentList  from Record"
 		<< LogIO::POST;
-		return False;
+		return false;
 
 	}
 
-	uInt nelements=0;
+	unsigned int nelements=0;
 	if (inRec.isDefined("nelements")) {
 		inRec.get("nelements", nelements);
 		if(nelements >0){
-			for(uInt k=0; k < nelements; ++k){
+			for(unsigned int k=0; k < nelements; ++k){
 				std::string componentId=std::string("component")+casacore::ValueToString(k);
 				Record componentRecord=inRec.asRecord(componentId);
 				SkyComponent  tempComponent;
@@ -1236,7 +1236,7 @@ Bool ComponentList::fromRecord(std::string& error, const RecordInterface& inRec)
 	return retval;
 }
 
-std::string ComponentList::summarize(uInt index) const {
+std::string ComponentList::summarize(unsigned int index) const {
 	  AlwaysAssert(index < nelements(), AipsError);
 	  DebugAssert(ok(), AipsError);
 	  return component(index).summarize();

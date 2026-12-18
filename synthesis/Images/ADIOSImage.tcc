@@ -113,7 +113,7 @@ void ADIOSImage<T>::makeNewTable(const casacore::TiledShape& shape, casacore::ro
 {
   const casacore::IPosition latShape = shape.shape();
 
-  const casacore::uInt ndim = latShape.nelements();
+  const unsigned int ndim = latShape.nelements();
 
   casacore::TableDesc description;
   description.addColumn(casacore::ArrayColumnDesc<T>("map",
@@ -174,7 +174,7 @@ void ADIOSImage<T>::makeNewTable(const casacore::TiledShape& shape, casacore::ro
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
+bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
 {
   this->setUnitMember (newUnits);
   casacore::Table& tab = table();
@@ -185,14 +185,14 @@ casacore::Bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
     tab.reopenRW();
   }
   tab.rwKeywordSet().define("units", newUnits.getName());
-  return casacore::True;
+  return true;
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
+bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
 {
   // Set imageinfo in base class.
-  casacore::Bool ok = casacore::ImageInterface<T>::setImageInfo(info);
+  bool ok = casacore::ImageInterface<T>::setImageInfo(info);
   if (ok) {
     // Make persistent in table keywords.
     casacore::Table& tab = table();
@@ -210,14 +210,14 @@ casacore::Bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
       casacore::LogIO os;
       os << casacore::LogIO::SEVERE << "Error saving ImageInfo in image " << name()
           << "; " << error << casacore::LogIO::POST;
-      ok = casacore::False;
+      ok = false;
     }
   }
   return ok;
 }
 
 template<class T> 
-casacore::Bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newInfo)
+bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newInfo)
 {
   this->setMiscInfoMember(newInfo);
   casacore::Table& tab = table();
@@ -225,7 +225,7 @@ casacore::Bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newI
     tab.rwKeywordSet().removeField("miscinfo");
   }
   tab.rwKeywordSet().defineRecord("miscinfo", newInfo);
-  return casacore::True;
+  return true;
 }
 
 template<class T> 
@@ -278,7 +278,7 @@ void ADIOSImage<T>::restoreImageInfo (const casacore::TableRecord& rec)
   if (rec.isDefined("imageinfo")) {
     std::string error;
     casacore::ImageInfo info;
-    casacore::Bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
+    bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
     if (ok) {
       this->setImageInfoMember(info);
     } else {
@@ -342,7 +342,7 @@ void ADIOSImage<T>::restoreMiscInfo (const casacore::TableRecord& rec)
 }
 
 template<class T>
-casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, casacore::Bool writable)
+casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, bool writable)
 {
   ADIOSImage<T>* im = static_cast<ADIOSImage<T>*>(imagePtr);
   AlwaysAssert(im != NULL, casacore::AipsError);
@@ -350,9 +350,9 @@ casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, casacore::Bool writabl
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSystem& coords)
+bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSystem& coords)
 {
-  casacore::Bool ok = casacore::ImageInterface<T>::setCoordinateInfo(coords);
+  bool ok = casacore::ImageInterface<T>::setCoordinateInfo(coords);
   if (ok) {
     casacore::Table& tab = table();
     // Update the coordinates
@@ -363,7 +363,7 @@ casacore::Bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSyste
       casacore::LogIO os;
 os << casacore::LogIO::SEVERE << "Error saving coordinates in image " << name()
           << casacore::LogIO::POST;
-ok = casacore::False;
+ok = false;
     }
   }
   return ok;
@@ -376,29 +376,29 @@ casacore::IPosition ADIOSImage<T>::shape() const
 }
 
 template <class T> 
-std::string ADIOSImage<T>::name(casacore::Bool stripPath) const
+std::string ADIOSImage<T>::name(bool stripPath) const
 {
   return itsTable.tableName();
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::ok() const
+bool ADIOSImage<T>::ok() const
 {
   return (itsDataColumn.ndim(itsRow) == this->coordinates().nPixelAxes());
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::doGetSlice(casacore::Array<T>& buffer, const casacore::Slicer& theSlice)
+bool ADIOSImage<T>::doGetSlice(casacore::Array<T>& buffer, const casacore::Slicer& theSlice)
 {
-  itsDataColumn.getSlice(itsRow, theSlice, buffer, casacore::True);
-  return casacore::False;
+  itsDataColumn.getSlice(itsRow, theSlice, buffer, true);
+  return false;
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::doGetMaskSlice(casacore::Array<bool>& mask, const casacore::Slicer& theSlice)
+bool ADIOSImage<T>::doGetMaskSlice(casacore::Array<bool>& mask, const casacore::Slicer& theSlice)
 {
-  itsMaskColumn.getSlice(itsRow, theSlice, mask, casacore::True);
-  return casacore::False;
+  itsMaskColumn.getSlice(itsRow, theSlice, mask, true);
+  return false;
 }
 
 template <class T> 
@@ -406,8 +406,8 @@ void ADIOSImage<T>::doPutSlice(const casacore::Array<T>& sourceBuffer, const cas
 {
   casacore::Array<bool> maskArr = ! casacore::isNaN(sourceBuffer);
   
-  const casacore::uInt arrDim = sourceBuffer.ndim();
-  const casacore::uInt latDim = this->ndim();
+  const unsigned int arrDim = sourceBuffer.ndim();
+  const unsigned int latDim = this->ndim();
   AlwaysAssert(arrDim <= latDim, casacore::AipsError);
   if (arrDim == latDim) {
     casacore::Slicer section(where, sourceBuffer.shape(), stride, casacore::Slicer::endIsLength); 
@@ -425,8 +425,8 @@ void ADIOSImage<T>::doPutSlice(const casacore::Array<T>& sourceBuffer, const cas
 template <class T>
 void ADIOSImage<T>::doPutMaskSlice(const casacore::Array<bool> &mask, const casacore::IPosition& where, const casacore::IPosition& stride)
 {
-  const casacore::uInt arrDim = mask.ndim();
-  const casacore::uInt latDim = this->ndim();
+  const unsigned int arrDim = mask.ndim();
+  const unsigned int latDim = this->ndim();
   AlwaysAssert(arrDim <= latDim, casacore::AipsError);
   if (arrDim == latDim) {
     casacore::Slicer section(where, mask.shape(), stride, casacore::Slicer::endIsLength);
@@ -487,18 +487,18 @@ void ADIOSImage<T>::reopenColumn()
 }
 
 template<class T>
-casacore::Bool ADIOSImage<T>::isPaged() const
+bool ADIOSImage<T>::isPaged() const
 {
-  return casacore::True;
+  return true;
 }
 template<class T>
-casacore::Lattice<casacore::Bool>& ADIOSImage<T>::pixelMask()
+casacore::Lattice<bool>& ADIOSImage<T>::pixelMask()
 {
   throw (AipsError ("ADIOSImage::pixelMask - not implemented"));
 }
 
 template<class T>
-const casacore::Lattice<casacore::Bool>& ADIOSImage<T>::pixelMask() const
+const casacore::Lattice<bool>& ADIOSImage<T>::pixelMask() const
 {
   throw (AipsError ("ADIOSImage::pixelMask - not implemented"));
 }

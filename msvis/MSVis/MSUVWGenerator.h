@@ -106,8 +106,8 @@ public:
   //	   @param ant1   Row number in the ANTENNA table of the 2nd antenna.
   //	   @param feed2  Row number in the FEED    table of the 2nd feed.
   //       @param uvw    The returned UVW coordinates.
-  void uvw_bl(const uInt ant1, const uInt feed1,
-              const uInt ant2, const uInt feed2, Array<Double>& uvw);
+  void uvw_bl(const unsigned int ant1, const unsigned int feed1,
+              const unsigned int ant2, const unsigned int feed2, Array<double>& uvw);
 
   // Calculate the uvws for the field IDs in flds that are not -1, and set
   // those phase directions according to phaseDirs.
@@ -116,7 +116,7 @@ public:
   //       		     5 fields, and the user wants to (re)calculate the
   //       		     UVWs of only 0, 2, and 4, phaseDirs will have 3
   //       		     entries and flds will be [0, -1, 1, -1, 2].  
-  Bool make_uvws(const Vector<Int> flds);
+  bool make_uvws(const Vector<int> flds);
 private:
   // Sets up the antenna positions as baselines (bl_an_p), the number of
   // antennas (nant_p), and timeRes_p.
@@ -139,8 +139,8 @@ private:
   //       MEpoch timeCentroid(Quantity(<double>, "s"), MEpoch::TAI);
   //      but the accuracy is limited since there is no extra precision
   //      attribute (see Main table of MS v2).
-  void uvw_an(const MEpoch& timeCentroid, const Int fldID,
-              const Bool WSRTConvention=false);
+  void uvw_an(const MEpoch& timeCentroid, const int fldID,
+              const bool WSRTConvention=false);
 
   // (Sub-)array parameters constraining order and size of the output vector 
   // of UVW coords triplets.
@@ -214,13 +214,13 @@ private:
   // The antenna positions - refpos_p.getValue().
   Vector<MVBaseline> bl_an_p;
 
-  uInt nant_p;  // # of antennas
+  unsigned int nant_p;  // # of antennas
 
   // The minimum time difference for forcing an update of the UVWs.  We're not
   // trying to do time averaging here, so it should be small, but not so small
   // that uvw_an() is called for every baseline, even when the times are
   // practically the same.
-  Double timeRes_p;
+  double timeRes_p;
 
   //************* Initialized later, if at all. ********************
   
@@ -236,11 +236,11 @@ private:
   // <todo asof="02/18/2009">
   // Generalize to multifeed systems.
   // </todo>
-  Vector<Vector<Double> > antUVW_p;
+  Vector<Vector<double> > antUVW_p;
 
   // the 3 fundamental attributes of the state machine
-  Double                timeCentroid_p;
-  ArrayColumn<Double> phaseDir_p; 
+  double                timeCentroid_p;
+  ArrayColumn<double> phaseDir_p;
   //Int                   subarrayId_p;
 
   // The number of wavelengths by which a feed may move relative to the
@@ -280,10 +280,10 @@ private:
   // errors.  The latter effect is often neglected, and the offsets are written
   // as sets of zeroes, even though they really are not.
   //
-  Double offset_tolerance;
+  double offset_tolerance;
   
   // 
-  Bool   adj_uvw_for_ptg_err;
+  bool   adj_uvw_for_ptg_err;
 };
   
 } //# NAMESPACE CASACORE - END

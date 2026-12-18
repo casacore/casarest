@@ -41,10 +41,10 @@
 // Test program for class CalIntpMatch.
 // </summary>
 
-Bool foundError = False;
+bool foundError = false;
 
 
-void doTest1(const Int& nAnt=10)
+void doTest1(const int& nAnt=10)
 {
   // Do test #1: check antenna and spectral window id. match
   // Input:
@@ -56,15 +56,15 @@ void doTest1(const Int& nAnt=10)
   // Construct and fill a visibility buffer (detached from a 
   // visibility iterator)
   VisBuffer vb;
-  Int nBasl = nAnt * (nAnt + 1) / 2;
+  int nBasl = nAnt * (nAnt + 1) / 2;
   vb.antenna1().resize(nBasl);
   vb.antenna2().resize(nBasl);
   vb.spectralWindow() = 3;
   vb.nRow() = nBasl;
 
-  Int row = 0;
-  for (Int i=0; i < nAnt; i++) {
-    for (Int j=i; j < nAnt; j++) {
+  int row = 0;
+  for (int i=0; i < nAnt; i++) {
+    for (int j=i; j < nAnt; j++) {
       vb.antenna1()(row) = i;
       vb.antenna2()(row) = j;
       row++;
@@ -72,10 +72,10 @@ void doTest1(const Int& nAnt=10)
   };
 
   // Construct and fill an associated calibration buffer
-  Vector<Int> antIndex(1, MSC::ANTENNA1);
-  Vector<Int> antValues(10);
+  Vector<int> antIndex(1, MSC::ANTENNA1);
+  Vector<int> antValues(10);
   indgen(antValues);
-  Block<Vector<Int> > indexValues(1);
+  Block<Vector<int> > indexValues(1);
   indexValues[0] = antValues;
 
   CalMainBuffer cb(antIndex, indexValues);
@@ -94,13 +94,13 @@ void doTest1(const Int& nAnt=10)
   // Match (and verify) each visibility buffer row
   row = 0;
   for (row=0; row < nBasl; row++) {
-    for (Int ipos=0; ipos < 2; ipos++) {
-      Int index = calMatch.matchIndex(row, ipos);
+    for (int ipos=0; ipos < 2; ipos++) {
+      int index = calMatch.matchIndex(row, ipos);
       LogicalArray calRowMask;
-      Vector<Int> matchingRows = calMatch.calRows(index, calRowMask);
-      Int expectVal = (ipos == 0) ? vb.antenna1()(row) : vb.antenna2()(row);
+      Vector<int> matchingRows = calMatch.calRows(index, calRowMask);
+      int expectVal = (ipos == 0) ? vb.antenna1()(row) : vb.antenna2()(row);
       if ((matchingRows.nelements() != 1) || (matchingRows(0) != expectVal)) {
-	foundError = True;
+	foundError = true;
       };
     };
   };

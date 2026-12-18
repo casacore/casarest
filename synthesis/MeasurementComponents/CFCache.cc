@@ -72,12 +72,12 @@ namespace casacore{
       {
 	name << Dir << "/" << aux;
 	File file(name.str());
-	Int Npa=0,Nw=0;
+	int Npa=0,Nw=0;
 	ifstream aux;
-	Bool readFromFile=False;
+	bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
-	    readFromFile=True;
+	    readFromFile=true;
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
@@ -87,19 +87,19 @@ namespace casacore{
 
 	if (Npa > 0)
 	  {
-	    paList.resize(Npa,True);
+	    paList.resize(Npa,true);
 
 	    IPosition s(2,Nw,Npa);
-	    XSup.resize(s,True);
-	    YSup.resize(s,True);
-	    Sampling.resize(Npa,True);
-	    for(Int i=0;i<Npa;i++)
+	    XSup.resize(s,true);
+	    YSup.resize(s,true);
+	    Sampling.resize(Npa,true);
+	    for(int i=0;i<Npa;i++)
 	      {
-		Float pa, S;
-		Int XS, YS;
+		float pa, S;
+		int XS, YS;
 		s[2]=i;
 		aux >> pa;
-		for(Int iw=0;iw<Nw;iw++)
+		for(int iw=0;iw<Nw;iw++)
 		  {
 		    s[0]=iw;
 		    aux >> XS >> YS;
@@ -139,12 +139,12 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------
   //
-  Long CFCache::size()
+  long CFCache::size()
   {
-    Long s=0;
-    for(uInt i=0;i<memCache_p.nelements();i++)
+    long s=0;
+    for(unsigned int i=0;i<memCache_p.nelements();i++)
       s+=memCache_p[0].data->size();
-    for(uInt i=0;i<memCacheWt_p.nelements();i++)
+    for(unsigned int i=0;i<memCacheWt_p.nelements();i++)
       s+=memCacheWt_p[0].data->size();
 
     return s*sizeof(Complex);
@@ -153,11 +153,11 @@ namespace casacore{
   //-----------------------------------------------------------------------
   //
   void CFCache::makeFTCoordSys(const CoordinateSystem& coords,
-			       const Int& convSize,
-			       const Vector<Double>& ftRef,
+			       const int& convSize,
+			       const Vector<double>& ftRef,
 			       CoordinateSystem& ftCoords)
   {
-    Int directionIndex;
+    int directionIndex;
 
     ftCoords = coords;
     directionIndex=ftCoords.findCoordinate(Coordinate::DIRECTION);
@@ -169,14 +169,14 @@ namespace casacore{
     DirectionCoordinate dc;//=coords.directionCoordinate(directionIndex);
     //	AlwaysAssert(directionIndex>=0, AipsError);
     dc=coords.directionCoordinate(directionIndex);
-    Vector<Bool> axes(2); axes(0)=axes(1)=True;//axes(2)=True;
-    Vector<Int> shape(2,convSize);
+    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=True;
+    Vector<int> shape(2,convSize);
 
-    Vector<Double>ref(4);
+    Vector<double>ref(4);
     ref(0)=ref(1)=ref(2)=ref(3)=0;
     dc.setReferencePixel(ref);
     Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-    Vector<Double> refVal;
+    Vector<double> refVal;
     refVal=ftdc->referenceValue();
     refVal(0)=refVal(1)=0;
     ftdc->setReferenceValue(refVal);
@@ -190,17 +190,17 @@ namespace casacore{
   //
   //-------------------------------------------------------------------------
   //
-  Int CFCache::addToMemCache(CFStoreCacheType& memCache_l, 
-			     Float pa, CFType* cf, 
+  int CFCache::addToMemCache(CFStoreCacheType& memCache_l,
+			     float pa, CFType* cf,
 			     CoordinateSystem& coords,
-			     Vector<Int>& xConvSupport,
-			     Vector<Int>& yConvSupport,
-			     Float convSampling)
+			     Vector<int>& xConvSupport,
+			     Vector<int>& yConvSupport,
+			     float convSampling)
   {
-    Float dPA=paCD_p.getParAngleTolerance().getValue("rad");
+    float dPA=paCD_p.getParAngleTolerance().getValue("rad");
 
-    Int where=-1, wConvSize = cf->shape()(CFDefs::NWPOS);
-    Bool found=searchConvFunction(where, pa, dPA);
+    int where=-1, wConvSize = cf->shape()(CFDefs::NWPOS);
+    bool found=searchConvFunction(where, pa, dPA);
     //
     // If the PA value was not found, the return value in "where" is
     // the negative of the location in which the PA value should be
@@ -213,15 +213,15 @@ namespace casacore{
     // MEM cache.  Note that if the arrays are already of size
     // where+1, Array<>::resize() is a no-op.
     //
-    Int N=memCache_l.nelements();
+    int N=memCache_l.nelements();
 
-    memCache_l.resize(max(N,where+1), True);
-    if ((Int)paList.nelements() <= where)
+    memCache_l.resize(max(N,where+1), true);
+    if ((int)paList.nelements() <= where)
       {
 	IPosition s(2,wConvSize,where+1);
-	paList.resize(where+1,True);
-	XSup.resize(s,True);	YSup.resize(s,True);
-	Sampling.resize(where+1,True);
+	paList.resize(where+1,true);
+	XSup.resize(s,true);	YSup.resize(s,true);
+	Sampling.resize(where+1,true);
       }
     //
     // If the PA was not found, enter the aux. values in the internal
@@ -230,7 +230,7 @@ namespace casacore{
     if (!found)
       {
 	paList[where] = pa;
-	for(Int iw=0;iw<wConvSize;iw++)
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    YSup(iw,where) = xConvSupport(iw);
 	    XSup(iw,where) = yConvSupport(iw);
@@ -242,9 +242,9 @@ namespace casacore{
     //
     if (memCache_l[where].null())
       {
-	Vector<Float> sampling(1);sampling[0]=convSampling;
+	Vector<float> sampling(1);sampling[0]=convSampling;
 
-	Int maxXSup=max(xConvSupport), maxYSup=max(yConvSupport);
+	int maxXSup=max(xConvSupport), maxYSup=max(yConvSupport);
 	memCache_l[where] = CFStore(cf,coords,sampling,
 				    xConvSupport,yConvSupport,
 				    maxXSup,maxYSup,Quantity(pa,"rad"),
@@ -256,22 +256,22 @@ namespace casacore{
   //-------------------------------------------------------------------------
   // Write the conv. functions from the mem. cache to the disk cache.
   //
-  Int CFCache::cacheConvFunction(Int which,  const Float& pa, CFType& cf, 
+  int CFCache::cacheConvFunction(int which,  const float& pa, CFType& cf,
 				 CoordinateSystem& coords,
 				 CoordinateSystem& ftCoords,
-				 Int &convSize,
-				 Vector<Int> &xConvSupport, 
-				 Vector<Int> &yConvSupport, 
-				 Float convSampling, 
+				 int &convSize,
+				 Vector<int> &xConvSupport,
+				 Vector<int> &yConvSupport,
+				 float convSampling,
 				 std::string nameQualifier,
-				 Bool savePA)
+				 bool savePA)
   {
     LogIO log_l(LogOrigin("CFCache","cacheConvFunction"));
-    Int whereCached_l=-1;
+    int whereCached_l=-1;
     if (Dir.length() == 0) return whereCached_l;
     if (which < 0) 
       {
-	Int i;
+	int i;
 	searchConvFunction(i,pa,paCD_p.getParAngleTolerance().get("rad"));
 	//	which = paList.nelements();
 	which = abs(i);
@@ -280,8 +280,8 @@ namespace casacore{
     try
       {
 	IPosition newConvShape = cf.shape();
-	Int wConvSize = newConvShape(CFDefs::NWPOS);
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(CFDefs::NWPOS);
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(CFDefs::NXPOS),
@@ -289,7 +289,7 @@ namespace casacore{
 			  1,
 			  newConvShape(CFDefs::NPOLPOS));
 
-	    Vector<Double> ftRef(2);
+	    Vector<double> ftRef(2);
 	    ftRef(0)=newConvShape(CFDefs::NXPOS)/2-1;
 	    ftRef(1)=newConvShape(CFDefs::NYPOS)/2-1;
 	    makeFTCoordSys(coords, convSize, ftRef, ftCoords);
@@ -330,15 +330,15 @@ namespace casacore{
   //
   //-------------------------------------------------------------------------
   //  
-  void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
-				  std::string nameQualifier,Bool savePA)
+  void CFCache::cacheConvFunction(const float pa, CFStore& cfs,
+				  std::string nameQualifier,bool savePA)
   {
     if (cfs.data == nullptr)
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
-    Int which=-1, whereCached=-1;
-    Int convSize=(Int)cfs.data->shape()(0);
+    int which=-1, whereCached=-1;
+    int convSize=(int)cfs.data->shape()(0);
       
     whereCached = cacheConvFunction(which, pa, *(cfs.data), cfs.coordSys, ftcoords, convSize,
 				    cfs.xSupport, cfs.ySupport, cfs.sampling[0],
@@ -353,15 +353,15 @@ namespace casacore{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool CFCache::searchConvFunction(Int& which,
-				   const Float pa, const Float dPA)
+  bool CFCache::searchConvFunction(int& which,
+				   const float pa, const float dPA)
   {
     if (paList.nelements()==0) initCache();
-    Int i,NPA=paList.nelements(); Bool paFound=False;
-    Float iPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA;
     
-    Float paDiff=2*dPA;
-    Int saveNdx=-1;
+    float paDiff=2*dPA;
+    int saveNdx=-1;
 
     saveNdx = -1;
     for(i=0;i<NPA;i++)
@@ -379,7 +379,7 @@ namespace casacore{
 	if (fabs(iPA - pa) <= dPA)
 	  {
 	    i = saveNdx;
-	    paFound=True;
+	    paFound=true;
 	  }
       }
     if (paFound) which = i; 
@@ -399,14 +399,14 @@ namespace casacore{
     ostringstream name;
     
     name << Dir << "/aux.dat";
-    Int n=memCache_p.nelements(),nw;
+    int n=memCache_p.nelements(),nw;
     if (n>0)
       try
 	{
 	  nw=memCache_p[0].xSupport.nelements();
 	  ofstream aux(name.str().c_str());
 	  aux << n << " " << nw << endl;
-	  for(Int ipa=0;ipa<n;ipa++)
+	  for(int ipa=0;ipa<n;ipa++)
 	    {
 	      aux << paList[ipa]*180.0/M_PI << " ";
 	      for(int iw=0;iw<nw;iw++)
@@ -424,7 +424,7 @@ namespace casacore{
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void CFCache::flush(ImageInterface<Float>& avgPB, std::string qualifier)
+  void CFCache::flush(ImageInterface<float>& avgPB, std::string qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "flush"));
 
@@ -435,7 +435,7 @@ namespace casacore{
     try
       {
 	storeImg(Name.str(), avgPB);
-	avgPBReady_p=True;
+	avgPBReady_p=true;
 	avgPBReadyQualifier_p = qualifier;
       }
     catch(AipsError &x)
@@ -448,7 +448,7 @@ namespace casacore{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  Int CFCache::loadAvgPB(ImageInterface<Float>& avgPB, std::string qualifier)
+  int CFCache::loadAvgPB(ImageInterface<float>& avgPB, std::string qualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadAvgPB"));
 
@@ -461,7 +461,7 @@ namespace casacore{
     //    cout << name.str() << endl;
     try
       {
-	PagedImage<Float> tmp(name.str().c_str());
+	PagedImage<float> tmp(name.str().c_str());
 	avgPB.resize(tmp.shape());
 	avgPB.put(tmp.get());
       }
@@ -471,7 +471,7 @@ namespace casacore{
       {
 	return NOTCACHED;
       }
-    avgPBReady_p=True;
+    avgPBReady_p=true;
     return DISKCACHE;
   }
   //
@@ -488,25 +488,25 @@ namespace casacore{
   //
   // Return TRUE if loaded from disk and FLASE if found in the mem. cache.
   //
-  Int CFCache::loadFromDisk(Int where, Float pa, Float dPA,
-			    Int Nw, CFStoreCacheType &convFuncCache,
+  int CFCache::loadFromDisk(int where, float pa, float dPA,
+			    int Nw, CFStoreCacheType &convFuncCache,
 			    CFStore& cfs, std::string nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache", "loadFromDisk"));
 
-    Vector<Int> xconvSupport,yconvSupport;;
-    Vector<Float> convSampling;
-    Double cfRefFreq; CoordinateSystem coordSys;
+    Vector<int> xconvSupport,yconvSupport;;
+    Vector<float> convSampling;
+    double cfRefFreq; CoordinateSystem coordSys;
     Array<Complex> cfBuf;
-    Float samplingFromMisc, paFromMisc;
+    float samplingFromMisc, paFromMisc;
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
+    if (where < (int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr))
       return MEMCACHE;
 
-    Int wConvSize, polInUse=2;
-    Int N=convFuncCache.nelements();
+    int wConvSize, polInUse=2;
+    int N=convFuncCache.nelements();
 
     //
     // Re-size the conv. func. memory cache if required, and set the
@@ -514,7 +514,7 @@ namespace casacore{
     // loop below to make a decision about allocating new memory or
     // not.
     //
-    convFuncCache.resize(max(where+1,N), True);
+    convFuncCache.resize(max(where+1,N), true);
     //    for(Int i=N;i<=where;i++) convFuncCache[i].data=NULL;
     //
     // Each w-plan is in a separate disk file.  Each file contains all
@@ -524,7 +524,7 @@ namespace casacore{
     // mem. cache for each computed PA.
     //
     wConvSize = Nw;
-    for(Int iw=0;iw<Nw;iw++)
+    for(int iw=0;iw<Nw;iw++)
       {
 	ostringstream name;
 	name << Dir << "/" << cfPrefix << nameQualifier << iw << "_" << where;
@@ -541,7 +541,7 @@ namespace casacore{
 	    convSampling = samplingFromMisc;
 
 
-	    Int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	    int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	    coordSys = tmp.coordinates();
 	    SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
 
@@ -594,11 +594,11 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------
   //
-  Int CFCache::locateConvFunction(CFStore& cfs, CFStore& cfwts,
-				  const Int Nw, const Float pa, const Float dPA,
-				  const Int mosXPos, const Int mosYPos)
+  int CFCache::locateConvFunction(CFStore& cfs, CFStore& cfwts,
+				  const int Nw, const float pa, const float dPA,
+				  const int mosXPos, const int mosYPos)
   {
-    Int retVal;
+    int retVal;
     // This assumes that the return state of locateConvFunction() for
     // "CF" and "CFWT" will be the same.  I.e. if "CF" is found in the
     // cache, "CFWT" will be found.  If "CF" is not found "CFWT" won't
@@ -618,15 +618,15 @@ namespace casacore{
   //          the return value corresponds to the index in the list of
   //          conv. funcs. where this conv. func. should be filled
   //
-  Int CFCache::locateConvFunction(CFStore& cfs, 
-				  const Int Nw, const Float pa, const Float dPA,
+  int CFCache::locateConvFunction(CFStore& cfs,
+				  const int Nw, const float pa, const float dPA,
 				  const std::string& nameQualifier,
-				  const Int mosXPos, const Int mosYPos)
+				  const int mosXPos, const int mosYPos)
   {
     LogIO log_l(LogOrigin("CFCache", "locatedConvFunction"));
 
-    Int paKey,retVal=NOTCACHED; 
-    Bool found;
+    int paKey,retVal=NOTCACHED;
+    bool found;
     // Search for the PA corresponding to the supplied VB to find a
     // paKey in memCache_p which has a Conv. Func. within dPA (dPA is
     // given by paCD).  If found, return the key in paKey.
@@ -641,7 +641,7 @@ namespace casacore{
 	  {
 	  case DISKCACHE:
 	    {
-	      if (paKey < (Int)memCacheObj.nelements())
+	      if (paKey < (int)memCacheObj.nelements())
 	      	log_l << "Loaded from disk cache: Conv. func. # "
 		      << paKey << LogIO::POST;
 	      else

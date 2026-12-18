@@ -32,12 +32,12 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-template<class T> Bool HogbomCleanModel<T>::
+template<class T> bool HogbomCleanModel<T>::
 solve(ResidualEquation<Array<T> > & eqn){
    Array<T> res;
    T minVal, maxVal;
    IPosition minPos(theModel.ndim(), 0), maxPos(theModel.ndim(), 0);
-   for (uInt n = 0; n < numberIterations(); n++){
+   for (unsigned int n = 0; n < numberIterations(); n++){
      eqn.residual(res, *this); 
      minMax(minVal, maxVal, minPos, maxPos, res);
      if (abs(minVal) > abs(maxVal)){ // select the max residual even if it 
@@ -46,19 +46,19 @@ solve(ResidualEquation<Array<T> > & eqn){
      }
      theModel(maxPos) += gain()*maxVal;
    }
-   return True;
+   return true;
 }
 
 
-template<class T> Bool HogbomCleanModel<T>::
+template<class T> bool HogbomCleanModel<T>::
 solve(ConvolutionEquation & eqn){
   Array<T> residual;
   T minVal, maxVal;
   IPosition minPos(theModel.ndim(), 0), maxPos(theModel.ndim(), 0);
   eqn.residual(residual, *this); 
-  Array<Float> psf(residual.shape());
+  Array<float> psf(residual.shape());
   T amplitude;
-  uInt n = 0;
+  unsigned int n = 0;
   minMax(minVal, maxVal, minPos, maxPos, residual); 
   if (abs(minVal) > abs(maxVal)){
     maxVal = minVal; 
@@ -79,7 +79,7 @@ solve(ConvolutionEquation & eqn){
   }
   setNumberIterations(n);
   setThreshold(abs(maxVal));
-  return True;
+  return true;
 };
 
 

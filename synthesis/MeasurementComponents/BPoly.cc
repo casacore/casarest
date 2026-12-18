@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/BPoly.h>
+#include <numbers>
 #include <string>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -60,22 +61,22 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #endif
 
 extern "C" { 
-  void polyant(Int*, Int*, Int*, Int*, Int*, Int*, Int*, Int*,
-               Double*, Double*, Double*, Double*, Double*, Double*,
-               Double*, Double* );
-  void splinant(Int*, Int*, Int*, Int*, Int*, Int*, Int*, Int*,
-		Double*, Double*, Double*, Double*, Double*, Double*,
-		Double*, Double*, Double* );
+  void polyant(int*, int*, int*, int*, int*, int*, int*, int*,
+               double*, double*, double*, double*, double*, double*,
+               double*, double* );
+  void splinant(int*, int*, int*, int*, int*, int*, int*, int*,
+		double*, double*, double*, double*, double*, double*,
+		double*, double*, double* );
   
-  void getbspl(Int*, Double*, Double*, Double*, Double*, Int*);
+  void getbspl(int*, double*, double*, double*, double*, int*);
   
-  void phaseant(Int*, Int*, Int*, Int*, Double*, Double*, Double*, Double*, 
-		Int*, Double*, Double*);
+  void phaseant(int*, int*, int*, int*, double*, double*, double*, double*,
+		int*, double*, double*);
   
-  void ampliant(Int*, Int*, Int*, Int*, Double*, Double*, Double*, Double*, 
-		Int*, Double*, Double*);
+  void ampliant(int*, int*, int*, int*, double*, double*, double*, double*,
+		int*, double*, double*);
   
-  void cheb(Int*, Double*, Double*, Int*);
+  void cheb(int*, double*, double*, int*);
 }
 
 //----------------------------------------------------------------------------
@@ -87,7 +88,7 @@ BJonesPoly::BJonesPoly (VisSet& vs) :
   vs_p(&vs),
   degamp_p(3),
   degphase_p(3),
-  visnorm_p(False),
+  visnorm_p(false),
   maskcenter_p(1),
   maskedge_p(5.0),
   maskcenterHalf_p(0),
@@ -114,8 +115,8 @@ BJonesPoly::BJonesPoly (VisSet& vs) :
 //    maskedgeFrac_p    Float              Fractional edge mask
 
   // Neither solved nor applied at this point
-  setSolved(False);
-  setApplied(False);
+  setSolved(false);
+  setApplied(false);
 };
 
 //----------------------------------------------------------------------------
@@ -153,7 +154,7 @@ void BJonesPoly::setSolve(const Record& solvepar)
   }
 
   // Extract the BPOLY-specific solve parameters
-  Vector<Int> degree;
+  Vector<int> degree;
   if (solvepar.isDefined("degree")) degree = solvepar.asArrayInt("degree");
   degamp_p = degree(0);
   degphase_p = degree(1);
@@ -192,7 +193,7 @@ void BJonesPoly::setApply(const Record& applypar)
 
   indgen(spwMap());
   if (applypar.isDefined("spwmap")) {
-    Vector<Int> spwmap(applypar.asArrayInt("spwmap"));
+    Vector<int> spwmap(applypar.asArrayInt("spwmap"));
     if (allGE(spwmap,0)) {
       // User has specified a valid spwmap
       if (spwmap.nelements()==1)
@@ -225,8 +226,8 @@ void BJonesPoly::setApply(const Record& applypar)
   load(calTableName());
 
   // Signal apply context
-  setApplied(True);
-  setSolved(False);
+  setApplied(true);
+  setSolved(false);
 
 };
 
@@ -266,10 +267,10 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
      << LogIO::POST;
 
   // Bool to short-circuit operation
-  Bool ok(True);
+  bool ok(true);
 
   // Arrange for iteration over data
-  Block<Int> columns;
+  Block<int> columns;
   // avoid scan iteration
   columns.resize(4);
   columns[0]=MS::ARRAY_ID;
@@ -281,9 +282,9 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   VisBuffer vb(vi);
 
   // Initialize the baseline index
-  Vector<Int> ant1(nBln(), -1);
-  Vector<Int> ant2(nBln(), -1);
-  Vector<Int> numFreqChan(nSpw(), 0);
+  Vector<int> ant1(nBln(), -1);
+  Vector<int> ant2(nBln(), -1);
+  Vector<int> numFreqChan(nSpw(), 0);
 
   // make gridded freq array
   // The minimum number of frequency channels required for a solution
@@ -296,21 +297,21 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //  number of gridded slots will be filled by the input frequency channels.
 
 
-  Int nPH(0);
-  Double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
-  PtrBlock<Vector<Double>*> freq; freq.resize(nSpw()); freq=0;
+  int nPH(0);
+  double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
+  Block<Vector<double>*> freq; freq.resize(nSpw()); freq=0;
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     vi.origin();
-    Int spwid=vi.spectralWindow();
+    int spwid=vi.spectralWindow();
     numFreqChan(spwid) = vs.numberChan()(spwid);
-    freq[spwid] = new Vector<Double>;
+    freq[spwid] = new Vector<double>;
     (*freq[spwid])=vb.frequency();
-    Double df2=abs((*freq[spwid])(1)-(*freq[spwid])(0))/2.0;
+    double df2=abs((*freq[spwid])(1)-(*freq[spwid])(0))/2.0;
     maxdf=max(maxdf,2.0*df2);
     minfreq=min(minfreq,min((*freq[spwid])));
     maxfreq=max(maxfreq,max((*freq[spwid])));
 
-    Int ncorr(vb.corrType().nelements());
+    int ncorr(vb.corrType().nelements());
     nPH= max(nPH,min(ncorr,2));
   }
   minfreq=minfreq-maxdf/2.0;
@@ -321,8 +322,8 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // nPH is the number of parallel-hand correlations present
 
 
-  Double freqstep;
-  Int nFreqGrid;
+  double freqstep;
+  int nFreqGrid;
 
   // Derive grid spacing/number from requested poly degree
   // FOR NOW, it is less error-prone to use input spacing
@@ -332,31 +333,31 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   // Grid spacing is (multiple of?) maximum input channel spacing
   freqstep=maxdf;
-  nFreqGrid = Int ((maxfreq-minfreq)/freqstep+0.5);
+  nFreqGrid = int ((maxfreq-minfreq)/freqstep+0.5);
 
   // Fill the gridded frequency list
-  Vector<Double> totalFreq(nFreqGrid,0.0);
-  for (Int i=0;i<nFreqGrid;i++) {
-    totalFreq(i)=minfreq + freqstep*(Double(i)+0.5);
+  Vector<double> totalFreq(nFreqGrid,0.0);
+  for (int i=0;i<nFreqGrid;i++) {
+    totalFreq(i)=minfreq + freqstep*(double(i)+0.5);
   }
 
   // Populate the frequency grid with the input frequency channels,
   //  and demand that enough (?) will get filled.
-  Vector<Bool> freqGridOk(nFreqGrid,False);
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  Vector<bool> freqGridOk(nFreqGrid,false);
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (freq[ispw]) {
-      for (Int ichan=0;ichan<numFreqChan(ispw);ichan++) {
-	Int chanidx=(Int) floor(((*freq[ispw])(ichan)-minfreq)/freqstep);
+      for (int ichan=0;ichan<numFreqChan(ispw);ichan++) {
+	int chanidx=(int) floor(((*freq[ispw])(ichan)-minfreq)/freqstep);
 	if(chanidx >= nFreqGrid){
 	  cout << "spw " << ispw <<" " <<  chanidx << endl;
 	}
-	freqGridOk(chanidx)=True;
+	freqGridOk(chanidx)=true;
       }
     }
   }
 
   // Sanity check on polynomial order and grid count
-  Int nok=ntrue(freqGridOk);
+  int nok=ntrue(freqGridOk);
   if (nok < (degamp_p+1) ) {
     os << LogIO::SEVERE 
        << "Selected spectral window(s) nominally fill only " << nok << " grid points." 
@@ -364,7 +365,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     os << LogIO::SEVERE 
        << "Reduce degamp by at least " << degamp_p+1-nok << " and try again." 
        << LogIO::POST;
-    ok=False;
+    ok=false;
   }
   if (nok < (degphase_p+1) ) {
     os << LogIO::SEVERE 
@@ -373,7 +374,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     os << LogIO::SEVERE 
        << "Reduce degphase by at least " << degphase_p+1-nok << " and try again." 
        << LogIO::POST;
-    ok=False;
+    ok=false;
   }
   // If either degree vs nGrid test failed, quit here
   if (!ok) throw(AipsError("Invalid polynomial degree specification"));
@@ -391,59 +392,59 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
   os << LogIO::NORMAL 
      << "Total bandwidth: "
-     << freqstep*Double(nFreqGrid)/1000.0 << " kHz."
+     << freqstep*double(nFreqGrid)/1000.0 << " kHz."
      << LogIO::POST;
 
 
   // We must keep track of good ants and baselines
-  Vector<Bool> antok(nAnt(),False);
-  Matrix<Bool> bslok(nAnt(),nAnt(),False);
-  Int nGoodBasl=0;
-  Matrix<Int> bslidx(nAnt(),nAnt(),-1);
-  Matrix<Int> antOkChan(nFreqGrid, nAnt(),0);
-  Vector<Int> ant1num, ant2num;  // clic solver antenna numbers (1-based, contiguous)
+  Vector<bool> antok(nAnt(),false);
+  Matrix<bool> bslok(nAnt(),nAnt(),false);
+  int nGoodBasl=0;
+  Matrix<int> bslidx(nAnt(),nAnt(),-1);
+  Matrix<int> antOkChan(nFreqGrid, nAnt(),0);
+  Vector<int> ant1num, ant2num;  // clic solver antenna numbers (1-based, contiguous)
   ant1num.resize(nBln());
   ant2num.resize(nBln());
-  Vector<Int> ant1idx, ant2idx;  // MS.ANTENNA indices (for plot, storage)
+  Vector<int> ant1idx, ant2idx;  // MS.ANTENNA indices (for plot, storage)
   ant1idx.resize(nBln());
   ant2idx.resize(nBln());
 
-  PtrBlock<Matrix<Complex>*> accumVis(nPH,NULL);
-  PtrBlock<Matrix<Double>*> accumWeight(nPH,NULL);
-  PtrBlock<Vector<Complex>*> normVis(nPH,NULL);
-  PtrBlock<Vector<Double>*> normWeight(nPH,NULL);
+  Block<Matrix<Complex>*> accumVis(nPH,NULL);
+  Block<Matrix<double>*> accumWeight(nPH,NULL);
+  Block<Vector<Complex>*> normVis(nPH,NULL);
+  Block<Vector<double>*> normWeight(nPH,NULL);
 
-  for (Int i=0;i<nPH;++i) {
+  for (int i=0;i<nPH;++i) {
     accumVis[i] = new Matrix<Complex>(nFreqGrid, nBln()); (*accumVis[i])=Complex(0.0,0.0);
-    accumWeight[i] = new Matrix<Double>(nFreqGrid, nBln()); (*accumWeight[i])=0.0;
+    accumWeight[i] = new Matrix<double>(nFreqGrid, nBln()); (*accumWeight[i])=0.0;
     normVis[i] = new Vector<Complex>(nBln()); (*normVis[i])=Complex(0.0,0.0);
-    normWeight[i] = new Vector<Double>(nBln()); (*normWeight[i])=0.0;
+    normWeight[i] = new Vector<double>(nBln()); (*normWeight[i])=0.0;
   }
 
-  Vector<Int> indexSpw;
+  Vector<int> indexSpw;
 
   // By constraint, this solver should see data only from one sideband.
   // Pick up the frequency group name from the current spectral window
   // accordingly.
   std::string freqGroup("");
 
-  Double timeref(-1.0);
-  Double timewtsum(0.0);
+  double timeref(-1.0);
+  double timewtsum(0.0);
 
   // Iterate, accumulating the averaged spectrum for each 
   // spectral window sub-band.
-  Int chunk;
+  int chunk;
   for (chunk=0, vi.originChunks(); vi.moreChunks(); vi.nextChunk(), chunk++) {
 
     // Extract the current visibility buffer spectral window id.
     // and number for frequency channels
 
-    Int spwid = vi.spectralWindow();
-    Int nChan = vs.numberChan()(spwid);
-    Int nCorr = vb.corrType().nelements();
+    int spwid = vi.spectralWindow();
+    int nChan = vs.numberChan()(spwid);
+    int nCorr = vb.corrType().nelements();
     freqGroup = freqGrpName(spwid);
     
-    Vector<Int> polidx(2,0);
+    Vector<int> polidx(2,0);
     polidx(1)=nCorr-1;   // TBD: should be pol-sensitive!
 
     os << LogIO::NORMAL << "Accumulating spw id = " << spwid
@@ -461,7 +462,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   
 
     // Arrange to accumulate
-    VisBuffAccumulator vba(nAnt(),preavg(),False);
+    VisBuffAccumulator vba(nAnt(),preavg(),false);
     
     // Collapse each timestamp in this chunk according to VisEq
     //  with calibration and averaging
@@ -498,12 +499,12 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     Complex data;
 
     // Compute the amplitude and phase spectrum for this spectral window
-    for (Int row=0; row < svb.nRow(); row++) {
+    for (int row=0; row < svb.nRow(); row++) {
       // Antenna indices
-      Int a1 = svb.antenna1()(row);
-      Int a2 = svb.antenna2()(row);
-      Vector<Double> rowwt(2,0.0);
-      for (Int iph=0;iph<nPH;++iph)
+      int a1 = svb.antenna1()(row);
+      int a2 = svb.antenna2()(row);
+      Vector<double> rowwt(2,0.0);
+      for (int iph=0;iph<nPH;++iph)
 	rowwt(iph) = svb.weightMat()(polidx(iph),row);
 
       // Reject auto-correlation data, zero weights, fully-flagged spectra
@@ -512,28 +513,28 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	   nfalse(svb.flag().column(row)) > 0 ) {
 
 	// These ants, this baseline is ok (there is at least some good data here)
-	antok(a1)=True;
-	antok(a2)=True;
+	antok(a1)=true;
+	antok(a2)=true;
 	if (!bslok(a1,a2)) {   // first visit to this baseline
-	  bslok(a1,a2)=True;
+	  bslok(a1,a2)=true;
 	  bslidx(a1,a2)=nGoodBasl++;
 	  ant1idx(bslidx(a1,a2))=a1;
 	  ant2idx(bslidx(a1,a2))=a2;
 	}
 
 	// Loop over the frequency channels
-	for (Int ichan=0; ichan < nChan; ichan++) {
+	for (int ichan=0; ichan < nChan; ichan++) {
 	  // Reject flagged/masked channels
 	  if (!svb.flag()(ichan,row) && !maskedChannel(ichan, nChan)) {
 
-	    for (Int iph=0;iph<nPH;++iph) {
+	    for (int iph=0;iph<nPH;++iph) {
 	    
 	      data = svb.visCube()(polidx(iph),ichan,row);
 	      
 	      // accumulate accumVis, accumWeight
 	      if (abs(data) > 0 && rowwt(iph)>0.0) {
-		Vector<Double> freq1=svb.frequency();
-		Int chanidx=(Int) floor((freq1(ichan)-minfreq)/freqstep);
+		Vector<double> freq1=svb.frequency();
+		int chanidx=(int) floor((freq1(ichan)-minfreq)/freqstep);
 		(*accumVis[iph])(chanidx,bslidx(a1,a2))+=(Complex(rowwt(iph),0.0)*data);
 		(*accumWeight[iph])(chanidx,bslidx(a1,a2))+=rowwt(iph);
 		
@@ -568,27 +569,27 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //  cout << "solTimeStamp = " << MVTime(solTimeStamp/C::day).string( MVTime::YMD,7) << endl;
 
   // Delete freq PtrBlock
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (freq[ispw]) { delete freq[ispw]; freq[ispw]=0; }
   }
 
   // Form a contiguous 1-based antenna index list 
-  Vector<Int> antnum(nAnt(),-1);
-  Int antcount=0;
-  for (Int iant=0;iant<nAnt();iant++) {
+  Vector<int> antnum(nAnt(),-1);
+  int antcount=0;
+  for (int iant=0;iant<nAnt();iant++) {
     if (antok(iant)) antnum(iant)=(++antcount);
   }
-  for (Int ibl=0;ibl<nGoodBasl;ibl++) {
+  for (int ibl=0;ibl<nGoodBasl;ibl++) {
     ant1num(ibl)=antnum(ant1idx(ibl));
     ant2num(ibl)=antnum(ant2idx(ibl));
   }
-  ant1num.resize(nGoodBasl,True);
-  ant2num.resize(nGoodBasl,True);
-  ant1idx.resize(nGoodBasl,True);
-  ant2idx.resize(nGoodBasl,True);  
+  ant1num.resize(nGoodBasl,true);
+  ant2num.resize(nGoodBasl,true);
+  ant1idx.resize(nGoodBasl,true);
+  ant2idx.resize(nGoodBasl,true);
 
 
-  Int nGoodAnt=Int(ntrue(antok));
+  int nGoodAnt=int(ntrue(antok));
 
   os << LogIO::NORMAL 
      << "Found data for " << nGoodBasl 
@@ -599,24 +600,24 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   //  cout << "antOkChan = " << antOkChan << endl;
 
   // BPoly is nominally dual-pol
-  Matrix<Double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
-  Matrix<Double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
+  Matrix<double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
+  Matrix<double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
 
-  PtrBlock<Matrix<Double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
+  Block<Matrix<double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
 
-  for (Int iph=0;iph<nPH;++iph) {
+  for (int iph=0;iph<nPH;++iph) {
 
-    totalAmp[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalAmp[iph])=0.0;
-    totalPhase[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalPhase[iph])=0.0;
-    totalWeight[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalWeight[iph])=0.0;
+    totalAmp[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalAmp[iph])=0.0;
+    totalPhase[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalPhase[iph])=0.0;
+    totalWeight[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalWeight[iph])=0.0;
 
-    for (Int ibl=0;ibl<nGoodBasl;ibl++) {
+    for (int ibl=0;ibl<nGoodBasl;ibl++) {
       ant1num(ibl)=antnum(ant1idx(ibl));
       ant2num(ibl)=antnum(ant2idx(ibl));
       if ( (*normWeight[iph])(ibl)> 0.0)
 	(*normVis[iph])(ibl)/=(static_cast<Complex>((*normWeight[iph])(ibl)));
-      for (Int ichan=0;ichan<nFreqGrid;ichan++) {
-	Double &wt=(*accumWeight[iph])(ichan,ibl);
+      for (int ichan=0;ichan<nFreqGrid;ichan++) {
+	double &wt=(*accumWeight[iph])(ichan,ibl);
 	// insist at least 4 baselines with good data for these antennas in this channel
 	if (wt > 0 &&
 	    antOkChan(ichan,ant1idx(ibl)) > 3 &&   
@@ -631,9 +632,9 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	      (*accumVis[iph])(ichan,ibl)=0.0; // causes problems in polyant?
 	  
   
-	  (*totalAmp[iph])(ichan,ibl)=static_cast<Double>(log(abs((*accumVis[iph])(ichan,ibl))));
+	  (*totalAmp[iph])(ichan,ibl)=static_cast<double>(log(abs((*accumVis[iph])(ichan,ibl))));
 	  // Note phase sign convention!
-	  (*totalPhase[iph])(ichan,ibl)=static_cast<Double>(-1.0*arg((*accumVis[iph])(ichan,ibl)));
+	  (*totalPhase[iph])(ichan,ibl)=static_cast<double>(-1.0*arg((*accumVis[iph])(ichan,ibl)));
 	  (*totalWeight[iph])(ichan,ibl)=wt;
 	}
       }
@@ -650,24 +651,24 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     normWeight[iph]=NULL;
         
     // GILDAS solver uses one-relative antenna numbers
-    Int refantenna = refant() + 1;
+    int refantenna = refant() + 1;
     
     // First fit the bandpass amplitude
     os << LogIO::NORMAL 
        << "Fitting amplitude polynomial."
        << LogIO::POST;
     
-    Int degree = degamp_p + 1;
-    Int iy = 1;
-    Bool dum;
-    Vector<Double> rmsAmpFit2(nGoodBasl,0.0);
-    Matrix<Double> ampCoeff2(nGoodAnt, degree, 1.0);
+    int degree = degamp_p + 1;
+    int iy = 1;
+    bool dum;
+    Vector<double> rmsAmpFit2(nGoodBasl,0.0);
+    Matrix<double> ampCoeff2(nGoodAnt, degree, 1.0);
    
     {
       // Create work arrays
-      Vector<Double> wk1(degree);
-      Vector<Double> wk2(degree*degree*nGoodAnt*nGoodAnt);
-      Vector<Double> wk3(degree*nGoodAnt);
+      Vector<double> wk1(degree);
+      Vector<double> wk2(degree*degree*nGoodAnt*nGoodAnt);
+      Vector<double> wk3(degree*nGoodAnt);
       
       // Call the CLIC solver for amplitude
       polyant(&iy,
@@ -704,14 +705,14 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     // Call the CLIC solver for phase
     degree = degphase_p + 1;
     iy = 2;
-    Vector<Double> rmsPhaseFit2(nGoodBasl,0.0);
-    Matrix<Double> phaseCoeff2(nGoodAnt, degree, 123.0);
+    Vector<double> rmsPhaseFit2(nGoodBasl,0.0);
+    Matrix<double> phaseCoeff2(nGoodAnt, degree, 123.0);
     
     {
       // Create work arrays
-      Vector<Double> wk6(degree);
-      Vector<Double> wk7(degree*degree*nGoodAnt*nGoodAnt);
-      Vector<Double> wk8(degree*nGoodAnt);
+      Vector<double> wk6(degree);
+      Vector<double> wk7(degree*degree*nGoodAnt*nGoodAnt);
+      Vector<double> wk8(degree*nGoodAnt);
       
       polyant(&iy,
 	      &nFreqGrid,
@@ -738,9 +739,9 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
     os << LogIO::NORMAL 
        << "Per baseline RMS phase (deg) statistics: (min/mean/max) = "
-       << min(rmsPhaseFit2)*180.0/C::pi << "/" 
-       << mean(rmsPhaseFit2)*180.0/C::pi << "/" 
-       << max(rmsPhaseFit2)*180.0/C::pi
+       << min(rmsPhaseFit2)*180.0/std::numbers::pi << "/"
+       << mean(rmsPhaseFit2)*180.0/std::numbers::pi << "/"
+       << max(rmsPhaseFit2)*180.0/std::numbers::pi
        << LogIO::POST;
     
     // Expand solutions into full antenna list
@@ -749,7 +750,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     IPosition ialo(1,iph*(degamp_p+1));
     IPosition iahi(1,(iph+1)*(degamp_p+1)-1);
     
-    for (Int iant=0;iant<nAnt();iant++) {
+    for (int iant=0;iant<nAnt();iant++) {
       if (antok(iant)) {
 	ampCoeff.row(iant)(ialo,iahi)=ampCoeff2.row(antnum(iant)-1);
 	phaseCoeff.row(iant)(iplo,iphi)=phaseCoeff2.row(antnum(iant)-1);
@@ -762,24 +763,24 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     
   } // iph
 
-  Int nChanTotal=nFreqGrid;
-  Double meanfreq=mean(totalFreq);
+  int nChanTotal=nFreqGrid;
+  double meanfreq=mean(totalFreq);
   
   // Compute the reference frequency and reference phasor
   Vector<Complex> refAmp;
   Vector<MFrequency> refFreq;
   refAmp.resize(nAnt());
   refFreq.resize(nAnt());  
-  for (Int k=0; k < nAnt(); k++) {
+  for (int k=0; k < nAnt(); k++) {
     refAmp(k) = Complex(1.0,0); 
     refFreq(k) = MFrequency(Quantity(meanfreq, "Hz"));
   }; 
   
   // Frequency range
-  Double loFreq = totalFreq(0);
-  Double hiFreq = totalFreq(nChanTotal-1);
+  double loFreq = totalFreq(0);
+  double hiFreq = totalFreq(nChanTotal-1);
   
-  Matrix<Double> validDomain(nAnt(), 2);
+  Matrix<double> validDomain(nAnt(), 2);
   validDomain.column(0) = loFreq;
   validDomain.column(1) = hiFreq;
   // TBD: 
@@ -795,8 +796,8 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
        << "Normalizing antenna-based solutions."
        << LogIO::POST;
 
-    Vector<Double> Ca, Cp;
-    for (Int iph=0;iph<nPH;++iph) {
+    Vector<double> Ca, Cp;
+    for (int iph=0;iph<nPH;++iph) {
 
       IPosition iplo(1,iph*(degphase_p+1));
       IPosition iphi(1,(iph+1)*(degphase_p+1)-1);
@@ -804,24 +805,24 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
       IPosition iahi(1,(iph+1)*(degamp_p+1)-1);
 
       // Loop over antenna
-      for (Int iant=0; iant < nAnt(); iant++) {
+      for (int iant=0; iant < nAnt(); iant++) {
 
 	Ca.reference(ampCoeff.row(iant)(ialo,iahi));
 	Cp.reference(phaseCoeff.row(iant)(iplo,iphi));
 
 
 	// Normalize mean phasor across the spectrum
-	Int nChAve(0);
+	int nChAve(0);
 	Complex meanPha(0,0);
-	Double meanAmp(0);
-	for (Int chan=0; chan < nChanTotal; chan++) {
+	double meanAmp(0);
+	for (int chan=0; chan < nChanTotal; chan++) {
 	  // only use channels that participated in the fit
 	  if (antOkChan(chan,iant) > 3) {
 
 	    nChAve++;
-	    Double ampval = getChebVal(Ca, loFreq, hiFreq,
+	    double ampval = getChebVal(Ca, loFreq, hiFreq,
 				       totalFreq(chan));
-	    Double phaseval = getChebVal(Cp, loFreq, hiFreq,
+	    double phaseval = getChebVal(Cp, loFreq, hiFreq,
 					 totalFreq(chan));
 
 	    meanPha += Complex(cos(phaseval), sin(phaseval));
@@ -832,7 +833,7 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	// Normalize by adjusting the zeroth order term
 	if (nChAve>0) {
 	  meanPha/=Complex(nChAve);
-	  meanAmp/=Double(nChAve);
+	  meanAmp/=double(nChAve);
 
 	  //	  cout << "mean B = " << meanAmp << " " << arg(meanPha)*180.0/C::pi << endl;
 	  
@@ -844,11 +845,11 @@ void BJonesPoly::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   };
     
   // Update the output calibration table
-  Vector<Int> antId(nAnt());
+  Vector<int> antId(nAnt());
   indgen(antId);
   Vector<std::string> polyType(nAnt(), "CHEBYSHEV");
   Vector<std::string> phaseUnits(nAnt(), "RADIANS");
-  Vector<Int> refAnt(nAnt(), refant());
+  Vector<int> refAnt(nAnt(), refant());
   
   
   updateCalTable (freqGroup, antId, polyType, scaleFactor, validDomain,
@@ -883,12 +884,12 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
      << LogIO::POST;
 
   // Bool to short-circuit operation
-  Bool ok(True);
+  bool ok(true);
 
   // Initialize the baseline index
-  Vector<Int> ant1(nBln(), -1);
-  Vector<Int> ant2(nBln(), -1);
-  Vector<Int> numFreqChan(nSpw(), 0);
+  Vector<int> ant1(nBln(), -1);
+  Vector<int> ant2(nBln(), -1);
+  Vector<int> numFreqChan(nSpw(), 0);
 
   // make gridded freq array
   // The minimum number of frequency channels required for a solution
@@ -901,19 +902,19 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   //  number of gridded slots will be filled by the input frequency channels.
 
 
-  Int nPH(0);
-  Double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
-  PtrBlock<Vector<Double>*> freq; freq.resize(nSpw()); freq=0;
+  int nPH(0);
+  double minfreq(DBL_MAX), maxfreq(0.0), maxdf(0.0);
+  Block<Vector<double>*> freq; freq.resize(nSpw()); freq=0;
 
-  for (Int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
+  for (int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
 
     CalVisBuffer& cvb(vbga(ibuf));
 
-    Int spwid=cvb.spectralWindow();
+    int spwid=cvb.spectralWindow();
     numFreqChan(spwid) = cvb.nChannel();
-    freq[spwid] = new Vector<Double>;
+    freq[spwid] = new Vector<double>;
     (*freq[spwid])=cvb.frequency();
-    Double df2=abs((*freq[spwid])(1)-(*freq[spwid])(0))/2.0;
+    double df2=abs((*freq[spwid])(1)-(*freq[spwid])(0))/2.0;
     maxdf=max(maxdf,2.0*df2);
     minfreq=min(minfreq,min((*freq[spwid])));
     maxfreq=max(maxfreq,max((*freq[spwid])));
@@ -929,8 +930,8 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
   //  cout << "freq, corr: " << minfreq << " " << maxfreq << " " << nPH << endl;
 
-  Double freqstep;
-  Int nFreqGrid;
+  double freqstep;
+  int nFreqGrid;
 
   // Derive grid spacing/number from requested poly degree
   // FOR NOW, it is less error-prone to use input spacing
@@ -940,31 +941,31 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
   // Grid spacing is (multiple of?) maximum input channel spacing
   freqstep=maxdf;
-  nFreqGrid = Int ((maxfreq-minfreq)/freqstep+0.5);
+  nFreqGrid = int ((maxfreq-minfreq)/freqstep+0.5);
 
   // Fill the gridded frequency list
-  Vector<Double> totalFreq(nFreqGrid,0.0);
-  for (Int i=0;i<nFreqGrid;i++) {
-    totalFreq(i)=minfreq + freqstep*(Double(i)+0.5);
+  Vector<double> totalFreq(nFreqGrid,0.0);
+  for (int i=0;i<nFreqGrid;i++) {
+    totalFreq(i)=minfreq + freqstep*(double(i)+0.5);
   }
 
   // Populate the frequency grid with the input frequency channels,
   //  and demand that enough (?) will get filled.
-  Vector<Bool> freqGridOk(nFreqGrid,False);
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  Vector<bool> freqGridOk(nFreqGrid,false);
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (freq[ispw]) {
-      for (Int ichan=0;ichan<numFreqChan(ispw);ichan++) {
-	Int chanidx=(Int) floor(((*freq[ispw])(ichan)-minfreq)/freqstep);
+      for (int ichan=0;ichan<numFreqChan(ispw);ichan++) {
+	int chanidx=(int) floor(((*freq[ispw])(ichan)-minfreq)/freqstep);
 	if(chanidx >= nFreqGrid){
 	  cout << "spw " << ispw <<" " <<  chanidx << endl;
 	}
-	freqGridOk(chanidx)=True;
+	freqGridOk(chanidx)=true;
       }
     }
   }
 
   // Sanity check on polynomial order and grid count
-  Int nok=ntrue(freqGridOk);
+  int nok=ntrue(freqGridOk);
   if (nok < (degamp_p+1) ) {
     os << LogIO::SEVERE 
        << "Selected spectral window(s) nominally fill only " << nok << " grid points." 
@@ -972,7 +973,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
     os << LogIO::SEVERE 
        << "Reduce degamp by at least " << degamp_p+1-nok << " and try again." 
        << LogIO::POST;
-    ok=False;
+    ok=false;
   }
   if (nok < (degphase_p+1) ) {
     os << LogIO::SEVERE 
@@ -981,7 +982,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
     os << LogIO::SEVERE 
        << "Reduce degphase by at least " << degphase_p+1-nok << " and try again." 
        << LogIO::POST;
-    ok=False;
+    ok=false;
   }
   // If either degree vs nGrid test failed, quit here
   if (!ok) throw(AipsError("Invalid polynomial degree specification"));
@@ -999,36 +1000,36 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
   os << LogIO::NORMAL 
      << "Total bandwidth: "
-     << freqstep*Double(nFreqGrid)/1000.0 << " kHz."
+     << freqstep*double(nFreqGrid)/1000.0 << " kHz."
      << LogIO::POST;
 
 
   // We must keep track of good ants and baselines
-  Vector<Bool> antok(nAnt(),False);
-  Matrix<Bool> bslok(nAnt(),nAnt(),False);
-  Int nGoodBasl=0;
-  Matrix<Int> bslidx(nAnt(),nAnt(),-1);
-  Matrix<Int> antOkChan(nFreqGrid, nAnt(),0);
-  Vector<Int> ant1num, ant2num;  // clic solver antenna numbers (1-based, contiguous)
+  Vector<bool> antok(nAnt(),false);
+  Matrix<bool> bslok(nAnt(),nAnt(),false);
+  int nGoodBasl=0;
+  Matrix<int> bslidx(nAnt(),nAnt(),-1);
+  Matrix<int> antOkChan(nFreqGrid, nAnt(),0);
+  Vector<int> ant1num, ant2num;  // clic solver antenna numbers (1-based, contiguous)
   ant1num.resize(nBln());
   ant2num.resize(nBln());
-  Vector<Int> ant1idx, ant2idx;  // MS.ANTENNA indices (for plot, storage)
+  Vector<int> ant1idx, ant2idx;  // MS.ANTENNA indices (for plot, storage)
   ant1idx.resize(nBln());
   ant2idx.resize(nBln());
 
-  PtrBlock<Matrix<Complex>*> accumVis(nPH,NULL);
-  PtrBlock<Matrix<Double>*> accumWeight(nPH,NULL);
-  PtrBlock<Vector<Complex>*> normVis(nPH,NULL);
-  PtrBlock<Vector<Double>*> normWeight(nPH,NULL);
+  Block<Matrix<Complex>*> accumVis(nPH,NULL);
+  Block<Matrix<double>*> accumWeight(nPH,NULL);
+  Block<Vector<Complex>*> normVis(nPH,NULL);
+  Block<Vector<double>*> normWeight(nPH,NULL);
 
-  for (Int i=0;i<nPH;++i) {
+  for (int i=0;i<nPH;++i) {
     accumVis[i] = new Matrix<Complex>(nFreqGrid, nBln()); (*accumVis[i])=Complex(0.0,0.0);
-    accumWeight[i] = new Matrix<Double>(nFreqGrid, nBln()); (*accumWeight[i])=0.0;
+    accumWeight[i] = new Matrix<double>(nFreqGrid, nBln()); (*accumWeight[i])=0.0;
     normVis[i] = new Vector<Complex>(nBln()); (*normVis[i])=Complex(0.0,0.0);
-    normWeight[i] = new Vector<Double>(nBln()); (*normWeight[i])=0.0;
+    normWeight[i] = new Vector<double>(nBln()); (*normWeight[i])=0.0;
   }
 
-  Vector<Int> indexSpw;
+  Vector<int> indexSpw;
 
   // By constraint, this solver should see data only from one sideband.
   // Pick up the frequency group name from the current spectral window
@@ -1040,31 +1041,31 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   solSpwId=currSpw();
 
   // Filter data from VBs to FORTRAN arrays for the solver
-  for (Int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
+  for (int ibuf=0;ibuf<vbga.nBuf();++ibuf) {
 
     CalVisBuffer& cvb(vbga(ibuf));
 
     // Extract the current visibility buffer spectral window id.
     // and number for frequency channels
 
-    Int spwid = cvb.spectralWindow();
-    Int nChan = cvb.nChannel();
-    Int nCorr = cvb.nCorr();
+    int spwid = cvb.spectralWindow();
+    int nChan = cvb.nChannel();
+    int nCorr = cvb.nCorr();
     freqGroup = freqGrpName(spwid);
 
-    Vector<Int> polidx(2,0);
+    Vector<int> polidx(2,0);
     polidx(1)=nCorr-1;   // TBD: should be pol-sensitive!
 
     // Data and model values
     Complex data;
 
     // Compute the amplitude and phase spectrum for this spectral window
-    for (Int row=0; row < cvb.nRow(); row++) {
+    for (int row=0; row < cvb.nRow(); row++) {
       // Antenna indices
-      Int a1 = cvb.antenna1()(row);
-      Int a2 = cvb.antenna2()(row);
-      Vector<Double> rowwt(2,0.0);
-      for (Int iph=0;iph<nPH;++iph)
+      int a1 = cvb.antenna1()(row);
+      int a2 = cvb.antenna2()(row);
+      Vector<double> rowwt(2,0.0);
+      for (int iph=0;iph<nPH;++iph)
 	rowwt(iph) = cvb.weightMat()(polidx(iph),row);
 
       // Reject auto-correlation data, zero weights, fully-flagged spectra
@@ -1073,28 +1074,28 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 	   nfalse(cvb.flag().column(row)) > 0 ) {
 
 	// These ants, this baseline is ok (there is at least some good data here)
-	antok(a1)=True;
-	antok(a2)=True;
+	antok(a1)=true;
+	antok(a2)=true;
 	if (!bslok(a1,a2)) {   // first visit to this baseline
-	  bslok(a1,a2)=True;
+	  bslok(a1,a2)=true;
 	  bslidx(a1,a2)=nGoodBasl++;
 	  ant1idx(bslidx(a1,a2))=a1;
 	  ant2idx(bslidx(a1,a2))=a2;
 	}
 
 	// Loop over the frequency channels
-	for (Int ichan=0; ichan < nChan; ichan++) {
+	for (int ichan=0; ichan < nChan; ichan++) {
 	  // Reject flagged/masked channels
 	  if (!cvb.flag()(ichan,row) && !maskedChannel(ichan, nChan)) {
 
-	    for (Int iph=0;iph<nPH;++iph) {
+	    for (int iph=0;iph<nPH;++iph) {
 	    
 	      data = cvb.visCube()(polidx(iph),ichan,row);
 	      
 	      // accumulate accumVis, accumWeight
 	      if (abs(data) > 0 && rowwt(iph)>0.0) {
-		Vector<Double> freq1=cvb.frequency();
-		Int chanidx=(Int) floor((freq1(ichan)-minfreq)/freqstep);
+		Vector<double> freq1=cvb.frequency();
+		int chanidx=(int) floor((freq1(ichan)-minfreq)/freqstep);
 		(*accumVis[iph])(chanidx,bslidx(a1,a2))+=(Complex(rowwt(iph),0.0)*data);
 		(*accumWeight[iph])(chanidx,bslidx(a1,a2))+=rowwt(iph);
 		
@@ -1125,15 +1126,15 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   //  cout << "solTimeStamp = " << MVTime(solTimeStamp/C::day).string( MVTime::YMD,7) << endl;
 
   // Delete freq PtrBlock
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (freq[ispw]) { delete freq[ispw]; freq[ispw]=0; }
   }
 
   // Form a contiguous 1-based antenna index list 
-  Vector<Int> antnum(nAnt(),-1);
-  Int antcount=0;
-  Int refantenna(-1);
-  for (Int iant=0;iant<nAnt();iant++) {
+  Vector<int> antnum(nAnt(),-1);
+  int antcount=0;
+  int refantenna(-1);
+  for (int iant=0;iant<nAnt();iant++) {
     if (antok(iant)) {
       antnum(iant)=(++antcount);
 
@@ -1150,17 +1151,17 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   //  cout << boolalpha << "antok = " << antok << endl;
   //  cout << "antnum = " << antnum << endl;
 
-  for (Int ibl=0;ibl<nGoodBasl;ibl++) {
+  for (int ibl=0;ibl<nGoodBasl;ibl++) {
     ant1num(ibl)=antnum(ant1idx(ibl));
     ant2num(ibl)=antnum(ant2idx(ibl));
   }
-  ant1num.resize(nGoodBasl,True);
-  ant2num.resize(nGoodBasl,True);
-  ant1idx.resize(nGoodBasl,True);
-  ant2idx.resize(nGoodBasl,True);  
+  ant1num.resize(nGoodBasl,true);
+  ant2num.resize(nGoodBasl,true);
+  ant1idx.resize(nGoodBasl,true);
+  ant2idx.resize(nGoodBasl,true);
 
 
-  Int nGoodAnt=Int(ntrue(antok));
+  int nGoodAnt=int(ntrue(antok));
 
   os << LogIO::NORMAL 
      << "Found data for " << nGoodBasl 
@@ -1171,24 +1172,24 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   //  cout << "antOkChan = " << antOkChan << endl;
 
   // BPoly is nominally dual-pol
-  Matrix<Double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
-  Matrix<Double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
+  Matrix<double> ampCoeff(nAnt(), 2*(degamp_p+1),0.0);       // solutions stored here later
+  Matrix<double> phaseCoeff(nAnt(), 2*(degphase_p+1), 0.0);  // solutions stored here later
 
-  PtrBlock<Matrix<Double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
+  Block<Matrix<double>*> totalWeight(nPH,NULL), totalPhase(nPH,NULL), totalAmp(nPH,NULL);
 
-  for (Int iph=0;iph<nPH;++iph) {
+  for (int iph=0;iph<nPH;++iph) {
 
-    totalAmp[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalAmp[iph])=0.0;
-    totalPhase[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalPhase[iph])=0.0;
-    totalWeight[iph] = new Matrix<Double>(nFreqGrid, nGoodBasl); (*totalWeight[iph])=0.0;
+    totalAmp[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalAmp[iph])=0.0;
+    totalPhase[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalPhase[iph])=0.0;
+    totalWeight[iph] = new Matrix<double>(nFreqGrid, nGoodBasl); (*totalWeight[iph])=0.0;
 
-    for (Int ibl=0;ibl<nGoodBasl;ibl++) {
+    for (int ibl=0;ibl<nGoodBasl;ibl++) {
       ant1num(ibl)=antnum(ant1idx(ibl));
       ant2num(ibl)=antnum(ant2idx(ibl));
       if ( (*normWeight[iph])(ibl)> 0.0)
 	(*normVis[iph])(ibl)/=(static_cast<Complex>((*normWeight[iph])(ibl)));
-      for (Int ichan=0;ichan<nFreqGrid;ichan++) {
-	Double &wt=(*accumWeight[iph])(ichan,ibl);
+      for (int ichan=0;ichan<nFreqGrid;ichan++) {
+	double &wt=(*accumWeight[iph])(ichan,ibl);
 	// insist at least 2 baselines with good data for these antennas in this channel
 	if (wt > 0 &&
 	    antOkChan(ichan,ant1idx(ibl)) > 1 &&   
@@ -1203,9 +1204,9 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 	      (*accumVis[iph])(ichan,ibl)=0.0; // causes problems in polyant?
 	  
   
-	  (*totalAmp[iph])(ichan,ibl)=static_cast<Double>(log(abs((*accumVis[iph])(ichan,ibl))));
+	  (*totalAmp[iph])(ichan,ibl)=static_cast<double>(log(abs((*accumVis[iph])(ichan,ibl))));
 	  // Note phase sign convention!
-	  (*totalPhase[iph])(ichan,ibl)=static_cast<Double>(-1.0*arg((*accumVis[iph])(ichan,ibl)));
+	  (*totalPhase[iph])(ichan,ibl)=static_cast<double>(-1.0*arg((*accumVis[iph])(ichan,ibl)));
 	  (*totalWeight[iph])(ichan,ibl)=wt;
 	}
       }
@@ -1226,17 +1227,17 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
        << "Fitting amplitude polynomial."
        << LogIO::POST;
     
-    Int degree = degamp_p + 1;
-    Int iy = 1;
-    Bool dum;
-    Vector<Double> rmsAmpFit2(nGoodBasl,0.0);
-    Matrix<Double> ampCoeff2(nGoodAnt, degree, 1.0);
+    int degree = degamp_p + 1;
+    int iy = 1;
+    bool dum;
+    Vector<double> rmsAmpFit2(nGoodBasl,0.0);
+    Matrix<double> ampCoeff2(nGoodAnt, degree, 1.0);
    
     {
       // Create work arrays
-      Vector<Double> wk1(degree);
-      Vector<Double> wk2(degree*degree*nGoodAnt*nGoodAnt);
-      Vector<Double> wk3(degree*nGoodAnt);
+      Vector<double> wk1(degree);
+      Vector<double> wk2(degree*degree*nGoodAnt*nGoodAnt);
+      Vector<double> wk3(degree*nGoodAnt);
       
       // Call the CLIC solver for amplitude
       polyant(&iy,
@@ -1273,14 +1274,14 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
     // Call the CLIC solver for phase
     degree = degphase_p + 1;
     iy = 2;
-    Vector<Double> rmsPhaseFit2(nGoodBasl,0.0);
-    Matrix<Double> phaseCoeff2(nGoodAnt, degree, 123.0);
+    Vector<double> rmsPhaseFit2(nGoodBasl,0.0);
+    Matrix<double> phaseCoeff2(nGoodAnt, degree, 123.0);
     
     {
       // Create work arrays
-      Vector<Double> wk6(degree);
-      Vector<Double> wk7(degree*degree*nGoodAnt*nGoodAnt);
-      Vector<Double> wk8(degree*nGoodAnt);
+      Vector<double> wk6(degree);
+      Vector<double> wk7(degree*degree*nGoodAnt*nGoodAnt);
+      Vector<double> wk8(degree*nGoodAnt);
       
       polyant(&iy,
 	      &nFreqGrid,
@@ -1307,9 +1308,9 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 
     os << LogIO::NORMAL 
        << "Per baseline RMS phase (deg) statistics: (min/mean/max) = "
-       << min(rmsPhaseFit2)*180.0/C::pi << "/" 
-       << mean(rmsPhaseFit2)*180.0/C::pi << "/" 
-       << max(rmsPhaseFit2)*180.0/C::pi
+       << min(rmsPhaseFit2)*180.0/std::numbers::pi << "/"
+       << mean(rmsPhaseFit2)*180.0/std::numbers::pi << "/"
+       << max(rmsPhaseFit2)*180.0/std::numbers::pi
        << LogIO::POST;
     
     // Expand solutions into full antenna list
@@ -1318,7 +1319,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
     IPosition ialo(1,iph*(degamp_p+1));
     IPosition iahi(1,(iph+1)*(degamp_p+1)-1);
     
-    for (Int iant=0;iant<nAnt();iant++) {
+    for (int iant=0;iant<nAnt();iant++) {
       if (antok(iant)) {
 	ampCoeff.row(iant)(ialo,iahi)=ampCoeff2.row(antnum(iant)-1);
 	phaseCoeff.row(iant)(iplo,iphi)=phaseCoeff2.row(antnum(iant)-1);
@@ -1331,24 +1332,24 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
     
   } // iph
 
-  Int nChanTotal=nFreqGrid;
-  Double meanfreq=mean(totalFreq);
+  int nChanTotal=nFreqGrid;
+  double meanfreq=mean(totalFreq);
   
   // Compute the reference frequency and reference phasor
   Vector<Complex> refAmp;
   Vector<MFrequency> refFreq;
   refAmp.resize(nAnt());
   refFreq.resize(nAnt());  
-  for (Int k=0; k < nAnt(); k++) {
+  for (int k=0; k < nAnt(); k++) {
     refAmp(k) = Complex(1.0,0); 
     refFreq(k) = MFrequency(Quantity(meanfreq, "Hz"));
   }; 
   
   // Frequency range
-  Double loFreq = totalFreq(0);
-  Double hiFreq = totalFreq(nChanTotal-1);
+  double loFreq = totalFreq(0);
+  double hiFreq = totalFreq(nChanTotal-1);
   
-  Matrix<Double> validDomain(nAnt(), 2);
+  Matrix<double> validDomain(nAnt(), 2);
   validDomain.column(0) = loFreq;
   validDomain.column(1) = hiFreq;
   // TBD: 
@@ -1364,8 +1365,8 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
        << "Normalizing antenna-based solutions."
        << LogIO::POST;
 
-    Vector<Double> Ca, Cp;
-    for (Int iph=0;iph<nPH;++iph) {
+    Vector<double> Ca, Cp;
+    for (int iph=0;iph<nPH;++iph) {
 
       IPosition iplo(1,iph*(degphase_p+1));
       IPosition iphi(1,(iph+1)*(degphase_p+1)-1);
@@ -1373,24 +1374,24 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
       IPosition iahi(1,(iph+1)*(degamp_p+1)-1);
 
       // Loop over antenna
-      for (Int iant=0; iant < nAnt(); iant++) {
+      for (int iant=0; iant < nAnt(); iant++) {
 
 	Ca.reference(ampCoeff.row(iant)(ialo,iahi));
 	Cp.reference(phaseCoeff.row(iant)(iplo,iphi));
 
 
 	// Normalize mean phasor across the spectrum
-	Int nChAve(0);
+	int nChAve(0);
 	Complex meanPha(0,0);
-	Double meanAmp(0);
-	for (Int chan=0; chan < nChanTotal; chan++) {
+	double meanAmp(0);
+	for (int chan=0; chan < nChanTotal; chan++) {
 	  // only use channels that participated in the fit
 	  if (antOkChan(chan,iant) > 3) {
 
 	    nChAve++;
-	    Double ampval = getChebVal(Ca, loFreq, hiFreq,
+	    double ampval = getChebVal(Ca, loFreq, hiFreq,
 				       totalFreq(chan));
-	    Double phaseval = getChebVal(Cp, loFreq, hiFreq,
+	    double phaseval = getChebVal(Cp, loFreq, hiFreq,
 					 totalFreq(chan));
 
 	    meanPha += Complex(cos(phaseval), sin(phaseval));
@@ -1401,7 +1402,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
 	// Normalize by adjusting the zeroth order term
 	if (nChAve>0) {
 	  meanPha/=Complex(nChAve);
-	  meanAmp/=Double(nChAve);
+	  meanAmp/=double(nChAve);
 
 	  //	  cout << "mean B = " << meanAmp << " " << arg(meanPha)*180.0/C::pi << endl;
 	  
@@ -1413,18 +1414,18 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   };
     
   // Update the output calibration table
-  Vector<Int> antId(nAnt());
+  Vector<int> antId(nAnt());
   indgen(antId);
   Vector<std::string> polyType(nAnt(), "CHEBYSHEV");
   Vector<std::string> phaseUnits(nAnt(), "RADIANS");
-  Vector<Int> refAnt(nAnt(), refant());
+  Vector<int> refAnt(nAnt(), refant());
   
   updateCalTable (freqGroup, antId, polyType, scaleFactor, validDomain,
 		  ampCoeff, phaseCoeff, phaseUnits, refAmp, refFreq, refAnt);
 
   // After first call, append must be true in case we have more to 
   //  write.
-  append()=True;
+  append()=true;
   
 };
 
@@ -1451,16 +1452,16 @@ void BJonesPoly::calcPar() {
 //----------------------------------------------------------------------------
     
 void BJonesPoly::updateCalTable (const std::string& freqGrpName,
-				 const Vector<Int>& antennaId,
+				 const Vector<int>& antennaId,
 				 const Vector<std::string>& polyType,
 				 const Vector<Complex>& scaleFactor,
-				 const Matrix<Double>& validDomain,
-				 const Matrix<Double>& polyCoeffAmp,
-				 const Matrix<Double>& polyCoeffPhase,
+				 const Matrix<double>& validDomain,
+				 const Matrix<double>& polyCoeffAmp,
+				 const Matrix<double>& polyCoeffPhase,
 				 const Vector<std::string>& phaseUnits,
 				 const Vector<Complex>& sideBandRef,
 				 const Vector<MFrequency>& refFreq, 
-				 const Vector<Int>& refAnt)
+				 const Vector<int>& refAnt)
 {
 // Update the output calibration table to include the current soln. parameters
 // Input:
@@ -1493,11 +1494,11 @@ void BJonesPoly::updateCalTable (const std::string& freqGrpName,
   }
   BJonesPolyTable calTable(calTableName(), accessMode);
 
-  Int nDesc=calTable.nRowDesc();
-  Int idesc=0;
-  Int thisDesc=-1;
+  int nDesc=calTable.nRowDesc();
+  int idesc=0;
+  int thisDesc=-1;
   while (idesc<nDesc && thisDesc<0) {
-    Vector<Int> spw;
+    Vector<int> spw;
     CalDescRecord calDescRec(calTable.getRowDesc(idesc));
     calDescRec.getSpwId(spw);
 
@@ -1511,12 +1512,12 @@ void BJonesPoly::updateCalTable (const std::string& freqGrpName,
 
   // Fill the bandpass solution parameters to a BJonesPoly calibration
   // buffer spanning the antenna id.'s
-  Vector<Int> key(1, MSCalEnums::ANTENNA1);
-  Block<Vector<Int> > keyvals(1, antennaId);
+  Vector<int> key(1, MSCalEnums::ANTENNA1);
+  Block<Vector<int> > keyvals(1, antennaId);
   BJonesPolyMBuf buffer(key, keyvals);
 
   // Add each solution to the calibration buffer
-  for (uInt k=0; k < antennaId.nelements(); k++) {
+  for (unsigned int k=0; k < antennaId.nelements(); k++) {
     buffer.putAntGain(antennaId(k), freqGrpName, polyType(k), scaleFactor(k),
 		      validDomain.row(k), 
 		      //		      polyCoeffAmp.row(k).nelements(),
@@ -1540,7 +1541,7 @@ void BJonesPoly::updateCalTable (const std::string& freqGrpName,
   // Only update CAL_DESC if a new row required
   if (thisDesc==nDesc) {
     CalDescRecord cdr;
-    cdr.defineSpwId(Vector<Int>(1,solSpwId));
+    cdr.defineSpwId(Vector<int>(1,solSpwId));
     cdr.defineMSName(Path(msName()).baseName());
     calTable.putRowDesc(thisDesc,cdr);
   }
@@ -1550,9 +1551,9 @@ void BJonesPoly::updateCalTable (const std::string& freqGrpName,
 
 //----------------------------------------------------------------------------
 
-Double BJonesPoly::getChebVal (const Vector<Double>& coeff, 
-			       const Double& xinit, const Double& xfinal,
-			       const Double& x) 
+double BJonesPoly::getChebVal (const Vector<double>& coeff,
+			       const double& xinit, const double& xfinal,
+			       const double& x)
 {
 // Compute a Chebyshev polynomial value using the CLIC library
 // Input:
@@ -1564,21 +1565,21 @@ Double BJonesPoly::getChebVal (const Vector<Double>& coeff,
 //    getChebVal  Double                      Chebyshev polynomial value
 //
   // Re-scale x-ordinate
-  Double xcap=0; 
+  double xcap=0;
   xcap=((x-xinit)-(xfinal-x))/(xfinal-xinit);
 
   // Compute polynomial
-  Int deg=coeff.shape().asVector()(0);
-  Vector<Double> val(deg);
-  Bool check;
-  Int checkval;
+  int deg=coeff.shape().asVector()(0);
+  Vector<double> val(deg);
+  bool check;
+  int checkval;
   cheb(&deg,
        &xcap,
        val.getStorage(check),
        &checkval);
 
-  Double soly=0.0;
-  for (Int mm=0; mm< deg; mm++){
+  double soly=0.0;
+  for (int mm=0; mm< deg; mm++){
     soly+= coeff[mm]*val[mm];
   }
 
@@ -1587,7 +1588,7 @@ Double BJonesPoly::getChebVal (const Vector<Double>& coeff,
 
 //----------------------------------------------------------------------------
     
-Bool BJonesPoly::maskedChannel (const Int& chan, const Int& nChan) 
+bool BJonesPoly::maskedChannel (const int& chan, const int& nChan)
 {
 // Check if a given channel is masked or not
 // Input:
@@ -1598,18 +1599,18 @@ Bool BJonesPoly::maskedChannel (const Int& chan, const Int& nChan)
 //                                             in edge or center mask
 //
   // Initialization
-  Bool masked = False;
-  Int loChan = nChan / 2 - maskcenterHalf_p;
-  Int hiChan = loChan + maskcenter_p;
+  bool masked = false;
+  int loChan = nChan / 2 - maskcenterHalf_p;
+  int hiChan = loChan + maskcenter_p;
 
   // Check mask at center of spectrum
   if ((chan >= loChan) && (chan < hiChan)) {
-    masked = True;
+    masked = true;
   };
 
   // Check mask at edge of spectrum
   if ((chan < (nChan*maskedgeFrac_p)) || (chan > nChan*(1-maskedgeFrac_p))) {
-    masked = True;
+    masked = true;
   };
 
   return masked;
@@ -1643,30 +1644,30 @@ void BJonesPoly::load (const std::string& applyTable)
   BJonesPolyMCol col(calTable);
 
   // Fill the bandpass correction cache
-  Int nrows = calTable.nRowMain();
+  int nrows = calTable.nRowMain();
 
-  Vector<Int> nTime_(nSpw());
+  Vector<int> nTime_(nSpw());
   nTime_=0;
-  Int nDesc = calTable.nRowDesc();
+  int nDesc = calTable.nRowDesc();
 
   // A matrix to show which spws to be calibrated by each caldesc
-  Matrix<Bool> spwmask(nSpw(),nDesc,False);
+  Matrix<bool> spwmask(nSpw(),nDesc,false);
 
-  Vector<Int> spwmap(nDesc,-1);
-  for (Int idesc=0;idesc<nDesc;++idesc) {
+  Vector<int> spwmap(nDesc,-1);
+  for (int idesc=0;idesc<nDesc;++idesc) {
 
       // This cal desc
     CalDescRecord calDescRec(calTable.getRowDesc(idesc));
 
     // Get this spw ID
-    Vector<Int> spwId;
+    Vector<int> spwId;
     calDescRec.getSpwId(spwId);
-    Int nSpw; spwId.shape(nSpw);
+    int nSpw; spwId.shape(nSpw);
     if (nSpw > 1) {};  // ERROR!!!  Should only be one spw per cal desc!
     spwmap(idesc)=spwId(0);
 
     // Set spwmask
-    spwmask.column(idesc)(spwMap()==spwId(0))=True;
+    spwmask.column(idesc)(spwMap()==spwId(0))=true;
     
     //    cout << idesc << " " << boolalpha << spwmask.column(idesc) << endl;
 
@@ -1684,7 +1685,7 @@ void BJonesPoly::load (const std::string& applyTable)
   cs().startChan()=startChanList();
 
   // We will fill in a _sampled_ bandpass from the Cheby coeffs
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     currSpw()=ispw;
     //    currCPar().resize(nPar(),nChanPar(),nAnt());
     //    currCPar()=Complex(1.0);
@@ -1697,12 +1698,12 @@ void BJonesPoly::load (const std::string& applyTable)
   IPosition ipos(3,0,0,0);
   IPosition ipos4(4,0,0,0,0);
 
-  Vector<Int> iTime(nSpw(),-1);
+  Vector<int> iTime(nSpw(),-1);
 
-  for (Int row=0; row < nrows; row++) {
+  for (int row=0; row < nrows; row++) {
 
     // Antenna id.
-    Int antennaId = col.antenna1().asInt(row);
+    int antennaId = col.antenna1().asInt(row);
     ipos(2)=ipos4(2)=antennaId;
 
     // Frequency group name
@@ -1712,28 +1713,28 @@ void BJonesPoly::load (const std::string& applyTable)
     Complex factor = col.scaleFactor().asComplex(row);
 
     // Extract the valid domain for the polynomial
-    Vector<Double> freqDomain(2);
+    Vector<double> freqDomain(2);
     col.validDomain().get(row, freqDomain);
 
     // Extract the polynomial coefficients in amplitude and phase
-    Int nAmp = col.nPolyAmp().asInt(row);
-    Int nPhase = col.nPolyPhase().asInt(row);
-    Matrix<Double> ampCoeff(nAmp,2);
-    Matrix<Double> phaseCoeff(nPhase,2);
-    Array<Double> ampCoeffArray, phaseCoeffArray;
+    int nAmp = col.nPolyAmp().asInt(row);
+    int nPhase = col.nPolyPhase().asInt(row);
+    Matrix<double> ampCoeff(nAmp,2);
+    Matrix<double> phaseCoeff(nPhase,2);
+    Array<double> ampCoeffArray, phaseCoeffArray;
     col.polyCoeffAmp().get(row, ampCoeffArray);
     col.polyCoeffPhase().get(row, phaseCoeffArray);
 
     IPosition ampPos = ampCoeffArray.shape();
     ampPos = 0;
-    for (Int k=0; k < 2*nAmp; k++) {
+    for (int k=0; k < 2*nAmp; k++) {
       ampPos.setLast(IPosition(1,k));
       ampCoeff(k%nAmp,k/nAmp) = ampCoeffArray(ampPos);
     };
 
     IPosition phasePos = phaseCoeffArray.shape();
     phasePos = 0;
-    for (Int k=0; k < 2*nPhase; k++) {
+    for (int k=0; k < 2*nPhase; k++) {
       phasePos.setLast(IPosition(1,k));
       phaseCoeff(k%nPhase,k/nPhase) = phaseCoeffArray(phasePos);
     };
@@ -1741,26 +1742,26 @@ void BJonesPoly::load (const std::string& applyTable)
     // Loop over all spectral window id.'s in this frequency group
     //    Vector<Int> spwIds = spwIdsInGroup(freqGrpName);
 
-    Int idesc = col.calDescId().asInt(row);
+    int idesc = col.calDescId().asInt(row);
 
       // This cal desc
     CalDescRecord calDescRec(calTable.getRowDesc(idesc));
 
     // Get this spw ID
-    Vector<Int> spwIds;
+    Vector<int> spwIds;
     calDescRec.getSpwId(spwIds);
 
-    if (False) {
-      Vector<Int> spwList;
+    if (false) {
+      Vector<int> spwList;
       calDescRec.getSpwId(spwList);
 
-      Int nspwIds=spwList.nelements();
+      int nspwIds=spwList.nelements();
       // Add spwMap'd spws to list to calculate
-      for (Int ispw=0;ispw<nSpw();++ispw) {
+      for (int ispw=0;ispw<nSpw();++ispw) {
 	if (!anyEQ(spwList,ispw) &&             // not already in list
 	    anyEQ(spwList,spwMap()(ispw))) {    // spwMap says add to list
 	  nspwIds++;
-	  spwList.resize(nspwIds,True);
+	  spwList.resize(nspwIds,true);
 	  spwList(nspwIds-1)=ispw;
 	}
       }
@@ -1772,7 +1773,7 @@ void BJonesPoly::load (const std::string& applyTable)
 
 
     //    for (uInt k=0; k < spwIds.nelements(); k++) {
-    for (Int k=0; k < nSpw(); k++) {
+    for (int k=0; k < nSpw(); k++) {
 
       // If this spw supposed to get this desc
       if (spwmask(k,idesc)) {
@@ -1780,42 +1781,42 @@ void BJonesPoly::load (const std::string& applyTable)
       // Fill the bandpass correction cache
 
       //      Int spwId = spwIds(k);
-      Int spwId = k;
+      int spwId = k;
 
       currSpw()=spwId;
       
       // If first row for this timestamp
       if (row%nAnt()==0) {
 	iTime(currSpw())++;
-	Int islot=iTime(currSpw());
+	int islot=iTime(currSpw());
 	cs().time(currSpw())(islot) = col.time().asdouble(row);
 	ipos4(3)=islot;
 	//	Double t0=86400.0*floor(cs().time(currSpw())(islot)/86400.0);
       }
       
-      Vector<Double> freq = freqAxis(spwId);
+      Vector<double> freq = freqAxis(spwId);
       
-      Double x1 = freqDomain(0);
-      Double x2 = freqDomain(1);
+      double x1 = freqDomain(0);
+      double x2 = freqDomain(1);
       
-      for (Int ipol=0;ipol<2;ipol++) {
+      for (int ipol=0;ipol<2;ipol++) {
 	
-	Vector<Double> ac(ampCoeff.column(ipol));
-	Vector<Double> pc(phaseCoeff.column(ipol));
+	Vector<double> ac(ampCoeff.column(ipol));
+	Vector<double> pc(phaseCoeff.column(ipol));
 	
 	// Only do non-triv calc if coeffs are non-triv
-	if (anyNE(ac,Double(0.0)) ||
-	    anyNE(pc,Double(0.0)) ) {
+	if (anyNE(ac,double(0.0)) ||
+	    anyNE(pc,double(0.0)) ) {
 	  
 	  ipos(0)=ipos4(0)=ipol;
 	  
 	  // Loop over frequency channel
-	  for (Int chan=0; chan < nChanPar(); chan++) {
+	  for (int chan=0; chan < nChanPar(); chan++) {
 	    ipos(1)=ipos4(1)=chan;
 	    
-	    Double ampval(1.0),phaseval(0.0);
+	    double ampval(1.0),phaseval(0.0);
 	    // only if in domain, calculate Cheby
-	    Double thisfreq(freq(chan+startChan()));
+	    double thisfreq(freq(chan+startChan()));
 	    if (thisfreq >=x1 && thisfreq <= x2) {
 	      ampval = getChebVal(ac, x1, x2, thisfreq);
 	      phaseval = getChebVal(pc, x1, x2, thisfreq);
@@ -1825,19 +1826,19 @@ void BJonesPoly::load (const std::string& applyTable)
 	      
 	      // Set flag for valid cache value 
 	      //	      currParOK()(ipos) = True;
-	      cs().parOK(currSpw())(ipos4) = True;
+	      cs().parOK(currSpw())(ipos4) = true;
 	    }
 	    else {
 	      // Unflagged unit calibration for now
 	      cs().par(currSpw())(ipos4) = Complex(1.0);
-	      cs().parOK(currSpw())(ipos4) = True;
+	      cs().parOK(currSpw())(ipos4) = true;
 	    }	      
 	  }	   
 	}
 	else {
 	  // All coeffs are zero
 	  cs().par(currSpw())(ipos4) = Complex(1.0);
-	  cs().parOK(currSpw())(ipos4) = True;
+	  cs().parOK(currSpw())(ipos4) = true;
 	  //  currCPar()(ipos) = Complex(1.0);
 	}
 	
@@ -1852,14 +1853,14 @@ void BJonesPoly::load (const std::string& applyTable)
   if (cint_) delete cint_;
   cint_ = new CalInterp(cs(),tInterpType(),"nearest");
 
-  ci().setSpwMap(Vector<Int>(nSpw(),-1));
+  ci().setSpwMap(Vector<int>(nSpw(),-1));
 
   return;
 }
 
 //----------------------------------------------------------------------------
     
-Double BJonesPoly::meanFrequency (const Vector<Int>& spwid) 
+double BJonesPoly::meanFrequency (const Vector<int>& spwid)
 {
 // Compute the bandwidth-weighted average frequency of a set of spw id.'s
 // Input:
@@ -1872,14 +1873,14 @@ Double BJonesPoly::meanFrequency (const Vector<Int>& spwid)
 
   const ROMSColumns& mscol(vs_p->iter().msColumns());
   const ROMSSpWindowColumns& spwcol(mscol.spectralWindow());
-  const ArrayColumn<Double>& frequencies(spwcol.chanFreq());
-  const ScalarColumn<Double>& totalbw(spwcol.totalBandwidth());
+  const ArrayColumn<double>& frequencies(spwcol.chanFreq());
+  const ScalarColumn<double>& totalbw(spwcol.totalBandwidth());
 
-  Int numspw=spwid.shape().asVector()(0);
+  int numspw=spwid.shape().asVector()(0);
 
-  Double meanFreq=0.0;
-  Double sumbw=0.0;
-  for (Int k=0; k<numspw; k++){
+  double meanFreq=0.0;
+  double sumbw=0.0;
+  for (int k=0; k<numspw; k++){
     meanFreq = meanFreq +
       sum(frequencies(spwid(k)))*totalbw(spwid(k)) / 
       (frequencies(spwid(k)).nelements());
@@ -1892,7 +1893,7 @@ Double BJonesPoly::meanFrequency (const Vector<Int>& spwid)
 
 //----------------------------------------------------------------------------
     
-std::string BJonesPoly::freqGrpName (const Int& spwId)
+std::string BJonesPoly::freqGrpName (const int& spwId)
 {
 // Return the frequency group name for a given spectral window id.
 // Input:
@@ -1911,7 +1912,7 @@ std::string BJonesPoly::freqGrpName (const Int& spwId)
 
 //----------------------------------------------------------------------------
     
-Vector<Int> BJonesPoly::spwIdsInGroup (const std::string& freqGrpName)
+Vector<int> BJonesPoly::spwIdsInGroup (const std::string& freqGrpName)
 {
 // Return the spw. id.'s in a freq. group of a given name
 // Input:
@@ -1930,7 +1931,7 @@ Vector<Int> BJonesPoly::spwIdsInGroup (const std::string& freqGrpName)
 
 //----------------------------------------------------------------------------
     
-Vector<Double> BJonesPoly::freqAxis (const Int& spwId) 
+Vector<double> BJonesPoly::freqAxis (const int& spwId)
 {
 // Return the frequency axis values for a given spectral window id.
 // Input:
@@ -1944,20 +1945,20 @@ Vector<Double> BJonesPoly::freqAxis (const Int& spwId)
   const ROMSColumns& mscol(vs_p->iter().msColumns());
   const ROMSSpWindowColumns& spwCol(mscol.spectralWindow());
 
-  Vector<Double> freqVal;
+  Vector<double> freqVal;
   spwCol.chanFreq().get(spwId, freqVal);
   return freqVal;
 }
 
 
 //----------------------------------------------------------------------------
-void BJonesPoly::plotsolve2(const Vector<Double>& x, 
-			    const Matrix<Double>& ampdata, 
-			    const Matrix<Double>& phadata, 
-			    const Matrix<Double>& wtdata, 
-			    const Vector<Int>& ant1idx, const Vector<Int>& ant2idx, 
-			    const Vector<Double>& amperr, Matrix<Double>& ampcoeff, 
-			    const Vector<Double>& phaerr, Matrix<Double>& phacoeff) 
+void BJonesPoly::plotsolve2(const Vector<double>& x,
+			    const Matrix<double>& ampdata,
+			    const Matrix<double>& phadata,
+			    const Matrix<double>& wtdata,
+			    const Vector<int>& ant1idx, const Vector<int>& ant2idx,
+			    const Vector<double>& amperr, Matrix<double>& ampcoeff,
+			    const Vector<double>& phaerr, Matrix<double>& phacoeff)
 
 {
   // Function to plot and compare Bandpass data and solution
@@ -1985,44 +1986,44 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
   PGPlotter pg(device);
   pg.subp(4,3);
 
-  Int ndatapts= max(x.shape().asVector());
-  Int nmodelpts=4*(ndatapts-2)-1;
-  Int num_valid_points=0;
+  int ndatapts= max(x.shape().asVector());
+  int nmodelpts=4*(ndatapts-2)-1;
+  int num_valid_points=0;
 
-  Int numbasl=ampdata.shape()(1);
+  int numbasl=ampdata.shape()(1);
 
-  Vector<Float> x1(ndatapts);
-  Vector<Float> amp1(ndatapts);
-  Vector<Float> pha1(ndatapts);
-  Vector<Float> amperr1(ndatapts); 
-  Vector<Float> phaerr1(ndatapts); 
-  Vector<Double> weight;
+  Vector<float> x1(ndatapts);
+  Vector<float> amp1(ndatapts);
+  Vector<float> pha1(ndatapts);
+  Vector<float> amperr1(ndatapts);
+  Vector<float> phaerr1(ndatapts);
+  Vector<double> weight;
 
-  Vector<Double>  xval(nmodelpts);
-  Vector<Float> xfloatval(nmodelpts);
+  Vector<double>  xval(nmodelpts);
+  Vector<float> xfloatval(nmodelpts);
 
-  Vector<Float> amp2a(nmodelpts);
-  Vector<Float> amp2b(nmodelpts);
-  Vector<Float> amp2(nmodelpts);
-  Vector<Float> pha2a(nmodelpts);
-  Vector<Float> pha2b(nmodelpts);
-  Vector<Float> pha2(nmodelpts);
+  Vector<float> amp2a(nmodelpts);
+  Vector<float> amp2b(nmodelpts);
+  Vector<float> amp2(nmodelpts);
+  Vector<float> pha2a(nmodelpts);
+  Vector<float> pha2b(nmodelpts);
+  Vector<float> pha2(nmodelpts);
 
-  Double minfreq,maxfreq;
+  double minfreq,maxfreq;
   minfreq=min(x); 
   maxfreq=max(x); 
 
-  Double dmodfreq;
-  dmodfreq = (maxfreq-minfreq)/Double(ndatapts-1)/4;
+  double dmodfreq;
+  dmodfreq = (maxfreq-minfreq)/double(ndatapts-1)/4;
 
-  Vector<Double> ant1ampcoeff, ant2ampcoeff; 
-  Vector<Double> ant1phacoeff, ant2phacoeff; 
+  Vector<double> ant1ampcoeff, ant2ampcoeff;
+  Vector<double> ant1phacoeff, ant2phacoeff;
 
-  Vector<Float> meanamp(numbasl,0.0);
-  Vector<Float> meanampmod(numbasl,0.0);
-  Vector<Float> meanpha(numbasl,0.0);
-  Vector<Float> meanphamod(numbasl,0.0);
-  for (Int ibl=0; ibl<numbasl; ibl++) {
+  Vector<float> meanamp(numbasl,0.0);
+  Vector<float> meanampmod(numbasl,0.0);
+  Vector<float> meanpha(numbasl,0.0);
+  Vector<float> meanphamod(numbasl,0.0);
+  for (int ibl=0; ibl<numbasl; ibl++) {
 
     // refresh all plotting variables
     x1.resize(ndatapts);
@@ -2036,15 +2037,15 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
     num_valid_points=0;
     
 
-    for(Int k=0; k < ndatapts; k++){
+    for(int k=0; k < ndatapts; k++){
       if (weight(k)>0){
 	x1(num_valid_points)=(x(k)-minfreq)/1e3;
 	
 	amp1(num_valid_points)=exp(ampdata.column(ibl)(k));
-	amperr1(num_valid_points)=Float(amperr(ibl))*amp1(num_valid_points);
+	amperr1(num_valid_points)=float(amperr(ibl))*amp1(num_valid_points);
 
-	pha1(num_valid_points)=remainder(phadata.column(ibl)(k), 2*C::pi)/C::pi*180.0;
-	phaerr1(num_valid_points)=Float(phaerr(ibl))/C::pi*180.0;
+	pha1(num_valid_points)=remainder(phadata.column(ibl)(k), 2*std::numbers::pi)/std::numbers::pi*180.0;
+	phaerr1(num_valid_points)=float(phaerr(ibl))/std::numbers::pi*180.0;
 	  
 	num_valid_points+=1;
       }
@@ -2053,32 +2054,32 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
     if (num_valid_points > 0){
 
       // resize data arrays according to num_valid_points
-      x1.resize(num_valid_points, True);
-      amp1.resize(num_valid_points, True);
-      amperr1.resize(num_valid_points, True);
-      pha1.resize(num_valid_points, True);
-      phaerr1.resize(num_valid_points, True);
+      x1.resize(num_valid_points, true);
+      amp1.resize(num_valid_points, true);
+      amperr1.resize(num_valid_points, true);
+      pha1.resize(num_valid_points, true);
+      phaerr1.resize(num_valid_points, true);
 
       ant1ampcoeff=ampcoeff.row(ant1idx(ibl));
       ant2ampcoeff=ampcoeff.row(ant2idx(ibl));
       ant1phacoeff=phacoeff.row(ant1idx(ibl));
       ant2phacoeff=phacoeff.row(ant2idx(ibl));
       
-      for(Int k=0; k < nmodelpts; k++){
+      for(int k=0; k < nmodelpts; k++){
 
-	xval[k]= Double(k-1)*dmodfreq + x[1];	
+	xval[k]= double(k-1)*dmodfreq + x[1];
 	
 	// Float version, offset & scaled, for plotting
-	xfloatval(k)=Float((xval(k)-minfreq)/1.0e3);
+	xfloatval(k)=float((xval(k)-minfreq)/1.0e3);
 
 	pha2(k)=0;
 	pha2a(k)=getChebVal(ant1phacoeff,x(0),x(ndatapts-1), xval[k]);
 	pha2b(k)=getChebVal(ant2phacoeff,x(0),x(ndatapts-1), xval[k]);
 	pha2(k)=pha2b(k)-pha2a(k);
 	          
-	pha2a(k)=remainder(pha2a(k),2*C::pi)*180.0/C::pi;
-	pha2b(k)=remainder(pha2b(k),2*C::pi)*180.0/C::pi;
-	pha2(k)=remainder(pha2(k),2*C::pi)*180.0/C::pi;
+	pha2a(k)=remainder(pha2a(k),2*std::numbers::pi)*180.0/std::numbers::pi;
+	pha2b(k)=remainder(pha2b(k),2*std::numbers::pi)*180.0/std::numbers::pi;
+	pha2(k)=remainder(pha2(k),2*std::numbers::pi)*180.0/std::numbers::pi;
 
 
 	amp2a(k)=getChebVal(ant1ampcoeff,x(0),x(ndatapts-1), xval(k));
@@ -2113,10 +2114,10 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
 
       //cout << " Mean of sol " << mean(soly1) << endl;
 
-      Float min_x= 0.0;
-      Float max_x= Float((maxfreq-minfreq)/1.0e3);
+      float min_x= 0.0;
+      float max_x= float((maxfreq-minfreq)/1.0e3);
 
-      Float min_amp, max_amp, min_pha, max_pha;
+      float min_amp, max_amp, min_pha, max_pha;
       min_amp=min( (min(amp1)-3.0*max(amperr1)), min(amp2) );
       max_amp=max( (max(amp1)+3.0*max(amperr1)), max(amp2) );
       min_pha=min( (min(pha1)-3.0*max(phaerr1)), min(pha2) );
@@ -2127,8 +2128,8 @@ void BJonesPoly::plotsolve2(const Vector<Double>& x,
       min_pha=min(pha1)-1.0*max(phaerr1);
       max_pha=max(pha1)+1.0*max(phaerr1);
 
-      Float damp=0.1*(max_amp-min_amp);
-      Float dpha=0.1*(max_pha-min_pha);
+      float damp=0.1*(max_amp-min_amp);
+      float dpha=0.1*(max_pha-min_pha);
       min_amp-=damp;
       max_amp+=damp;
       min_pha-=dpha;

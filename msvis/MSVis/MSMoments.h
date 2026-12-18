@@ -166,8 +166,8 @@ public:
    // parameters that can be selected on.
    MSMoments(MeasurementSet& ms,
              LogIO &os,
-             Bool overwriteOutput,
-             Bool showProgress);
+             bool overwriteOutput,
+             bool showProgress);
   
    // Copy constructor, this will initialize the MS with other's MS
    MSMoments(const MSMoments<T>& other);
@@ -179,19 +179,19 @@ public:
    MSMoments<T> &operator=(const MSMoments<T> &other); 
  
    // Change or Set the MS this MSMoments refers to.
-   Bool setNewMS(MeasurementSet& ms);
+   bool setNewMS(MeasurementSet& ms);
   
    // Set the moment axis (0 relative). This returns <src>False</src> if 
    // specified axis is not a spectral axis. If you don't
    // call this function, the default state of the class is to set the 
    // moment axis to the spectral axis if it can find one.  Otherwise 
    // an error will result.
-   Bool setMomentAxis (const Int& momentAxis);
+   bool setMomentAxis (const int& momentAxis);
 
    // This function invokes smoothing of the input MS. Not implemented.
-   Bool setSmoothMethod(const Vector<Int> &smoothAxes,
-                        const Vector<Int>& kernelTypes,
-                        const Vector<Quantum<Double> >& kernelWidths);
+   bool setSmoothMethod(const Vector<int> &smoothAxes,
+                        const Vector<int>& kernelTypes,
+                        const Vector<Quantum<double> >& kernelWidths);
 
    // This is the function that does all the computational work.  It should be called
    // after the <src>set</src> functions.  A return value of  <src>False</src>
@@ -207,8 +207,8 @@ public:
    // this will be the actual name of the output file.  If you don't set this
    // variable, the default state of the class is to set the output name root to 
    // the name of the input file.  
-   Bool createMoments( PtrBlock< MeasurementSet* >& data,
-                       Bool doTemp, 
+   bool createMoments( Block< MeasurementSet* >& data,
+                       bool doTemp,
                        const std::string& outFileName ) ;
 
    // Get CoordinateSystem
@@ -221,11 +221,11 @@ public:
 private:
 
    // Smooth data
-   Bool smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
+   bool smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
                     std::string& smoothName);
 
    // Determine noise level. Not implemented.
-   Bool whatIsTheNoise (T& noise,
+   bool whatIsTheNoise (T& noise,
                         MeasurementSet &ms);
 
    // Data
@@ -238,10 +238,10 @@ private:
    CoordinateSystem cSys_ ;
 
    // Spectral Window ID
-   Int spwId_ ;
+   int spwId_ ;
 
    // Data Description ID
-   Int dataDescId_ ;
+   int dataDescId_ ;
 
 protected:
   using MomentsBase<T>::os_p;

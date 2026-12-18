@@ -91,7 +91,7 @@ public:
 
 
   // GSpline gathers/solves for itself
-  virtual Bool useGenericGatherForSolve() { return False; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // Type of Jones matrix according to nPar()
   // TBD:
@@ -120,7 +120,7 @@ public:
 
   // GSPLINE has one trivial Complex parameter (single pol, for now)
   // TBD:
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Calc G pars from spline info
   virtual void calcPar();
@@ -131,11 +131,11 @@ public:
   VisSet* vs_p;
 
   // Private variables containing the solver parameters
-  Bool solveAmp_p, solvePhase_p;
-  Double splinetime_p;
+  bool solveAmp_p, solvePhase_p;
+  double splinetime_p;
 
   // Time for which the current calibration cache is valid
-  Double cacheTimeValid_p;
+  double cacheTimeValid_p;
 
   // Ptr to a calibration buffer associated with the calibration
   // solutions which are to be interpolated and applied to the data
@@ -144,39 +144,39 @@ public:
 
   // Parameters for raw phase removal from another spw
   VisSet* rawvs_p;
-  Bool rawPhaseRemoval_p;
-  std::map<std::string, Int> timeValueMap_p;
-  Matrix<Double> rawPhase_p;
+  bool rawPhaseRemoval_p;
+  std::map<std::string, int> timeValueMap_p;
+  Matrix<double> rawPhase_p;
 
   // Solution timestamp
-  Double solTimeStamp_p;
+  double solTimeStamp_p;
 
 
   // Create and fill an empty output calibration buffer
-  void newCalBuffer (const Vector<Int>& fieldIdKeys, 
-		     const Vector<Int>& antennaId);
+  void newCalBuffer (const Vector<int>& fieldIdKeys,
+		     const Vector<int>& antennaId);
 
   // Compute the number of spline knots required and their location
-  Int getKnots (const Vector<Double>& times, Vector<Double>& knots);
+  int getKnots (const Vector<double>& times, Vector<double>& knots);
 
   // Update the output calibration table
-  virtual void updateCalTable (const Vector<Int>& fieldIdKeys,
-			       const Vector<Int>& antennaId,
+  virtual void updateCalTable (const Vector<int>& fieldIdKeys,
+			       const Vector<int>& antennaId,
 			       const Vector<std::string>& freqGrpName,
 			       const Vector<std::string>& polyType,
 			       const Vector<std::string>& polyMode,
 			       const Vector<Complex>& scaleFactor,
-			       const Matrix<Double>& polyCoeffAmp,
-			       const Matrix<Double>& polyCoeffPhase,
+			       const Matrix<double>& polyCoeffAmp,
+			       const Matrix<double>& polyCoeffPhase,
 			       const Vector<std::string>& phaseUnits,
-			       const Vector<Double>& splineKnotsAmp,
-			       const Vector<Double>& splineKnotsPhase,
+			       const Vector<double>& splineKnotsAmp,
+			       const Vector<double>& splineKnotsPhase,
 			       const Vector<MFrequency>& refFreq,
-			       const Vector<Int>& refAnt);
+			       const Vector<int>& refAnt);
   
   // Compute a spline polynomial value
-  Double getSplineVal (Double x, Vector<Double>& knots,
-		       Vector<Double>& coeff);
+  double getSplineVal (double x, Vector<double>& knots,
+		       Vector<double>& coeff);
 
 
 /*
@@ -189,20 +189,20 @@ public:
 */
 
   //Plot solutions as compare with data
-  void plotsolve(const Vector<Double>& x, 
-		 const Matrix<Double>& yall, 
-		 const Matrix<Double>& weightall, 
-		 const Vector<Double>& errall, 
-		 Matrix<Double>& coeff, Bool phasesoln);
+  void plotsolve(const Vector<double>& x,
+		 const Matrix<double>& yall,
+		 const Matrix<double>& weightall,
+		 const Vector<double>& errall,
+		 Matrix<double>& coeff, bool phasesoln);
 
   // Return all field id.'s in the underlying MS
-  Vector<Int> fieldIdRange();
+  Vector<int> fieldIdRange();
 
   //Logging solution and rms
-  void writeAsciiLog(const std::string& filename, const Matrix<Double>& coeff, const Vector<Double>& rmsFit, Bool phasesoln);
+  void writeAsciiLog(const std::string& filename, const Matrix<double>& coeff, const Vector<double>& rmsFit, bool phasesoln);
 
-  Int numpoint_p;
-  Double phaseWrap_p;
+  int numpoint_p;
+  double phaseWrap_p;
 
 
 };

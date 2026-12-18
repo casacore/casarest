@@ -90,7 +90,7 @@ class DBeamSkyJones : public BeamSkyJones {
 public:
 
   DBeamSkyJones(MeasurementSet& ms, 	     
-		Bool makeDefaultPBsFromMS = True,
+		bool makeDefaultPBsFromMS = true,
 		const Quantity &parallacticAngleIncrement = Quantity(5.0, "deg"),
 		BeamSquint::SquintType doSquint = BeamSquint::NONE);
 
@@ -100,7 +100,7 @@ public:
   Type type() {return SkyJones::D;};
 
   // Is this solveable?
-  virtual Bool isSolveable() {return False;};
+  virtual bool isSolveable() {return false;};
 
 protected:
 

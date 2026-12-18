@@ -101,43 +101,43 @@ typedef SelectAverageSpw SAS;
 class SelectAverageSpw
 {
 public:
-   Int spwid;
-   Int desc;
-   Double rFreq;
-   Int measFreqRef;
+   int spwid;
+   int desc;
+   double rFreq;
+   int measFreqRef;
 
    //selected channels
-   Vector<Int> chans;
+   Vector<int> chans;
 
    //averaged channels
-   Vector<Double> aveFreqs;
-   Vector<Int> aveChans;
-   Vector<Int> sxsChans;
+   Vector<double> aveFreqs;
+   Vector<int> aveChans;
+   Vector<int> sxsChans;
    Vector<std::string> aveChanNames;
-   Matrix<Int> aveChanMaps; 
+   Matrix<int> aveChanMaps;
 
    //velocity depends on both freq and field and
    //can not be a member of this
 
 
-   static Int nextSelected(Int spw, Int currId, Matrix<Int>& cList);
-   static Int selectAverageChan(MS*, const Matrix<Int>& chanList,
-                                Vector<SAS>& sp, const Int& aveChan = 1);
-   static void averageVelocity(Bool &sorry,
-                               MS*, Vector<SAS>& sp, Vector<Double>& velo,
-                               const Int& spwidx, const Int& filed = 0,
+   static int nextSelected(int spw, int currId, Matrix<int>& cList);
+   static int selectAverageChan(MS*, const Matrix<int>& chanList,
+                                Vector<SAS>& sp, const int& aveChan = 1);
+   static void averageVelocity(bool &sorry,
+                               MS*, Vector<SAS>& sp, Vector<double>& velo,
+                               const int& spwidx, const int& filed = 0,
                                const std::string& restfreq = "",
                                const std::string& frame = "",
                                const std::string& doppler = "");
    static void showSASC(const Vector<SAS>& sp);
-   static void chanMap(Matrix<Int>& cmap, const Vector<SAS>& sp);
+   static void chanMap(Matrix<int>& cmap, const Vector<SAS>& sp);
    static void showSASC();
-   static Int descBySpw(const Int& spid, const Vector<SAS>& sp);
-   static Int spwByDesc(const Int& desc, const Vector<SAS>& sp);
-   static Int spwIndexByDesc(const Int& desc, const Vector<SAS>& sp);
-   static Int spwIndexBySpw(const Int& spid, const Vector<SAS>& sp);
+   static int descBySpw(const int& spid, const Vector<SAS>& sp);
+   static int spwByDesc(const int& desc, const Vector<SAS>& sp);
+   static int spwIndexByDesc(const int& desc, const Vector<SAS>& sp);
+   static int spwIndexBySpw(const int& spid, const Vector<SAS>& sp);
 
-   static const Int maxChan;
+   static const int maxChan;
 
   
 };

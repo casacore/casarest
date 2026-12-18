@@ -69,29 +69,29 @@ public:
 protected:
 
   // P has one trivial Complex parameter
-  virtual Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
-  virtual Vector<Float>& pa() { return pa_; };
+  virtual Vector<float>& pa() { return pa_; };
 
   // Jones matrix elements are NOT trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Calculate parallactic angle
   virtual void calcPar();
 
   // We need to locally form the Jones according to 
   //  the correlations we have
-  virtual void syncJones(const Bool& doInv);
+  virtual void syncJones(const bool& doInv);
 
   // Calculate a single PJones matrix 
-  virtual void calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
-			    const Vector<Complex>& par, const Vector<Bool>& pOk );
+  virtual void calcOneJones(Vector<Complex>& mat, Vector<bool>& mOk,
+			    const Vector<Complex>& par, const Vector<bool>& pOk );
 
 private:
 
   Jones::JonesType pjonestype_;
 
-  Vector<Float> pa_;
+  Vector<float> pa_;
   
 };
 
@@ -114,7 +114,7 @@ public:
 
   // Constructor
   TJones(VisSet& vs);
-  TJones(const Int& nAnt);
+  TJones(const int& nAnt);
 
   virtual ~TJones();
 
@@ -129,27 +129,27 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
 
   // This type is accumulatable
-  virtual Bool accumulatable() { return True; };
+  virtual bool accumulatable() { return true; };
 
   // This type is smoothable
-  virtual Bool smoothable() { return True; };
+  virtual bool smoothable() { return true; };
 
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
 
   // Set up corruptor
-  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const int nSim);
 
 protected:
 
   // T has one trivial complex parameter
-  virtual Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialJonesElem() { return True; };
+  virtual bool trivialJonesElem() { return true; };
 
   // Are diff'd Js trivial?
-  virtual Bool trivialDJ() { return True; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -180,7 +180,7 @@ public:
 
   // Constructor
   TfJones(VisSet& vs);
-  TfJones(const Int& nAnt);
+  TfJones(const int& nAnt);
 
   virtual ~TfJones();
 
@@ -193,7 +193,7 @@ public:
 
   // This is the freq-dep version of T
   //   (this is the ONLY fundamental difference from T)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -218,7 +218,7 @@ public:
 
   // Constructor
   GJones(VisSet& vs);
-  GJones(const Int& nAnt);
+  GJones(const int& nAnt);
 
   virtual ~GJones();
 
@@ -233,29 +233,29 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
 
   // This type is accumulatable
-  virtual Bool accumulatable() { return True; };
+  virtual bool accumulatable() { return true; };
 
   // This type is smoothable
-  virtual Bool smoothable() { return True; };
+  virtual bool smoothable() { return true; };
 
   // Nominally, we will only use parallel hands for now
-  virtual Bool phandonly() { return True; };
+  virtual bool phandonly() { return true; };
 
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
 
-  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const int nSim);
 
 protected:
 
   // G has two trivial Complex parameters
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialJonesElem() { return True; };
+  virtual bool trivialJonesElem() { return true; };
 
   // dG/dp are trivial
-  virtual Bool trivialDJ() { return True; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -277,7 +277,7 @@ public:
 
   // Constructor
   BJones(VisSet& vs);
-  BJones(const Int& nAnt);
+  BJones(const int& nAnt);
 
   virtual ~BJones();
 
@@ -294,7 +294,7 @@ public:
 
   // This is the freq-dep version of G 
   //   (this is the ONLY fundamental difference from G)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
   virtual void normalize();
 
@@ -304,7 +304,7 @@ public:
   // Fill in bracketted channel gaps in solutions
   virtual void fillChanGaps();
   virtual void fillChanGapArray(Array<Complex>& sol,
-				Array<Bool>& solOK);
+				Array<bool>& solOK);
 
 protected:
 
@@ -313,7 +313,7 @@ protected:
 private:
 
   // widest channel gap to fill by interpolation
-  Int maxchangap_p;
+  int maxchangap_p;
 
 
 };
@@ -328,7 +328,7 @@ public:
 
   // Constructor
   DJones(VisSet& vs);
-  DJones(const Int& nAnt);
+  DJones(const int& nAnt);
 
   virtual ~DJones();
 
@@ -352,7 +352,7 @@ public:
   virtual Jones::JonesType jonesType() { return Jones::General; };
 
   // We can solve for polarization with D
-  virtual Int solvePol() { return solvePol_; };
+  virtual int solvePol() { return solvePol_; };
 
   // Hazard a guess at parameters
   virtual void guessPar(VisBuffer& vb);
@@ -379,28 +379,28 @@ public:
 
   virtual void createCorruptor(const VisIter& vi, 
 			       const Record& simpar, 
-			       const Int nSim);
+			       const int nSim);
 protected:
 
   // D has two Complex parameters
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial?
   //  True if GenLinear, False if General
-  virtual Bool trivialJonesElem() { return (jonesType()==Jones::GenLinear); };  
+  virtual bool trivialJonesElem() { return (jonesType()==Jones::GenLinear); };
   // dD/dp are trivial
-  virtual Bool trivialDJ() { return True; };
+  virtual bool trivialDJ() { return true; };
 
   // Non-trivial Jones matrix calculation
-  virtual void calcOneJones(Vector<Complex>& mat, Vector<Bool>& mOk,
-			    const Vector<Complex>& par, const Vector<Bool>& pOk);
+  virtual void calcOneJones(Vector<Complex>& mat, Vector<bool>& mOk,
+			    const Vector<Complex>& par, const Vector<bool>& pOk);
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
 
 private:
 
-  Int solvePol_;
+  int solvePol_;
   DJonesCorruptor *dcorruptor_p;
   
 
@@ -416,7 +416,7 @@ public:
 
   // Constructor
   DfJones(VisSet& vs);
-  DfJones(const Int& nAnt);
+  DfJones(const int& nAnt);
 
   virtual ~DfJones();
 
@@ -426,7 +426,7 @@ public:
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
   
 };
 
@@ -441,7 +441,7 @@ public:
 
   // Constructor
   DlinJones(VisSet& vs);
-  DlinJones(const Int& nAnt);
+  DlinJones(const int& nAnt);
 
   virtual ~DlinJones();
 
@@ -464,7 +464,7 @@ public:
 
   // Constructor
   DflinJones(VisSet& vs);
-  DflinJones(const Int& nAnt);
+  DflinJones(const int& nAnt);
 
   virtual ~DflinJones();
 
@@ -474,7 +474,7 @@ public:
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 };
 
@@ -488,7 +488,7 @@ public:
 
   // Constructor
   JJones(VisSet& vs);
-  JJones(const Int& nAnt);
+  JJones(const int& nAnt);
 
   virtual ~JJones();
 
@@ -516,13 +516,13 @@ public:
 protected:
 
   // J has four trivial Complex parameters
-  virtual Int nPar() { return 4; };
+  virtual int nPar() { return 4; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialJonesElem() { return True; };
+  virtual bool trivialJonesElem() { return true; };
 
   // dJ/dp are trivial
-  virtual Bool trivialDJ() { return True; };
+  virtual bool trivialDJ() { return true; };
 
   // Initialize trivial dJs
   virtual void initTrivDJ();
@@ -544,7 +544,7 @@ public:
 
   // Constructor
   MMueller(VisSet& vs);
-  MMueller(const Int& nAnt);
+  MMueller(const int& nAnt);
 
   virtual ~MMueller();
 
@@ -563,7 +563,7 @@ public:
   virtual void setApply(const Record& apply);
 
   // M gathers/solves for itself
-  virtual Bool useGenericGatherForSolve() { return False; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // M solves for itself (by copying averaged data)
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
@@ -576,16 +576,16 @@ public:
   // (At least?) one of the reasons it uses its own keep() is to store 0 to
   // nChanPar() - 1 of solveCPar() on the channel axis, as opposed to just
   // focusChan(). 
-  virtual void keep(const Int& slot);
+  virtual void keep(const int& slot);
 
-  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim);
+  virtual void createCorruptor(const VisIter& vi, const Record& simpar, const int nSim);
 protected:
 
   // M currently has just 2 complex parameters, i.e., both parallel hands
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialMuellerElem() { return True; };
+  virtual bool trivialMuellerElem() { return true; };
 
 private:
   AtmosCorruptor *atmcorruptor_p;
@@ -606,7 +606,7 @@ public:
 
   // Constructor
   MfMueller(VisSet& vs);
-  MfMueller(const Int& nAnt);
+  MfMueller(const int& nAnt);
 
   virtual ~MfMueller();
 
@@ -619,7 +619,7 @@ public:
 
   // This is the freq-dep version of M
   //   (this is the ONLY fundamental difference from M)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
   // Normalize baseline spectra (after B)
   virtual void normalize();
@@ -669,13 +669,13 @@ public:
 protected:
 
   // TOpac has one Float par per ant
-  virtual Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are NOT trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Access to z.a. data
-  Vector<Double>& za() { return za_; };
+  Vector<double>& za() { return za_; };
 
   // Calculate parameters (in this case, the z.a.)
   virtual void calcPar();
@@ -688,9 +688,9 @@ private:
   // avoid compiler warnings
   using TJones::setApply;  
 
-  Float opacity_;
+  float opacity_;
 
-  Vector<Double> za_;
+  Vector<double> za_;
   
 };
 
@@ -717,7 +717,7 @@ public:
 
   // This is the freq-dep version of TOpac
   //   (this is the ONLY fundamental difference from TOpac)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -743,7 +743,7 @@ public:
 
   // Constructor
   XMueller(VisSet& vs);
-  XMueller(const Int& nAnt);
+  XMueller(const int& nAnt);
 
   virtual ~XMueller();
 
@@ -766,25 +766,25 @@ public:
   void setSolve(const Record& solvepar);
 
   // Turn off normalization by model....
-  virtual Bool normalizable() { return False; };
+  virtual bool normalizable() { return false; };
 
   // X gathers/solves for itself
-  virtual Bool useGenericGatherForSolve() { return False; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // X gathers/solves for itself 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
   virtual void oldselfSolve(VisSet& vs, VisEquation& ve);  // old-fashioned iterator-driven
   virtual void newselfSolve(VisSet& vs, VisEquation& ve);  // new supports combine
 
-  virtual void keep(const Int& slot);
+  virtual void keep(const int& slot);
 
 protected:
 
   // X has just 1 complex parameter, storing a phase
-  virtual Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialMuellerElem() { return False; };
+  virtual bool trivialMuellerElem() { return false; };
 
   // Calculate the X matrix for all ants
   virtual void calcAllMueller();
@@ -808,7 +808,7 @@ public:
 
   // Constructor
   XJones(VisSet& vs);
-  XJones(const Int& nAnt);
+  XJones(const int& nAnt);
 
   virtual ~XJones();
 
@@ -831,24 +831,24 @@ public:
   void setSolve(const Record& solvepar);
 
   // X is normalizable by the model
-  virtual Bool normalizable() { return True; };
+  virtual bool normalizable() { return true; };
 
   // X gathers/solves for itself
-  virtual Bool useGenericGatherForSolve() { return False; };
+  virtual bool useGenericGatherForSolve() { return false; };
 
   // X gathers/solves for itself 
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve) { newselfSolve(vs,ve); };
   virtual void newselfSolve(VisSet& vs, VisEquation& ve);  // new supports combine
 
-  virtual void keep(const Int& slot);
+  virtual void keep(const int& slot);
 
 protected:
 
   // X has just 1 complex parameter, storing a phase
-  virtual Int nPar() { return 1; };
+  virtual int nPar() { return 1; };
 
   // Jones matrix elements are trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Calculate the X matrix for all ants
   virtual void calcAllJones();
@@ -871,7 +871,7 @@ public:
 
   // Constructor
   XfJones(VisSet& vs);
-  XfJones(const Int& nAnt);
+  XfJones(const int& nAnt);
 
   virtual ~XfJones();
 
@@ -884,7 +884,7 @@ public:
 
   // This is the freq-dep version of X 
   //   (this is the ONLY fundamental difference from X)
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 protected:
 
@@ -903,7 +903,7 @@ public:
 
   // Constructor
   GlinXphJones(VisSet& vs);
-  GlinXphJones(const Int& nAnt);
+  GlinXphJones(const int& nAnt);
 
   virtual ~GlinXphJones();
 
@@ -912,10 +912,10 @@ public:
   virtual std::string longTypeName() { return "GlinXph Jones (X-Y phase)"; };
 
   // Though derived from GJones, this type actually uses the cross-hands
-  virtual Bool phandonly() { return False; };
+  virtual bool phandonly() { return false; };
 
   // GlinXphJones gathers/solves for itself
-  virtual Bool useGenericGatherForSolve() { return False; };
+  virtual bool useGenericGatherForSolve() { return false; };
   virtual void selfGatherAndSolve(VisSet& vs, VisEquation& ve);
 
 protected:

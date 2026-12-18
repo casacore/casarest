@@ -137,8 +137,8 @@ public:
   // 12, 16 works in most cases). 
   // <group>
   MosaicFT(SkyJones* sj, MPosition mloc, std::string stokes,
-	    Long cachesize, Int tilesize=16, 
-	   Bool usezero=True, Bool useDoublePrec=False);
+	    long cachesize, int tilesize=16,
+	   bool usezero=true, bool useDoublePrec=false);
   // </group>
 
   // Construct from a Record containing the MosaicFT state
@@ -162,7 +162,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -171,43 +171,43 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False, 
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Make the entire image
   void makeImage(FTMachine::Type type,
 		 VisSet& vs,
 		 ImageInterface<Complex>& image,
-		 Matrix<Float>& weight);
+		 Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
   {throw(AipsError("MosaicFT::normalizeImage() called"));}
     
  
   // Get the final weights image
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Get a flux (divide by this to get a flux density correct image) 
   // image if there is one
-  virtual void getFluxImage(ImageInterface<Float>& image);
+  virtual void getFluxImage(ImageInterface<float>& image);
 
   // Save and restore the MosaicFT to and from a record
-  Bool toRecord(std::string& error, RecordInterface& outRec,
-		Bool withImage=False);
-  Bool fromRecord(std::string& error, const RecordInterface& inRec);
+  bool toRecord(std::string& error, RecordInterface& outRec,
+		bool withImage=false);
+  bool fromRecord(std::string& error, const RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
-  Bool isFourier() {return True;}
+  bool isFourier() {return true;}
 
   // Return name of this machine
 
@@ -219,16 +219,16 @@ public:
   void setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc);
   std::shared_ptr<SimplePBConvFunc>& getConvFunc();
 
-  std::shared_ptr<TempImage<Float> >& getConvWeightImage();
+  std::shared_ptr<TempImage<float> >& getConvWeightImage();
 
   //reset weight image
   virtual void reset();
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) {};
 
 protected:        
 
-  Int nint(Double val) {return Int(floor(val+0.5));};
+  int nint(double val) {return int(floor(val+0.5));};
 
   // Find the convolution function
   void findConvFunction(const ImageInterface<Complex>& image,
@@ -241,7 +241,7 @@ protected:
 
 
   // Get the appropriate data pointer
-  Array<Complex>* getDataPointer(const IPosition&, Bool);
+  Array<Complex>* getDataPointer(const IPosition&, bool);
 
   void ok();
 
@@ -249,21 +249,21 @@ protected:
 
   // Is this record on Grid? check both ends. This assumes that the
   // ends bracket the middle
-  Bool recordOnGrid(const VisBuffer& vb, Int rownr) const;
+  bool recordOnGrid(const VisBuffer& vb, int rownr) const;
 
 
   // Image cache
   LatticeCache<Complex> * imageCache;
 
   // Sizes
-  Long cachesize;
-  Int tilesize;
+  long cachesize;
+  int tilesize;
 
   // Gridder
-  ConvolveGridder<Double, Complex>* gridder;
+  ConvolveGridder<double, Complex>* gridder;
 
   // Is this tiled?
-  Bool isTiled;
+  bool isTiled;
 
   // Array lattice
   std::shared_ptr<Lattice<Complex> > arrayLattice;
@@ -273,13 +273,13 @@ protected:
   std::shared_ptr<Lattice<Complex> > lattice;
   std::shared_ptr<Lattice<Complex> > weightLattice;
 
-  Float maxAbsData;
+  float maxAbsData;
 
   // Useful IPositions
   IPosition centerLoc, offsetLoc;
 
   // Image Scaling and offset
-  Vector<Double> uvScale, uvOffset;
+  Vector<double> uvScale, uvOffset;
 
   // Array for non-tiled gridding
   Array<Complex> griddedData;
@@ -296,39 +296,39 @@ protected:
 
   MDirection::Convert* pointingToImage;
 
-  Vector<Double> xyPos;
+  Vector<double> xyPos;
 
   MDirection worldPosMeas;
 
-  Int priorCacheSize;
+  int priorCacheSize;
 
   // Grid/degrid zero spacing points?
-  Bool usezero_p;
+  bool usezero_p;
 
   Cube<Complex> convFunc;
   Cube<Complex> weightConvFunc_p;
-  Int convSampling;
-  Int convSize;
-  Int convSupport;
-  Vector<Int> convSupportPlanes_p;
-  Vector<Int> convSizePlanes_p;
-  Vector<Int> convRowMap_p;
+  int convSampling;
+  int convSize;
+  int convSupport;
+  Vector<int> convSupportPlanes_p;
+  Vector<int> convSizePlanes_p;
+  Vector<int> convRowMap_p;
 
-  Int wConvSize;
+  int wConvSize;
 
-  Int lastIndex_p;
+  int lastIndex_p;
 
-  Int getIndex(const ROMSPointingColumns& mspc, const Double& time,
-	       const Double& interval);
+  int getIndex(const ROMSPointingColumns& mspc, const double& time,
+	       const double& interval);
 
-  Bool getXYPos(const VisBuffer& vb, Int row);
+  bool getXYPos(const VisBuffer& vb, int row);
 
-  std::shared_ptr<TempImage<Float> >skyCoverage_p;
+  std::shared_ptr<TempImage<float> >skyCoverage_p;
   TempImage<Complex>* convWeightImage_p;
   std::shared_ptr<SimplePBConvFunc> pbConvFunc_p;
  //Later this 
   std::string machineName_p;
-  Bool doneWeightImage_p;
+  bool doneWeightImage_p;
   MosaicFT *otherFT_p;
   std::string stokes_p;
 

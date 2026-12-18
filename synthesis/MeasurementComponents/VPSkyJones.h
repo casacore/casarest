@@ -96,7 +96,7 @@ public:
 
   // constructor for default PB type associated with MS
   VPSkyJones(MeasurementSet& ms, 
-	     Bool makeDefaultPBsFromMS = True,
+	     bool makeDefaultPBsFromMS = true,
 	     const Quantity &parallacticAngleIncrement = Quantity(720.0, "deg"),
 	     BeamSquint::SquintType doSquint = BeamSquint::NONE,
 	     const Quantity &skyPositionThreshold = Quantity(180.,"deg"));
@@ -124,7 +124,7 @@ public:
   Type type() {return SkyJones::E;};
 
   // Is this solveable?
-  virtual Bool isSolveable() {return False;};
+  virtual bool isSolveable() {return false;};
  
 
 

@@ -79,36 +79,36 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     virtual std::string name() {return std::string("ALMA Aperture");};
 
-    virtual void applySky(ImageInterface<Float>& outputImage,
+    virtual void applySky(ImageInterface<float>& outputImage,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0){
-      applySky(outputImage, vb, doSquint, cfKey, False);};
+			  const bool doSquint=true,
+			  const int& cfKey=0){
+      applySky(outputImage, vb, doSquint, cfKey, false);};
     virtual void applySky(ImageInterface<Complex>& outputImage,
 			  const VisBuffer& vb, 
-			  const Bool doSquint=True,
-			  const Int& cfKey=0){
-      applySky(outputImage, vb, doSquint, cfKey, False);};
+			  const bool doSquint=true,
+			  const int& cfKey=0){
+      applySky(outputImage, vb, doSquint, cfKey, false);};
 
-    void applySky(ImageInterface<Float>& outputImage,
+    void applySky(ImageInterface<float>& outputImage,
 		  const VisBuffer& vb, 
-		  const Bool doSquint,
-		  const Int& cfKey,
-		  const Bool raytrace); // if True, use raytracing even if canned responses exist
+		  const bool doSquint,
+		  const int& cfKey,
+		  const bool raytrace); // if True, use raytracing even if canned responses exist
     void applySky(ImageInterface<Complex>& outputImage,
 		  const VisBuffer& vb, 
-		  const Bool doSquint,
-		  const Int& cfKey,
-		  const Bool raytrace); // if True, use raytracing even if canned responses exist
+		  const bool doSquint,
+		  const int& cfKey,
+		  const bool raytrace); // if True, use raytracing even if canned responses exist
 
-    virtual Vector<Int> vbRow2CFKeyMap(const VisBuffer& vb, Int& nUnique);
+    virtual Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique);
 
-    virtual void setPolMap(const Vector<Int>& polMap) {polMap_p.resize(0);polMap_p=polMap;};
-    virtual void getPolMap(Vector<Int>& polMap) {polMap.resize(0);polMap=polMap_p;};
-    virtual Int getConvSize() {return CONVSIZE;};
-    virtual Int getOversampling() {return OVERSAMPLING;}
-    virtual Float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
-    virtual Float getSupportThreshold() {return THRESHOLD;};
+    virtual void setPolMap(const Vector<int>& polMap) {polMap_p.resize(0);polMap_p=polMap;};
+    virtual void getPolMap(Vector<int>& polMap) {polMap.resize(0);polMap=polMap_p;};
+    virtual int getConvSize() {return CONVSIZE;};
+    virtual int getOversampling() {return OVERSAMPLING;}
+    virtual float getConvWeightSizeFactor() {return CONVWTSIZEFACTOR;};
+    virtual float getSupportThreshold() {return THRESHOLD;};
 
     // tell the antenna type number for each antenna in the antenna table
     Vector<ALMAAntennaType> antTypeMap(const VisBuffer& vb);
@@ -121,18 +121,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     static ALMAAntennaType antTypeFromName(const std::string& name);
     static std::string antTypeStrFromType(const ALMAAntennaType& aType);
 
-    static Int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
-    static Vector<ALMAAntennaType> antennaTypesFromCFKey(const Int& cFKey);
+    static int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
+    static Vector<ALMAAntennaType> antennaTypesFromCFKey(const int& cFKey);
 
     // generate the lists of antenna types for the whole vb
     Vector<ALMAAntennaType> antTypeList(const VisBuffer& vb);
 
-    Int getVisParams(const VisBuffer& vb, const CoordinateSystem& skyCoord=CoordinateSystem());
-    Int makePBPolnCoords(const VisBuffer&vb,
-			 const Int& convSize,
-			 const Int& convSampling,
+    int getVisParams(const VisBuffer& vb, const CoordinateSystem& skyCoord=CoordinateSystem());
+    int makePBPolnCoords(const VisBuffer&vb,
+			 const int& convSize,
+			 const int& convSampling,
 			 const CoordinateSystem& skyCoord,
-			 const Int& skyNx, const Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 CoordinateSystem& feedCoord);
 
     void destroyAntResp(){ delete aR_p; aR_p=0;};
@@ -140,9 +140,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   private:
     static AntennaResponses* aR_p; // shared between all instances of this class
-    static Bool orderMattersInCFKey;
-    Vector<Int> polMap_p;
-    Bool haveCannedResponses_p; // true if there are precalculated response images available
+    static bool orderMattersInCFKey;
+    Vector<int> polMap_p;
+    bool haveCannedResponses_p; // true if there are precalculated response images available
     Vector<ALMAAntennaType> antTypeMap_p; // maps antenna id to antenna type
     Vector<PagedImage<Complex>* > respImage_p;
   };

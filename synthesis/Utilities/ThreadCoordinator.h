@@ -88,7 +88,7 @@ public:
 
 protected:
 
-  ThreadCoordinatorBase (Int nThreads, bool logStates);
+  ThreadCoordinatorBase (int nThreads, bool logStates);
 
 
   void dispatchWork ();
@@ -96,7 +96,7 @@ protected:
   virtual void installWorkInfo () = 0;
   bool waitForWork (const async::Thread * thisThread);
   void waitForWorkersToReport ();
-  Int nThreads_p;
+  int nThreads_p;
 
 
 private:
@@ -104,9 +104,9 @@ private:
   boost::barrier * barrier_p;
   bool logStates_p;
   async::Mutex * mutex_p;
-  volatile Int nThreadsAtBarrier_p;
-  volatile Int nThreadsDispatched_p;
-  volatile Bool readyForWork_p;
+  int nThreadsAtBarrier_p;
+  int nThreadsDispatched_p;
+  volatile bool readyForWork_p;
   async::Condition * stateChanged_p;
   const VisBuffer * vb_p;
   volatile bool workCompleted_p;
@@ -121,7 +121,7 @@ class ThreadCoordinator : public ThreadCoordinatorBase {
 
 public:
 
-    ThreadCoordinator (Int nThreads, Bool logStates = False) : ThreadCoordinatorBase (nThreads, logStates) {}
+    ThreadCoordinator (int nThreads, bool logStates = false) : ThreadCoordinatorBase (nThreads, logStates) {}
 
     void
     giveWorkToWorkers (T * workInfo)
@@ -147,8 +147,8 @@ public:
         return result;
     }
 
-   void setNThreads(Int n) {nThreads_p=n;};
-   Int nThreads() {return nThreads_p;};
+   void setNThreads(int n) {nThreads_p=n;};
+   int nThreads() {return nThreads_p;};
 protected:
 
     void

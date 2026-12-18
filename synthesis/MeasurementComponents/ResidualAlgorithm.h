@@ -94,13 +94,13 @@ class ResidualAlgorithm : public Algorithm {
 
  private:
   // Private data
-  Int model_p;
+  int model_p;
   TempImage<Complex> *cImage_p;
   std::string myName_p;
   std::string msName_p;
-  Bool incremental_p;
-  Matrix<Float> *weight_p;
-  TempImage<Float> psf_p;
+  bool incremental_p;
+  Matrix<float> *weight_p;
+  TempImage<float> psf_p;
   FTMachine* ft_p;
   MeasurementSet *ms_p ; 
 
@@ -108,8 +108,8 @@ class ResidualAlgorithm : public Algorithm {
   void task();
 
   // Local utility functions
-  void initializePut(const VisBuffer& vb, Int model);
-  void putResidualVis(VisBuffer& vb, Int model);
+  void initializePut(const VisBuffer& vb, int model);
+  void putResidualVis(VisBuffer& vb, int model);
 
 };
 

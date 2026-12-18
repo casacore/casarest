@@ -98,7 +98,7 @@ class SpectralFit {
   // <thrown>
   //   <li> AipsError if index too large
   // </thrown>
-  void setFitElement(uInt index, const SpectralElement &elem);
+  void setFitElement(unsigned int index, const SpectralElement &elem);
 
   // Add elements to be fitted
   // <group>
@@ -118,11 +118,11 @@ class SpectralFit {
   // the convergence status.
   // <group>
   template <class MT>
-    Bool fit(const Vector<MT> &y, const Vector<MT> &x) {
-       return fit(y, x, static_cast<const Vector<Bool> *const>(0)); }
+    bool fit(const Vector<MT> &y, const Vector<MT> &x) {
+       return fit(y, x, static_cast<const Vector<bool> *const>(0)); }
   template <class MT> 
-    Bool fit(const Vector<MT> &y,
-	     const Vector<MT> &x, const Vector<Bool> &mask) {
+    bool fit(const Vector<MT> &y,
+	     const Vector<MT> &x, const Vector<bool> &mask) {
     return fit(y, x, &mask); }
   // </group>
 
@@ -131,44 +131,44 @@ class SpectralFit {
   // The mask (if specified) means: use point if True.
   // <group>
   template <class MT>
-    Bool fit(const Vector<MT> &sigma,
+    bool fit(const Vector<MT> &sigma,
              const Vector<MT> &y,
 	     const Vector<MT> &x) {
-    return fit(sigma, y, x, static_cast<const Vector<Bool> *const>(0)); }
+    return fit(sigma, y, x, static_cast<const Vector<bool> *const>(0)); }
   template <class MT> 
-    Bool fit(const Vector<MT> &sigma,
+    bool fit(const Vector<MT> &sigma,
              const Vector<MT> &y,
-	     const Vector<MT> &x, const Vector<Bool> &mask) {
+	     const Vector<MT> &x, const Vector<bool> &mask) {
     return fit(sigma, y, x, &mask); }
   // </group>
 
   // Get the number of iterations last fit
-  uInt nIterations() const { return iter_p; }
+  unsigned int nIterations() const { return iter_p; }
 
   // Get ChiSq of the last fit
-  Double chiSq () const { return chiSq_p; }
+  double chiSq () const { return chiSq_p; }
 
  private:
   //#Data
   // Elements to be fitted
   SpectralList slist_p;
   // Number of iterations last fit
-  uInt iter_p;
+  unsigned int iter_p;
   // ChiSq of last fit
-  Double chiSq_p;
+  double chiSq_p;
 
   //# Member functions
   // Real fitters
   // <group>
   template <class MT>
-    Bool fit(const Vector<MT> &y,
+    bool fit(const Vector<MT> &y,
 	     const Vector<MT> &x,
-	     const Vector<Bool> *mask);
+	     const Vector<bool> *mask);
   template <class MT>
-    Bool fit(const Vector<MT> &sigma,
+    bool fit(const Vector<MT> &sigma,
              const Vector<MT> &y,
 	     const Vector<MT> &x,
-	     const Vector<Bool> *mask);
+	     const Vector<bool> *mask);
   // </group>
 };
 

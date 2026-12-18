@@ -38,11 +38,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // exception.
 
 
-Int SerialTransport::add2Queue(void *item){
+int SerialTransport::add2Queue(void *item){
    _data[inQue++] = item;
    outQue = 0;
    if(inQue >= _data.nelements())
-      _data.resize(inQue*2, False, True);
+      _data.resize(inQue*2, false, true);
    lastInQue = inQue;
    return(0);
 }
@@ -54,126 +54,126 @@ void *SerialTransport::getFromQueue(){
    return(ptr2data);
 }
 
-Int SerialTransport::put(const Array<Int> &af){
+int SerialTransport::put(const Array<int> &af){
    return add2Queue((void *)&af);
 }
-Int SerialTransport::put(const Array<Float> &af){
+int SerialTransport::put(const Array<float> &af){
    return add2Queue((void *)&af);
 }
-Int SerialTransport::put(const Array<Double> &af){
-   return add2Queue((void *)&af);
-}
-
-Int SerialTransport::put(const Array<Complex> &af){
+int SerialTransport::put(const Array<double> &af){
    return add2Queue((void *)&af);
 }
 
-Int SerialTransport::put(const Array<DComplex> &af){
+int SerialTransport::put(const Array<Complex> &af){
+   return add2Queue((void *)&af);
+}
+
+int SerialTransport::put(const Array<DComplex> &af){
    return add2Queue((void *)&af);
 }
 
 
-Int SerialTransport::put(const Float &f){
+int SerialTransport::put(const float &f){
    return add2Queue((void *)&f);
 }
-Int SerialTransport::put(const DComplex &f){
+int SerialTransport::put(const DComplex &f){
    return add2Queue((void *)&f);
 }
-Int SerialTransport::put(const Complex &f){
+int SerialTransport::put(const Complex &f){
    return add2Queue((void *)&f);
 }
 
-Int SerialTransport::put(const Double &d){
+int SerialTransport::put(const double &d){
    return add2Queue((void *)&d);
 }
-Int SerialTransport::put(const Int &i){
+int SerialTransport::put(const int &i){
    return add2Queue((void *)&i);
 }
-Int SerialTransport::put(const std::string &s){
+int SerialTransport::put(const std::string &s){
    return add2Queue((void *)&s);
 }
-Int SerialTransport::put(const Bool &b){
+int SerialTransport::put(const bool &b){
    return add2Queue((void *)&b);
 }
-Int SerialTransport::put(const Record &r){
+int SerialTransport::put(const Record &r){
    return add2Queue((void *)&r);
 }
 
 
-Int SerialTransport::get(Array<Float> &af){
-   Int r_status(1);
-   af = *((Array<Float> *)getFromQueue());
+int SerialTransport::get(Array<float> &af){
+   int r_status(1);
+   af = *((Array<float> *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Array<Double> &af){
-   Int r_status(1);
-   af = *((Array<Double> *)getFromQueue());
+int SerialTransport::get(Array<double> &af){
+   int r_status(1);
+   af = *((Array<double> *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Array<Complex> &af){
-   Int r_status(1);
+int SerialTransport::get(Array<Complex> &af){
+   int r_status(1);
    af = *((Array<Complex> *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Array<DComplex> &af){
-   Int r_status(1);
+int SerialTransport::get(Array<DComplex> &af){
+   int r_status(1);
    af = *((Array<DComplex> *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Array<Int> &af){
-   Int r_status(1);
-   af = *((Array<Int> *)getFromQueue());
+int SerialTransport::get(Array<int> &af){
+   int r_status(1);
+   af = *((Array<int> *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Complex &f){
-   Int r_status(1);
+int SerialTransport::get(Complex &f){
+   int r_status(1);
    f = *((Complex *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(DComplex &f){
-   Int r_status(1);
+int SerialTransport::get(DComplex &f){
+   int r_status(1);
    f = *((DComplex *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Float &f){
-   Int r_status(1);
-   f = *((Float *)getFromQueue());
+int SerialTransport::get(float &f){
+   int r_status(1);
+   f = *((float *)getFromQueue());
    return(r_status);
 }
-Int SerialTransport::get(Double &d){
-   Int r_status(1);
-   d = *((Double *)getFromQueue());
-   return(r_status);
-}
-
-Int SerialTransport::get(Int &i){
-   Int r_status(1);
-   i = *((Int *)getFromQueue());
+int SerialTransport::get(double &d){
+   int r_status(1);
+   d = *((double *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(std::string &s){
-   Int r_status(1);
+int SerialTransport::get(int &i){
+   int r_status(1);
+   i = *((int *)getFromQueue());
+   return(r_status);
+}
+
+int SerialTransport::get(std::string &s){
+   int r_status(1);
    s = *((std::string *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Record &r){
-   Int r_status(1);
+int SerialTransport::get(Record &r){
+   int r_status(1);
    r = *((Record *)getFromQueue());
    return(r_status);
 }
 
-Int SerialTransport::get(Bool &b){
-   Int r_status(1);
-   b = *((Bool *)getFromQueue());
+int SerialTransport::get(bool &b){
+   int r_status(1);
+   b = *((bool *)getFromQueue());
    return(r_status);
 }
 

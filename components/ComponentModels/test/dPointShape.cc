@@ -59,11 +59,11 @@ int main() {
     { // One way to construct the SkyComponent
       SkyComponent J1934(ComponentType::POINT, ComponentType::CONSTANT_SPECTRUM);
       J1934.shape().setRefDirection(J1934_dir);
-      J1934.flux() = Flux<Double>(6.28, 0.1, 0.15, 0.01);
+      J1934.flux() = Flux<double>(6.28, 0.1, 0.15, 0.01);
       printShape(J1934.shape());
     }
     { // An alternative way to construct the SkyComponent
-      const Flux<Double> flux(6.28, 0.1, 0.15, 0.01);
+      const Flux<double> flux(6.28, 0.1, 0.15, 0.01);
       const PointShape shape(J1934_dir);
       const ConstantSpectrum spectrum;
       SkyComponent component(flux, shape, spectrum);

@@ -93,13 +93,13 @@ class PredictAlgorithm : public Algorithm {
 
 private:
   // Private data
-  Int model_p;
+  int model_p;
 
   TempImage<Complex> *cImage_p;
   std::string myName_p;
   std::string msName_p;
-  Bool incremental_p;
-  TempImage<Float> psf_p;
+  bool incremental_p;
+  TempImage<float> psf_p;
   FTMachine* ft_p;
   MeasurementSet *ms_p ; 
 
@@ -107,12 +107,12 @@ private:
   void task();
 
   // Initialize the visibility grid 
-  void initializeGet(const VisBuffer& vb, Int row, Int model, 
-		     Bool incremental);
+  void initializeGet(const VisBuffer& vb, int row, int model,
+		     bool incremental);
 
   // FT and put the result into the model visibility column of the visbuffer 
-  VisBuffer& getModelVis(VisBuffer& vb, Int model,
-			 Bool incremental);
+  VisBuffer& getModelVis(VisBuffer& vb, int model,
+			 bool incremental);
 
 };
 

@@ -48,32 +48,32 @@ int main(int argc, char **argv) {
     sort[3] = MS::ARRAY_ID;
     sort[1] = MS::DATA_DESC_ID;
     sort[0] = MS::TIME;
-    Matrix<Int> allChannels;
-    Double intrvl;
+    Matrix<int> allChannels;
+    double intrvl;
 
     VisSet vs(ms,sort,allChannels,intrvl);
     VisIter& vi(vs.iter());
     VisBuffer vb(vi);
 
-    Int row, chn, pol;
+    int row, chn, pol;
 
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin();vi.more();vi++) {
 
 	Cube<Complex>& vc= vb.correctedVisCube();
-	Cube<Bool>& fc= vb.flagCube();
+	Cube<bool>& fc= vb.flagCube();
 
-	Int nRow=vb.nRow();
-	Int nChan=vb.nChannel();
-        Int nPol=vi.visibilityShape()(0);
+	int nRow=vb.nRow();
+	int nChan=vb.nChannel();
+        int nPol=vi.visibilityShape()(0);
 	Cube<Complex> smoothedData(nPol,nChan,nRow);
 	//smoothedData.reference(vb.correctedVisCube());
-	Cube<Bool> newFlag(nPol,nChan,nRow);
+	Cube<bool> newFlag(nPol,nChan,nRow);
 	//newFlag.reference(vb.flagCube());
 	for (row=0; row<nRow; row++) {
 	  for (pol=0; pol<nPol; pol++) {
 	    smoothedData(pol,0,row) = vc(pol,0,row); // not really necessary
-	    newFlag(pol,0,row) = True;    // since we must flag first channel
+	    newFlag(pol,0,row) = true;    // since we must flag first channel
 	    for (chn=1; chn<nChan-1; chn++) {
 	      smoothedData(pol,chn,row) =
 		vc(pol,chn-1,row)*0.25 + vc(pol,chn,row)*0.50 +
@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
 		fc(pol,chn-1,row)||fc(pol,chn,row)||fc(pol,chn+1,row);
 	    }
 	    smoothedData(pol,nChan-1,row) = vc(pol,nChan-1,row);
-	    newFlag(pol,nChan-1,row) = True;  // flag last channel
+	    newFlag(pol,nChan-1,row) = true;  // flag last channel
 	  }
 	}
 	vi.setVisAndFlag(smoothedData,newFlag,VisibilityIterator::Corrected);

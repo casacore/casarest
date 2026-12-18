@@ -119,11 +119,11 @@ TableDesc GJonesDelayRateSBDesc::calMainDesc()
   td.add (GJonesDesc::calMainDesc());
 
   //  Add PHASE_OFFSET, SB_DELAY, DELAY_RATE columns:
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::PHASE_OFFSET)));
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::SB_DELAY)));
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::DELAY_RATE)));
 
   return td;

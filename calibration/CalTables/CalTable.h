@@ -121,36 +121,36 @@ class CalTable
    void select2 (const std::string& calSelect);
 
    // Return number of rows in cal_main, cal_desc or cal_history
-   Int nRowMain() const;
-   Int nRowDesc() const;
-   Int nRowHistory() const;
+   int nRowMain() const;
+   int nRowDesc() const;
+   int nRowHistory() const;
 
    // Add rows to cal_main, cal_desc or cal_history
-   void addRowMain (uInt nrrow = 1, Bool initialize = False) 
+   void addRowMain (unsigned int nrrow = 1, bool initialize = false)
      {itsMainTable->addRow(nrrow, initialize);};
-   void addRowDesc (uInt nrrow = 1, Bool initialize = False)
+   void addRowDesc (unsigned int nrrow = 1, bool initialize = false)
      {itsDescTable->addRow(nrrow, initialize);};
-   void addRowHistory (uInt nrrow = 1, Bool initialize = False)
+   void addRowHistory (unsigned int nrrow = 1, bool initialize = false)
      {itsHistoryTable->addRow(nrrow, initialize);};
 
    // Get a row from cal_main, cal_desc or cal_history
-   Record getRowMain (const Int& jrow);
-   Record getRowDesc (const Int& jrow);
-   Record getRowHistory (const Int& jrow);
+   Record getRowMain (const int& jrow);
+   Record getRowDesc (const int& jrow);
+   Record getRowHistory (const int& jrow);
 
    // Put a row to cal_main, cal_desc or cal_history
-   void putRowMain (const Int& jrow, CalMainRecord& tableRec);
-   void putRowDesc (const Int& jrow, CalDescRecord& tableRec);
-   void putRowHistory (const Int& jrow, CalHistoryRecord& tableRec);
+   void putRowMain (const int& jrow, CalMainRecord& tableRec);
+   void putRowDesc (const int& jrow, CalDescRecord& tableRec);
+   void putRowHistory (const int& jrow, CalHistoryRecord& tableRec);
 
    // Return the maximum antenna number in the table
-   virtual Int maxAntenna();
+   virtual int maxAntenna();
 
    // Return the number of unique time slots in the table
-   Int numberTimeSlots (const Double& fracError);
+   int numberTimeSlots (const double& fracError);
 
    // Return the number of rows per CalDescId
-   void rowsPerCalDescId(Vector<Int>& rowspercdi);
+   void rowsPerCalDescId(Vector<int>& rowspercdi);
 
  protected:
    // Create a new table

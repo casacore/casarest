@@ -51,8 +51,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 template<class T> 
 MSMoments<T>::MSMoments(MeasurementSet& ms,
                         LogIO &os,
-                        Bool overwriteOutput,
-                        Bool showProgressU)
+                        bool overwriteOutput,
+                        bool showProgressU)
   : MomentsBase<T>(os, overwriteOutput, showProgressU),
     ms_p(0),
     msSel_p(0),
@@ -60,10 +60,10 @@ MSMoments<T>::MSMoments(MeasurementSet& ms,
 {
   // set MS
   if ( setNewMS(ms) ) {
-    goodParameterStatus_p = True;
+    goodParameterStatus_p = true;
   } 
   else {
-    goodParameterStatus_p = False;
+    goodParameterStatus_p = false;
   }
 
   // CoordinateSystem
@@ -73,7 +73,7 @@ MSMoments<T>::MSMoments(MeasurementSet& ms,
   if ( showProgress_p ) {
     os_p << LogIO::WARN 
          << "showProgress is not implemented yet. Disabled." << LogIO::POST ;
-    showProgress_p = False ;
+    showProgress_p = false ;
   }
 }
 
@@ -91,7 +91,7 @@ MSMoments<T>::~MSMoments()
     std::string name = msSel_p->tableName() ;
     delete msSel_p ;
     msSel_p = 0 ;
-    Table::deleteTable( name, True ) ;
+    Table::deleteTable( name, true ) ;
   }
 }
 
@@ -133,11 +133,11 @@ MSMoments<T>  &MSMoments<T>::operator=(const MSMoments<T> &other)
 }
 
 template<class T> 
-Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
+bool MSMoments<T>::setNewMS(MeasurementSet& ms)
 {
   if ( !goodParameterStatus_p ) {
     os_p << LogIO::SEVERE << "Internal class status is bad" << LogIO::POST ;
-    return False ;
+    return false ;
   }
 
   // MSMoments class accepts FLOAT or DOUBLE data
@@ -149,8 +149,8 @@ Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
         << TpFloat << " and " << TpDouble << endl ;
     std::string tmp( oss ) ;
     os_p << LogIO::SEVERE << tmp << LogIO::POST ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   }
 
   // check if FLOAT_DATA exists
@@ -158,18 +158,18 @@ Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
     os_p << LogIO::SEVERE
          << "MSMoments only accepts MS with FLOAT_DATA column" << endl 
          << "Please set appropriate MS using setNewMS()" << LogIO::POST ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   }
 
   // At least, DATA_DESC_ID must be unique 
-  ScalarColumn<Int> ddIdCol( ms, "DATA_DESC_ID" ) ;
-  Vector<Int> ddIds = ddIdCol.getColumn() ;
+  ScalarColumn<int> ddIdCol( ms, "DATA_DESC_ID" ) ;
+  Vector<int> ddIds = ddIdCol.getColumn() ;
   if ( !allEQ( ddIds, ddIds[0] ) ) {
     os_p << LogIO::SEVERE
          << "DATA_DESC_ID must be unique in input MS." << LogIO::POST ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   }
 
   // Select out rows with FLAG_ROW = True
@@ -179,7 +179,7 @@ Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
   Table subtable = ms( node, node.nrow() ) ;
   if ( subtable.nrow() == 0 ) {
     os_p << LogIO::WARN << "Selected Table has no row." << LogIO::POST ;
-    return False ;
+    return false ;
   }
   if ( ms_p != 0 ) 
     delete ms_p ;
@@ -188,87 +188,87 @@ Bool MSMoments<T>::setNewMS(MeasurementSet& ms)
   // spectral window ID
   ddIdCol.attach( *ms_p, "DATA_DESC_ID" ) ;
   dataDescId_ = ddIdCol( 0 ) ;
-  ScalarColumn<Int> dSpwIdCol( ms_p->dataDescription(), "SPECTRAL_WINDOW_ID" ) ;
+  ScalarColumn<int> dSpwIdCol( ms_p->dataDescription(), "SPECTRAL_WINDOW_ID" ) ;
   spwId_ = dSpwIdCol( dataDescId_ ) ;
 
   // Check if number of channel is not 1
-  ScalarColumn<Int> *numChanCol = new ROScalarColumn<Int>( ms_p->spectralWindow(), "NUM_CHAN" ) ;
+  ScalarColumn<int> *numChanCol = new ROScalarColumn<int>( ms_p->spectralWindow(), "NUM_CHAN" ) ;
   if ( (*numChanCol)(spwId_) == 1 ) {
     os_p << "NUM_CHAN is 1. Nothing to do." << LogIO::POST ;
     delete numChanCol ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   } 
   delete numChanCol ;
   numChanCol = 0 ;
 
-  return True;
+  return true;
 }
 
 template<class T>   
-Bool MSMoments<T>::setSmoothMethod(const Vector<Int> &smoothAxesU,
-                                   const Vector<Int>& kernelTypesU,
-                                   const Vector< Quantum<Double> > &kernelWidthsU)
+bool MSMoments<T>::setSmoothMethod(const Vector<int> &smoothAxesU,
+                                   const Vector<int>& kernelTypesU,
+                                   const Vector< Quantum<double> > &kernelWidthsU)
 {
   if ( !goodParameterStatus_p ) {
     error_p = "Internal class status is bad" ;
-    return False ;
+    return false ;
   }
 
-  Int i ;
+  int i ;
   if ( smoothAxesU.nelements() > 0 ) {
     smoothAxes_p = smoothAxesU ;
-    for ( i = 0 ; i < Int(smoothAxes_p.nelements()) ; i++ ) {
+    for ( i = 0 ; i < int(smoothAxes_p.nelements()) ; i++ ) {
       // TODO: should check max number of dimension for MS data: 
       //       3 (spec,stokes,time) or 2 (spec,stokes) or 1 (spec)
       if ( smoothAxes_p( i ) < 0 || smoothAxes_p( i ) > 3 ) { 
         error_p = "Illegal smoothing axis given" ;
-        goodParameterStatus_p = False ;
-        return False ;
+        goodParameterStatus_p = false ;
+        return false ;
       }
     }
-    doSmooth_p = True ;
+    doSmooth_p = true ;
   }
   else {
-    doSmooth_p = False ;
-    return True ;
+    doSmooth_p = false ;
+    return true ;
   }
 
 
   if ( kernelTypesU.nelements() > 0 ) {
     kernelTypes_p = kernelTypesU ;
-    for ( i = 0 ; i < Int(kernelTypes_p.nelements()) ; i++ ) {
+    for ( i = 0 ; i < int(kernelTypes_p.nelements()) ; i++ ) {
       if ( kernelTypes_p( i ) < 0 || kernelTypes_p( i ) > VectorKernel::NKERNELS - 1 ) {
         error_p = "Illegal smoothing kernel types given" ;
-        goodParameterStatus_p = False ;
-        return False ;
+        goodParameterStatus_p = false ;
+        return false ;
       }
     }
   }
   else {
     error_p = "Smoothing kernel types were not given" ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   }
 
   if ( smoothAxesU.nelements() != kernelTypes_p.nelements() ) {
     error_p = "Different number of smoothing axes to kernel types" ;
-    goodParameterStatus_p = False ;
-    return False ;
+    goodParameterStatus_p = false ;
+    return false ;
   }
 
   kernelWidths_p.resize( kernelTypes_p.nelements() ) ;
-  Int nK = kernelWidthsU.nelements() ;
-  for ( i = 0 ; i < Int(kernelWidths_p.nelements()) ; i++ ) {
+  int nK = kernelWidthsU.nelements() ;
+  for ( i = 0 ; i < int(kernelWidths_p.nelements()) ; i++ ) {
     if ( kernelTypes_p( i ) == VectorKernel::HANNING ) {
-      Quantum<Double> tmp( 3.0, std::string("pix") ) ;
+      Quantum<double> tmp( 3.0, std::string("pix") ) ;
       kernelWidths_p( i ) = tmp ;
     }
     else if ( kernelTypes_p( i ) == VectorKernel::BOXCAR ) {
       if ( i > nK - 1 ) {
         error_p = "Not enough smoothing widths given" ;
-        goodParameterStatus_p = False ;
-        return False ;
+        goodParameterStatus_p = false ;
+        return false ;
       }
       else {
         kernelWidths_p( i ) = kernelWidthsU( i ) ;
@@ -277,8 +277,8 @@ Bool MSMoments<T>::setSmoothMethod(const Vector<Int> &smoothAxesU,
     else if ( kernelTypes_p( i ) == VectorKernel::GAUSSIAN ) {
       if ( i > nK - 1 ) {
         error_p = "Not enough smoothing widths given" ;
-        goodParameterStatus_p = False ;
-        return False ;
+        goodParameterStatus_p = false ;
+        return false ;
       }
       else {
         kernelWidths_p( i ) = kernelWidthsU( i ) ;
@@ -286,22 +286,22 @@ Bool MSMoments<T>::setSmoothMethod(const Vector<Int> &smoothAxesU,
     }
     else {
       error_p = "Internal logic error" ;
-      goodParameterStatus_p = False ;
-      return False ;
+      goodParameterStatus_p = false ;
+      return false ;
     }
   }
 
-  return True;
+  return true;
 }
 
 template<class T>
-Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
-                                 Bool doTemp, 
+bool MSMoments<T>::createMoments(Block< MeasurementSet* >& outPt,
+                                 bool doTemp,
                                  const std::string& outName )
 {
   // Resize the vector of pointers for output data
   outPt.resize( moments_p.nelements() ) ;
-  for ( uInt i = 0 ; i < outPt.nelements() ; i++ ) 
+  for ( unsigned int i = 0 ; i < outPt.nelements() ; i++ )
     outPt[i] = 0 ;
 
   // smoothing is not implemented yet
@@ -312,24 +312,24 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     
   if ( !goodParameterStatus_p ) {
     error_p = "Internal status of class is bad. You have ignored errors" ;
-    return False ;
+    return false ;
   }
 
   // Find spectral axis
   const CoordinateSystem cSys = coordinates() ;
-  Int spectralAxis = CoordinateUtil::findSpectralAxis( cSys ) ;
+  int spectralAxis = CoordinateUtil::findSpectralAxis( cSys ) ;
 
   if ( momentAxis_p == momentAxisDefault_p ) {
     if ( spectralAxis == -1 ) {
       error_p = "There is no spectral axis in this data -- specify the moment axis" ;
-      return False ;
+      return false ;
     }
     momentAxis_p = spectralAxis ;
 
     if ( getShape()( momentAxis_p ) <= 1 ) {
       error_p = "Illegal moment axis: it has only 1 pixel" ;
-      goodParameterStatus_p = False ;
-      return False ;
+      goodParameterStatus_p = false ;
+      return false ;
     }
 
     worldMomentAxis_p = cSys.pixelAxisToWorldAxis( momentAxis_p ) ;
@@ -339,41 +339,41 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
        << LogIO::POST ;
 
   // If the moment axis is a spectral axis, indicate we want to convert to velocity
-  convertToVelocity_p = False ;
+  convertToVelocity_p = false ;
   if ( momentAxis_p == spectralAxis ) 
-    convertToVelocity_p = True ;
+    convertToVelocity_p = true ;
 
   // Check the user's requests are allowed
   if ( !checkMethod() )
-    return False ;
+    return false ;
 
   // Check that input and output MS names aren't the same.
   // if there is only one output MS
   if ( moments_p.nelements() == 1 ) {
     if ( !outName.empty() && ( outName == ms_p->tableName() ) ) {
       error_p = "Input MS and output MS have same name" ;
-      return False ;
+      return false ;
     }
   }
 
   // Try and set some useful Booleans
-  Bool smoothClipMethod = False ;
-  Bool windowMethod = False ;
-  Bool fitMethod = False ;
-  Bool clipMethod = False ;
-  Bool doPlot = plotter_p.isAttached() ;
+  bool smoothClipMethod = false ;
+  bool windowMethod = false ;
+  bool fitMethod = false ;
+  bool clipMethod = false ;
+  bool doPlot = plotter_p.isAttached() ;
 
   if ( doSmooth_p && !doWindow_p ) {
-    smoothClipMethod = True ;
+    smoothClipMethod = true ;
   }
   else if ( doWindow_p ) {
-    windowMethod = True ;
+    windowMethod = true ;
   }
   else if ( doFit_p ) {
-    fitMethod = True ;
+    fitMethod = true ;
   }
   else {
-    clipMethod = True ;
+    clipMethod = true ;
   }
 
   // Only smooth the image if smooth/clip method or interactive window method is 
@@ -383,17 +383,17 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   std::string smoothName ;
   if ( doSmooth_p ) {
     if ( !smoothData( pSmoothedDataHolder, smoothName ) )
-      return False ;
+      return false ;
     pSmoothedData = pSmoothedDataHolder.ptr() ;
   }
 
   Vector<std::string> outFiles( moments_p.nelements(), "" ) ;
 
-  Bool goodUnits ;
-  Bool giveMessage = True ;
+  bool goodUnits ;
+  bool giveMessage = true ;
 
   // Prepare output files
-  ArrayColumn<Float> floatDataCol( *ms_p, "FLOAT_DATA" ) ;
+  ArrayColumn<float> floatDataCol( *ms_p, "FLOAT_DATA" ) ;
   ColumnDesc desc = floatDataCol.columnDesc() ;
   TableRecord rec = desc.rwKeywordSet() ;
   std::string inUnit ;
@@ -409,7 +409,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     inUnit = "K" ;
   }
   Unit dataUnits = Unit( inUnit ) ;
-  for ( uInt i = 0 ; i < moments_p.nelements() ; i++ ) {
+  for ( unsigned int i = 0 ; i < moments_p.nelements() ; i++ ) {
     // Loop over desired output moments
     std::string suffix ;
     Unit momentUnits ;
@@ -436,11 +436,11 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       std::string error ;
       if ( !x.valueOK( outFileName, error ) ) {
         os_p << LogIO::NORMAL << error << LogIO::POST ;
-        return False ;
+        return false ;
       }
     }
     
-    ms_p->deepCopy( outFileName, Table::New, True ) ;
+    ms_p->deepCopy( outFileName, Table::New, true ) ;
     
     //os_p << LogIO::NORMAL << "Created " << outFileName << LogIO::POST ;
 
@@ -450,13 +450,13 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     // update SPECTRAL_WINDOW table
     Table *tab = new Table( outFileName + "/SPECTRAL_WINDOW", Table::Update ) ;
     IPosition newShape( 1, 1 ) ;
-    ArrayColumn<Double> *chanFreqCol = new ArrayColumn<Double>( *tab, "CHAN_FREQ" ) ;
-    ArrayColumn<Double> *chanWidthCol = new ArrayColumn<Double>( *tab, "CHAN_WIDTH" ) ;
-    ArrayColumn<Double> *effBWCol = new ArrayColumn<Double>( *tab, "EFFECTIVE_BW" ) ;
-    ArrayColumn<Double> *resCol = new ArrayColumn<Double>( *tab, "RESOLUTION" ) ;
-    ScalarColumn<Double> *totBWCol = new ROScalarColumn<Double>( *tab, "TOTAL_BANDWIDTH" ) ;
-    ScalarColumn<Int> *numChanCol = new ScalarColumn<Int>( *tab, "NUM_CHAN" ) ;
-    for ( uInt j = 0 ; j < tab->nrow() ; j++ ) {
+    ArrayColumn<double> *chanFreqCol = new ArrayColumn<double>( *tab, "CHAN_FREQ" ) ;
+    ArrayColumn<double> *chanWidthCol = new ArrayColumn<double>( *tab, "CHAN_WIDTH" ) ;
+    ArrayColumn<double> *effBWCol = new ArrayColumn<double>( *tab, "EFFECTIVE_BW" ) ;
+    ArrayColumn<double> *resCol = new ArrayColumn<double>( *tab, "RESOLUTION" ) ;
+    ScalarColumn<double> *totBWCol = new ROScalarColumn<double>( *tab, "TOTAL_BANDWIDTH" ) ;
+    ScalarColumn<int> *numChanCol = new ScalarColumn<int>( *tab, "NUM_CHAN" ) ;
+    for ( unsigned int j = 0 ; j < tab->nrow() ; j++ ) {
       // test if row is empty
       IPosition cellShape ;
       try {
@@ -467,17 +467,17 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       }
       numChanCol->put( j, 1 ) ;
       if ( !(cellShape.empty()) ) {
-        Double medFreq = median( (*chanFreqCol)( j ) ) ;
-        Vector<Double> chanFreq( 1, medFreq ) ;
+        double medFreq = median( (*chanFreqCol)( j ) ) ;
+        Vector<double> chanFreq( 1, medFreq ) ;
         chanFreqCol->setShape( j, newShape ) ;
         chanFreqCol->put( j, chanFreq ) ;
-        Vector<Double> chanWidth( 1, (*totBWCol)( j ) ) ;
+        Vector<double> chanWidth( 1, (*totBWCol)( j ) ) ;
         chanWidthCol->setShape( j, newShape ) ;
         chanWidthCol->put( j, chanWidth ) ;
-        Vector<Double> effBW( 1, (*totBWCol)( j ) ) ;
+        Vector<double> effBW( 1, (*totBWCol)( j ) ) ;
         effBWCol->setShape( j, newShape ) ;
         effBWCol->put( j, effBW ) ;
-        Vector<Double> resol( 1, (*totBWCol)( j ) ) ;
+        Vector<double> resol( 1, (*totBWCol)( j ) ) ;
         resCol->setShape( j, newShape ) ;
         resCol->put( j, resol ) ;
       }
@@ -486,7 +486,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
         chanWidthCol->setShape( j, newShape ) ;
         effBWCol->setShape( j, newShape ) ;
         resCol->setShape( j, newShape ) ;
-        Vector<Double> dummy( 1, (Double)j ) ;
+        Vector<double> dummy( 1, (double)j ) ;
         chanFreqCol->put( j, dummy ) ;
         chanWidthCol->put( j, dummy ) ;
         effBWCol->put( j, dummy ) ;
@@ -507,7 +507,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     tab = new Table( outFileName, Table::Update ) ;
     // replace FLOAT_DATA column
     tab->removeColumn( "FLOAT_DATA" ) ;
-    ArrayColumn<Float> floatDataCol( *ms_p, "FLOAT_DATA" ) ;
+    ArrayColumn<float> floatDataCol( *ms_p, "FLOAT_DATA" ) ;
     ColumnDesc colDesc( floatDataCol.columnDesc() ) ;
     IPosition updateShape = floatDataCol.shape( 0 ) ;
     updateShape( 1 ) = 1 ;
@@ -526,7 +526,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
         os_p << LogIO::NORMAL
              << "Could not determine the units of the moments MS(s) so the units " << endl ;
         os_p << "will be the same as those of the input MS. This may not be very useful." << LogIO::POST ;
-        giveMessage = False ;
+        giveMessage = false ;
       }
     }
     tab->addColumn( colDesc ) ;
@@ -545,12 +545,12 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     if ( pSmoothedData ) {
       os_p << LogIO::NORMAL << "Evaluating noise level from smoothed data" << LogIO::POST ;
       if ( !whatIsTheNoise( noise, *pSmoothedData ) )
-        return False ;
+        return false ;
     }
     else {
       os_p << LogIO::NORMAL << "Evaluating noise level from input image" << LogIO::POST ;
       if ( !whatIsTheNoise( noise, *ms_p ) )
-        return False ;
+        return false ;
     }
     stdDeviation_p = noise ;
   }
@@ -563,31 +563,31 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     floatDataCol.attach( *ms_p, "FLOAT_DATA" ) ;
   }
   ArrayLattice<T> arrLatIn( floatDataCol.getColumn().nonDegenerate( IPosition( 2, 0, 1 ) ) ) ;
-  ArrayColumn<Bool> flagCol( *ms_p, "FLAG" ) ;
-  Array<Bool> flagArr = flagCol.getColumn() ;
-  ScalarColumn<Bool> flagRowCol( *ms_p, "FLAG_ROW" ) ;
-  for ( uInt irow = 0 ; irow < flagRowCol.nrow() ; irow++ ) {
+  ArrayColumn<bool> flagCol( *ms_p, "FLAG" ) ;
+  Array<bool> flagArr = flagCol.getColumn() ;
+  ScalarColumn<bool> flagRowCol( *ms_p, "FLAG_ROW" ) ;
+  for ( unsigned int irow = 0 ; irow < flagRowCol.nrow() ; irow++ ) {
     if ( flagRowCol( irow ) ) {
-      flagArr[irow].set( False ) ;
+      flagArr[irow].set( false ) ;
     }
     else {
       flagArr[irow].assign( !flagArr[irow] ) ;
     }
   }
-  const ArrayLattice<Bool> mskLatIn( flagArr.nonDegenerate( IPosition( 2, 0, 1 ) ) ) ;
-  MaskedLattice<T> *mskArrIn = new SubLattice<T>( arrLatIn, False) ;
-  ((SubLattice<T> *)mskArrIn)->setPixelMask( mskLatIn, False ) ; 
-  PtrBlock< MaskedLattice<T>* > arrLatOutPts( moments_p.nelements() ) ;
+  const ArrayLattice<bool> mskLatIn( flagArr.nonDegenerate( IPosition( 2, 0, 1 ) ) ) ;
+  MaskedLattice<T> *mskArrIn = new SubLattice<T>( arrLatIn, false) ;
+  ((SubLattice<T> *)mskArrIn)->setPixelMask( mskLatIn, false ) ;
+  Block< MaskedLattice<T>* > arrLatOutPts( moments_p.nelements() ) ;
   IPosition outDataShape ;
   CoordinateSystem cSysOut = this->makeOutputCoordinates( outDataShape, 
                                                           cSys, 
                                                           mskArrIn->shape(), 
                                                           momentAxis_p, 
-                                                          False ) ;
-  for ( uInt i = 0 ; i < moments_p.nelements() ; i++ ) {
+                                                          false ) ;
+  for ( unsigned int i = 0 ; i < moments_p.nelements() ; i++ ) {
     ArrayLattice<T> tmpLattice( outDataShape ) ;
     tmpLattice.set( (T)0 ) ;
-    arrLatOutPts[i] = new SubLattice<T>( tmpLattice, True ) ; 
+    arrLatOutPts[i] = new SubLattice<T>( tmpLattice, true ) ;
   }
   
   // Create appropriate MomentCalculator object
@@ -597,23 +597,23 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
     if ( clipMethod || smoothClipMethod ) {
       //os_p << "create MomentClip" << LogIO::POST ;
       pMomentCalculatorHolder.set( new MomentClip<T>( mskArrIn, *this, os_p, moments_p.nelements() ),
-                                   False, False ) ;
+                                   false, false ) ;
     }
     else if ( windowMethod ) {
       //os_p << "create MomentWindow" << LogIO::POST ;
       pMomentCalculatorHolder.set( new MomentWindow<T>( mskArrIn, *this, os_p, moments_p.nelements() ),
-                                   False, False ) ;
+                                   false, false ) ;
     }
     else if ( fitMethod ) {
       //os_p << "create MomentFit" << LogIO::POST ;
       pMomentCalculatorHolder.set( new MomentFit<T>( *this, os_p, moments_p.nelements() ),
-                                   False, False ) ;
+                                   false, false ) ;
     }
   }
   catch ( AipsError x ) {
     delete mskArrIn ;
     mskArrIn = 0 ;
-    for ( uInt i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
+    for ( unsigned int i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
       delete arrLatOutPts[i] ;
       arrLatOutPts[i] = 0 ;
     }
@@ -621,7 +621,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
-      Table::deleteTable( name, True ) ;
+      Table::deleteTable( name, true ) ;
     }
     RETHROW( x ) ;
   }
@@ -634,7 +634,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   catch ( AipsError x ) {
     delete mskArrIn ;
     mskArrIn = 0 ;
-    for ( uInt i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
+    for ( unsigned int i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
       delete arrLatOutPts[i] ;
       arrLatOutPts[i] = 0 ;
     }
@@ -642,7 +642,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
       std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
-      Table::deleteTable( name, True ) ;
+      Table::deleteTable( name, true ) ;
     }
     RETHROW( x ) ;
   }
@@ -650,7 +650,7 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   // Put moment results in output MS
   try {
     ostringstream oss ;
-    for ( uInt i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
+    for ( unsigned int i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
       outPt[i] = new MeasurementSet( outFiles[i], Table::Update ) ;
       Array<T> tmpData = arrLatOutPts[i]->get() ;
       ArrayColumn<T> outDataCol( *outPt[i], "FLOAT_DATA" ) ;
@@ -666,23 +666,23 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   catch ( AipsError x ) {
     delete mskArrIn ;
     mskArrIn = 0 ;
-    for ( uInt i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
+    for ( unsigned int i = 0 ; i < arrLatOutPts.nelements() ; i++ ) {
       delete arrLatOutPts[i] ;
       arrLatOutPts[i] = 0 ;
     }
-    for ( uInt i = 0 ; i < outPt.nelements() ; i++ ) {
+    for ( unsigned int i = 0 ; i < outPt.nelements() ; i++ ) {
       if ( outPt[i] ) {
         std::string tmpname = outPt[i]->tableName() ;
         delete outPt[i] ;
         outPt[i] = 0 ;
-        Table::deleteTable( tmpname, True ) ;
+        Table::deleteTable( tmpname, true ) ;
       }
     }
     if ( msSel_p != 0 ) {
       std::string name = msSel_p->tableName() ;
       delete msSel_p ;
       msSel_p = 0 ;
-      Table::deleteTable( name, True ) ;
+      Table::deleteTable( name, true ) ;
     }
     RETHROW( x ) ;
   }
@@ -697,14 +697,14 @@ Bool MSMoments<T>::createMoments(PtrBlock< MeasurementSet* >& outPt,
   }
 
   if ( pSmoothedData ) {
-    pSmoothedDataHolder.clear( True ) ;
+    pSmoothedDataHolder.clear( true ) ;
     if ( smoothOut_p.empty() ) {
       Directory dir( smoothName ) ;
       dir.removeRecursive() ;
     }
   }
 
-  return True;
+  return true;
 }
 
 template<class T>
@@ -717,10 +717,10 @@ CoordinateSystem MSMoments<T>::coordinates()
     // Set StokesCoordinate
     //
     // create and set Stokes coordinate
-    ArrayColumn<Int> corrTypeCol( ms_p->polarization(), "CORR_TYPE" ) ;
-    ScalarColumn<Int> polIdCol( ms_p->dataDescription(), "POLARIZATION_ID" ) ;
-    Int polId = polIdCol( dataDescId_ ) ;
-    Vector<Int> polType = corrTypeCol( polId ) ;
+    ArrayColumn<int> corrTypeCol( ms_p->polarization(), "CORR_TYPE" ) ;
+    ScalarColumn<int> polIdCol( ms_p->dataDescription(), "POLARIZATION_ID" ) ;
+    int polId = polIdCol( dataDescId_ ) ;
+    Vector<int> polType = corrTypeCol( polId ) ;
     StokesCoordinate polSys = StokesCoordinate( polType ) ;
     cSys.addCoordinate( polSys ) ;
 
@@ -728,29 +728,29 @@ CoordinateSystem MSMoments<T>::coordinates()
     // Set SpectralCoordinate
     //
     // get CHAN_FREQ and MEAS_FREQ_REF from SPECTRAL_WINDOW table
-    ArrayColumn<Double> chanFreqCol( ms_p->spectralWindow(), "CHAN_FREQ" ) ; 
-    ScalarColumn<Int> measFreqRefCol( ms_p->spectralWindow(), "MEAS_FREQ_REF" ) ;
-    Vector<Double> chanFreq ;
-    Int measFreqRef ;
-    chanFreqCol.get( spwId_, chanFreq, True ) ;
+    ArrayColumn<double> chanFreqCol( ms_p->spectralWindow(), "CHAN_FREQ" ) ;
+    ScalarColumn<int> measFreqRefCol( ms_p->spectralWindow(), "MEAS_FREQ_REF" ) ;
+    Vector<double> chanFreq ;
+    int measFreqRef ;
+    chanFreqCol.get( spwId_, chanFreq, true ) ;
     measFreqRefCol.get( spwId_, measFreqRef ) ;
     
     // get REST_FREQUENCY from SOURCE table
-    ScalarColumn<Int> spwIdCol( ms_p->source(), "SPECTRAL_WINDOW_ID" ) ;
-    ArrayColumn<Double> restFreqCol( ms_p->source(), "REST_FREQUENCY" ) ;
-    Vector<Int> spwIds = spwIdCol.getColumn() ;
-    Double restFreq ;
-    Bool noCorrRow = True ;
-    for ( uInt i = 0 ; i < spwIds.nelements() ; i++ ) {
+    ScalarColumn<int> spwIdCol( ms_p->source(), "SPECTRAL_WINDOW_ID" ) ;
+    ArrayColumn<double> restFreqCol( ms_p->source(), "REST_FREQUENCY" ) ;
+    Vector<int> spwIds = spwIdCol.getColumn() ;
+    double restFreq ;
+    bool noCorrRow = true ;
+    for ( unsigned int i = 0 ; i < spwIds.nelements() ; i++ ) {
       if ( spwIds( i ) == spwId_ ) {
-        Bool isNull = False ;
-        Vector<Double> rfs ;
+        bool isNull = false ;
+        Vector<double> rfs ;
         try {
-          restFreqCol.get( i, rfs, True ) ;
+          restFreqCol.get( i, rfs, true ) ;
         }
         catch ( AipsError e ) {
           if ( e.getMesg().find( "no array" ) != std::string::npos ) {
-            isNull = True ;
+            isNull = true ;
           }
           else {
             RETHROW( e ) ;
@@ -760,13 +760,13 @@ CoordinateSystem MSMoments<T>::coordinates()
           os_p << LogIO::WARN
                << "No rest frequency is given in SOURCE table" << endl 
                << "Rest frequency set to REF_FREQUENCY" << LogIO::POST ;
-          ScalarColumn<Double> refFreqCol( ms_p->spectralWindow(), "REF_FREQUENCY" ) ;
+          ScalarColumn<double> refFreqCol( ms_p->spectralWindow(), "REF_FREQUENCY" ) ;
           restFreq = refFreqCol( spwId_ ) ;
         }
         else {
           restFreq = rfs( i ) ;
         }
-        noCorrRow = False ;
+        noCorrRow = false ;
         break ;
       }
     }
@@ -774,7 +774,7 @@ CoordinateSystem MSMoments<T>::coordinates()
       os_p << LogIO::WARN
            << "No corresponding row in SOURCE table for spwid " << spwId_ << endl 
            << "Rest frequency set to REF_FREQUENCY" << LogIO::POST ;
-      ScalarColumn<Double> refFreqCol( ms_p->spectralWindow(), "REF_FREQUENCY" ) ;
+      ScalarColumn<double> refFreqCol( ms_p->spectralWindow(), "REF_FREQUENCY" ) ;
       restFreq = refFreqCol( spwId_ ) ;
     }
     
@@ -797,7 +797,7 @@ CoordinateSystem MSMoments<T>::coordinates()
     // Set dummy coordinate as TabularCoordinate
     //
     if ( ms_p->nrow() != 1 ) {
-      Vector<Double> tPixel( ms_p->nrow() ) ;
+      Vector<double> tPixel( ms_p->nrow() ) ;
       indgen( tPixel ) ;
       TabularCoordinate tSys( tPixel, tPixel, "sec", "DUMMY" ) ;
       cSys.addCoordinate( tSys ) ;
@@ -813,8 +813,8 @@ template<class T>
 IPosition MSMoments<T>::getShape()
 {
 //   // TODO: implement method to get shape of MS
-  ArrayColumn<Float> dataCol( *ms_p, "FLOAT_DATA" ) ;
-  uInt nrow = dataCol.nrow() ;
+  ArrayColumn<float> dataCol( *ms_p, "FLOAT_DATA" ) ;
+  unsigned int nrow = dataCol.nrow() ;
   IPosition cellShape = dataCol.shape( 0 ) ;
   IPosition colShape( 1, nrow ) ;
   cellShape.append( colShape ) ;
@@ -822,13 +822,13 @@ IPosition MSMoments<T>::getShape()
 }
 
 template<class T>
-Bool MSMoments<T>::smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
+bool MSMoments<T>::smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
                                std::string& smoothName)
 {
-  Int axMax = max( smoothAxes_p ) + 1 ;
-  if ( axMax > Int( getShape().size() ) ) {
+  int axMax = max( smoothAxes_p ) + 1 ;
+  if ( axMax > int( getShape().size() ) ) {
     error_p = "You have specified an illegal smoothing axis" ;
-    return False ;
+    return false ;
   }
 
   if ( smoothOut_p.empty() ) {
@@ -845,22 +845,22 @@ Bool MSMoments<T>::smoothData (PtrHolder<MeasurementSet> &pSmoothedMS,
 
 
 
-  return True;
+  return true;
 }
 
 template<class T>
-Bool MSMoments<T>::whatIsTheNoise (T& noise,
+bool MSMoments<T>::whatIsTheNoise (T& noise,
                                    MeasurementSet &ms)
 {
-  return True ;
+  return true ;
 }
 
 template<class T>
-Bool MSMoments<T>::setMomentAxis (const Int& momentAxisU)
+bool MSMoments<T>::setMomentAxis (const int& momentAxisU)
 {
    if (!goodParameterStatus_p) {
       error_p = "Internal class status is bad";
-      return False;
+      return false;
    }
 
    CoordinateSystem cSys = coordinates() ;
@@ -870,30 +870,30 @@ Bool MSMoments<T>::setMomentAxis (const Int& momentAxisU)
      momentAxis_p = CoordinateUtil::findSpectralAxis(cSys);
      if (momentAxis_p == -1) {
        error_p = "There is no spectral axis in this MS -- specify the axis";
-       goodParameterStatus_p = False;
-       return False;
+       goodParameterStatus_p = false;
+       return false;
      }
    } else {
-      if (momentAxis_p < 0 || momentAxis_p > Int(cSys.nCoordinates()-1)) {
+      if (momentAxis_p < 0 || momentAxis_p > int(cSys.nCoordinates()-1)) {
          error_p = "Illegal moment axis; out of range";
-         goodParameterStatus_p = False;
-         return False;
+         goodParameterStatus_p = false;
+         return false;
       }
       if (getShape()(momentAxis_p) <= 0) {
          error_p = "Illegal moment axis; it has no pixels";
-         goodParameterStatus_p = False;
-         return False;
+         goodParameterStatus_p = false;
+         return false;
       }
       // Moment axis should be spectral axis right now
       if ( cSys.type( momentAxis_p ) != Coordinate::SPECTRAL ) {
         error_p = "Moment axis should be spectral axis." ;
-        goodParameterStatus_p = False ;
-        return False ;
+        goodParameterStatus_p = false ;
+        return false ;
       }
    }
    worldMomentAxis_p = cSys.pixelAxisToWorldAxis(momentAxis_p);
 
-   return True;
+   return true;
 }
 
 

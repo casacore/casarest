@@ -44,7 +44,7 @@ namespace casacore {
   MeasurementSet* SimpleSubMS::makeMemSubMS(const MS::PredefinedColumns& whichcol, const std::string& name){
     LogIO os(LogOrigin("SimpleSubMS", "makeMemSubMS()"));
     
-    if(max(fieldid_p) >= Int(ms_p.field().nrow())){
+    if(max(fieldid_p) >= int(ms_p.field().nrow())){
       os << LogIO::SEVERE 
 	 << "Field selection contains elements that do not exist in "
 	 << "this MS"
@@ -52,7 +52,7 @@ namespace casacore {
       ms_p=MeasurementSet();
       return 0;  
     }
-    if(max(spw_p) >= Int(ms_p.spectralWindow().nrow())){
+    if(max(spw_p) >= int(ms_p.spectralWindow().nrow())){
       os << LogIO::SEVERE 
          << "SpectralWindow selection contains elements that do not exist in "
          << "this MS"
@@ -133,13 +133,13 @@ namespace casacore {
     fillAccessoryMainCols();
     msc_p->weight().putColumn(mscIn_p->weight());
     msc_p->sigma().putColumn(mscIn_p->sigma());
-    Block<Int> sort(4);
+    Block<int> sort(4);
     sort[0]=MS::ARRAY_ID;
     sort[1]=MS::FIELD_ID;
     sort[2]=MS::DATA_DESC_ID;
     sort[3]=MS::TIME;
     ROVisibilityIterator vi(msselsort, sort);
-    for (Int k=0; k < spw_p.shape()(0) ; ++k){ 
+    for (int k=0; k < spw_p.shape()(0) ; ++k){
        os << LogIO::NORMAL
 	  << "Selecting "<< nchan_p[k] << " channels, starting at " <<chanStart_p[k] << " for spw " << spw_p[k] << LogIO::POST; ;
        
@@ -149,18 +149,18 @@ namespace casacore {
     /////slurp test
     //vi.slurp();
     ///
-    Bool doSpWeight = !(mscIn_p->weightSpectrum().isNull()) &&
+    bool doSpWeight = !(mscIn_p->weightSpectrum().isNull()) &&
                       mscIn_p->weightSpectrum().isDefined(0);
-    Int rowsdone=0;
-    Int rowsnow=0;
+    int rowsdone=0;
+    int rowsnow=0;
     VisBuffer vb(vi);
-    Vector<Int> spwindex(max(spw_p)+1);
+    Vector<int> spwindex(max(spw_p)+1);
     spwindex.set(-1);
-    for(uInt k = 0; k < spw_p.nelements(); ++k)
+    for(unsigned int k = 0; k < spw_p.nelements(); ++k)
       spwindex[spw_p[k]] = k;
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi++) {
-	Int spw=spwindex[vb.spectralWindow()];
+	int spw=spwindex[vb.spectralWindow()];
 	if(spw <0){
 	  cerr << "Huh ?: The programmer calling this code is useless.." << endl;
 	  return 0;

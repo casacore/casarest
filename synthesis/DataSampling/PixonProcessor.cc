@@ -81,7 +81,7 @@ PixonProcessor::PixonProcessor(const PixonProcessor& other)
 PixonProcessor::~PixonProcessor() {
 }
 
-Bool PixonProcessor::calculate(const DataSampling& ds, Array<Float>& result) {
+bool PixonProcessor::calculate(const DataSampling& ds, Array<float>& result) {
   LogIO os(LogOrigin("calculate", "calculate()", WHERE));
 
   try {
@@ -95,7 +95,7 @@ Bool PixonProcessor::calculate(const DataSampling& ds, Array<Float>& result) {
     // Now execute commands
     os << "Executing pixon estimation under IDL" << LogIO::POST;
 
-    Bool ok=idl.runCommand(ds.getIDLScript());
+    bool ok=idl.runCommand(ds.getIDLScript());
 
     result=idl.getArray(std::string("AModel"));
 
@@ -104,10 +104,10 @@ Bool PixonProcessor::calculate(const DataSampling& ds, Array<Float>& result) {
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
-Bool PixonProcessor::save(const DataSampling& ds, const std::string& saveName) {
+bool PixonProcessor::save(const DataSampling& ds, const std::string& saveName) {
 
   LogIO os(LogOrigin("save", "PixonProcessor::save()", WHERE));
 
@@ -121,16 +121,16 @@ Bool PixonProcessor::save(const DataSampling& ds, const std::string& saveName) {
     std::string IDLcommand;
     os << "Saving data for subsequent processing under IDL" << LogIO::POST;
     IDLcommand="save,/all,/compress,filename='"+saveName+"',/verbose";
-    Bool result=idl.runCommand(IDLcommand);
+    bool result=idl.runCommand(IDLcommand);
 
     return result;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
-Bool PixonProcessor::standardTest() {
+bool PixonProcessor::standardTest() {
 
   LogIO os(LogOrigin("standardtest", "standardtest()", WHERE));
 
@@ -142,7 +142,7 @@ Bool PixonProcessor::standardTest() {
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
 } //# NAMESPACE CASACORE - END

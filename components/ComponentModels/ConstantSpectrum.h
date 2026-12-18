@@ -145,21 +145,21 @@ public:
   // Return the scaling factor that indicates the flux is at the specified
   // frequency assuming the flux at the reference frequency is one. This
   // function always returns one, as the spectrum is constant.
-  virtual Double sample(const MFrequency& centerFrequency) const;
+  virtual double sample(const MFrequency& centerFrequency) const;
 
   //Original values returned
   virtual void sampleStokes(const MFrequency& centerFrequency, 
-			    Vector<Double>& iquv) const;
+			    Vector<double>& iquv) const;
   
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. Uses a customised implementation.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
                       const Vector<MFrequency::MVType>& frequencies, 
                       const MFrequency::Ref& refFrame) const;
  
   //original values are returned
-  virtual void sampleStokes(Vector<Vector<Double> >& scale, 
+  virtual void sampleStokes(Vector<Vector<double> >& scale,
                       const Vector<MFrequency::MVType>& frequencies, 
 			    const MFrequency::Ref& refFrame) const;
   // Return a pointer to a copy of this object upcast to a SpectralModel
@@ -172,11 +172,11 @@ public:
   // anything other than a zero length Vector will throw an exception (when
   // compiled in debug mode).
   // <group>
-  virtual uInt nParameters() const;
-  virtual void setParameters(const Vector<Double>& newSpectralParms);
-  virtual Vector<Double> parameters() const;
-  virtual void setErrors(const Vector<Double>& newSpectralErrs);
-  virtual Vector<Double> errors() const;
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const Vector<double>& newSpectralParms);
+  virtual Vector<double> parameters() const;
+  virtual void setErrors(const Vector<double>& newSpectralErrs);
+  virtual Vector<double> errors() const;
   // </group>
 
   // These functions convert between a Record and a ConstantSpectrum. These
@@ -185,20 +185,20 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual Bool fromRecord(std::string& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
+  virtual bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectrum to the specified units. As a
   // constant spectrum has no parameters this function does nothing and always
   // returns True.
-  virtual Bool convertUnit(std::string& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
                            const RecordInterface& record);
  
   // Function which checks the internal data of this class for consistant
   // values. Returns True if everything is fine otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 };
 
 } //# NAMESPACE CASACORE - END

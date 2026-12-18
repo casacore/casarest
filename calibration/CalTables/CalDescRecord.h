@@ -85,27 +85,27 @@ class CalDescRecord
 
    // Field accessors
    // a) define
-   void defineNumSpw (const Int& numSpw);
-   void defineNumChan (const Array <Int>& numChan);
-   void defineNumReceptors (const Int& numReceptors);
-   void defineNJones (const Int& nJones);
-   void defineSpwId (const Array <Int>& spwId);
-   void defineChanFreq (const Array <Double>& chanFreq);
-   void defineChanWidth (const Array <Double>& chanWidth);
-   void defineChanRange (const Array <Int>& chanRange);
+   void defineNumSpw (const int& numSpw);
+   void defineNumChan (const Array <int>& numChan);
+   void defineNumReceptors (const int& numReceptors);
+   void defineNJones (const int& nJones);
+   void defineSpwId (const Array <int>& spwId);
+   void defineChanFreq (const Array <double>& chanFreq);
+   void defineChanWidth (const Array <double>& chanWidth);
+   void defineChanRange (const Array <int>& chanRange);
    void definePolznType (const Array <std::string>& polznType);
    void defineJonesType (const std::string& jonesType);
    void defineMSName (const std::string& msName);
      
    // b) get
-   void getNumSpw (Int& numSpw);
-   void getNumChan (Array <Int>& numChan);
-   void getNumReceptors (Int& numReceptors);
-   void getNJones (Int& nJones);
-   void getSpwId (Array <Int>& spwId);
-   void getChanFreq (Array <Double>& chanFreq);
-   void getChanWidth (Array <Double>& chanWidth);
-   void getChanRange (Array <Int>& chanRange);
+   void getNumSpw (int& numSpw);
+   void getNumChan (Array <int>& numChan);
+   void getNumReceptors (int& numReceptors);
+   void getNJones (int& nJones);
+   void getSpwId (Array <int>& spwId);
+   void getChanFreq (Array <double>& chanFreq);
+   void getChanWidth (Array <double>& chanWidth);
+   void getChanRange (Array <int>& chanRange);
    void getPolznType (Array <std::string>& polznType);
    void getJonesType (std::string& jonesType);
    void getMSName (std::string& msName);

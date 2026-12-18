@@ -47,23 +47,23 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-  CleanImageSkyModel::CleanImageSkyModel() : ImageSkyModel(), doPolJoint_p(True)
+  CleanImageSkyModel::CleanImageSkyModel() : ImageSkyModel(), doPolJoint_p(true)
 {
 
 
 }
 
-Bool CleanImageSkyModel::addMask(Int thismodel, ImageInterface<Float>& mask)
+bool CleanImageSkyModel::addMask(int thismodel, ImageInterface<float>& mask)
 {
   LogIO os(LogOrigin("CleanImageSkyModel", "addMask"));
   if(thismodel>=nmodels_p||thismodel<0) {
     os << LogIO::SEVERE << "Illegal model slot" << thismodel << LogIO::POST;
-    return False;
+    return false;
   }
-  if(Int(mask_p.nelements())<=thismodel) mask_p.resize(thismodel+1);
+  if(int(mask_p.nelements())<=thismodel) mask_p.resize(thismodel+1);
   mask_p[thismodel] = &mask;
   AlwaysAssert(mask_p[thismodel], AipsError);
-  return True;
+  return true;
 }
   
 CleanImageSkyModel::CleanImageSkyModel(const CleanImageSkyModel& other) {
@@ -75,7 +75,7 @@ CleanImageSkyModel::~CleanImageSkyModel() {
 
 CleanImageSkyModel& CleanImageSkyModel::operator=(const CleanImageSkyModel& other) {
   if(this!=&other) {
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) {
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++) {
       mask_p[thismodel]=other.mask_p[thismodel];
       fluxmask_p[thismodel]=other.fluxmask_p[thismodel];
     }
@@ -83,14 +83,14 @@ CleanImageSkyModel& CleanImageSkyModel::operator=(const CleanImageSkyModel& othe
   return *this;
 }
 
-Bool CleanImageSkyModel::add(ComponentList& compList)
+bool CleanImageSkyModel::add(ComponentList& compList)
 {
   return ImageSkyModel::add(compList);
 }
  
-Int CleanImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
+int CleanImageSkyModel::add(ImageInterface<float>& image, const int maxNumXfr)
 {
-  Int index=ImageSkyModel::add(image, maxNumXfr);
+  int index=ImageSkyModel::add(image, maxNumXfr);
 
   mask_p.resize(nmodels_p); 
   fluxmask_p.resize(nmodels_p);
@@ -101,13 +101,13 @@ Int CleanImageSkyModel::add(ImageInterface<Float>& image, const Int maxNumXfr)
   return index;
 }
 
-Bool CleanImageSkyModel::hasMask(Int model) 
+bool CleanImageSkyModel::hasMask(int model)
 {
-  if(mask_p.nelements()==0) return False;
+  if(mask_p.nelements()==0) return false;
   return (mask_p[model]);
 }
 
-ImageInterface<Float>& CleanImageSkyModel::mask(Int model) 
+ImageInterface<float>& CleanImageSkyModel::mask(int model)
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -115,13 +115,13 @@ ImageInterface<Float>& CleanImageSkyModel::mask(Int model)
   return *mask_p[model];
 };
 
-Bool CleanImageSkyModel::hasFluxMask(Int model) 
+bool CleanImageSkyModel::hasFluxMask(int model)
 {
-  if(fluxmask_p.nelements()==0) return False;
+  if(fluxmask_p.nelements()==0) return false;
   return (fluxmask_p[model]);
 }
 
-ImageInterface<Float>& CleanImageSkyModel::fluxMask(Int model) 
+ImageInterface<float>& CleanImageSkyModel::fluxMask(int model)
 {
   AlwaysAssert(nmodels_p>0, AipsError);
   AlwaysAssert((model>-1)&&(model<nmodels_p), AipsError);
@@ -129,20 +129,20 @@ ImageInterface<Float>& CleanImageSkyModel::fluxMask(Int model)
   return *fluxmask_p[model];
 };
 
-Bool CleanImageSkyModel::addFluxMask(Int thismodel, ImageInterface<Float>& fluxMask)
+bool CleanImageSkyModel::addFluxMask(int thismodel, ImageInterface<float>& fluxMask)
 {
   LogIO os(LogOrigin("CleanImageSkyModel", "add"));
   if(thismodel>=nmodels_p||thismodel<0) {
     os << LogIO::SEVERE << "Illegal model slot" << thismodel << LogIO::POST;
-    return False;
+    return false;
   }
-  if(Int(fluxmask_p.nelements())<=thismodel) fluxmask_p.resize(thismodel+1);
+  if(int(fluxmask_p.nelements())<=thismodel) fluxmask_p.resize(thismodel+1);
   fluxmask_p[thismodel] = &fluxMask;
   AlwaysAssert(fluxmask_p[thismodel], AipsError);
-  return True;
+  return true;
 }
 
-void  CleanImageSkyModel::setJointStokesClean(Bool joint) {
+void  CleanImageSkyModel::setJointStokesClean(bool joint) {
   doPolJoint_p=joint;
 }
 

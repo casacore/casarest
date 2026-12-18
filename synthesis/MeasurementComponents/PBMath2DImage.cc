@@ -56,7 +56,7 @@
 
 namespace casacore {
 
-PBMath2DImage::PBMath2DImage(ImageInterface<Float>& reJonesImage):
+PBMath2DImage::PBMath2DImage(ImageInterface<float>& reJonesImage):
   PBMath2D(), reJonesImage_p(0), reRegridJonesImage_p(0),
   imJonesImage_p(0), imRegridJonesImage_p(0),
   incrementsReJones_p(0), incrementsImJones_p(0),
@@ -67,15 +67,15 @@ PBMath2DImage::PBMath2DImage(ImageInterface<Float>& reJonesImage):
 
   os << "Using two-dimensional purely real image model for antenna voltage pattern" << LogIO::POST;
 
-  reJonesImage_p = new TempImage<Float>(reJonesImage.shape(), reJonesImage.coordinates());
+  reJonesImage_p = new TempImage<float>(reJonesImage.shape(), reJonesImage.coordinates());
   reJonesImage_p->copyData(reJonesImage);
-  incrementsReJones_p=new Vector<Double>(reJonesImage_p->coordinates().directionCoordinate(0).increment());
-  referencePixelReJones_p=new Vector<Double>(reJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
+  incrementsReJones_p=new Vector<double>(reJonesImage_p->coordinates().directionCoordinate(0).increment());
+  referencePixelReJones_p=new Vector<double>(reJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
 
 };
 
-PBMath2DImage::PBMath2DImage(ImageInterface<Float>& reJonesImage,
-			     ImageInterface<Float>& imJonesImage) :
+PBMath2DImage::PBMath2DImage(ImageInterface<float>& reJonesImage,
+			     ImageInterface<float>& imJonesImage) :
   PBMath2D(), reJonesImage_p(0), reRegridJonesImage_p(0),
   imJonesImage_p(0), imRegridJonesImage_p(0), 
   incrementsReJones_p(0), incrementsImJones_p(0),
@@ -90,15 +90,15 @@ PBMath2DImage::PBMath2DImage(ImageInterface<Float>& reJonesImage,
   checkJonesCongruent(reJonesImage, imJonesImage);
 
   // Save images and useful information 
-  reJonesImage_p = new TempImage<Float>(reJonesImage.shape(), reJonesImage.coordinates());
+  reJonesImage_p = new TempImage<float>(reJonesImage.shape(), reJonesImage.coordinates());
   reJonesImage_p->copyData(reJonesImage);
-  incrementsReJones_p=new Vector<Double>(reJonesImage_p->coordinates().directionCoordinate(0).increment());
-  referencePixelReJones_p=new Vector<Double>(reJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
+  incrementsReJones_p=new Vector<double>(reJonesImage_p->coordinates().directionCoordinate(0).increment());
+  referencePixelReJones_p=new Vector<double>(reJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
 
-  imJonesImage_p = new TempImage<Float>(imJonesImage.shape(), imJonesImage.coordinates());
+  imJonesImage_p = new TempImage<float>(imJonesImage.shape(), imJonesImage.coordinates());
   imJonesImage_p->copyData(imJonesImage);
-  incrementsImJones_p=new Vector<Double>(imJonesImage_p->coordinates().directionCoordinate(0).increment());
-  referencePixelImJones_p=new Vector<Double>(imJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
+  incrementsImJones_p=new Vector<double>(imJonesImage_p->coordinates().directionCoordinate(0).increment());
+  referencePixelImJones_p=new Vector<double>(imJonesImage_p->coordinates().directionCoordinate(0).referencePixel());
 };
 
 PBMath2DImage::~PBMath2DImage()
@@ -130,21 +130,21 @@ PBMath2DImage& PBMath2DImage::operator=(const PBMath2DImage& other)
 
 
 void
-PBMath2DImage::summary(Int nValues)
+PBMath2DImage::summary(int nValues)
 {
   PBMath2D::summary(nValues);
   LogIO os(LogOrigin("PBMath2DImage", "summary"));
 
   {
     os << "Original image of the real part of Jones matrix:" << LogIO::POST;
-    ImageSummary<Float> is(*reJonesImage_p);
+    ImageSummary<float> is(*reJonesImage_p);
     is.list(os);
   }
 
   if(imJonesImage_p) {
     os << "Original image of the imaginary part of Jones matrix:"
        << LogIO::POST;
-    ImageSummary<Float> is(*imJonesImage_p);
+    ImageSummary<float> is(*imJonesImage_p);
     is.list(os);
   }
 
@@ -156,17 +156,17 @@ PBMath2DImage::summary(Int nValues)
 
 // Complex to Complex
 void 
-PBMath2DImage::applyJones(const Array<Float>* reJones,
-			  const Array<Float>* imJones,
+PBMath2DImage::applyJones(const Array<float>* reJones,
+			  const Array<float>* imJones,
 			  const Array<Complex>& in,
 			  Array<Complex>& out,
-			  Vector<Int>& polmap,
-			  Bool inverse,
-			  Bool conjugate,
-			  Int ipower,  // ie, 1=VP, 2=PB
-			  Float cutoff,
-			  Bool circular,
-			  Bool forward)
+			  Vector<int>& polmap,
+			  bool inverse,
+			  bool conjugate,
+			  int ipower,  // ie, 1=VP, 2=PB
+			  float cutoff,
+			  bool circular,
+			  bool forward)
 {
 
   LogIO os(LogOrigin("PBMath2DImage", "applyJones"));
@@ -176,19 +176,19 @@ PBMath2DImage::applyJones(const Array<Float>* reJones,
        << LogIO::EXCEPTION;
   }
 
-  Int nx=in.shape()(0);
-  Int ny=in.shape()(1);
-  Int npol=in.shape()(2);
+  int nx=in.shape()(0);
+  int ny=in.shape()(1);
+  int npol=in.shape()(2);
 
   // Loop through x, y coordinates of this cube
   Matrix<Complex> cmat(2,2);
-  for (Int ix=0; ix<nx; ix++) {
+  for (int ix=0; ix<nx; ix++) {
     IPosition sp0(4, ix, 0, polmap(3), 0);
     IPosition sp1(4, ix, 0, polmap(2), 0);
     IPosition sp2(4, ix, 0, polmap(1), 0);
     IPosition sp3(4, ix, 0, polmap(0), 0);
 
-    for (Int iy=0; iy<ny; iy++) {
+    for (int iy=0; iy<ny; iy++) {
 
       sp0(1)=iy;
       sp1(1)=iy;
@@ -279,13 +279,13 @@ PBMath2DImage::applyJones(const Array<Float>* reJones,
 // from SkyEquation - perhaps make SkyEquation a
 // friend?
 void 
-PBMath2DImage::applyJones(const Array<Float>* reJones,
-			  const Array<Float>* imJones,
-			  const Array<Float>& in,
-			  Array<Float>& out,
-			  Vector<Int>& polmap,
-			  Float cutoff,
-			  Bool circular)
+PBMath2DImage::applyJones(const Array<float>* reJones,
+			  const Array<float>* imJones,
+			  const Array<float>& in,
+			  Array<float>& out,
+			  Vector<int>& polmap,
+			  float cutoff,
+			  bool circular)
 {
   LogIO os(LogOrigin("PBMath2DImage", "applyJones"));
 
@@ -315,14 +315,14 @@ PBMath2DImage::applyJones(const Array<Float>* reJones,
   }
   sAdjoint=adjoint(s);
 
-  Int nx=in.shape()(0);
-  Int ny=in.shape()(1);
-  Int npol=in.shape()(2);
+  int nx=in.shape()(0);
+  int ny=in.shape()(1);
+  int npol=in.shape()(2);
 
 
   Matrix<Complex> cmat(2,2);
   Matrix<Complex> prod(4,4);
-  for (Int ix=0; ix<nx; ix++) {
+  for (int ix=0; ix<nx; ix++) {
 
     IPosition sp0(4, ix, 0, polmap(3), 0);
     IPosition sp1(4, ix, 0, polmap(2), 0);
@@ -334,7 +334,7 @@ PBMath2DImage::applyJones(const Array<Float>* reJones,
     IPosition ip2(4, ix, 0, 2, 0);
     IPosition ip3(4, ix, 0, 3, 0);
 
-    for (Int iy=0; iy<ny; iy++) {
+    for (int iy=0; iy<ny; iy++) {
 
       sp0(1)=iy;
       sp1(1)=iy;
@@ -412,15 +412,15 @@ ImageInterface<Complex>& PBMath2DImage::apply(const ImageInterface<Complex>& in,
 					      const MDirection& sp,
 					      const Quantity parAngle,	      
 					      const BeamSquint::SquintType doSquint,
-					      Bool inverse,
-					      Bool conjugate,
-					      Int ipower,  // ie, 1=VP, 2=PB
-					      Float cutoff,
-					      Bool forward)
+					      bool inverse,
+					      bool conjugate,
+					      int ipower,  // ie, 1=VP, 2=PB
+					      float cutoff,
+					      bool forward)
 {
   LogIO os(LogOrigin("PBMath2DImage", "apply"));
 
-  if(!in.shape().isEqual(out.shape(), True)) {
+  if(!in.shape().isEqual(out.shape(), true)) {
     os << "Input and output images have different shapes" 
        << LogIO::EXCEPTION;
     
@@ -444,20 +444,20 @@ ImageInterface<Complex>& PBMath2DImage::apply(const ImageInterface<Complex>& in,
   IPosition iShape(in.shape());
   IPosition oShape(out.shape());
   IPosition jShape(reRegridJonesImage_p->shape());
-  Int nx=iShape(0);
-  Int ny=iShape(1);
-  Int npol=iShape(2);
+  int nx=iShape(0);
+  int ny=iShape(1);
+  int npol=iShape(2);
 
   // Find out if these are circular images
-  Vector<Int> polmap(4);
+  Vector<int> polmap(4);
   SkyModel::PolRep polframe;
-  Int insm=StokesImageUtil::CStokesPolMap(polmap, polframe, in.coordinates());
-  Int outsm=StokesImageUtil::CStokesPolMap(polmap, polframe, out.coordinates());
+  int insm=StokesImageUtil::CStokesPolMap(polmap, polframe, in.coordinates());
+  int outsm=StokesImageUtil::CStokesPolMap(polmap, polframe, out.coordinates());
   if(insm!=outsm) {
     os << "Input and Output images have different polarization frames"
        << LogIO::EXCEPTION;
   }
-  Bool circular=(polframe==SkyModel::CIRCULAR);
+  bool circular=(polframe==SkyModel::CIRCULAR);
 	      
   // Now get the polarization remapping for the Jones image
   //Int jsm=StokesImageUtil::CStokesPolMap(polmap, polframe,
@@ -475,11 +475,11 @@ ImageInterface<Complex>& PBMath2DImage::apply(const ImageInterface<Complex>& in,
   // For the Jones image, get all 4 polarizations for one x, y plane
   IPosition jPlane(4, nx, ny, 4, 1);
   LatticeStepper jls(jShape, jPlane, IPosition(4, 0, 1, 2, 3));
-  RO_LatticeIterator<Float> reJonesli(*reRegridJonesImage_p, jls);
+  RO_LatticeIterator<float> reJonesli(*reRegridJonesImage_p, jls);
   reJonesli.reset();
 
   if(imRegridJonesImage_p) {
-    RO_LatticeIterator<Float> imJonesli(*imRegridJonesImage_p, jls);
+    RO_LatticeIterator<float> imJonesli(*imRegridJonesImage_p, jls);
     
     imJonesli.reset();
     for (inli.reset(), outli.reset(); !inli.atEnd(); inli++, outli++) {
@@ -492,7 +492,7 @@ ImageInterface<Complex>& PBMath2DImage::apply(const ImageInterface<Complex>& in,
   else {
     for (inli.reset(), outli.reset(); !inli.atEnd(); inli++, outli++) {
       applyJones(&(reJonesli.cursor()),
-		 (const Array<Float>*)0,
+		 (const Array<float>*)0,
 		 inli.cursor(),
 		 outli.rwCursor(), polmap, inverse, conjugate,
 		 ipower, cutoff, circular, forward);
@@ -512,17 +512,17 @@ ImageInterface<Complex>& PBMath2DImage::apply(const ImageInterface<Complex>& in,
   return out;
 }
 
-ImageInterface<Float>& PBMath2DImage::apply(const ImageInterface<Float>& in,
-					    ImageInterface<Float>& out,
+ImageInterface<float>& PBMath2DImage::apply(const ImageInterface<float>& in,
+					    ImageInterface<float>& out,
 					    const MDirection& sp,
 					    const Quantity parAngle,	      
 					    const BeamSquint::SquintType doSquint,
-					    Float cutoff, Int ipower)
+					    float cutoff, int ipower)
 {
   LogIO os(LogOrigin("PBMath2DImage", "apply"));
 
   const IPosition oshape(out.shape());
-  if(!in.shape().isEqual(out.shape(), True)) {
+  if(!in.shape().isEqual(out.shape(), true)) {
     os << "Input and output images have different shapes" 
        << LogIO::EXCEPTION;
     
@@ -534,20 +534,20 @@ ImageInterface<Float>& PBMath2DImage::apply(const ImageInterface<Float>& in,
   IPosition iShape(in.shape());
   IPosition oShape(out.shape());
   IPosition jShape(reRegridJonesImage_p->shape());
-  Int nx=iShape(0);
-  Int ny=iShape(1);
-  Int npol=iShape(2);
+  int nx=iShape(0);
+  int ny=iShape(1);
+  int npol=iShape(2);
 
   // Find out if these are circular images
-  Vector<Int> polmap(4);
+  Vector<int> polmap(4);
   SkyModel::PolRep polframe;
-  Int insm=StokesImageUtil::CStokesPolMap(polmap, polframe, in.coordinates());
-  Int outsm=StokesImageUtil::CStokesPolMap(polmap, polframe, out.coordinates());
+  int insm=StokesImageUtil::CStokesPolMap(polmap, polframe, in.coordinates());
+  int outsm=StokesImageUtil::CStokesPolMap(polmap, polframe, out.coordinates());
   if(insm!=outsm) {
     os << "Input and Output images have different polarization frames"
        << LogIO::EXCEPTION;
   }
-  Bool circular=(insm<1);
+  bool circular=(insm<1);
 
   // Now get the polarization remapping for the Jones image
   //Int jsm=StokesImageUtil::CStokesPolMap(polmap, polframe,
@@ -556,20 +556,20 @@ ImageInterface<Float>& PBMath2DImage::apply(const ImageInterface<Float>& in,
   // For the input and output images, get all polarizations for x, y plane
   IPosition inPlane(4, nx, ny, npol, 1);
   LatticeStepper inls(iShape, inPlane, IPosition(4, 0, 1, 2, 3));
-  RO_LatticeIterator<Float> inli(in, inls);
+  RO_LatticeIterator<float> inli(in, inls);
 
   IPosition outPlane(4, nx, ny, npol, 1);
   LatticeStepper outls(oShape, outPlane, IPosition(4, 0, 1, 2, 3));
-  LatticeIterator<Float> outli(out, outls);
+  LatticeIterator<float> outli(out, outls);
 
   // For the Jones image, get all 4 polarizations for one x, y plane
   IPosition jPlane(4, nx, ny, 4, 1);
   LatticeStepper jls(jShape, jPlane, IPosition(4, 0, 1, 2, 3));
-  RO_LatticeIterator<Float> reJonesli(*reRegridJonesImage_p, jls);
+  RO_LatticeIterator<float> reJonesli(*reRegridJonesImage_p, jls);
   reJonesli.reset();
 
   if(imRegridJonesImage_p) {
-    RO_LatticeIterator<Float> imJonesli(*imRegridJonesImage_p, jls);
+    RO_LatticeIterator<float> imJonesli(*imRegridJonesImage_p, jls);
     
     imJonesli.reset();
     for (inli.reset(), outli.reset(); !inli.atEnd(); inli++, outli++) {
@@ -580,7 +580,7 @@ ImageInterface<Float>& PBMath2DImage::apply(const ImageInterface<Float>& in,
   else {
     for (inli.reset(), outli.reset(); !inli.atEnd(); inli++, outli++) {
       applyJones(&(reJonesli.cursor()),
-		 (const Array<Float>*)0,
+		 (const Array<float>*)0,
 		 inli.cursor(),
 		 outli.rwCursor(), polmap, cutoff, circular);
     }
@@ -596,16 +596,16 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
 				   const Quantity frequency,	      
 				   const Quantity parAngle,	      
 				   const BeamSquint::SquintType doSquint,
-				   Bool inverse,
-				   Bool conjugate,
-				   Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-				   Float cutoff,
-				   Bool forward)
+				   bool inverse,
+				   bool conjugate,
+				   int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+				   float cutoff,
+				   bool forward)
 {
   LogIO os(LogOrigin("PBMath2DImage", "apply"));
 
   // Now get the polarization remapping for the Jones image
-  Vector<Int> polmap(4);
+  Vector<int> polmap(4);
   SkyModel::PolRep polframe;
 
   // jsm (= circular or linear) is not used, but CStokesPolMap also sets polframe.
@@ -614,15 +614,15 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
   StokesImageUtil::CStokesPolMap(polmap, polframe, reJonesImage_p->coordinates());
 
   // First get the frequency of the output image
-  Double desiredFrequency=frequency.getValue("Hz");
+  double desiredFrequency=frequency.getValue("Hz");
   
   CoordinateSystem reCoords(reJonesImage_p->coordinates());
-  Int spectralIndex=reCoords.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=reCoords.findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   SpectralCoordinate
     imageSpectralCoord=reCoords.spectralCoordinate(spectralIndex);
-  Double reFrequency=imageSpectralCoord.referenceValue()(0);
-  Double freqScale = desiredFrequency/reFrequency;
+  double reFrequency=imageSpectralCoord.referenceValue()(0);
+  double freqScale = desiredFrequency/reFrequency;
 
   // Find the coordinates of the Sky Component in the
   // real and imag Jones images, remembering about the
@@ -633,29 +633,29 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
   MDirection compLoc=in.shape().refDirection();
   MVDirection spmvd(sp.getAngle());
   MVDirection compmvd(compLoc.getAngle());
-  Vector<Double> world(2);
+  Vector<double> world(2);
 
   // Scale for the observing frequency: when the desired frequency
   // is higher than the frequency for the Jones image, the separation
   // should be LARGER.
-  Double sep=spmvd.separation(compmvd,"rad").getValue();
+  double sep=spmvd.separation(compmvd,"rad").getValue();
   sep*=freqScale;
 
-  Double pa=+spmvd.positionAngle(compmvd,"rad").getValue();
+  double pa=+spmvd.positionAngle(compmvd,"rad").getValue();
   pa-=parAngle.getValue("rad");
   world(0)=-sep*sin(pa);
   world(1)=sep*cos(pa);
 
-  Vector<Double> rePix(2), imPix(2);
+  Vector<double> rePix(2), imPix(2);
   {
-    Int directionIndex=reCoords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=reCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate
       reDirectionCoord=reCoords.directionCoordinate(directionIndex);
     reDirectionCoord.toPixel(rePix, world);
   }
   if(imJonesImage_p) {
     CoordinateSystem imCoords(imJonesImage_p->coordinates());
-    Int directionIndex=imCoords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=imCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate
       imDirectionCoord=imCoords.directionCoordinate(directionIndex);
     imDirectionCoord.toPixel(imPix, world);
@@ -664,17 +664,17 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
   // E Jones for this pixel
   mjJones4 j4;
 
-  Bool offImage=False;
+  bool offImage=false;
   Matrix<Complex> cmat(2,2);
-  Array<Float> reJones;
-  Int nx=reJonesImage_p->shape()(0);
-  Int ny=reJonesImage_p->shape()(1);
-  Int npol=reJonesImage_p->shape()(2);
+  Array<float> reJones;
+  int nx=reJonesImage_p->shape()(0);
+  int ny=reJonesImage_p->shape()(1);
+  int npol=reJonesImage_p->shape()(2);
 
-  Int px=Int(rePix(0)+0.5);
-  Int py=Int(rePix(1)+0.5);
+  int px=int(rePix(0)+0.5);
+  int py=int(rePix(1)+0.5);
   if(imJonesImage_p) {
-    Array<Float> imJones;
+    Array<float> imJones;
     if((px>-1)&&(px<nx)&&(py>-1)&&(py<ny)) {
       IPosition blc(4, px, py, 0, 0);
       IPosition len(4, 1, 1, npol, 1);
@@ -691,7 +691,7 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
     }
     else {
       //      cerr << freqScale << " " << px << " " << py << " " << world << " " << sep << " " << pa << endl;
-      offImage = True;
+      offImage = true;
     }
   }
   else {
@@ -709,14 +709,14 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
       cmat(1,1)=Complex(reJones(ip3), 0.0);
     }
     else {
-      offImage = True;
+      offImage = true;
     }
       
   }
 
   // Check for the component being off source
   if(offImage) {
-    Vector<Double> zero(4);
+    Vector<double> zero(4);
     zero=0.0;
     out=in.copy();
     out.flux().setValue(zero);
@@ -756,7 +756,7 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
       in.flux().convertPol(ComponentType::LINEAR);
     }
     // Reverse index convention
-    for (Int pol=0;pol<4;pol++) {
+    for (int pol=0;pol<4;pol++) {
       compFluxIn(3-pol)=in.flux().value()(pol);
     }
     CStokesVector outCS;
@@ -764,7 +764,7 @@ SkyComponent& PBMath2DImage::apply(SkyComponent& in,
     outCS*=j4;
     Vector<DComplex> compFlux(4);
     // Reverse index convention
-    for (Int pol=0;pol<4;pol++) {
+    for (int pol=0;pol<4;pol++) {
       compFlux(3-pol)=outCS(pol);
     }
     out=in.copy();
@@ -787,36 +787,36 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
     
   }
   // First get the frequency of the output image
-  Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   SpectralCoordinate
     imageSpectralCoord=coords.spectralCoordinate(spectralIndex);
-  Double desiredFrequency=imageSpectralCoord.referenceValue()(0);
+  double desiredFrequency=imageSpectralCoord.referenceValue()(0);
 
   // Next get the frequency of the Jones image
   spectralIndex=reJonesImage_p->coordinates().findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   imageSpectralCoord=reJonesImage_p->coordinates().spectralCoordinate(spectralIndex);
-  Double reFrequency=imageSpectralCoord.referenceValue()(0);
+  double reFrequency=imageSpectralCoord.referenceValue()(0);
 
-  Double reFreqScale = reFrequency/desiredFrequency;
+  double reFreqScale = reFrequency/desiredFrequency;
   //  os << "Desired frequency       = " << desiredFrequency << "Hz" << LogIO::POST;  
   //  os << "Real PB model frequency = " << reFrequency << "Hz" << LogIO::POST;  
   //  os << "Scaling real Jones image cell size by " << reFreqScale << LogIO::POST;
 
-  Double imFreqScale = 1.0;
+  double imFreqScale = 1.0;
   if(imJonesImage_p) {
     spectralIndex=imJonesImage_p->coordinates().findCoordinate(Coordinate::SPECTRAL);
     AlwaysAssert(spectralIndex>=0, AipsError);
     imageSpectralCoord=imJonesImage_p->coordinates().spectralCoordinate(spectralIndex);
-    Double imFrequency=imageSpectralCoord.referenceValue()(0);
+    double imFrequency=imageSpectralCoord.referenceValue()(0);
     imFreqScale = imFrequency/desiredFrequency;
     //    os << "Imag PB model frequency = " << imFrequency << "Hz" << LogIO::POST;  
     //    os << "Scaling imag Jones image cell size by " << imFreqScale << LogIO::POST;
   }
 
-  Float pa=-paAngle.getValue("rad");
-  Matrix<Double> xform(2,2);
+  float pa=-paAngle.getValue("rad");
+  Matrix<double> xform(2,2);
   xform(0,0) = cos(pa);
   xform(1,1) = cos(pa);
   xform(0,1) = -sin(pa);
@@ -837,16 +837,16 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
     if(reRegridJonesImage_p) delete reRegridJonesImage_p; reRegridJonesImage_p=0;
     if(imRegridJonesImage_p) delete imRegridJonesImage_p; imRegridJonesImage_p=0;
 
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate
       imageDirectionCoord=coords.directionCoordinate(directionIndex);
 
-    Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
     AlwaysAssert(spectralIndex>=0, AipsError);
     SpectralCoordinate
       imageSpectralCoord=coords.spectralCoordinate(spectralIndex);
-    Vector<Double> freq(1);
+    Vector<double> freq(1);
     freq(0)=desiredFrequency;
     imageSpectralCoord.setReferenceValue(freq);
 
@@ -854,15 +854,15 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
     directionIndex=desiredCoords.findCoordinate(Coordinate::DIRECTION);
     desiredCoords.replaceCoordinate(imageDirectionCoord, directionIndex);
     desiredCoords.replaceCoordinate(imageSpectralCoord, spectralIndex);
-    reRegridJonesImage_p = new TempImage<Float>(desiredShape,
+    reRegridJonesImage_p = new TempImage<float>(desiredShape,
 						desiredCoords);
     if(imJonesImage_p) {
-      imRegridJonesImage_p = new TempImage<Float>(desiredShape,
+      imRegridJonesImage_p = new TempImage<float>(desiredShape,
 						  desiredCoords);
     }
     if(0) {
       os << "Regridded image of the real part of Jones matrix:" << LogIO::POST;
-      ImageSummary<Float> is(*reRegridJonesImage_p);
+      ImageSummary<float> is(*reRegridJonesImage_p);
       is.list(os);
     }
 
@@ -873,7 +873,7 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
   // needed to rotate +pa in angle.
   CoordinateSystem originalReJonesCoords(reJonesImage_p->coordinates());
   {
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate
       reJonesDirectionCoord=coords.directionCoordinate(directionIndex);
@@ -883,7 +883,7 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
     reJonesDirectionCoord.setLinearTransform(xform);
     // Set the increments correctly to the original values, scaled 
     // as needed
-    Vector<Double> increments(2);
+    Vector<double> increments(2);
     increments=reFreqScale*(*incrementsReJones_p);
     increments(0)=-increments(0);
     reJonesDirectionCoord.setIncrement(increments);
@@ -896,14 +896,14 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
 
     if(0) {
       os << "Munged image of the real part of Jones matrix:" << LogIO::POST;
-      ImageSummary<Float> is(*reJonesImage_p);
+      ImageSummary<float> is(*reJonesImage_p);
       is.list(os);
     }
 
   }
 
   if(imJonesImage_p) {
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate
       imJonesDirectionCoord=coords.directionCoordinate(directionIndex);
@@ -912,7 +912,7 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
     // Set the xform for a rotation
     imJonesDirectionCoord.setLinearTransform(xform);
     // Set the increments correctly to the original values
-    Vector<Double> increments(2);
+    Vector<double> increments(2);
     increments=imFreqScale*(*incrementsImJones_p);
     increments(0)=-increments(0);
     imJonesDirectionCoord.setIncrement(increments);
@@ -926,7 +926,7 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
 
   // Now do the regridding
   IPosition whichAxes(2, 0, 1);
-  ImageRegrid<Float> ir;
+  ImageRegrid<float> ir;
   ir.regrid(*reRegridJonesImage_p, Interpolate2D::LINEAR, whichAxes,
 	    *reJonesImage_p);
   if(imJonesImage_p) {
@@ -970,11 +970,11 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
   }
 }
 
-void PBMath2DImage::checkJonesCongruent(ImageInterface<Float>& reJones,
-					ImageInterface<Float>& imJones) 
+void PBMath2DImage::checkJonesCongruent(ImageInterface<float>& reJones,
+					ImageInterface<float>& imJones)
 {
   LogIO os(LogOrigin("PBMath2DImage", "checkJonesCongruent"));
-  if(!reJones.shape().isEqual(imJones.shape(), True)) {
+  if(!reJones.shape().isEqual(imJones.shape(), true)) {
     os << "Real and imaginary primary beam images have different shapes" 
        <<  reJones.shape().asVector()
        <<  imJones.shape().asVector()
@@ -999,7 +999,7 @@ void PBMath2DImage::checkJonesCongruent(ImageInterface<Float>& reJones,
   }
 }
 
-void PBMath2DImage::checkImageCongruent(ImageInterface<Float>& image)
+void PBMath2DImage::checkImageCongruent(ImageInterface<float>& image)
 {
   LogIO os(LogOrigin("PBMath2DImage", "checkImageCongruent"));
   if (!StokesImageUtil::standardImageCoordinates(image)) {
@@ -1009,25 +1009,25 @@ void PBMath2DImage::checkImageCongruent(ImageInterface<Float>& image)
   }
 }
 
-Int PBMath2DImage::support(const CoordinateSystem& cs){
+int PBMath2DImage::support(const CoordinateSystem& cs){
   
-  Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
+  int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   SpectralCoordinate
     imageSpectralCoord=cs.spectralCoordinate(spectralIndex);
-  Double desiredFrequency=imageSpectralCoord.referenceValue()(0);
+  double desiredFrequency=imageSpectralCoord.referenceValue()(0);
 
   // Next get the frequency of the Jones image
   spectralIndex=reJonesImage_p->coordinates().findCoordinate(Coordinate::SPECTRAL);
   AlwaysAssert(spectralIndex>=0, AipsError);
   imageSpectralCoord=reJonesImage_p->coordinates().spectralCoordinate(spectralIndex);
-  Double reFrequency=imageSpectralCoord.referenceValue()(0);
+  double reFrequency=imageSpectralCoord.referenceValue()(0);
 
-  Double reFreqScale = reFrequency/desiredFrequency;
+  double reFreqScale = reFrequency/desiredFrequency;
 
-  Double npixels=reJonesImage_p->shape()(0)*reFreqScale;
+  double npixels=reJonesImage_p->shape()(0)*reFreqScale;
   
-  Int dirIndex=cs.findCoordinate(Coordinate::DIRECTION);
+  int dirIndex=cs.findCoordinate(Coordinate::DIRECTION);
   DirectionCoordinate
    directionCoord=cs.directionCoordinate(dirIndex);
  
@@ -1040,7 +1040,7 @@ Int PBMath2DImage::support(const CoordinateSystem& cs){
  directionCoord.setWorldAxisUnits(dirunit);
  npixels=npixels*fabs(directionCoord.increment()(0));
 
- return Int(floor(npixels));
+ return int(floor(npixels));
 
 }
 

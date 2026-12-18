@@ -51,37 +51,37 @@ public:
 
   // Input : number of Taylor terms
   //         Reshapes PtrBlocks to hold the correct number of PSFs and Residual images
-  Bool setntaylorterms(const int & nterms);
+  bool setntaylorterms(const int & nterms);
   
   // Input : scales
-  Bool setscales(const Vector<Float> & scales);
+  bool setscales(const Vector<float> & scales);
 
   // Initialize all the memory being used.
-  Bool initialise(Int nx,Int ny);
+  bool initialise(int nx,int ny);
 
   // Input : psfs and dirty images
-  Bool setpsf(int order, Matrix<Float> & psf);
+  bool setpsf(int order, Matrix<float> & psf);
   
   // Input : psfs and dirty images
-  Bool setresidual(int order, Matrix<Float> & dirty);
+  bool setresidual(int order, Matrix<float> & dirty);
  
   // Input : model images
-  Bool setmodel(int order, Matrix<Float> & model);
+  bool setmodel(int order, Matrix<float> & model);
 
   // Input : mask
-  Bool setmask(Matrix<Float> & mask);
+  bool setmask(Matrix<float> & mask);
  
   // Run the minor cycle
-  Int mtclean(Int maxniter, Float stopfraction, Float inputgain, Float userthreshold);
+  int mtclean(int maxniter, float stopfraction, float inputgain, float userthreshold);
 
   // Output : Model images
-  Bool getmodel(int order, Matrix<Float> & model);
+  bool getmodel(int order, Matrix<float> & model);
   
   // Ouput : psfs and dirty images
   //  Bool getresidual(int order, Matrix<Float> & residual);
  
   // Output : Hessian matrix
-  Bool getinvhessian(Matrix<Double> & invhessian);
+  bool getinvhessian(Matrix<double> & invhessian);
 
 private:
   LogIO os;
@@ -106,42 +106,42 @@ private:
   using MatrixCleaner::validatePsf;
   //using MatrixCleaner::makeScaleMasks;
 
-  Int ntaylor_p; // Number of terms in the Taylor expansion to use.
-  Int psfntaylor_p; // Number of terms in the Taylor expansion for PSF.
-  Int nscales_p; // Number of scales to use for the multiscale part.
-  Int nx_p;
-  Int ny_p;
-  Int totalIters_p; // Total number of minor-cycle iterations
-  Float globalmaxval_p;
-  Int maxscaleindex_p;
+  int ntaylor_p; // Number of terms in the Taylor expansion to use.
+  int psfntaylor_p; // Number of terms in the Taylor expansion for PSF.
+  int nscales_p; // Number of scales to use for the multiscale part.
+  int nx_p;
+  int ny_p;
+  int totalIters_p; // Total number of minor-cycle iterations
+  float globalmaxval_p;
+  int maxscaleindex_p;
   IPosition globalmaxpos_p;
-  Int itercount_p; // Number of minor cycle iterations
-  Int maxniter_p;
-  Float stopfraction_p;
-  Float inputgain_p;
-  Float userthreshold_p;
-  Float prev_max_p;
-  Float min_max_p;
+  int itercount_p; // Number of minor cycle iterations
+  int maxniter_p;
+  float stopfraction_p;
+  float inputgain_p;
+  float userthreshold_p;
+  float prev_max_p;
+  float min_max_p;
 
-  Vector<Float> scaleSizes_p; // Vector of scale sizes in pixels.
-  Vector<Float> scaleBias_p; // Vector of scale biases !!
-  Vector<Float> totalScaleFlux_p; // Vector of total scale fluxes.
-  Vector<Float> totalTaylorFlux_p; // Vector of total flux in each taylor term.
-  Vector<Float> maxScaleVal_p; // Vector for peaks at each scale size
+  Vector<float> scaleSizes_p; // Vector of scale sizes in pixels.
+  Vector<float> scaleBias_p; // Vector of scale biases !!
+  Vector<float> totalScaleFlux_p; // Vector of total scale fluxes.
+  Vector<float> totalTaylorFlux_p; // Vector of total flux in each taylor term.
+  Vector<float> maxScaleVal_p; // Vector for peaks at each scale size
   Vector<IPosition> maxScalePos_p; // Vector of peak positions at each scale size.
 
   IPosition gip;
-  Int nx,ny;
-  Bool donePSF_p,donePSP_p,doneCONV_p;
+  int nx,ny;
+  bool donePSF_p,donePSP_p,doneCONV_p;
  
   Matrix<Complex> dirtyFT_p;
-  Block<Matrix<Float> > vecScaleMasks_p;
+  Block<Matrix<float> > vecScaleMasks_p;
   
   Matrix<Complex> cWork_p;
-  Block<Matrix<Float> > vecWork_p;
+  Block<Matrix<float> > vecWork_p;
   
   // h(s) [nx,ny,nscales]
-  Block<Matrix<Float> > vecScales_p; 
+  Block<Matrix<float> > vecScales_p;
   Block<Matrix<Complex> > vecScalesFT_p; 
   
   // B_k  [nx,ny,ntaylor]
@@ -149,57 +149,57 @@ private:
   Block<Matrix<Complex> > vecPsfFT_p; 
   
   // I_D : Residual/Dirty Images [nx,ny,ntaylor]
-  Block<Matrix<Float> > vecDirty_p; 
+  Block<Matrix<float> > vecDirty_p;
  
   // I_M : Model Images [nx,ny,ntaylor]
-  Block<Matrix<Float> > vecModel_p; 
+  Block<Matrix<float> > vecModel_p;
   //  Block <Matrix<Float> > vecScaleModel_p;
  
   // A_{smn} = B_{sm} * B{sn} [nx,ny,ntaylor,ntaylor,nscales,nscales]
   // A_{s1s2mn} = B_{s1m} * B{s2n} [nx,ny,ntaylor,ntaylor,nscales,nscales]
-  Block<Matrix<Float> > cubeA_p; 
+  Block<Matrix<float> > cubeA_p;
 
   // R_{sk} = I_D * B_{sk} [nx,ny,ntaylor,nscales]
-  Block<Matrix<Float> > matR_p; 
+  Block<Matrix<float> > matR_p;
   
   // a_{sk} = Solution vectors. [nx,ny,ntaylor,nscales]
-  Block<Matrix<Float> > matCoeffs_p; 
+  Block<Matrix<float> > matCoeffs_p;
 
   // Memory to be allocated per Matrix
-  Double memoryMB_p;
+  double memoryMB_p;
   
   // Solve [A][Coeffs] = [I_D * B]
   // Shape of A : [ntaylor,ntaylor]
-  Block<Matrix<Double> > matA_p;    // 2D matrix to be inverted.
-  Block<Matrix<Double> > invMatA_p; // Inverse of matA_p;
+  Block<Matrix<double> > matA_p;    // 2D matrix to be inverted.
+  Block<Matrix<double> > invMatA_p; // Inverse of matA_p;
 
   // FFTserver
-  FFTServer<Float,Complex> fftcomplex;
+  FFTServer<float,Complex> fftcomplex;
 
   // Initial setup functions  
   void verifyScaleSizes();
-  Int allocateMemory();
-  Int setupScaleFunctions();
-  Int computeHessianPeak();
+  int allocateMemory();
+  int setupScaleFunctions();
+  int computeHessianPeak();
 
   // Setup per major cycle
-  Int setupUserMask();
-  Int computeFluxLimit(Float &fluxlimit, Float threshold);
-  Int computeRHS();
+  int setupUserMask();
+  int computeFluxLimit(float &fluxlimit, float threshold);
+  int computeRHS();
 
   // Solver functions : minor-cycle iterations. Need to be efficient.
-  Int solveMatrixEqn(Int ntaylor,Int scale);
-  Int chooseComponent(Int ntaylor,Int scale, Int criterion);
-  Int updateModelAndRHS(Float loopgain);
-  void updateRHS(Int ntaylor, Int scale, Float loopgain,Vector<Float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf);
-  Int checkConvergence(Int updatetype, Float &fluxlimit, Float &loopgain); 
+  int solveMatrixEqn(int ntaylor,int scale);
+  int chooseComponent(int ntaylor,int scale, int criterion);
+  int updateModelAndRHS(float loopgain);
+  void updateRHS(int ntaylor, int scale, float loopgain,Vector<float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf);
+  int checkConvergence(int updatetype, float &fluxlimit, float &loopgain);
 
   // Helper functions
-  void writeMatrixToDisk(std::string imagename, Matrix<Float> &themat);
-  Int IND2(Int taylor,Int scale);
-  Int IND4(Int taylor1, Int taylor2, Int scale1, Int scale2);
+  void writeMatrixToDisk(std::string imagename, Matrix<float> &themat);
+  int IND2(int taylor,int scale);
+  int IND4(int taylor1, int taylor2, int scale1, int scale2);
   
-  Bool adbg;
+  bool adbg;
 };
 
 } //# NAMESPACE CASACORE - END

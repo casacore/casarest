@@ -80,28 +80,28 @@ public:
   //Regrid the data on a new frequency grid (defined by outFreqGrid) , on the frequency 
   //frame (defined by freqFrame). It will pass back the interpolated data and flags 
  
-  Bool interpolateFrequency(Cube<Complex>& data, 
-			    Cube<Bool>& flags, 
+  bool interpolateFrequency(Cube<Complex>& data,
+			    Cube<bool>& flags,
 			    const VisBuffer& vb,
-			    const Vector<Float>& outFreqGrid, const MS::PredefinedColumns whichCol=MS::DATA,
+			    const Vector<float>& outFreqGrid, const MS::PredefinedColumns whichCol=MS::DATA,
 			    const MFrequency::Types freqFrame=MFrequency::LSRK,
-			    const InterpolateArray1D< Float, Complex>::InterpolationMethod interp = 
-			    (InterpolateArray1D<Float,Complex>::nearestNeighbour));
+			    const InterpolateArray1D< float, Complex>::InterpolationMethod interp =
+			    (InterpolateArray1D<float,Complex>::nearestNeighbour));
 
   // Converts the frequency in this visbuffer to the frame requested
-  void convertFrequency(Vector<Double>& outFreq, 
+  void convertFrequency(Vector<double>& outFreq,
 			const VisBuffer& vb, 
 			const MFrequency::Types freqFrame);
 
   // Converts the frequency in this VisBuffer to velocity in the frame/def requested
-  void toVelocity(Vector<Double>& outVel, 
+  void toVelocity(Vector<double>& outVel,
 		  const VisBuffer& vb, 
 		  const MFrequency::Types freqFrame,
 		  const MVFrequency restFreq,
 		  const MDoppler::Types veldef);
 
  private:
-  void swapyz(Cube<Bool>& out, const Cube<Bool>& in);
+  void swapyz(Cube<bool>& out, const Cube<bool>& in);
   void swapyz(Cube<Complex>& out, const Cube<Complex>& in);
 
   // A MeasFrame for conversions

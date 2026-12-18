@@ -72,7 +72,7 @@ TableDesc EPointDesc::addCols(TableDesc& td)
 
   //  Add POINTING_OFFSET column
   //  cerr << "EPointDesc::addCols() " << MSC::fieldName(MSC::POINTING_OFFSET) << endl;
-  td.addColumn (ArrayColumnDesc<Float>
+  td.addColumn (ArrayColumnDesc<float>
 		(MSC::fieldName (MSC::POINTING_OFFSET)));
   return td;
 }

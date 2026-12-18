@@ -58,18 +58,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
 
-  AWProjectWBFT::AWProjectWBFT(Int nWPlanes, Long icachesize, 
+  AWProjectWBFT::AWProjectWBFT(int nWPlanes, long icachesize,
 			       std::shared_ptr<CFCache>& cfcache,
 			       std::shared_ptr<ConvolutionFunction>& cf,
 			       std::shared_ptr<VisibilityResamplerBase>& visResampler,
-			       Bool applyPointingOffset,
-			       Bool doPBCorr,
-			       Int itilesize, 
-			       Float paSteps,
-			       Float pbLimit,
-			       Bool usezero)
+			       bool applyPointingOffset,
+			       bool doPBCorr,
+			       int itilesize,
+			       float paSteps,
+			       float pbLimit,
+			       bool usezero)
     : AWProjectFT(nWPlanes,icachesize,cfcache,cf,visResampler,applyPointingOffset,doPBCorr,itilesize,pbLimit,usezero),
-      avgPBReady_p(False),resetPBs_p(True),wtImageFTDone_p(False),fieldIds_p(0)
+      avgPBReady_p(false),resetPBs_p(true),wtImageFTDone_p(false),fieldIds_p(0)
   {
     //
     // Set the function pointer for FORTRAN call for GCF services.  
@@ -87,8 +87,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     convSampling=OVERSAMPLING;
     convSize=CONVSIZE;
     //use memory size defined in aipsrc if exists
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
 
     //    visResampler_p->init(useDoubleGrid_p);
@@ -146,13 +146,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------------
   //
-  Int AWProjectWBFT::findPointingOffsets(const VisBuffer& vb, 
-					 Array<Float> &l_off,
-					 Array<Float> &m_off,
-					 Bool Evaluate)
+  int AWProjectWBFT::findPointingOffsets(const VisBuffer& vb,
+					 Array<float> &l_off,
+					 Array<float> &m_off,
+					 bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT","findPointingOffsets"));
-    Int NAnt=0;
+    int NAnt=0;
     //
     // This will return 0 if EPJ Table is not given.  Otherwise will
     // return the number of antennas it detected (from the EPJ table)
@@ -203,19 +203,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //  MDirection diff=vb.mDirection()-directionCoord.mDirection();
     // 
     CoordinateSystem coords(image->coordinates());
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate directionCoord=coords.directionCoordinate(directionIndex);
     MDirection vbMDir(vb.direction1()(0)),skyMDir, diff;
     directionCoord.toWorld(skyMDir, directionCoord.referencePixel());
 
     diff = MDirection(skyMDir.getAngle()-vbMDir.getAngle());
-    l_off = l_off - (Float)diff.getAngle().getValue()(0);
-    m_off = m_off - (Float)diff.getAngle().getValue()(1);
+    l_off = l_off - (float)diff.getAngle().getValue()(0);
+    m_off = m_off - (float)diff.getAngle().getValue()(1);
 
     static int firstPass=0;
     //    static int fieldID=-1;
-    static Vector<Float> offsets0,offsets1;
+    static Vector<float> offsets0,offsets1;
     if (firstPass==0)
       {
 	offsets0.resize(NAnt);
@@ -226,7 +226,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // 	for(Int i=0;i<NAnt;i++) offsets1(i) = (Float)(nrand());
 	offsets0 = offsets1 = 0.0;
       }
-    for(Int i=0;i<NAnt;i++)
+    for(int i=0;i<NAnt;i++)
       {
 	l_off(IPosition(3,0,0,i)) = l_off(IPosition(3,0,0,i)) + offsets0(i)/2.062642e+05;
 	m_off(IPosition(3,0,0,i)) = m_off(IPosition(3,0,0,i)) + offsets1(i)/2.062642e+05;
@@ -259,7 +259,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     LogIO log_l(LogOrigin("AWProjectWBFT","normalizeAvgPB"));
     // We accumulated normalized PBs.  So don't normalize the average
     // PB.
-    pbNormalized_p = False;
+    pbNormalized_p = false;
     
   }
   //
@@ -277,7 +277,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   void AWProjectWBFT::makeSensitivityImage(const VisBuffer& vb, 
 					   const ImageInterface<Complex>& imageTemplate,
-					   ImageInterface<Float>& sensitivityImage)
+					   ImageInterface<float>& sensitivityImage)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT", "makeSensitivityImage"));
     log_l << "Setting up for weights accumulation ";
@@ -291,28 +291,28 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   // 
   void AWProjectWBFT::ftWeightImage(Lattice<Complex>& wtImage, 
-				    const Matrix<Float>& sumWt,
-				    const Bool& doFFTNorm)
+				    const Matrix<float>& sumWt,
+				    const bool& doFFTNorm)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT", "ftWeightImage"));
     if (wtImageFTDone_p) return;
 
-    Bool doSumWtNorm=True;
-    if (sumWt.shape().nelements()==0) doSumWtNorm=False;
+    bool doSumWtNorm=true;
+    if (sumWt.shape().nelements()==0) doSumWtNorm=false;
 
     if ((sumWt.shape().nelements() < 2) || 
 	(sumWt.shape()(0) != wtImage.shape()(2)) || 
 	(sumWt.shape()(1) != wtImage.shape()(3)))
       log_l << "Sum of weights per poln and chan is required" << LogIO::EXCEPTION;
-    Float sumWtVal=1.0;
+    float sumWtVal=1.0;
 
-    LatticeFFT::cfft2d(wtImage,False);
-    wtImageFTDone_p=True;
+    LatticeFFT::cfft2d(wtImage,false);
+    wtImageFTDone_p=true;
 
-    Int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
+    int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
 
-    Array<Complex> wtBuf; wtImage.get(wtBuf,False);
-    ArrayLattice<Complex> wtLat(wtBuf,True);
+    Array<Complex> wtBuf; wtImage.get(wtBuf,false);
+    ArrayLattice<Complex> wtLat(wtBuf,true);
     //
     // Copy one 2D plane at a time, normalizing by the sum of weights
     // and possibly 2D FFT.
@@ -345,7 +345,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if (sensitivityPatternQualifier_p == 0)
       for(wtImIter.reset(); !wtImIter.atEnd(); wtImIter++)
 	{
-	  Int pol=wtImIter.position()(2), chan=wtImIter.position()(3);
+	  int pol=wtImIter.position()(2), chan=wtImIter.position()(3);
 	  if (doSumWtNorm) sumWtVal=sumWt(pol,chan);
 	  //	  cerr << sumWtVal << " " << max(wtImIter.rwCursor()) << endl;
 	  // wtImIter.rwCursor() = (wtImIter.rwCursor()
@@ -364,8 +364,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // 
   void AWProjectWBFT::makeSensitivitySqImage(Lattice<Complex>& wtImage,
 					     ImageInterface<Complex>& sensitivitySqImage,
-					     const Matrix<Float>& sumWt,
-					     const Bool& doFFTNorm)
+					     const Matrix<float>& sumWt,
+					     const bool& doFFTNorm)
   {
     //    if (avgPBReady_p) return;
     LogIO log_l(LogOrigin("AWProjectWBFT", "makeSensitivitySqImage"));
@@ -377,12 +377,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     sensitivitySqImage.resize(griddedWeights.shape()); 
     sensitivitySqImage.setCoordinateInfo(griddedWeights.coordinates());
 
-    Int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
-    Array<Complex> senSqBuf; sensitivitySqImage.get(senSqBuf,False); 
-    ArrayLattice<Complex> senSqLat(senSqBuf, True);
+    int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
+    Array<Complex> senSqBuf; sensitivitySqImage.get(senSqBuf,false);
+    ArrayLattice<Complex> senSqLat(senSqBuf, true);
 
-    Array<Complex> wtBuf; wtImage.get(wtBuf,False);
-    ArrayLattice<Complex> wtLat(wtBuf,True);
+    Array<Complex> wtBuf; wtImage.get(wtBuf,false);
+    ArrayLattice<Complex> wtLat(wtBuf,true);
     //
     // Copy one 2D plane at a time, normalizing by the sum of weights
     // and possibly 2D FFT.
@@ -417,9 +417,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     polPlaneSq0C = polPlane0C*polPlane1C;
     polPlaneSq1C = polPlaneSq0C;
 
-    pbNormalized_p=False;
+    pbNormalized_p=false;
 
-    resetPBs_p=False;
+    resetPBs_p=false;
     // String name("avgPBSq.im");
     // storeImg(name,sensitivitySqImage);
   }
@@ -427,9 +427,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   // 
   void AWProjectWBFT::makeSensitivityImage(Lattice<Complex>& wtImage,
-					   ImageInterface<Float>& sensitivityImage,
-					   const Matrix<Float>& sumWt,
-					   const Bool& doFFTNorm)
+					   ImageInterface<float>& sensitivityImage,
+					   const Matrix<float>& sumWt,
+					   const bool& doFFTNorm)
   {
     if (avgPBReady_p) return;
     LogIO log_l(LogOrigin("AWProjectWBFT", "makeSensitivityImage"));
@@ -442,12 +442,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     sensitivityImage.resize(griddedWeights.shape()); 
     sensitivityImage.setCoordinateInfo(griddedWeights.coordinates());
 
-    Int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
-    Array<Float> senBuf; sensitivityImage.get(senBuf,False); 
-    ArrayLattice<Float> senLat(senBuf, True);
+    int sizeX=wtImage.shape()(0), sizeY=wtImage.shape()(1);
+    Array<float> senBuf; sensitivityImage.get(senBuf,false);
+    ArrayLattice<float> senLat(senBuf, true);
 
-    Array<Complex> wtBuf; wtImage.get(wtBuf,False);
-    ArrayLattice<Complex> wtLat(wtBuf,True);
+    Array<Complex> wtBuf; wtImage.get(wtBuf,false);
+    ArrayLattice<Complex> wtLat(wtBuf,true);
     //
     // Set up Lattice iteratos on wtImage and sensitivityImage
     //
@@ -455,7 +455,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     IPosition cursorShape(4, sizeX, sizeY, 1, 1);
 
     LatticeStepper senImStepper(senLat.shape(), cursorShape, axisPath);
-    LatticeIterator<Float> senImIter(senLat, senImStepper);
+    LatticeIterator<float> senImIter(senLat, senImStepper);
     //
     // The following code is averaging RR and LL planes and writing
     // the result to back to both planes.  This needs to be
@@ -463,7 +463,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     IPosition start0(4,0,0,0,0), start1(4,0,0,1,0), length(4,sizeX,sizeY,1,1);
     Slicer slicePol0(start0,length), slicePol1(start1,length);
-    Array<Float> polPlane0F, polPlane1F;
+    Array<float> polPlane0F, polPlane1F;
     Array<Complex> polPlane0C, polPlane1C;
     
     // Use StokesImageUtil to convert from Complex sensitivity pattern
@@ -494,10 +494,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     cfCache_p->flush(sensitivityImage,sensitivityPatternQualifierStr_p);
 
-    pbNormalized_p=False;
-    resetPBs_p=False;
+    pbNormalized_p=false;
+    resetPBs_p=false;
 
-    avgPBReady_p=True;
+    avgPBReady_p=true;
   }
   //
   //---------------------------------------------------------------
@@ -514,8 +514,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // in-turn calls normalizeImage() with the sensitivityImage and the
   // sum of weights.
   //
-  ImageInterface<Complex>& AWProjectWBFT::getImage(Matrix<Float>& weights,
-						   Bool fftNormalization) 
+  ImageInterface<Complex>& AWProjectWBFT::getImage(Matrix<float>& weights,
+						   bool fftNormalization)
   {
     AlwaysAssert(image, AipsError);
     LogIO log_l(LogOrigin("AWProjectWBFT", "getImage"));
@@ -532,7 +532,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Return the result in avgPB_p.  Cache it in the cfCache_p
     // object.  And raise the avgPBReady_p flag so that this becomes a
     // null call the next time around.
-    makeSensitivityImage(griddedWeights, *avgPB_p, weights, True);
+    makeSensitivityImage(griddedWeights, *avgPB_p, weights, true);
 
     //        if (avgPBSq_p == nullptr) avgPBSq_p = new TempImage<Complex>();
     //    makeSensitivitySqImage(griddedWeights, *avgPBSq_p, weights, True);
@@ -562,178 +562,178 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #endif
   
   extern "C" { 
-    void gpbmos(Double *uvw,
-		Double *dphase,
+    void gpbmos(double *uvw,
+		double *dphase,
 		const Complex *values,
-		Int *nvispol,
-		Int *nvischan,
-		Int *dopsf,
-		const Int *flag,
-		const Int *rflag,
-		const Float *weight,
-		Int *nrow,
-		Int *rownum,
-		Double *scale,
-		Double *offset,
+		int *nvispol,
+		int *nvischan,
+		int *dopsf,
+		const int *flag,
+		const int *rflag,
+		const float *weight,
+		int *nrow,
+		int *rownum,
+		double *scale,
+		double *offset,
 		Complex *grid,
-		Int *nx,
-		Int *ny,
-		Int *npol,
-		Int *nchan,
-		const Double *freq,
-		const Double *c,
-		Int *support,
-		Int *convsize,
-		Int *convwtsize,
-		Int *sampling,
-		Int *wconvsize,
+		int *nx,
+		int *ny,
+		int *npol,
+		int *nchan,
+		const double *freq,
+		const double *c,
+		int *support,
+		int *convsize,
+		int *convwtsize,
+		int *sampling,
+		int *wconvsize,
 		Complex *convfunc,
-		Int *chanmap,
-		Int *polmap,
-		Int *polused,
-		Double *sumwt,
-		Int *ant1,
-		Int *ant2,
-		Int *nant,
-		Int *scanno,
-		Double *sigma,
-		Float *raoff,
-		Float *decoff,
-		Double *area,
-		Int *doGrad,
-		Int *doPointingCorrection,
-		Int *nPA,
-		Int *paIndex,
-		Int *CFMap,
-		Int *ConjCFMap,
-		Double *currentCFPA, Double *actualPA,
-		Int *avgPBReady_p,
-		Complex *avgPB, Double *cfRefFreq_p,
+		int *chanmap,
+		int *polmap,
+		int *polused,
+		double *sumwt,
+		int *ant1,
+		int *ant2,
+		int *nant,
+		int *scanno,
+		double *sigma,
+		float *raoff,
+		float *decoff,
+		double *area,
+		int *doGrad,
+		int *doPointingCorrection,
+		int *nPA,
+		int *paIndex,
+		int *CFMap,
+		int *ConjCFMap,
+		double *currentCFPA, double *actualPA,
+		int *avgPBReady_p,
+		Complex *avgPB, double *cfRefFreq_p,
 		Complex *convWeights,
-		Int *convWtSupport);
-    void dpbmos(Double *uvw,
-		Double *dphase,
+		int *convWtSupport);
+    void dpbmos(double *uvw,
+		double *dphase,
 		Complex *values,
-		Int *nvispol,
-		Int *nvischan,
-		const Int *flag,
-		const Int *rflag,
-		Int *nrow,
-		Int *rownum,
-		Double *scale,
-		Double *offset,
+		int *nvispol,
+		int *nvischan,
+		const int *flag,
+		const int *rflag,
+		int *nrow,
+		int *rownum,
+		double *scale,
+		double *offset,
 		const Complex *grid,
-		Int *nx,
-		Int *ny,
-		Int *npol,
-		Int *nchan,
-		const Double *freq,
-		const Double *c,
-		Int *support,
-		Int *convsize,
-		Int *sampling,
-		Int *wconvsize,
+		int *nx,
+		int *ny,
+		int *npol,
+		int *nchan,
+		const double *freq,
+		const double *c,
+		int *support,
+		int *convsize,
+		int *sampling,
+		int *wconvsize,
 		Complex *convfunc,
-		Int *chanmap,
-		Int *polmap,
-		Int *polused,
-		Int *ant1, 
-		Int *ant2, 
-		Int *nant, 
-		Int *scanno,
-		Double *sigma, 
-		Float *raoff, Float *decoff,
-		Double *area, 
-		Int *dograd,
-		Int *doPointingCorrection,
-		Int *nPA,
-		Int *paIndex,
-		Int *CFMap,
-		Int *ConjCFMap,
-		Double *currentCFPA, Double *actualPA, Double *cfRefFreq_p);
-    void dpbmosgrad(Double *uvw,
-		  Double *dphase,
+		int *chanmap,
+		int *polmap,
+		int *polused,
+		int *ant1,
+		int *ant2,
+		int *nant,
+		int *scanno,
+		double *sigma,
+		float *raoff, float *decoff,
+		double *area,
+		int *dograd,
+		int *doPointingCorrection,
+		int *nPA,
+		int *paIndex,
+		int *CFMap,
+		int *ConjCFMap,
+		double *currentCFPA, double *actualPA, double *cfRefFreq_p);
+    void dpbmosgrad(double *uvw,
+		  double *dphase,
 		  Complex *values,
-		  Int *nvispol,
-		  Int *nvischan,
+		  int *nvispol,
+		  int *nvischan,
 		  Complex *gazvalues,
 		  Complex *gelvalues,
-		  Int *doconj,
-		  const Int *flag,
-		  const Int *rflag,
-		  Int *nrow,
-		  Int *rownum,
-		  Double *scale,
-		  Double *offset,
+		  int *doconj,
+		  const int *flag,
+		  const int *rflag,
+		  int *nrow,
+		  int *rownum,
+		  double *scale,
+		  double *offset,
 		  const Complex *grid,
-		  Int *nx,
-		  Int *ny,
-		  Int *npol,
-		  Int *nchan,
-		  const Double *freq,
-		  const Double *c,
-		  Int *support,
-		  Int *convsize,
-		  Int *sampling,
-		  Int *wconvsize,
+		  int *nx,
+		  int *ny,
+		  int *npol,
+		  int *nchan,
+		  const double *freq,
+		  const double *c,
+		  int *support,
+		  int *convsize,
+		  int *sampling,
+		  int *wconvsize,
 		  Complex *convfunc,
-		  Int *chanmap,
-		  Int *polmap,
-		  Int *polused,
-		  Int *ant1, 
-		  Int *ant2, 
-		  Int *nant, 
-		  Int *scanno,
-		  Double *sigma, 
-		  Float *raoff, Float *decoff,
-		  Double *area, 
-		  Int *dograd,
-		  Int *doPointingCorrection,
-		  Int *nPA,
-		  Int *paIndex,
-		  Int *CFMap,
-		  Int *ConjCFMap,
-		  Double *currentCFPA, Double *actualPA,Double *cfRefFreq_p);
+		  int *chanmap,
+		  int *polmap,
+		  int *polused,
+		  int *ant1,
+		  int *ant2,
+		  int *nant,
+		  int *scanno,
+		  double *sigma,
+		  float *raoff, float *decoff,
+		  double *area,
+		  int *dograd,
+		  int *doPointingCorrection,
+		  int *nPA,
+		  int *paIndex,
+		  int *CFMap,
+		  int *ConjCFMap,
+		  double *currentCFPA, double *actualPA,double *cfRefFreq_p);
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectWBFT::runFortranGet(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectWBFT::runFortranGet(Matrix<double>& uvw,Vector<double>& dphase,
 				 Cube<Complex>& visdata,
 				 IPosition& s,
-				 Int& Conj,
-				 Cube<Int>& flags,Vector<Int>& rowFlags,
-				 Int& rownr,Vector<Double>& actualOffset,
+				 int& Conj,
+				 Cube<int>& flags,Vector<int>& rowFlags,
+				 int& rownr,Vector<double>& actualOffset,
 				 Array<Complex>* dataPtr,
-				 Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				 VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				 Double& sigma,
-				 Array<Float>& l_off,
-				 Array<Float>& m_off,
-				 Double area,
-				 Int& doGrad,
-				 Int paIndex)
+				 int& aNx, int& aNy, int& npol, int& nchan,
+				 VisBuffer& vb,int& Nant_p, int& scanNo,
+				 double& sigma,
+				 Array<float>& l_off,
+				 Array<float>& m_off,
+				 double area,
+				 int& doGrad,
+				 int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT","runFortranGet"));
     enum whichGetStorage {RAOFF,DECOFF,UVW,DPHASE,VISDATA,GRADVISAZ,GRADVISEL,
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,CONJCFMAP,CFMAP};
-    Vector<Bool> deleteThem(21);
+    Vector<bool> deleteThem(21);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *visdata_p, *dataPtr_p, *f_convFunc_p;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    double actualPA;
     
-    Vector<Int> ConjCFMap, CFMap;
-    Int N;
+    Vector<int> ConjCFMap, CFMap;
+    int N;
     actualPA = getVBPA(vb);
 
     N=polMap.nelements();
     CFMap = polMap; ConjCFMap = polMap;
-    for(Int i=0;i<N;i++) CFMap[i] = polMap[N-i-1];
+    for(int i=0;i<N;i++) CFMap[i] = polMap[N-i-1];
     
     Array<Complex> rotatedConvFunc;
 
@@ -777,13 +777,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //     if (ttt==0) cout << l_off(IPosition(3,0,0,0)) << " " << m_off(IPosition(3,0,0,0)) << endl;
 //     ttt++;
     
-    Int npa=1,actualConvSize;
-    Int paIndex_Fortran = paIndex;
+    int npa=1,actualConvSize;
+    int paIndex_Fortran = paIndex;
     //    actualConvSize = convFunc_p.shape()(0);
     actualConvSize = cfs_p.data->shape()(0);
     
     //    IPosition shp=convSupport.shape();
-    Int alwaysDoPointing=1;
+    int alwaysDoPointing=1;
     alwaysDoPointing=doPointing;
     dpbmos(uvw_p,
 	   dphase_p,
@@ -828,63 +828,63 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	   ,&actualPA, &cfRefFreq_p
 	   );
     
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
     visdata.putStorage(visdata_p,deleteThem(VISDATA));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr->freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectWBFT::runFortranGetGrad(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectWBFT::runFortranGetGrad(Matrix<double>& uvw,Vector<double>& dphase,
 				     Cube<Complex>& visdata,
 				     IPosition& s,
 				     Cube<Complex>& gradVisAzData,
 				     Cube<Complex>& gradVisElData,
-				     Int& Conj,
-				     Cube<Int>& flags,Vector<Int>& rowFlags,
-				     Int& rownr,Vector<Double>& actualOffset,
+				     int& Conj,
+				     Cube<int>& flags,Vector<int>& rowFlags,
+				     int& rownr,Vector<double>& actualOffset,
 				     Array<Complex>* dataPtr,
-				     Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				     VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				     Double& sigma,
-				     Array<Float>& l_off,
-				     Array<Float>& m_off,
-				     Double area,
-				     Int& doGrad,
-				     Int paIndex)
+				     int& aNx, int& aNy, int& npol, int& nchan,
+				     VisBuffer& vb,int& Nant_p, int& scanNo,
+				     double& sigma,
+				     Array<float>& l_off,
+				     Array<float>& m_off,
+				     double area,
+				     int& doGrad,
+				     int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT","runFortranGetGrad"));
     enum whichGetStorage {RAOFF,DECOFF,UVW,DPHASE,VISDATA,GRADVISAZ,GRADVISEL,
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,CONJCFMAP,CFMAP};
-    Vector<Bool> deleteThem(21);
+    Vector<bool> deleteThem(21);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *visdata_p, *dataPtr_p, *f_convFunc_p;
     Complex *gradVisAzData_p, *gradVisElData_p;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    double actualPA;
 
-    Vector<Int> ConjCFMap, CFMap;
+    Vector<int> ConjCFMap, CFMap;
     actualPA = getVBPA(vb);
     ConjCFMap = polMap;
     makeCFPolMap(vb,cfStokes_p,CFMap);
@@ -924,13 +924,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     l_off_p     = l_off.getStorage(deleteThem(RAOFF));
     m_off_p    = m_off.getStorage(deleteThem(DECOFF));
     
-    Int npa=1,actualConvSize;
-    Int paIndex_Fortran = paIndex;
+    int npa=1,actualConvSize;
+    int paIndex_Fortran = paIndex;
     //    actualConvSize = convFunc_p.shape()(0);
     actualConvSize = cfs_p.data->shape()(0);
     
     //    IPosition shp=convSupport.shape();
-    Int alwaysDoPointing=1;
+    int alwaysDoPointing=1;
     alwaysDoPointing = doPointing;
     dpbmosgrad(uvw_p,
 	     dphase_p,
@@ -977,71 +977,71 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	     &currentCFPA
 	     ,&actualPA,&cfRefFreq_p
 	     );
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
     visdata.putStorage(visdata_p,deleteThem(VISDATA));
     gradVisAzData.putStorage(gradVisAzData_p,deleteThem(GRADVISAZ));
     gradVisElData.putStorage(gradVisElData_p,deleteThem(GRADVISEL));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr->freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
   }
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectWBFT::runFortranPut(Matrix<Double>& uvw,Vector<Double>& dphase,
+  void AWProjectWBFT::runFortranPut(Matrix<double>& uvw,Vector<double>& dphase,
 				 const Complex& visdata,
 				 IPosition& s,
-				 Int& Conj,
-				 Cube<Int>& flags,Vector<Int>& rowFlags,
-				 const Matrix<Float>& weight,
-				 Int& rownr,Vector<Double>& actualOffset,
+				 int& Conj,
+				 Cube<int>& flags,Vector<int>& rowFlags,
+				 const Matrix<float>& weight,
+				 int& rownr,Vector<double>& actualOffset,
 				 Array<Complex>& dataPtr,
-				 Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				 const VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				 Double& sigma,
-				 Array<Float>& l_off,
-				 Array<Float>& m_off,
-				 Matrix<Double>& sumWeight,
-				 Double& area,
-				 Int& doGrad,
-				 Int& doPSF,
-				 Int paIndex)
+				 int& aNx, int& aNy, int& npol, int& nchan,
+				 const VisBuffer& vb,int& Nant_p, int& scanNo,
+				 double& sigma,
+				 Array<float>& l_off,
+				 Array<float>& m_off,
+				 Matrix<double>& sumWeight,
+				 double& area,
+				 int& doGrad,
+				 int& doPSF,
+				 int paIndex)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT","runFortranPut"));
     enum whichGetStorage {RAOFF,DECOFF,UVW,DPHASE,VISDATA,GRADVISAZ,GRADVISEL,
 			  FLAGS,ROWFLAGS,UVSCALE,ACTUALOFFSET,DATAPTR,VBFREQ,
 			  CONVSUPPORT,CONVWTSUPPORT,CONVFUNC,CHANMAP,POLMAP,VBANT1,VBANT2,WEIGHT,
 			  SUMWEIGHT,CONJCFMAP,CFMAP,AVGPBPTR,CONVWTS};
-    Vector<Bool> deleteThem(25);
+    Vector<bool> deleteThem(25);
     
-    Double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
+    double *uvw_p, *dphase_p, *actualOffset_p, *vb_freq_p, *uvScale_p;
     Complex *dataPtr_p, *f_convFunc_p, *f_convWts_p,*avgPBPtr;
-    Int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *convWtSupport_p,
+    int *flags_p, *rowFlags_p, *chanMap_p, *polMap_p, *convSupport_p, *convWtSupport_p,
       *vb_ant1_p, *vb_ant2_p,
       *ConjCFMap_p, *CFMap_p;
-    Float *l_off_p, *m_off_p;
-    Float *weight_p;Double *sumwt_p,*isumwt_p;
-    Double actualPA;
+    float *l_off_p, *m_off_p;
+    float *weight_p;double *sumwt_p,*isumwt_p;
+    double actualPA;
     const Complex *visdata_p=&visdata;
     
-    Matrix<Double> iSumWt(sumWeight.shape());
+    Matrix<double> iSumWt(sumWeight.shape());
     iSumWt=0.0;
-    Vector<Int> ConjCFMap, CFMap;
+    Vector<int> ConjCFMap, CFMap;
     actualPA = getVBPA(vb);
 
     ConjCFMap = polMap;
@@ -1082,20 +1082,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     uvScale_p       = uvScale.getStorage(deleteThem(UVSCALE));
     actualOffset_p  = actualOffset.getStorage(deleteThem(ACTUALOFFSET));
     dataPtr_p       = dataPtr.getStorage(deleteThem(DATAPTR));
-    vb_freq_p       = (Double *)(vb.frequency().getStorage(deleteThem(VBFREQ)));
+    vb_freq_p       = (double *)(vb.frequency().getStorage(deleteThem(VBFREQ)));
     convSupport_p   = cfs_p.xSupport.getStorage(deleteThem(CONVSUPPORT));
     convWtSupport_p = cfwts_p.xSupport.getStorage(deleteThem(CONVWTSUPPORT));
     f_convFunc_p    = rotatedConvFunc_l.getStorage(deleteThem(CONVFUNC));
     f_convWts_p     = rotatedConvWeights_l.getStorage(deleteThem(CONVWTS));
     chanMap_p       = chanMap.getStorage(deleteThem(CHANMAP));
     polMap_p        = polMap.getStorage(deleteThem(POLMAP));
-    vb_ant1_p       = (Int *)(vb.antenna1().getStorage(deleteThem(VBANT1)));
-    vb_ant2_p       = (Int *)(vb.antenna2().getStorage(deleteThem(VBANT2)));
+    vb_ant1_p       = (int *)(vb.antenna1().getStorage(deleteThem(VBANT1)));
+    vb_ant2_p       = (int *)(vb.antenna2().getStorage(deleteThem(VBANT2)));
     l_off_p         = l_off.getStorage(deleteThem(RAOFF));
     m_off_p         = m_off.getStorage(deleteThem(DECOFF));
-    weight_p        = (Float *)(weight.getStorage(deleteThem(WEIGHT)));
+    weight_p        = (float *)(weight.getStorage(deleteThem(WEIGHT)));
     sumwt_p         = sumWeight.getStorage(deleteThem(SUMWEIGHT));
-    Bool tmp;
+    bool tmp;
     isumwt_p        = iSumWt.getStorage(tmp);
 
     //    Array<Complex> avgPB_p(griddedWeights.get());
@@ -1109,13 +1109,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     else
       avgPBPtr=NULL;
     
-    Int npa=1,actualConvSize, actualConvWtSize;
-    Int paIndex_Fortran = paIndex; 
+    int npa=1,actualConvSize, actualConvWtSize;
+    int paIndex_Fortran = paIndex;
     // Int doAvgPB=((avgPBReady_p==False) && 
     //     	 ((fabs(lastPAUsedForWtImg-actualPA)*57.2956 >= DELTAPA) || 
     //     	  (lastPAUsedForWtImg == MAGICPAVALUE)));
 
-    Int doAvgPB=computeAvgPB(actualPA, lastPAUsedForWtImg);//(avgPBReady_p==False);
+    int doAvgPB=computeAvgPB(actualPA, lastPAUsedForWtImg);//(avgPBReady_p==False);
     //    actualConvSize = convFunc_p.shape()(0);
     actualConvSize = cfs_p.data->shape()(0);
     //    actualConvWtSize = convWeights_p.shape()(0);
@@ -1124,7 +1124,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if (fabs(lastPAUsedForWtImg-actualPA)*57.2956 >= DELTAPA) lastPAUsedForWtImg = actualPA;
 
     //    IPosition shp=convSupport.shape();
-    Int alwaysDoPointing=1;
+    int alwaysDoPointing=1;
     alwaysDoPointing = doPointing;
 
     gpbmos(uvw_p,
@@ -1177,27 +1177,27 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	   f_convWts_p,convWtSupport_p
 	   );
 
-    ConjCFMap.freeStorage((const Int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
-    CFMap.freeStorage((const Int *&)CFMap_p,deleteThem(CFMAP));
+    ConjCFMap.freeStorage((const int *&)ConjCFMap_p,deleteThem(CONJCFMAP));
+    CFMap.freeStorage((const int *&)CFMap_p,deleteThem(CFMAP));
     
-    l_off.freeStorage((const Float*&)l_off_p,deleteThem(RAOFF));
-    m_off.freeStorage((const Float*&)m_off_p,deleteThem(DECOFF));
-    uvw.freeStorage((const Double*&)uvw_p,deleteThem(UVW));
-    dphase.freeStorage((const Double*&)dphase_p,deleteThem(DPHASE));
-    flags.freeStorage((const Int*&) flags_p,deleteThem(FLAGS));
-    rowFlags.freeStorage((const Int *&)rowFlags_p,deleteThem(ROWFLAGS));
-    actualOffset.freeStorage((const Double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
+    l_off.freeStorage((const float*&)l_off_p,deleteThem(RAOFF));
+    m_off.freeStorage((const float*&)m_off_p,deleteThem(DECOFF));
+    uvw.freeStorage((const double*&)uvw_p,deleteThem(UVW));
+    dphase.freeStorage((const double*&)dphase_p,deleteThem(DPHASE));
+    flags.freeStorage((const int*&) flags_p,deleteThem(FLAGS));
+    rowFlags.freeStorage((const int *&)rowFlags_p,deleteThem(ROWFLAGS));
+    actualOffset.freeStorage((const double*&)actualOffset_p,deleteThem(ACTUALOFFSET));
     dataPtr.freeStorage((const Complex *&)dataPtr_p,deleteThem(DATAPTR));
-    uvScale.freeStorage((const Double*&) uvScale_p,deleteThem(UVSCALE));
-    vb.frequency().freeStorage((const Double*&)vb_freq_p,deleteThem(VBFREQ));
-    cfs_p.xSupport.freeStorage((const Int*&)convSupport_p,deleteThem(CONVSUPPORT));
+    uvScale.freeStorage((const double*&) uvScale_p,deleteThem(UVSCALE));
+    vb.frequency().freeStorage((const double*&)vb_freq_p,deleteThem(VBFREQ));
+    cfs_p.xSupport.freeStorage((const int*&)convSupport_p,deleteThem(CONVSUPPORT));
     //    convFunc_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVFUNC));
     //    convWeights_p.freeStorage((const Complex *&)f_convFunc_p,deleteThem(CONVWTS));
-    chanMap.freeStorage((const Int*&)chanMap_p,deleteThem(CHANMAP));
-    polMap.freeStorage((const Int*&) polMap_p,deleteThem(POLMAP));
-    vb.antenna1().freeStorage((const Int*&) vb_ant1_p,deleteThem(VBANT1));
-    vb.antenna2().freeStorage((const Int*&) vb_ant2_p,deleteThem(VBANT2));
-    weight.freeStorage((const Float*&)weight_p,deleteThem(WEIGHT));
+    chanMap.freeStorage((const int*&)chanMap_p,deleteThem(CHANMAP));
+    polMap.freeStorage((const int*&) polMap_p,deleteThem(POLMAP));
+    vb.antenna1().freeStorage((const int*&) vb_ant1_p,deleteThem(VBANT1));
+    vb.antenna2().freeStorage((const int*&) vb_ant2_p,deleteThem(VBANT2));
+    weight.freeStorage((const float*&)weight_p,deleteThem(WEIGHT));
     sumWeight.putStorage(sumwt_p,deleteThem(SUMWEIGHT));
     iSumWt.putStorage(isumwt_p,tmp);
     sumWeight += iSumWt;
@@ -1205,7 +1205,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if (!avgPBReady_p)
       {
 	// Get the griddedWeigths as a referenced array
-	Array<Complex> gwts; Bool removeDegenerateAxis=False;
+	Array<Complex> gwts; bool removeDegenerateAxis=false;
 	griddedWeights.get(gwts, removeDegenerateAxis);
 	//	griddedWeights.put(griddedWeights.get()+avgPB_p);
 	gwts = gwts + avgAperture;
@@ -1220,7 +1220,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // initialize the grid.
   //
   void AWProjectWBFT::initializeToSky(ImageInterface<Complex>& iimage,
-				   Matrix<Float>& weight,
+				   Matrix<float>& weight,
 				   const VisBuffer& vb)
   {
     LogIO log_l(LogOrigin("AWProjectWBFT","initializeToSky"));
@@ -1234,8 +1234,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=True;
-    else                                   isTiled=False;
+    if(image->shape().product()>cachesize) isTiled=true;
+    else                                   isTiled=false;
     
     
     sumWeight=0.0;
@@ -1267,7 +1267,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	griddedWeights.set(0.0);
 	pbPeaks.resize(griddedWeights.shape()(2));
 	pbPeaks.set(0.0);
-	resetPBs_p=False;
+	resetPBs_p=false;
       }
     avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) != CFDefs::NOTCACHED);
     //    avgPBReady_p = cfCache_p->avgPBReady(sensitivityPatternQualifierStr_p);
@@ -1300,7 +1300,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   void AWProjectWBFT::resampleDataToGrid(Array<Complex>& griddedData,
 					 VBStore& vbs, const VisBuffer& vb, 
-					 Bool& dopsf) 
+					 bool& dopsf)
   {
     AWProjectFT::resampleDataToGrid(griddedData,vbs,vb,dopsf);
     if (!avgPBReady_p)
@@ -1318,7 +1318,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 	// Now rotate and put the rotated convolution weight function
 	// in rotatedCFWts_l object.
-	Double actualPA = getVBPA(vb),currentCFPA = cfwts_p.pa.getValue("rad");
+	double actualPA = getVBPA(vb),currentCFPA = cfwts_p.pa.getValue("rad");
 	SynthesisUtils::rotateComplexArray(log_l, *cfwts_p.data, cfwts_p.coordSys,
 					   *rotatedCFWts_l.data,(currentCFPA-actualPA));
 	// SynthesisUtils::rotateComplexArray(log_l, *cfs_p.data, cfwts_p.coordSys,
@@ -1337,13 +1337,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// the uv-grid.
 	//
 	// Receive the sum-of-weights in a dummy array.
-	Matrix<Double> uvwOrigin;//, dummyDataSumWeight(sumWeight.shape(),0.0);
+	Matrix<double> uvwOrigin;//, dummyDataSumWeight(sumWeight.shape(),0.0);
 	vbs.uvw_p.reference(uvwOrigin); 
 	visResampler_p->DataToGrid(avgAperture, vbs, sumCFWeight, dopsf); 
 
 	// Get the griddedWeigths as a referenced array and use it to
 	// accumulate the latest gridded weights.
-	Array<Complex> gwts; Bool removeDegenerateAxis=False;
+	Array<Complex> gwts; bool removeDegenerateAxis=false;
 	griddedWeights.get(gwts, removeDegenerateAxis);
 	gwts = gwts + avgAperture;
       }

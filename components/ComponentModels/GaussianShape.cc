@@ -26,6 +26,8 @@
 //# $Id: GaussianShape.cc 21451 2014-06-10 07:48:08Z gervandiepen $
 
 #include <components/ComponentModels/GaussianShape.h>
+#include <cfloat>
+#include <numbers>
 #include <string>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -57,9 +59,9 @@ GaussianShape::GaussianShape()
 }
 
 GaussianShape::GaussianShape(const MDirection& direction, 
-			     const Quantum<Double>& majorAxis,
-			     const Quantum<Double>& minorAxis,
-			     const Quantum<Double>& positionAngle)
+			     const Quantum<double>& majorAxis,
+			     const Quantum<double>& minorAxis,
+			     const Quantum<double>& positionAngle)
   :TwoSidedShape(direction, majorAxis.getFullUnit(),
 		 minorAxis.getFullUnit(), positionAngle.getFullUnit()),
    itsShape(1.0, 0.0, 0.0, majorAxis.getValue("rad"),
@@ -74,9 +76,9 @@ GaussianShape::GaussianShape(const MDirection& direction,
 }
 
 GaussianShape::GaussianShape(const MDirection& direction,
-			     const Quantum<Double>& width,
-			     const Double axialRatio,
-			     const Quantum<Double>& positionAngle) 
+			     const Quantum<double>& width,
+			     const double axialRatio,
+			     const Quantum<double>& positionAngle)
   :TwoSidedShape(direction, width.getFullUnit(),
 		 width.getFullUnit(), positionAngle.getFullUnit()),
    itsShape(1.0, 0.0, 0.0, width.getValue("rad"), axialRatio,
@@ -116,10 +118,10 @@ ComponentType::Shape GaussianShape::type() const {
   return ComponentType::GAUSSIAN;
 }
 
-void GaussianShape::setWidthInRad(const Double majorAxis,
-				  const Double minorAxis, 
-				  const Double positionAngle) {
-  Vector<Double> angle(2);
+void GaussianShape::setWidthInRad(const double majorAxis,
+				  const double minorAxis,
+				  const double positionAngle) {
+  Vector<double> angle(2);
   angle(0) = majorAxis;
   angle(1) = minorAxis;
   itsShape.setWidth(angle);
@@ -131,45 +133,45 @@ void GaussianShape::setWidthInRad(const Double majorAxis,
   DebugAssert(ok(), AipsError);
 }
 
-Double GaussianShape::majorAxisInRad() const {
+double GaussianShape::majorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return itsShape.majorAxis();
 }
 
-Double GaussianShape::minorAxisInRad() const {
+double GaussianShape::minorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return itsShape.minorAxis();
 }
 
-Double GaussianShape::axialRatio() const {
+double GaussianShape::axialRatio() const {
   DebugAssert(ok(), AipsError);
   return itsShape.axialRatio();
 }
 
-Double GaussianShape::positionAngleInRad() const {
+double GaussianShape::positionAngleInRad() const {
   DebugAssert(ok(), AipsError);
   return itsShape.PA();
 }
 
-Double GaussianShape::sample(const MDirection& direction, 
+double GaussianShape::sample(const MDirection& direction,
 			     const MVAngle& pixelLatSize,
 			     const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = False;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (ComponentShape::differentRefs(direction.getRef(), compDirFrame)) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, direction.getRef())().getValue());
-    deleteValue = True;
+    deleteValue = true;
   }
   const MDirection::MVType& dirValue = direction.getValue();
-  const Double separation = compDirValue->separation(dirValue);
-  Double retVal = 0.0;
+  const double separation = compDirValue->separation(dirValue);
+  double retVal = 0.0;
   if (separation < 4 * itsShape.majorAxis()) {
-    const Double pa = - compDirValue->positionAngle(dirValue);
+    const double pa = - compDirValue->positionAngle(dirValue);
     retVal = pixelLatSize.radian() * pixelLongSize.radian() * 
       itsShape(separation*sin(pa), separation*cos(pa));
   }
@@ -177,29 +179,29 @@ Double GaussianShape::sample(const MDirection& direction,
   return retVal;
 }
 
-void GaussianShape::sample(Vector<Double>& scale, 
+void GaussianShape::sample(Vector<double>& scale,
 			   const Vector<MDirection::MVType>& directions, 
 			   const MDirection::Ref& refFrame,
 			   const MVAngle& pixelLatSize,
 			   const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = directions.nelements();
+  const unsigned int nSamples = directions.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
 
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = False;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (refFrame != compDirFrame) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, refFrame)().getValue());
-    deleteValue = True;
+    deleteValue = true;
   }
-  const Double pixArea = pixelLatSize.radian() * pixelLongSize.radian();
-  const Double maxSep = 4.0 * itsShape.majorAxis();
-  Double separation, pa;
-  for (uInt i = 0; i < nSamples; i++) {
+  const double pixArea = pixelLatSize.radian() * pixelLongSize.radian();
+  const double maxSep = 4.0 * itsShape.majorAxis();
+  double separation, pa;
+  for (unsigned int i = 0; i < nSamples; i++) {
     const MDirection::MVType& dirVal = directions(i);
     separation = compDirValue->separation(dirVal);
     if (separation > maxSep) {
@@ -212,24 +214,24 @@ void GaussianShape::sample(Vector<Double>& scale,
   if (deleteValue) delete compDirValue;
 }
 
-DComplex GaussianShape::visibility(const Vector<Double>& uvw,
-				   const Double& frequency) const {
+DComplex GaussianShape::visibility(const Vector<double>& uvw,
+				   const double& frequency) const {
   DebugAssert(uvw.nelements() == 3, AipsError);
   DebugAssert(frequency > 0, AipsError);
   DebugAssert(ok(), AipsError);
-  const Double wavenumber = frequency/C::c;
+  const double wavenumber = frequency/C::c;
   return DComplex(itsFT(-uvw(0)*wavenumber, uvw(1)*wavenumber), 0.0);
 }
 
 void GaussianShape::visibility(Vector<DComplex>& scale,
-			       const Matrix<Double>& uvw,
-			       const Double& frequency) const {
+			       const Matrix<double>& uvw,
+			       const double& frequency) const {
   ComponentShape::visibility(scale, uvw, frequency);
 }
 
 void GaussianShape::visibility(Matrix<DComplex>& scale,
-			       const Matrix<Double>& uvw,
-			       const Vector<Double>& frequency) const {
+			       const Matrix<double>& uvw,
+			       const Vector<double>& frequency) const {
   ComponentShape::visibility(scale, uvw, frequency);
 }
 
@@ -240,28 +242,28 @@ ComponentShape* GaussianShape::clone() const {
   return tmpPtr;
 }
 
-Bool GaussianShape::ok() const {
+bool GaussianShape::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
-  if (!TwoSidedShape::ok()) return False;
-  if (!near(itsShape.flux(), Double(1.0), 10*C::dbl_epsilon)) {
+  if (!TwoSidedShape::ok()) return false;
+  if (!near(itsShape.flux(), double(1.0), 10*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("GaussianCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The internal Gaussian shape does not have"
 	   << " unit area"
            << " unit area: " << itsShape.flux() << " difference from 1: "<< itsShape.flux()-1.0
            << LogIO::POST;
-    return False;
+    return false;
   }
-  if (!near(itsFT.height(), 1.0, 10*C::dbl_epsilon)) {
+  if (!near(itsFT.height(), 1.0, 10*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("GaussianCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The cached Fourier Transform of"
 	   << " the internal Gaussian shape does not have"
 	   << " unit height"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
 const ComponentShape* GaussianShape::getPtr() const {
@@ -269,27 +271,27 @@ const ComponentShape* GaussianShape::getPtr() const {
 }
 
 Quantity GaussianShape::getArea() const {
-	Double majorAxis = itsShape.majorAxis();
-	Double minorAxis = itsShape.minorAxis();
+	double majorAxis = itsShape.majorAxis();
+	double minorAxis = itsShape.minorAxis();
 
-	Quantity area(C::pi/(4*C::ln2) * majorAxis * minorAxis, "sr");
+	Quantity area(std::numbers::pi/(4*std::numbers::ln2) * majorAxis * minorAxis, "sr");
 	return area;
 }
 
 void GaussianShape::updateFT() {
-  const Double factor = 4.0*C::ln2/C::pi;
-  Vector<Double> width(2);
+  const double factor = 4.0*std::numbers::ln2/std::numbers::pi;
+  Vector<double> width(2);
   width(0) = factor/itsShape.minorAxis();
   width(1) = factor/itsShape.majorAxis();
   itsFT.setWidth(width);
-  itsFT.setPA(itsShape.PA() + C::pi_2);
+  itsFT.setPA(itsShape.PA() + (std::numbers::pi / 2.0));
 }
 
 std::string GaussianShape::sizeToString() const {
 	return TwoSidedShape::sizeToString(
 		Quantity(itsShape.majorAxis(), "rad"),
 		Quantity(itsShape.minorAxis(), "rad"),
-		Quantity(itsShape.PA(), "rad"), True,
+		Quantity(itsShape.PA(), "rad"), true,
 		majorAxisError(), minorAxisError(),
 		positionAngleError()
 	);

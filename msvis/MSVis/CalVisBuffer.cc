@@ -86,7 +86,7 @@ CalVisBuffer& CalVisBuffer::operator=(const VisBuffer& other)
   return *this;
 }
 
-CalVisBuffer& CalVisBuffer::assign(const VisBuffer& other, Bool copy)
+CalVisBuffer& CalVisBuffer::assign(const VisBuffer& other, bool copy)
 {
   // delete workspaces 
   this->cleanUp();
@@ -114,20 +114,20 @@ void CalVisBuffer::enforceAPonData(const std::string& apmode)
 {
 
   if (apmode!="AP") {
-    Int nCor(nCorr());
-    Float amp(1.0);
+    int nCor(nCorr());
+    float amp(1.0);
     Complex cor(1.0);
-    Bool *flR=flagRow().data();
-    Bool *fl =flag().data();
-    Vector<Float> ampCorr(nCor);
-    Vector<Int> n(nCor,0);
-    for (Int irow=0;irow<nRow();++irow,++flR) {
+    bool *flR=flagRow().data();
+    bool *fl =flag().data();
+    Vector<float> ampCorr(nCor);
+    Vector<int> n(nCor,0);
+    for (int irow=0;irow<nRow();++irow,++flR) {
       if (!flagRow()(irow)) {
 	ampCorr=0.0f;
 	n=0;
-	for (Int ich=0;ich<nChannel();++ich,++fl) {
+	for (int ich=0;ich<nChannel();++ich,++fl) {
 	  if (!flag()(ich,irow)) {
-	    for (Int icorr=0;icorr<nCor;icorr++) {
+	    for (int icorr=0;icorr<nCor;icorr++) {
 	      
 	      amp=abs(visCube()(icorr,ich,irow));
 	      if (amp>0.0f) {
@@ -148,10 +148,10 @@ void CalVisBuffer::enforceAPonData(const std::string& apmode)
 	  } // !*fl
 	} // ich
 	// Make appropriate weight adjustment
-	for (Int icorr=0;icorr<nCor;icorr++)
+	for (int icorr=0;icorr<nCor;icorr++)
 	  if (n(icorr)>0)
 	    // weights adjusted by square of the mean(amp)
-	    weightMat()(icorr,irow)*=square(ampCorr(icorr)/Float(n(icorr)));
+	    weightMat()(icorr,irow)*=square(ampCorr(icorr)/float(n(icorr)));
 	  else
 	    // weights now zero
 	    weightMat()(icorr,irow)=0.0f;
@@ -166,7 +166,7 @@ void CalVisBuffer::enforceAPonData(const std::string& apmode)
 
 
 
-void CalVisBuffer::setFocusChan(const Int focusChan) 
+void CalVisBuffer::setFocusChan(const int focusChan)
 {
   // Nominally focus on the whole data array
   IPosition focusblc(3,0,0,0);
@@ -187,8 +187,8 @@ void CalVisBuffer::setFocusChan(const Int focusChan)
 
 }
 
-void CalVisBuffer::sizeResiduals(const Int& nPar,
-				 const Int& nDiff)
+void CalVisBuffer::sizeResiduals(const int& nPar,
+				 const int& nDiff)
 {
 
   IPosition ip1(visCube().shape());

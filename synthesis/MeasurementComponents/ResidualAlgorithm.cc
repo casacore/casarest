@@ -89,11 +89,11 @@ void ResidualAlgorithm::get(){
   Record container_ft;
   applicator.get(container_ft);
   ft_p=new GridFT(container_ft);
-  Matrix<Float> weight_temp;
+  Matrix<float> weight_temp;
   applicator.get(weight_temp);
 
   if (weight_p) delete weight_p;
-  weight_p = new Matrix<Float> (weight_temp);
+  weight_p = new Matrix<float> (weight_temp);
 
 };
 
@@ -107,7 +107,7 @@ void ResidualAlgorithm::put(){
   std::string errorString;
   cImage_p->toRecord(errorString, container_image);
   applicator.put(container_image);
-  Bool withImage=False;
+  bool withImage=false;
 
   // Sending FT machine parameters
   Record container_ft;
@@ -135,10 +135,10 @@ void ResidualAlgorithm::task(){
   ms_p= new MeasurementSet(msName_p, TableLock(TableLock::UserNoReadLocking)
 			   , Table::Update);
         
-  Block<Int> sort(0);
-  Matrix<Int> noselection;
+  Block<int> sort(0);
+  Matrix<int> noselection;
   noselection=MeasurementSet::ANTENNA1;
-  Double interval=0; 
+  double interval=0;
 
   // Construct the VisibilityIterator
   VisSet vs(*ms_p, sort, noselection, interval);
@@ -177,22 +177,22 @@ void ResidualAlgorithm::task(){
 
   ft_p->finalizeToSky();
       
-  Matrix<Float> delta;
-  cImage_p->copyData(ft_p->getImage(delta, False));
+  Matrix<float> delta;
+  cImage_p->copyData(ft_p->getImage(delta, false));
   (*weight_p)+=delta;
 
   ms_p->unlock();
   delete ms_p;
 };
 
-void ResidualAlgorithm::initializePut(const VisBuffer& vb, Int model) {
+void ResidualAlgorithm::initializePut(const VisBuffer& vb, int model) {
   ft_p->initializeToSky(*cImage_p, *weight_p,vb);
   // Need to add support for varying SkyJones
 }
 
 
-void ResidualAlgorithm::putResidualVis(VisBuffer& vb, Int model) {
-    Bool dopsf=False;
+void ResidualAlgorithm::putResidualVis(VisBuffer& vb, int model) {
+    bool dopsf=false;
     // Need to add support for varying SkyJones
     ft_p->put(vb, -1, dopsf);
 }

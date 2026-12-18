@@ -37,11 +37,11 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-PBMath1DPoly::PBMath1DPoly(const Vector<Double>& coeff, Quantity maxRad,
+PBMath1DPoly::PBMath1DPoly(const Vector<double>& coeff, Quantity maxRad,
 			   Quantity refFreq, 
-			   Bool isThisVP,
+			   bool isThisVP,
 			   BeamSquint squint,
-			   Bool useSymmetricBeam) :
+			   bool useSymmetricBeam) :
   PBMath1D(maxRad, refFreq, isThisVP, squint, useSymmetricBeam),
   coeff_p(coeff)
 {
@@ -75,19 +75,19 @@ void PBMath1DPoly::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DPoly", "fillPBArray"));
-  uInt nSamples=10000;
+  unsigned int nSamples=10000;
   vp_p.resize(nSamples);
 
-  inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
-  Double x2;   
-  Double y;
-  Double taper;
+  inverseIncrementRadius_p=double(nSamples-1)/maximumRadius_p.getValue("'");
+  double x2;
+  double y;
+  double taper;
 
-  for(uInt i=0;i<nSamples;i++) {
+  for(unsigned int i=0;i<nSamples;i++) {
     taper = 0.0;
-    x2 = square( (Double(i)/inverseIncrementRadius_p) );
+    x2 = square( (double(i)/inverseIncrementRadius_p) );
     y = 1;
-    for (uInt j=0;j<coeff_p.nelements();j++) {
+    for (unsigned int j=0;j<coeff_p.nelements();j++) {
       taper += y * coeff_p(j);
       y *= x2;
     }
@@ -105,7 +105,7 @@ void PBMath1DPoly::fillPBArray()
 
 
 void
-PBMath1DPoly::summary(Int nValues)
+PBMath1DPoly::summary(int nValues)
 {
   PBMath1D::summary(nValues);
    LogIO os(LogOrigin("PBMath1DPoly", "summary"));

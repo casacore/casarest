@@ -42,86 +42,86 @@ namespace casacore {
       ImagerMultiMS();
       //Copy the sub ms to memory useful when imaging only 
       //a few channels 
-      virtual Bool setDataToMemory(const std::string& msname, const std::string& mode,
-				   const Vector<Int>& nchan, 
-				   const Vector<Int>& start,
-				   const Vector<Int>& step,
-				   const Vector<Int>& spectralwindowids,
-				   const Vector<Int>& fieldids,
+      virtual bool setDataToMemory(const std::string& msname, const std::string& mode,
+				   const Vector<int>& nchan,
+				   const Vector<int>& start,
+				   const Vector<int>& step,
+				   const Vector<int>& spectralwindowids,
+				   const Vector<int>& fieldids,
 				   const std::string& msSelect,
 				   const std::string& timerng,
 				   const std::string& fieldnames,
-				   const Vector<Int>& antIndex,
+				   const Vector<int>& antIndex,
 				   const std::string& antnames,
 				   const std::string& spwstring,
 				   const std::string& uvdist,
 				   const std::string& scan);
       // Set the data selection on for each ms seperately
-      virtual  Bool setDataPerMS(const std::string& msname, const std::string& mode,
-				 const Vector<Int>& nchan, 
-				 const Vector<Int>& start,
-				 const Vector<Int>& step,
-				 const Vector<Int>& spectralwindowids,
-				 const Vector<Int>& fieldids,
+      virtual  bool setDataPerMS(const std::string& msname, const std::string& mode,
+				 const Vector<int>& nchan,
+				 const Vector<int>& start,
+				 const Vector<int>& step,
+				 const Vector<int>& spectralwindowids,
+				 const Vector<int>& fieldids,
 				 const std::string& msSelect="",
 				 const std::string& timerng="",
 				 const std::string& fieldnames="",
-				 const Vector<Int>& antIndex=Vector<Int>(),
+				 const Vector<int>& antIndex=Vector<int>(),
 				 const std::string& antnames="",
 				 const std::string& spwstring="",
 				 const std::string& uvdist="",
                                  const std::string& scan="",
-                                 const Bool useModel=False);
+                                 const bool useModel=false);
 
 
        // Set image construction parameters
-      virtual Bool setimage(const Int nx, const Int ny,
+      virtual bool setimage(const int nx, const int ny,
 		const Quantity& cellx, const Quantity& celly,
 		const std::string& stokes,
-                Bool doShift,
+                bool doShift,
 		const MDirection& phaseCenter, 
                 const Quantity& shiftx, const Quantity& shifty,
-		const std::string& mode, const Int nchan,
-                const Int start, const Int step,
+		const std::string& mode, const int nchan,
+                const int start, const int step,
 		const MRadialVelocity& mStart, const MRadialVelocity& mStep,
-		const Vector<Int>& spectralwindowids, const Int fieldid,
-		const Int facets, const Quantity& distance);
+		const Vector<int>& spectralwindowids, const int fieldid,
+		const int facets, const Quantity& distance);
   
 
-      Bool selectDataChannel();
+      bool selectDataChannel();
       
       // Lock the ms and its subtables
-      virtual Bool lock();
+      virtual bool lock();
       
       // Unlock the ms and its subtables
-      virtual Bool unlock();
+      virtual bool unlock();
 
       //open sub tables
-      virtual Bool openSubTables();
+      virtual bool openSubTables();
       
     protected:
       
-      Block<Vector<Int> > blockNChan_p;
-      Block<Vector<Int> > blockStart_p;
-      Block<Vector<Int> > blockStep_p;
-      Block<Vector<Int> > blockSpw_p;
+      Block<Vector<int> > blockNChan_p;
+      Block<Vector<int> > blockStart_p;
+      Block<Vector<int> > blockStep_p;
+      Block<Vector<int> > blockSpw_p;
       Block<MeasurementSet> blockMSSel_p;
-      Bool setDataOnThisMS(MeasurementSet& ms, const std::string& mode="none",
-			   const Vector<Int>& nchan=Vector<Int>(0), 
-			   const Vector<Int>& start=Vector<Int>(1,0),
-			   const Vector<Int>& step=Vector<Int>(1,1),
-			   const Vector<Int>& spectralwindowids=Vector<Int>(0),
-			   const Vector<Int>& fieldids=Vector<Int>(0),
+      bool setDataOnThisMS(MeasurementSet& ms, const std::string& mode="none",
+			   const Vector<int>& nchan=Vector<int>(0),
+			   const Vector<int>& start=Vector<int>(1,0),
+			   const Vector<int>& step=Vector<int>(1,1),
+			   const Vector<int>& spectralwindowids=Vector<int>(0),
+			   const Vector<int>& fieldids=Vector<int>(0),
 			   const std::string& msSelect="",
 			   const std::string& timerng="",
 			   const std::string& fieldnames="",
-			   const Vector<Int>& antIndex=Vector<Int>(),
+			   const Vector<int>& antIndex=Vector<int>(),
 			   const std::string& antnames="",
 			   const std::string& spwstring="",
 			   const std::string& uvdist="",
 			   const std::string& scan="");
-      Int numMS_p;
-      Bool dataSet_p;
+      int numMS_p;
+      bool dataSet_p;
 
       
     };

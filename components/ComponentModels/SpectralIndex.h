@@ -198,7 +198,7 @@ public:
 
   // Construct a SpectralIndex with specified reference frequency and
   // exponent.
-  SpectralIndex(const MFrequency& refFreq, Double exponent = 0.0);
+  SpectralIndex(const MFrequency& refFreq, double exponent = 0.0);
 
   // The copy constructor uses copy semantics
   SpectralIndex(const SpectralIndex& other);
@@ -214,27 +214,27 @@ public:
 
   // set/get the spectral index.
   // <group>
-  const Double& index() const;
-  void setIndex(const Double& newIndex);
-  const Vector<Double>& stokesIndex() const;
-  void setStokesIndex(const Vector<Double>& newIndex);
+  const double& index() const;
+  void setIndex(const double& newIndex);
+  const Vector<double>& stokesIndex() const;
+  void setStokesIndex(const Vector<double>& newIndex);
   // </group>
 
   // Return the scaling factor that indicates what proportion of the flux is at
   // the specified frequency. ie. if the centreFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual Double sample(const MFrequency& centerFrequency) const;
+  virtual double sample(const MFrequency& centerFrequency) const;
 
-  virtual void sampleStokes(const MFrequency& centerFrequency, Vector<Double>& iquv) const;
+  virtual void sampleStokes(const MFrequency& centerFrequency, Vector<double>& iquv) const;
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. Uses a customised implementation for improved speed.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
                       const Vector<MFrequency::MVType>& frequencies, 
                       const MFrequency::Ref& refFrame) const;
 
-  virtual void sampleStokes(Vector<Vector<Double> >& scale, 
+  virtual void sampleStokes(Vector<Vector<double> >& scale,
 			    const Vector<MFrequency::MVType>& frequencies, 
 			    const MFrequency::Ref& refFrame) const;
 
@@ -248,11 +248,11 @@ public:
   // or one 4 element long when
   // using these functions. Otherwise an exception (AipsError) may be thrown.
   // <group>
-  virtual uInt nParameters() const;
-  virtual void setParameters(const Vector<Double>& newSpectralParms);
-  virtual Vector<Double> parameters() const;
-  virtual void setErrors(const Vector<Double>& newSpectralErrs);
-  virtual Vector<Double> errors() const;
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const Vector<double>& newSpectralParms);
+  virtual Vector<double> parameters() const;
+  virtual void setErrors(const Vector<double>& newSpectralErrs);
+  virtual Vector<double> errors() const;
   // </group>
 
   // These functions convert between a Record and a SpectralIndex. These
@@ -261,8 +261,8 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual Bool fromRecord(std::string& errorMessage, const RecordInterface& record);
-  virtual Bool toRecord(std::string& errorMessage, RecordInterface& record) const;
+  virtual bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  virtual bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectral index object to the specified
@@ -271,17 +271,17 @@ public:
   // index field is specified it must have the empty string as its value.  This
   // function always returns True unless the index field is specified and does
   // not contain an empty string.
-  virtual Bool convertUnit(std::string& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record);
 
   // Function which checks the internal data of this class for consistant
   // values. Returns True if everything is fine otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
 private:
-  Double itsIndex;
-  Vector<Double> itsStokesIndex;
-  Double itsError;
+  double itsIndex;
+  Vector<double> itsStokesIndex;
+  double itsError;
 };
 
 } //# NAMESPACE CASACORE - END

@@ -119,7 +119,7 @@ public:
 
 // Constructor.  The input image must have a Stokes
 // axis with some subset of I,Q,U, and V
-   ImagePolarimetry (const ImageInterface<Float>& image);
+   ImagePolarimetry (const ImageInterface<float>& image);
 
 // Copy constructor (reference semantics)
    ImagePolarimetry(const ImagePolarimetry& other);
@@ -136,7 +136,7 @@ public:
 
 // Get the ImageInterface pointer of the construction image
 // Don't delete it !
-   const ImageInterface<Float>* imageInterface() const {return itsInImagePtr;};
+   const ImageInterface<float>* imageInterface() const {return itsInImagePtr;};
 
 // Get the CoordinateSystem of the construction image
    CoordinateSystem coordinates() const {return itsInImagePtr->coordinates();};
@@ -145,7 +145,7 @@ public:
    IPosition shape() const {return itsInImagePtr->shape();};
 
 // Is the construction image masked ?
-   Bool isMasked() const {return itsInImagePtr->isMasked();};
+   bool isMasked() const {return itsInImagePtr->isMasked();};
 
 // Get the shape and CoordinateSystem of an image for a single Stokes pixel
 // Thus, if the construction image shape was [10,10,4,20] where
@@ -164,40 +164,40 @@ public:
 // I image.  This  is worked out by first clipping 
 // outliers from the mean at the specified level.
 // <group>
-   ImageExpr<Float> stokesI() const;
-   Float sigmaStokesI (Float clip=10.0);
+   ImageExpr<float> stokesI() const;
+   float sigmaStokesI (float clip=10.0);
 // </group>
 
 // Get the Stokes Q image and the standard deviation 
 // of the Q image.  This  is worked out by first clipping 
 // outliers from the mean at the specified level.
 // <group>
-   ImageExpr<Float> stokesQ() const;
-   Float sigmaStokesQ (Float clip=10.0);
+   ImageExpr<float> stokesQ() const;
+   float sigmaStokesQ (float clip=10.0);
 // </group>
 
 // Get the Stokes U image and the standard deviation 
 // of the U image.  This  is worked out by first clipping 
 // outliers from the mean at the specified level.
 // <group>
-   ImageExpr<Float> stokesU() const;
-   Float sigmaStokesU (Float clip=10.0);
+   ImageExpr<float> stokesU() const;
+   float sigmaStokesU (float clip=10.0);
 // </group>
 
 // Get the Stokes V image and the standard deviation 
 // of the V image.  This  is worked out by first clipping 
 // outliers from the mean at the specified level.
 // <group>
-   ImageExpr<Float> stokesV() const;
-   Float sigmaStokesV (Float clip=10.0);
+   ImageExpr<float> stokesV() const;
+   float sigmaStokesV (float clip=10.0);
 // </group>
 
 // Get the specified Stokes image and the standard deviation 
 // of the image.  This  is worked out by first clipping 
 // outliers from the mean at the specified level.
 // <group>
-   ImageExpr<Float> stokes(ImagePolarimetry::StokesTypes index) const;
-   Float sigmaStokes (ImagePolarimetry::StokesTypes index, Float clip=10.0);
+   ImageExpr<float> stokes(ImagePolarimetry::StokesTypes index) const;
+   float sigmaStokes (ImagePolarimetry::StokesTypes index, float clip=10.0);
 // </group>
 
 // Get the best estimate of the statistical noise. This gives you
@@ -206,7 +206,7 @@ public:
 // Generally Stokes V is empty of sources (not always), then Q and U are generally
 // less bright than I.  So this function first tries V, then Q and U 
 // and lastly I to give you its noise estimate
-   Float sigma (Float clip=10.0);
+   float sigma (float clip=10.0);
 
 // Get the linearly polarized intensity image and its
 // standard deviation.  If wish to debias the image, you
@@ -214,8 +214,8 @@ public:
 // deviation of the termal noise ) or if <src>sigma</src> is non-positive, 
 // it will  be worked out for you with a clipped mean algorithm.
 // <group>
-   ImageExpr<Float> linPolInt(Bool debias, Float clip=10.0, Float sigma=-1.0);
-   Float sigmaLinPolInt (Float clip=10.0, Float sigma=-1.0);
+   ImageExpr<float> linPolInt(bool debias, float clip=10.0, float sigma=-1.0);
+   float sigmaLinPolInt (float clip=10.0, float sigma=-1.0);
 // </group>
 
 // Get the total polarized intensity (from whatever combination
@@ -226,8 +226,8 @@ public:
 // non-positive, it will be worked out for you with a 
 // clipped mean algorithm.
 // <group>
-   ImageExpr<Float> totPolInt(Bool debias, Float clip=10.0, Float sigma=-1.0);
-   Float sigmaTotPolInt (Float clip=10.0, Float sigma=-1.0);
+   ImageExpr<float> totPolInt(bool debias, float clip=10.0, float sigma=-1.0);
+   float sigmaTotPolInt (float clip=10.0, float sigma=-1.0);
 // </group>
 
 // Get linearly polarized position angle (degrees or radians) image
@@ -236,8 +236,8 @@ public:
 // the termal noise.  If <src>sigma</src> is non-positive, it will be 
 // worked out for you with a  clipped mean algorithm.
 // <group>
-   ImageExpr<Float> linPolPosAng(Bool radians) const;
-   ImageExpr<Float> sigmaLinPolPosAng (Bool radians, Float clip=10.0, Float sigma=-1.0);
+   ImageExpr<float> linPolPosAng(bool radians) const;
+   ImageExpr<float> sigmaLinPolPosAng (bool radians, float clip=10.0, float sigma=-1.0);
 // </group>
 
 // Get fractional linear polarization image 
@@ -246,8 +246,8 @@ public:
 // deviation of the termal noise) or if <src>sigma</src> is non-positive, 
 // it will  be worked out for you with a clipped mean algorithm.
 // <group>
-   ImageExpr<Float> fracLinPol(Bool debias, Float clip=10.0, Float sigma=-1.0);
-   ImageExpr<Float> sigmaFracLinPol (Float clip=10.0, Float sigma=-1.0);
+   ImageExpr<float> fracLinPol(bool debias, float clip=10.0, float sigma=-1.0);
+   ImageExpr<float> sigmaFracLinPol (float clip=10.0, float sigma=-1.0);
 // </group>
 
 // Get Fractional total polarization and error (standard deviation)
@@ -255,8 +255,8 @@ public:
 // If <src>sigma</src> is non-positive, 
 // it will  be worked out for you with a clipped mean algorithm.
 // <group>
-   ImageExpr<Float> fracTotPol(Bool debias, Float clip=10.0, Float sigma=-1.0);
-   ImageExpr<Float> sigmaFracTotPol (Float clip=10.0, Float sigma=-1.0);
+   ImageExpr<float> fracTotPol(bool debias, float clip=10.0, float sigma=-1.0);
+   ImageExpr<float> sigmaFracTotPol (float clip=10.0, float sigma=-1.0);
 // </group>
 
 // Fourier Rotation Measure.  The output image is the complex polarization
@@ -270,7 +270,7 @@ public:
 // and the input is masked, the mask is copied.  If the output
 // has a mask, it should already have been initialized to True
    void fourierRotationMeasure(ImageInterface<Complex>& pol,
-                               Bool zeroZeroLag);
+                               bool zeroZeroLag);
 
 // This function is used in concert with the rotationMeasure function.
 // It tells you what the shape of the output RM image should be, and
@@ -284,8 +284,8 @@ public:
 // houses the frequency spectrum) and the stokesAxis that it
 // finds.
    IPosition rotationMeasureShape(CoordinateSystem& cSys,
-                                  Int& frequencyAxis, Int& stokesAxis, 
-                                  LogIO& os, Int spectralAxis=-1) const;
+                                  int& frequencyAxis, int& stokesAxis,
+                                  LogIO& os, int spectralAxis=-1) const;
 
 // This function is used in concert with the rotationMeasure function.
 // It tells you what the shape of the output Position Angle image should be, and
@@ -296,8 +296,8 @@ public:
 // it tries to find the SpectralCoordinate.  If there is none, it will
 // look for Tabular or Linear coordinates with a "FREQ" label.
    IPosition positionAngleShape(CoordinateSystem& cSys,
-                                Int& frequencyAxis, Int& stokesAxis, 
-                                LogIO& os, Int spectralAxis=-1) const;
+                                int& frequencyAxis, int& stokesAxis,
+                                LogIO& os, int spectralAxis=-1) const;
 
 // This function applies a traditional (i.e. non-Fourier) Rotation Measure 
 // algorithm (Leahy et al, A&A, 156, 234) approach.     For the RM images
@@ -315,113 +315,113 @@ public:
 // solve for, and the maximum error in the position angle that should
 // be allowed.  The state of the plotter should be set by the caller
 // (e.g. character size, number of plots in x and y etc).
-   void rotationMeasure(ImageInterface<Float>*& rmPtr,  ImageInterface<Float>*& rmErrPtr, 
-                        ImageInterface<Float>*& pa0Ptr, ImageInterface<Float>*& pa0ErrPtr,
-                        ImageInterface<Float>*& nTurns, ImageInterface<Float>*& rChiSqPtr,
+   void rotationMeasure(ImageInterface<float>*& rmPtr,  ImageInterface<float>*& rmErrPtr,
+                        ImageInterface<float>*& pa0Ptr, ImageInterface<float>*& pa0ErrPtr,
+                        ImageInterface<float>*& nTurns, ImageInterface<float>*& rChiSqPtr,
                         PGPlotter& plotter,
-                        Int spectralAxis,  Float rmMax, Float maxPaErr=1.0e30,
-                        Float sigma=-1.0, Float rmFg=0.0, Bool showProgress=False);
+                        int spectralAxis,  float rmMax, float maxPaErr=1.0e30,
+                        float sigma=-1.0, float rmFg=0.0, bool showProgress=false);
 
 // Depolarization ratio image and error.  Requires two images hence static
 // functions.
 // <group>
-   static ImageExpr<Float> depolarizationRatio (const ImageInterface<Float>& im1,
-                                                const ImageInterface<Float>& im2,
-                                                Bool debias, Float clip=10.0, Float sigma=-1.0);
+   static ImageExpr<float> depolarizationRatio (const ImageInterface<float>& im1,
+                                                const ImageInterface<float>& im2,
+                                                bool debias, float clip=10.0, float sigma=-1.0);
 
-   static ImageExpr<Float> sigmaDepolarizationRatio (const ImageInterface<Float>& im1,
-                                                     const ImageInterface<Float>& im2,
-                                                     Bool debias, Float clip=10.0, Float sigma=-1.0);
+   static ImageExpr<float> sigmaDepolarizationRatio (const ImageInterface<float>& im1,
+                                                     const ImageInterface<float>& im2,
+                                                     bool debias, float clip=10.0, float sigma=-1.0);
 // </group>
 
 private:
-   const ImageInterface<Float>* itsInImagePtr;
-   LinearFitSVD<Float>* itsFitterPtr;
-   Float itsOldClip;
+   const ImageInterface<float>* itsInImagePtr;
+   LinearFitSVD<float>* itsFitterPtr;
+   float itsOldClip;
 
 // These blocks are always size 4, with IQUV in slots 0,1,2,3
 // If your image is IV only, they still use slots 0 and 3
 
-   PtrBlock<ImageInterface<Float>* > itsStokesPtr;
-   PtrBlock<LatticeStatistics<Float>* > itsStokesStatsPtr;
+   Block<ImageInterface<float>* > itsStokesPtr;
+   Block<LatticeStatistics<float>* > itsStokesStatsPtr;
 
 // Delete all private pointers
    void cleanup();
 
 // Copy data and mask
-   void copyDataAndMask(ImageInterface<Float>& out,
-                        ImageInterface<Float>& in) const;
+   void copyDataAndMask(ImageInterface<float>& out,
+                        ImageInterface<float>& in) const;
 
 // For traiditional RM approach, give output a mask if possible
-   Bool dealWithMask (Lattice<Bool>*& pMask, ImageInterface<Float>*& pIm, LogIO& os, const std::string& type) const;
+   bool dealWithMask (Lattice<bool>*& pMask, ImageInterface<float>*& pIm, LogIO& os, const std::string& type) const;
 
 // Change the Stokes Coordinate for the given float image to be of the specified Stokes type
-   void fiddleStokesCoordinate(ImageInterface<Float>& ie, Stokes::StokesTypes type) const;
+   void fiddleStokesCoordinate(ImageInterface<float>& ie, Stokes::StokesTypes type) const;
    void fiddleStokesCoordinate(CoordinateSystem& cSys, Stokes::StokesTypes type) const;
 
 // Change the Stokes Coordinate for the given complex image to be of the specified Stokes type
    void fiddleStokesCoordinate(ImageInterface<Complex>& ie, Stokes::StokesTypes type) const;
 
 // Change the time coordinate to be rotation measure
-   void fiddleTimeCoordinate(ImageInterface<Complex>& ie, const Quantum<Double>& f, Int coord) const;
+   void fiddleTimeCoordinate(ImageInterface<Complex>& ie, const Quantum<double>& f, int coord) const;
 
 // Find the central frequency from the given spectral coordinate
-   Quantum<Double> findCentralFrequency(const Coordinate& coord, Int shape) const;
+   Quantum<double> findCentralFrequency(const Coordinate& coord, int shape) const;
 
 // Fit the spectrum of position angles to find the rotation measure via Leahy algorithm
-   Bool findRotationMeasure (Float& rmFitted, Float& rmErrFitted,
-                             Float& pa0Fitted, Float& pa0ErrFitted, Float& rChiSqFitted, 
-                             Float& nTurns,
-                             const Vector<uInt>& sortidx, const Vector<Float>& wsq, 
-                             const Vector<Float>& pa, 
-                             const Array<Bool>& paMask, 
-                             const Array<Float>& paerr, 
-                             Float rmfg, Float rmmax, Float paErrMax,
+   bool findRotationMeasure (float& rmFitted, float& rmErrFitted,
+                             float& pa0Fitted, float& pa0ErrFitted, float& rChiSqFitted,
+                             float& nTurns,
+                             const Vector<unsigned int>& sortidx, const Vector<float>& wsq,
+                             const Vector<float>& pa,
+                             const Array<bool>& paMask,
+                             const Array<float>& paerr,
+                             float rmfg, float rmmax, float paErrMax,
                              PGPlotter& plotter, const std::string& posString);
 
 // Find the Stokes in the construction image and assign pointers
    void findStokes();
 
 // Find the spectral coordinate. 
-   Int findSpectralCoordinate(const CoordinateSystem& cSys, LogIO& os, Bool fail) const;
+   int findSpectralCoordinate(const CoordinateSystem& cSys, LogIO& os, bool fail) const;
 
 // FInd frequency axis
-   void findFrequencyAxis (Int& spectralCoord, Int& fAxis,
-                           const CoordinateSystem& cSys, Int spectralAxis) const;
+   void findFrequencyAxis (int& spectralCoord, int& fAxis,
+                           const CoordinateSystem& cSys, int spectralAxis) const;
 // So we have Q and U ?  Excpetion if not
    void hasQU () const;
 
 // Make a LEN for the give types of polarized intensity
-   LatticeExprNode makePolIntNode(LogIO& os, Bool debias, Float clip, Float sigma,
-                                  Bool doLin, Bool doCirc);
+   LatticeExprNode makePolIntNode(LogIO& os, bool debias, float clip, float sigma,
+                                  bool doLin, bool doCirc);
 
 // Make an IE for the specified Stokes
-   ImageExpr<Float> makeStokesExpr(ImageInterface<Float>* imPtr,
+   ImageExpr<float> makeStokesExpr(ImageInterface<float>* imPtr,
                                    Stokes::StokesTypes type, const std::string& name) const;
 
 // Make a SubImage from the construction image for the specified pixel
 // along the specified pixel axis
-   ImageInterface<Float>* makeSubImage (IPosition& blc, IPosition& trc,
-                                        Int axis, Int pix) const;
+   ImageInterface<float>* makeSubImage (IPosition& blc, IPosition& trc,
+                                        int axis, int pix) const;
 
 // Least squares fit to find RM from position angles
-   Bool rmLsqFit (Vector<Float>& pars, const Vector<Float>& wsq, 
-                  const Vector<Float> pa, const Vector<Float>& paerr) const;
+   bool rmLsqFit (Vector<float>& pars, const Vector<float>& wsq,
+                  const Vector<float> pa, const Vector<float>& paerr) const;
 
 // Fit the spectrum of position angles to find the rotation measure via Leahy algorithm
 // for primary (n>2) points
-   Bool rmPrimaryFit (Float& nTurns, Float& rmFitted, Float& rmErrFitted,
-                      Float& pa0Fitted, Float& pa0ErrFitted,
-                      Float& rChiSqFitted, const Vector<Float>& wsq, 
-                      const Vector<Float>& pa, const Vector<Float>& paerr, 
-                      Float rmmax, PGPlotter& plotter, const std::string& posString);
+   bool rmPrimaryFit (float& nTurns, float& rmFitted, float& rmErrFitted,
+                      float& pa0Fitted, float& pa0ErrFitted,
+                      float& rChiSqFitted, const Vector<float>& wsq,
+                      const Vector<float>& pa, const Vector<float>& paerr,
+                      float rmmax, PGPlotter& plotter, const std::string& posString);
 
 // Fit the spectrum of position angles to find the rotation measure via Leahy algorithm
 // for supplementary (n==2) points
-   Bool rmSupplementaryFit (Float& nTurns, Float& rmFitted, Float& rmErrFitted,
-                            Float& pa0Fitted, Float& pa0ErrFitted,
-                            Float& rChiSqFitted, const Vector<Float>& wsq, 
-                            const Vector<Float>& pa, const Vector<Float>& paerr);
+   bool rmSupplementaryFit (float& nTurns, float& rmFitted, float& rmErrFitted,
+                            float& pa0Fitted, float& pa0ErrFitted,
+                            float& rChiSqFitted, const Vector<float>& wsq,
+                            const Vector<float>& pa, const Vector<float>& paerr);
 
 // Return I, Q, U or V for specified integer index (0-3)
    std::string stokesName (ImagePolarimetry::StokesTypes index) const;
@@ -430,10 +430,10 @@ private:
    Stokes::StokesTypes stokesType (ImagePolarimetry::StokesTypes index) const;
 
 // Find the standard deviation for the Stokes image specified by the integer index
-   Float sigma (ImagePolarimetry::StokesTypes index, Float clip);
+   float sigma (ImagePolarimetry::StokesTypes index, float clip);
 
 // Subtract profile mean from image
-   void subtractProfileMean (ImageInterface<Float>& im, uInt axis) const;
+   void subtractProfileMean (ImageInterface<float>& im, unsigned int axis) const;
 
 };
 

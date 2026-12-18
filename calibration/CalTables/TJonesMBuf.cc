@@ -63,8 +63,8 @@ TJonesPolyMBuf::TJonesPolyMBuf() : TJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-TJonesPolyMBuf::TJonesPolyMBuf (const Vector<Int>& calIndices,
-				const Block<Vector<Int> >& indexValues) : 
+TJonesPolyMBuf::TJonesPolyMBuf (const Vector<int>& calIndices,
+				const Block<Vector<int> >& indexValues) :
   TJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -124,30 +124,30 @@ void TJonesPolyMBuf::invalidate()
   TJonesMBuf::invalidate();
 
   // Set all cache flags to false
-  polyTypeOK_p = False;
-  polyModeOK_p = False;
-  scaleFactorOK_p = False;
-  nPolyAmpOK_p = False;
-  nPolyPhaseOK_p = False;
-  polyCoeffAmpOK_p = False;
-  polyCoeffPhaseOK_p = False;
-  phaseUnitsOK_p = False;
+  polyTypeOK_p = false;
+  polyModeOK_p = false;
+  scaleFactorOK_p = false;
+  nPolyAmpOK_p = false;
+  nPolyPhaseOK_p = false;
+  polyCoeffAmpOK_p = false;
+  polyCoeffPhaseOK_p = false;
+  phaseUnitsOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-Int TJonesPolyMBuf::append (CalTable& calTable)
+int TJonesPolyMBuf::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
 //    calTable            CalTable&          Calibration table
 //
   // Extend the inherited parent class method
-  Int nAdded = SolvableVisJonesMBuf::append(calTable);
+  int nAdded = SolvableVisJonesMBuf::append(calTable);
 
   // Compute the row numbers already added by the parent class
-  uInt endRow = calTable.nRowMain() - 1;
-  uInt startRow = endRow - nAdded + 1;
+  unsigned int endRow = calTable.nRowMain() - 1;
+  unsigned int startRow = endRow - nAdded + 1;
 
   // Attach a calibration table columns accessor
   TJonesPolyMCol gjpMainCol(dynamic_cast<TJonesPolyTable&>(calTable));
@@ -168,7 +168,7 @@ Int TJonesPolyMBuf::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int TJonesPolyMBuf::nRow()
+int TJonesPolyMBuf::nRow()
 {
 // Return the maximum number of rows in the calibration buffer
 // Input from private data:
@@ -192,11 +192,11 @@ Int TJonesPolyMBuf::nRow()
 //    nRow                Int                Maximum number of rows
 //
   // Extend the inherited parent class method
-  Int nRowParent = SolvableVisJonesMBuf::nRow();
+  int nRowParent = SolvableVisJonesMBuf::nRow();
 
   // Process each local column individually
-  Vector<Int> colLength(9);
-  Int n = 0;
+  Vector<int> colLength(9);
+  int n = 0;
   colLength(n++) = nRowParent;
   colLength(n++) = polyType().nelements();
   colLength(n++) = polyMode().nelements();
@@ -214,18 +214,18 @@ Int TJonesPolyMBuf::nRow()
 
 //----------------------------------------------------------------------------
 
-Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
+bool TJonesPolyMBuf::fillMatchingRows (const Vector<int>& matchingRows,
 				       const std::string& sFreqGrpName,
 				       const std::string& sPolyType,
 				       const std::string& sPolyMode,
 				       const Complex& sScaleFactor,
-				       const Int& sNPolyAmp, 
-				       const Int& sNPolyPhase, 
-				       const Vector<Double>& sPolyCoeffAmp,
-				       const Vector<Double>& sPolyCoeffPhase,
+				       const int& sNPolyAmp,
+				       const int& sNPolyPhase,
+				       const Vector<double>& sPolyCoeffAmp,
+				       const Vector<double>& sPolyCoeffPhase,
 				       const std::string& sPhaseUnits,
 				       const MFrequency& sRefFreq,
-				       const Int& sRefAnt)
+				       const int& sRefAnt)
 {
 // Update the parametrized solution in each of a set of buffer rows
 // Input:
@@ -243,14 +243,14 @@ Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 //    sRefAnt             const Int &            Reference antenna id.
 //
   // Initialization
-  Bool retval = False;
-  Int nMatch = matchingRows.nelements();
+  bool retval = false;
+  int nMatch = matchingRows.nelements();
 
   if (nMatch > 0) {
-    retval = True;
+    retval = true;
     // Update each matched row
-    for (Int i=0; i < nMatch; i++) {
-      uInt row = matchingRows(i);
+    for (int i=0; i < nMatch; i++) {
+      unsigned int row = matchingRows(i);
       freqGrpName()(row) = sFreqGrpName;
       polyType()(row) = sPolyType;
 
@@ -284,15 +284,15 @@ Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
       };
 
       // Update all array elements
-      for (Int recep=0; recep < ampCoeffShape(0); recep++) {
-	for (Int spw=0; spw < ampCoeffShape(1); spw++) {
-	  for (Int chan=0; chan < ampCoeffShape(2); chan++) {
+      for (int recep=0; recep < ampCoeffShape(0); recep++) {
+	for (int spw=0; spw < ampCoeffShape(1); spw++) {
+	  for (int chan=0; chan < ampCoeffShape(2); chan++) {
 	    IPosition ipos4(4, recep, spw, chan, row);
 	    // Compute a phase scale factor if the reference
 	    // frequency has changed 
-	    Double phaseScaleFactor = 0;
-	    Double refFreqHz = refFreqMeas()(ipos4).get("Hz").getValue();
-	    Double sRefFreqHz = sRefFreq.get("Hz").getValue();
+	    double phaseScaleFactor = 0;
+	    double refFreqHz = refFreqMeas()(ipos4).get("Hz").getValue();
+	    double sRefFreqHz = sRefFreq.get("Hz").getValue();
 	    if (std::abs(refFreqHz) > 0 && std::abs(sRefFreqHz) > 0) {
 	      phaseScaleFactor = sRefFreqHz / refFreqHz;
 	    };
@@ -302,13 +302,13 @@ Bool TJonesPolyMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 	    refAnt()(ipos4) = sRefAnt;
 
 	    // Amplitude polynomial coefficients
-	    for (Int coeff=0; coeff < sNPolyAmp; coeff++) {
+	    for (int coeff=0; coeff < sNPolyAmp; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      polyCoeffAmp()(ipos5) = sPolyCoeffAmp(coeff);
 	    };
 
 	    // Phase polynomial coefficients
-	    for (Int coeff=0; coeff < sNPolyPhase; coeff++) {
+	    for (int coeff=0; coeff < sNPolyPhase; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      // Multiply exisiting coefficients by the phase scale factor
 	      polyCoeffPhase()(ipos5) *= phaseScaleFactor;
@@ -338,7 +338,7 @@ Vector<std::string>& TJonesPolyMBuf::polyType()
   if (connectedToIter()) {
     if (!polyTypeOK_p) {
       calMainCol()->polyType().getColumn (polyType_p);
-      polyTypeOK_p = True;
+      polyTypeOK_p = true;
     };
   };
   return polyType_p;
@@ -357,7 +357,7 @@ Vector<std::string>& TJonesPolyMBuf::polyMode()
   if (connectedToIter()) {
     if (!polyModeOK_p) {
       calMainCol()->polyMode().getColumn (polyMode_p);
-      polyModeOK_p = True;
+      polyModeOK_p = true;
     };
   };
   return polyMode_p;
@@ -376,7 +376,7 @@ Vector<Complex>& TJonesPolyMBuf::scaleFactor()
   if (connectedToIter()) {
     if (!scaleFactorOK_p) {
       calMainCol()->scaleFactor().getColumn (scaleFactor_p);
-      scaleFactorOK_p = True;
+      scaleFactorOK_p = true;
     };
   };
   return scaleFactor_p;
@@ -384,7 +384,7 @@ Vector<Complex>& TJonesPolyMBuf::scaleFactor()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& TJonesPolyMBuf::nPolyAmp()
+Vector<int>& TJonesPolyMBuf::nPolyAmp()
 {
 // N_POLY_AMP data field accessor
 // Input from private data:
@@ -395,7 +395,7 @@ Vector<Int>& TJonesPolyMBuf::nPolyAmp()
   if (connectedToIter()) {
     if (!nPolyAmpOK_p) {
       calMainCol()->nPolyAmp().getColumn (nPolyAmp_p);
-      nPolyAmpOK_p = True;
+      nPolyAmpOK_p = true;
     };
   };
   return nPolyAmp_p;
@@ -403,7 +403,7 @@ Vector<Int>& TJonesPolyMBuf::nPolyAmp()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& TJonesPolyMBuf::nPolyPhase()
+Vector<int>& TJonesPolyMBuf::nPolyPhase()
 {
 // N_POLY_PHASE data field accessor
 // Input from private data:
@@ -414,7 +414,7 @@ Vector<Int>& TJonesPolyMBuf::nPolyPhase()
   if (connectedToIter()) {
     if (!nPolyPhaseOK_p) {
       calMainCol()->nPolyPhase().getColumn (nPolyPhase_p);
-      nPolyPhaseOK_p = True;
+      nPolyPhaseOK_p = true;
     };
   };
   return nPolyPhase_p;
@@ -422,7 +422,7 @@ Vector<Int>& TJonesPolyMBuf::nPolyPhase()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& TJonesPolyMBuf::polyCoeffAmp()
+Array<double>& TJonesPolyMBuf::polyCoeffAmp()
 {
 // POLY_COEFF_AMP data field accessor
 // Input from private data:
@@ -433,7 +433,7 @@ Array<Double>& TJonesPolyMBuf::polyCoeffAmp()
   if (connectedToIter()) {
     if (!polyCoeffAmpOK_p) {
       calMainCol()->polyCoeffAmp().getColumn (polyCoeffAmp_p);
-      polyCoeffAmpOK_p = True;
+      polyCoeffAmpOK_p = true;
     };
   };
   return polyCoeffAmp_p;
@@ -441,7 +441,7 @@ Array<Double>& TJonesPolyMBuf::polyCoeffAmp()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& TJonesPolyMBuf::polyCoeffPhase()
+Array<double>& TJonesPolyMBuf::polyCoeffPhase()
 {
 // POLY_COEFF_PHASE data field accessor
 // Input from private data:
@@ -452,7 +452,7 @@ Array<Double>& TJonesPolyMBuf::polyCoeffPhase()
   if (connectedToIter()) {
     if (!polyCoeffPhaseOK_p) {
       calMainCol()->polyCoeffPhase().getColumn (polyCoeffPhase_p);
-      polyCoeffPhaseOK_p = True;
+      polyCoeffPhaseOK_p = true;
     };
   };
   return polyCoeffPhase_p;
@@ -471,7 +471,7 @@ Vector<std::string>& TJonesPolyMBuf::phaseUnits()
   if (connectedToIter()) {
     if (!phaseUnitsOK_p) {
       calMainCol()->phaseUnits().getColumn (phaseUnits_p);
-      phaseUnitsOK_p = True;
+      phaseUnitsOK_p = true;
     };
   };
   return phaseUnits_p;
@@ -479,7 +479,7 @@ Vector<std::string>& TJonesPolyMBuf::phaseUnits()
 
 //----------------------------------------------------------------------------
 
-void TJonesPolyMBuf::fillAttributes (const Vector<Int>& calIndices)
+void TJonesPolyMBuf::fillAttributes (const Vector<int>& calIndices)
 {
 // Resize all TJonesPoly attribute columns and set to their default values
 // Input:
@@ -499,7 +499,7 @@ void TJonesPolyMBuf::fillAttributes (const Vector<Int>& calIndices)
   // Process each TJonesPoly cal buffer column separately
   //
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // POLY_TYPE
   polyType().resize(nrow);
@@ -523,10 +523,10 @@ void TJonesPolyMBuf::fillAttributes (const Vector<Int>& calIndices)
 
   // Array-based columns POLY_COEFF_AMP and POLY_COEFF_PHASE (set 
   // to default unit length in each dimension)
-  uInt numSpw = 1;
-  uInt numChan = 1;
-  uInt numReceptors = 1;
-  uInt numCoeff = 1;
+  unsigned int numSpw = 1;
+  unsigned int numChan = 1;
+  unsigned int numReceptors = 1;
+  unsigned int numCoeff = 1;
   IPosition coeffSize(5, numReceptors, numSpw, numChan, numCoeff, nrow);
 
   polyCoeffAmp().resize(coeffSize);
@@ -563,8 +563,8 @@ TJonesSplineMBuf::TJonesSplineMBuf() : TJonesPolyMBuf()
 
 //----------------------------------------------------------------------------
 
-TJonesSplineMBuf::TJonesSplineMBuf (const Vector<Int>& calIndices,
-				    const Block<Vector<Int> >& indexValues) : 
+TJonesSplineMBuf::TJonesSplineMBuf (const Vector<int>& calIndices,
+				    const Block<Vector<int> >& indexValues) :
   TJonesPolyMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -613,26 +613,26 @@ void TJonesSplineMBuf::invalidate()
   TJonesPolyMBuf::invalidate();
 
   // Set all cache flags to false
-  nKnotsAmpOK_p = False;
-  nKnotsPhaseOK_p = False;
-  splineKnotsAmpOK_p = False;
-  splineKnotsPhaseOK_p = False;
+  nKnotsAmpOK_p = false;
+  nKnotsPhaseOK_p = false;
+  splineKnotsAmpOK_p = false;
+  splineKnotsPhaseOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-Int TJonesSplineMBuf::append (CalTable& calTable)
+int TJonesSplineMBuf::append (CalTable& calTable)
 {
 // Append the current calibration buffer to a calibration table
 // Input:
 //    calTable            CalTable&          Calibration table
 //
   // Extend the inherited parent class method
-  Int nAdded = TJonesPolyMBuf::append(calTable);
+  int nAdded = TJonesPolyMBuf::append(calTable);
 
   // Compute the row numbers already added by the parent class
-  uInt endRow = calTable.nRowMain() - 1;
-  uInt startRow = endRow - nAdded + 1;
+  unsigned int endRow = calTable.nRowMain() - 1;
+  unsigned int startRow = endRow - nAdded + 1;
 
   // Attach a calibration table columns accessor
   TJonesSplineMCol gjsMainCol(dynamic_cast<TJonesSplineTable&>(calTable));
@@ -649,7 +649,7 @@ Int TJonesSplineMBuf::append (CalTable& calTable)
 
 //----------------------------------------------------------------------------
 
-Int TJonesSplineMBuf::nRow()
+int TJonesSplineMBuf::nRow()
 {
 // Return the maximum number of rows in the calibration buffer
 // Input from private data:
@@ -665,11 +665,11 @@ Int TJonesSplineMBuf::nRow()
 //    nRow                  Int               Maximum number of rows
 //
   // Extend the inherited parent class method
-  Int nRowParent = TJonesPolyMBuf::nRow();
+  int nRowParent = TJonesPolyMBuf::nRow();
 
   // Process each local column individually
-  Vector<Int> colLength(5);
-  Int n = 0;
+  Vector<int> colLength(5);
+  int n = 0;
   colLength(n++) = nRowParent;
   colLength(n++) = nKnotsAmp().nelements();
   colLength(n++) = nKnotsPhase().nelements();
@@ -683,23 +683,23 @@ Int TJonesSplineMBuf::nRow()
 
 //----------------------------------------------------------------------------
 
-Bool TJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
+bool TJonesSplineMBuf::fillMatchingRows (const Vector<int>& matchingRows,
 					 const std::string& sFreqGrpName,
 					 const std::string& sPolyType,
 					 const std::string& sPolyMode,
 					 const Complex& sScaleFactor,
-					 const Int& sNPolyAmp, 
-					 const Int& sNPolyPhase, 
-					 const Vector<Double>& sPolyCoeffAmp,
-					 const Vector<Double>& sPolyCoeffPhase,
+					 const int& sNPolyAmp,
+					 const int& sNPolyPhase,
+					 const Vector<double>& sPolyCoeffAmp,
+					 const Vector<double>& sPolyCoeffPhase,
 					 const std::string& sPhaseUnits,
-					 const Int& sNKnotsAmp,
-					 const Int& sNKnotsPhase,
-					 const Vector<Double>& sSplineKnotsAmp,
-					 const Vector<Double>& 
+					 const int& sNKnotsAmp,
+					 const int& sNKnotsPhase,
+					 const Vector<double>& sSplineKnotsAmp,
+					 const Vector<double>&
 					 sSplineKnotsPhase,
 					 const MFrequency& sRefFreq,
-					 const Int& sRefAnt)
+					 const int& sRefAnt)
 {
 // Update the parametrized solution in each of a set of buffer rows
 // Input:
@@ -721,7 +721,7 @@ Bool TJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 //    sRefAnt             const Int &            Reference antenna id.
 //
   // Initialization
-  Bool retval = False;
+  bool retval = false;
 
   // Extend parent method
   TJonesPolyMBuf::fillMatchingRows (matchingRows, sFreqGrpName, sPolyType, 
@@ -732,13 +732,13 @@ Bool TJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
   // Add local spline parameters.
   //
-  Int nMatch = matchingRows.nelements();
+  int nMatch = matchingRows.nelements();
 
   if (nMatch > 0) {
-    retval = True;
+    retval = true;
     // Update each matched row
-    for (Int i=0; i < nMatch; i++) {
-      uInt row = matchingRows(i);
+    for (int i=0; i < nMatch; i++) {
+      unsigned int row = matchingRows(i);
 
       // No of knots in amplitude and phase splines
       nKnotsAmp()(row) = sNKnotsAmp;
@@ -757,18 +757,18 @@ Bool TJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
       };
 
       // Update all array elements
-      for (Int recep=0; recep < splineKnotsAmpShape(0); recep++) {
-	for (Int spw=0; spw < splineKnotsAmpShape(1); spw++) {
-	  for (Int chan=0; chan < splineKnotsAmpShape(2); chan++) {
+      for (int recep=0; recep < splineKnotsAmpShape(0); recep++) {
+	for (int spw=0; spw < splineKnotsAmpShape(1); spw++) {
+	  for (int chan=0; chan < splineKnotsAmpShape(2); chan++) {
 
 	    // Amplitude spline knot positions
-	    for (Int coeff=0; coeff < sNKnotsAmp; coeff++) {
+	    for (int coeff=0; coeff < sNKnotsAmp; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      splineKnotsAmp()(ipos5) = sSplineKnotsAmp(coeff);
 	    };
 
 	    // Phase spline knot positions
-	    for (Int coeff=0; coeff < sNKnotsPhase; coeff++) {
+	    for (int coeff=0; coeff < sNKnotsPhase; coeff++) {
 	      IPosition ipos5(5, recep, spw, chan, coeff, row);
 	      splineKnotsPhase()(ipos5) = sSplineKnotsPhase(coeff);
 	    };
@@ -782,7 +782,7 @@ Bool TJonesSplineMBuf::fillMatchingRows (const Vector<Int>& matchingRows,
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& TJonesSplineMBuf::nKnotsAmp()
+Vector<int>& TJonesSplineMBuf::nKnotsAmp()
 {
 // N_KNOTS_AMP data field accessor
 // Input from private data:
@@ -793,7 +793,7 @@ Vector<Int>& TJonesSplineMBuf::nKnotsAmp()
   if (connectedToIter()) {
     if (!nKnotsAmpOK_p) {
       calMainCol()->nKnotsAmp().getColumn (nKnotsAmp_p);
-      nKnotsAmpOK_p = True;
+      nKnotsAmpOK_p = true;
     };
   };
   return nKnotsAmp_p;
@@ -801,7 +801,7 @@ Vector<Int>& TJonesSplineMBuf::nKnotsAmp()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& TJonesSplineMBuf::nKnotsPhase()
+Vector<int>& TJonesSplineMBuf::nKnotsPhase()
 {
 // N_KNOTS_PHASE data field accessor
 // Input from private data:
@@ -812,7 +812,7 @@ Vector<Int>& TJonesSplineMBuf::nKnotsPhase()
   if (connectedToIter()) {
     if (!nKnotsPhaseOK_p) {
       calMainCol()->nKnotsPhase().getColumn (nKnotsPhase_p);
-      nKnotsPhaseOK_p = True;
+      nKnotsPhaseOK_p = true;
     };
   };
   return nKnotsPhase_p;
@@ -820,7 +820,7 @@ Vector<Int>& TJonesSplineMBuf::nKnotsPhase()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& TJonesSplineMBuf::splineKnotsAmp()
+Array<double>& TJonesSplineMBuf::splineKnotsAmp()
 {
 // SPLINE_KNOTS_AMP data field accessor
 // Input from private data:
@@ -831,7 +831,7 @@ Array<Double>& TJonesSplineMBuf::splineKnotsAmp()
   if (connectedToIter()) {
     if (!splineKnotsAmpOK_p) {
       calMainCol()->splineKnotsAmp().getColumn (splineKnotsAmp_p);
-      splineKnotsAmpOK_p = True;
+      splineKnotsAmpOK_p = true;
     };
   };
   return splineKnotsAmp_p;
@@ -839,7 +839,7 @@ Array<Double>& TJonesSplineMBuf::splineKnotsAmp()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& TJonesSplineMBuf::splineKnotsPhase()
+Array<double>& TJonesSplineMBuf::splineKnotsPhase()
 {
 // SPLINE_KNOTS_PHASE data field accessor
 // Input from private data:
@@ -850,7 +850,7 @@ Array<Double>& TJonesSplineMBuf::splineKnotsPhase()
   if (connectedToIter()) {
     if (!splineKnotsPhaseOK_p) {
       calMainCol()->splineKnotsPhase().getColumn (splineKnotsPhase_p);
-      splineKnotsPhaseOK_p = True;
+      splineKnotsPhaseOK_p = true;
     };
   };
   return splineKnotsPhase_p;
@@ -858,7 +858,7 @@ Array<Double>& TJonesSplineMBuf::splineKnotsPhase()
 
 //----------------------------------------------------------------------------
 
-void TJonesSplineMBuf::fillAttributes (const Vector<Int>& calIndices)
+void TJonesSplineMBuf::fillAttributes (const Vector<int>& calIndices)
 {
 // Resize all TJonesSpline attribute columns and set to their default values
 // Input:
@@ -874,7 +874,7 @@ void TJonesSplineMBuf::fillAttributes (const Vector<Int>& calIndices)
   // Process each TJonesSpline cal buffer column separately
   //
   // Use the maximum number of rows currently defined in the cal buffer
-  uInt nrow = nRow();
+  unsigned int nrow = nRow();
 
   // N_KNOTS_AMP
   nKnotsAmp().resize(nrow);
@@ -886,10 +886,10 @@ void TJonesSplineMBuf::fillAttributes (const Vector<Int>& calIndices)
 
   // Array-based columns SPLINE_KNOTS_AMP and SPLINE_KNOTS_PHASE (set 
   // to default unit length in each dimension)
-  uInt numSpw = 1;
-  uInt numChan = 1;
-  uInt numReceptors = 1;
-  uInt numCoeff = 1;
+  unsigned int numSpw = 1;
+  unsigned int numChan = 1;
+  unsigned int numReceptors = 1;
+  unsigned int numCoeff = 1;
   IPosition knotSize(5, numReceptors, numSpw, numChan, numCoeff, nrow);
 
   splineKnotsAmp().resize(knotSize);

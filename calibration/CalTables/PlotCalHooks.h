@@ -56,10 +56,10 @@ public:
   
   ~PlotCalReset() {};
   
-  Bool reset() {
+  bool reset() {
     cout << "Resetting plotcal" << endl;
     itsPlotCal->close();
-    return True;
+    return true;
   };
   
 private:
@@ -98,43 +98,43 @@ public:
     cout << "PlotCalCallBacks dtor" << endl;
   };
 
-  casacore::Bool flagdata(std::string tablename) {
+  bool flagdata(std::string tablename) {
     //    cout << "PlotCalCallBacks :: Completed flagging on : "
     //         << tablename << endl;
-    return True;
+    return true;
   }
-  casacore::Bool releasetable(Int nrows, Int ncols, Int panel, std::string tablename) {
+  bool releasetable(int nrows, int ncols, int panel, std::string tablename) {
     //    cout << "PlotCalCallBacks :: releasing "
     //         << tablename << " from panel "
     //         << nrows << "," <<ncols << "," << panel << endl;
-    return True;
+    return true;
   }
-  casacore::Bool createiterplotlabels( Vector<std::string> iteraxes,
-				   Vector<Double> values,
+  bool createiterplotlabels( Vector<std::string> iteraxes,
+				   Vector<double> values,
 				   std::string &titleString ) {
     //    cout << "iteraxes    = " << iteraxes << endl;
     //    cout << "values      = " << values << endl;
 
     titleString="    ";
-    for (uInt i=0;i<iteraxes.nelements();++i) {
+    for (unsigned int i=0;i<iteraxes.nelements();++i) {
 
       if (iteraxes(i)=="ANTENNA1") {
 	if (antNames_p.nelements()>0 && values(i)<antNames_p.nelements())
-	  titleString = titleString + "  Antenna=\\'" + antNames_p((Int)values(i)) + "\\'";
+	  titleString = titleString + "  Antenna=\\'" + antNames_p((int)values(i)) + "\\'";
 	else
-	  titleString = titleString + "  AntId=" + casacore::ValueToString((Int)values(i));
+	  titleString = titleString + "  AntId=" + casacore::ValueToString((int)values(i));
       }
       if (iteraxes(i)=="FIELD_ID") {
 	if (fieldNames_p.nelements()>0 && values(i)<fieldNames_p.nelements())
-	  titleString = titleString + "  Field=\\'" + fieldNames_p((Int)values(i)) + "\\'";
+	  titleString = titleString + "  Field=\\'" + fieldNames_p((int)values(i)) + "\\'";
 	else
-	  titleString = titleString + "  FldId=" + casacore::ValueToString((Int)values(i));
+	  titleString = titleString + "  FldId=" + casacore::ValueToString((int)values(i));
       }
       if (iteraxes(i)=="CAL_DESC_ID") {
 	if (spwIds_p.nelements()>0 && values(i)<spwIds_p.nelements())
-	  titleString = titleString + "  Spw=\\'" + casacore::ValueToString(spwIds_p((Int)values(i))) + "\\'";
+	  titleString = titleString + "  Spw=\\'" + casacore::ValueToString(spwIds_p((int)values(i))) + "\\'";
 	else
-	  titleString = titleString + "  CalId=" + casacore::ValueToString((Int)values(i));
+	  titleString = titleString + "  CalId=" + casacore::ValueToString((int)values(i));
       }
       if (iteraxes(i)=="TIME") {
 	titleString = titleString + "  Time=\\'" + MVTime(values(i)/C::day).string( MVTime::TIME,7) + "\\'";
@@ -143,12 +143,12 @@ public:
 
     //    cout << "titleString = " << titleString << endl;
     
-    return True;
+    return true;
 
   }
 
-  casacore::Bool printlocateinfo(Vector<std::string> collist,
-                             Matrix<Double> infomat,
+  bool printlocateinfo(Vector<std::string> collist,
+                             Matrix<double> infomat,
                              Vector<std::string> cpol) {
 
     LogIO log;
@@ -160,21 +160,21 @@ public:
 
       //      log << "Found the following calibration samples in the region:" << LogIO::POST;
 
-      for (Int j=0;j<infomat.shape()[1];++j) {
+      for (int j=0;j<infomat.shape()[1];++j) {
         log << MVTime( infomat(4, j)/C::day).string( MVTime::YMD,7) << " ";
 
-	if (antNames_p.nelements()>0 && uInt(infomat(2,j))<antNames_p.nelements())
-	  log << " Antenna=" << "'" << antNames_p((Int)infomat(2,j)) << "'";
+	if (antNames_p.nelements()>0 && static_cast<unsigned int>(infomat(2,j))<antNames_p.nelements())
+	  log << " Antenna=" << "'" << antNames_p((int)infomat(2,j)) << "'";
 	else
 	  log << " AntId=" << infomat(2,j);
 	    
-	if (spwIds_p.nelements()>0 && uInt(infomat(5,j))<spwIds_p.nelements())
-	  log << " SpwId=" << spwIds_p((Int)infomat(5,j));
+	if (spwIds_p.nelements()>0 && static_cast<unsigned int>(infomat(5,j))<spwIds_p.nelements())
+	  log << " SpwId=" << spwIds_p((int)infomat(5,j));
 	else
 	  log << " CalId=" << infomat(5,j);
 	  
-	if (fieldNames_p.nelements()>0 && uInt(infomat(3,j))<fieldNames_p.nelements())
-	  log << " Field=" << "'" << fieldNames_p((Int)infomat(3,j)) << "'";
+	if (fieldNames_p.nelements()>0 && static_cast<unsigned int>(infomat(3,j))<fieldNames_p.nelements())
+	  log << " Field=" << "'" << fieldNames_p((int)infomat(3,j)) << "'";
 	else
 	  log << " FldId=" << infomat(3,j);
 
@@ -185,13 +185,13 @@ public:
       }
 
     }
-    return True;
+    return true;
   }
 
 private:
   Vector<std::string> fieldNames_p;
   Vector<std::string> antNames_p;
-  Vector<Int> spwIds_p;
+  Vector<int> spwIds_p;
 
 
 };
@@ -200,9 +200,9 @@ private:
 class PlotCalFreqAxes : public TPConvertChanToFreq
 {
 public :
-  PlotCalFreqAxes(const Vector<Int>& cdlist,
-		  const Vector<Double>& startFreq,
-		  const Vector<Double>& stepFreq) {
+  PlotCalFreqAxes(const Vector<int>& cdlist,
+		  const Vector<double>& startFreq,
+		  const Vector<double>& stepFreq) {
     cdList = cdlist;
     offsetV = startFreq;
     intervalV = stepFreq;
@@ -210,15 +210,15 @@ public :
 
   }
   ~PlotCalFreqAxes(){};
-  Double offset,interval;
-  inline Double Xconvert_col(Double x,Int row,Int tblNum){
+  double offset,interval;
+  inline double Xconvert_col(double x,int row,int tblNum){
     return x*intervalV(cdList(tblNum)) + offsetV(cdList(tblNum));
   }
 
 private:
-  Vector<Int> cdList;
-  Vector<Double> offsetV;
-  Vector<Double> intervalV;
+  Vector<int> cdList;
+  Vector<double> offsetV;
+  Vector<double> intervalV;
 
 };
 
@@ -226,14 +226,14 @@ private:
 class PlotCalParang : public TPConvertBase
 {
 public:
-  PlotCalParang(Vector<Vector<Int> >& fldlists) {
+  PlotCalParang(Vector<Vector<int> >& fldlists) {
     // Set up MSDerivedValues to do calc
     fldLists = fldlists;
   };
   ~PlotCalParang(){};
-  inline Double Xconvert(Double x,
-			 Int row,
-			 Int tblNum) {
+  inline double Xconvert(double x,
+			 int row,
+			 int tblNum) {
     //    cout << "PCP::Xconvert: " << tblNum << " " << row << " " << x 
     //	 << fldLists(tblNum)(row)
     //	 << endl;
@@ -241,7 +241,7 @@ public:
   }
 private:
 
-  Vector<Vector<Int> > fldLists;
+  Vector<Vector<int> > fldLists;
 };
 
 

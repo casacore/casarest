@@ -55,12 +55,12 @@ PowerLogPolynomialSpectralElement::PowerLogPolynomialSpectralElement(
 }
 */
 PowerLogPolynomialSpectralElement::PowerLogPolynomialSpectralElement(
-	const Vector<Double>& param
+	const Vector<double>& param
 ) : SpectralElement(SpectralElement::POWERLOGPOLY, param) {
 	//_makeFunction();
 	_setFunction(
-		std::shared_ptr<PowerLogarithmicPolynomial<Double> >(
-			new PowerLogarithmicPolynomial<Double>(param.tovector())
+		std::shared_ptr<PowerLogarithmicPolynomial<double> >(
+			new PowerLogarithmicPolynomial<double>(param.tovector())
 		)
 	);
 }
@@ -111,8 +111,8 @@ ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) 
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
 	std::ostringstream function;
 	function << "p0";
-	uInt n = elem.get().size();
-	for (uInt i=1; i<n; i++) {
+	unsigned int n = elem.get().size();
+	for (unsigned int i=1; i<n; i++) {
 		if (i == 1) {
 			function << "*(x)^(p1";
 		}
@@ -127,8 +127,8 @@ ostream &operator<<(ostream& os, const PowerLogPolynomialSpectralElement& elem) 
 		}
 	}
 	os << "  Function:    " << function.str() << endl;
-	const Vector<Double> p = elem.get();
-	for (uInt i=0; i<p.size(); i++) {
+	const Vector<double> p = elem.get();
+	for (unsigned int i=0; i<p.size(); i++) {
 		os << "p" << i << ": " << p[i] << endl;
 	}
 	return os;

@@ -63,10 +63,10 @@ int main() {
        
       siModel.setIndex(1.0);
       cout << "scale value at 1 GHz for setIndex 1.0 " << siModel.sample(f1) << endl;
-      Vector<Double> indices(4);
+      Vector<double> indices(4);
       indices(0)=1.0; indices(1)=0.2; indices(2)=0.0005; indices(3)=0.1;
       siModel.setStokesIndex(indices);
-      Vector<Double> iquv(4);
+      Vector<double> iquv(4);
       iquv(0)=10.0; iquv(1)=0.2; iquv(2)=0.4; iquv(3)=0.1;
       cerr << "iquv in " << iquv << "  indices " << indices << endl;
       siModel.sampleStokes(f1, iquv);
@@ -80,7 +80,7 @@ int main() {
       cout << "Passed the index test" << endl;
     }
     {
-      Vector<Double> p = siPtr->parameters().copy();
+      Vector<double> p = siPtr->parameters().copy();
       AlwaysAssert(near(p(0), 1.0), AipsError);
       AlwaysAssert(near(siPtr->refFrequency().get("GHz").getValue(), 2.0), 
 		   AipsError);
@@ -119,7 +119,7 @@ int main() {
       freqs(1) = f2.getValue();
       freqs(2) = f4.getValue();
       MFrequency::Ref ref(MFrequency::LSRK);
-      Vector<Double> results(3);
+      Vector<double> results(3);
       siModel.sample(results, freqs, ref);
       AlwaysAssert(near(results(0), 0.5), AipsError);
       AlwaysAssert(near(results(1), 1.0), AipsError);
@@ -136,7 +136,7 @@ int main() {
       std::string type;
       rec.get(RecordFieldId("type"), type);
       AlwaysAssert(type == "Spectral Index", AipsError);
-      Double index;
+      double index;
       rec.get(RecordFieldId("index"), index);
       AlwaysAssert(near(index, 1.0), AipsError); 
       Record freqRec = rec.asRecord(RecordFieldId("frequency"));
@@ -161,7 +161,7 @@ int main() {
       emptyRec.define(RecordFieldId("index"), "");
       AlwaysAssert(siModel.convertUnit(errMsg, emptyRec), AipsError);
       emptyRec.define(RecordFieldId("index"), "deg");
-      AlwaysAssert(siModel.convertUnit(errMsg, emptyRec) == False, AipsError);
+      AlwaysAssert(siModel.convertUnit(errMsg, emptyRec) == false, AipsError);
       cout << "Passed the record handling test" << endl;
     }
     delete siPtr;

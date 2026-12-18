@@ -88,19 +88,19 @@ class ROCalDescColumns2
   virtual ~ROCalDescColumns2() {};
 
   // Read-only column accessors
-  const ScalarColumn<Int>& numSpw() const {return numSpw_p;};
-  const ArrayColumn<Int>& numChan() const {return numChan_p;};
-  const ScalarColumn<Int>& numReceptors() const {return numReceptors_p;};
-  const ScalarColumn<Int>& nJones() const {return nJones_p;};
-  const ArrayColumn<Int>& spwId() const {return spwId_p;};
-  const ArrayColumn<Double>& chanFreq() const {return chanFreq_p;};
+  const ScalarColumn<int>& numSpw() const {return numSpw_p;};
+  const ArrayColumn<int>& numChan() const {return numChan_p;};
+  const ScalarColumn<int>& numReceptors() const {return numReceptors_p;};
+  const ScalarColumn<int>& nJones() const {return nJones_p;};
+  const ArrayColumn<int>& spwId() const {return spwId_p;};
+  const ArrayColumn<double>& chanFreq() const {return chanFreq_p;};
   const ArrayMeasColumn<MFrequency>& chanFreqMeas() const 
     {return chanFreqMeas_p;};
-  const ScalarColumn<Int>& measFreqRef() const {return measFreqRef_p;};
-  const ArrayColumn<Double>& chanWidth() const {return chanWidth_p;}
-  const ArrayQuantColumn<Double>& chanWidthQuant() const {
+  const ScalarColumn<int>& measFreqRef() const {return measFreqRef_p;};
+  const ArrayColumn<double>& chanWidth() const {return chanWidth_p;}
+  const ArrayQuantColumn<double>& chanWidthQuant() const {
     return chanWidthQuant_p;}
-  const ArrayColumn<Int>& chanRange() const {return chanRange_p;}
+  const ArrayColumn<int>& chanRange() const {return chanRange_p;}
   const ArrayColumn<std::string>& polznType() const {return polznType_p;}
   const ScalarColumn<std::string>& jonesType() const {return jonesType_p;};
   const ScalarColumn<std::string>& msName() const {return msName_p;};
@@ -117,11 +117,11 @@ class ROCalDescColumns2
 
   // Attach a table column accessor
   void attach (const CalTable2& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
   void attach (const CalTable2& calTable, TableMeasColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
-  void attach (const CalTable2& calTable, ArrayQuantColumn<Double>& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
+  void attach (const CalTable2& calTable, ArrayQuantColumn<double>& tabCol,
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -129,17 +129,17 @@ class ROCalDescColumns2
   ROCalDescColumns2& operator= (const ROCalDescColumns2&);
 
   // Private column accessors
-  ScalarColumn<Int> numSpw_p;
-  ArrayColumn<Int> numChan_p;
-  ScalarColumn<Int> numReceptors_p;
-  ScalarColumn<Int> nJones_p;
-  ArrayColumn<Int> spwId_p;
-  ArrayColumn<Double> chanFreq_p;
+  ScalarColumn<int> numSpw_p;
+  ArrayColumn<int> numChan_p;
+  ScalarColumn<int> numReceptors_p;
+  ScalarColumn<int> nJones_p;
+  ArrayColumn<int> spwId_p;
+  ArrayColumn<double> chanFreq_p;
   ArrayMeasColumn<MFrequency> chanFreqMeas_p;
-  ScalarColumn<Int> measFreqRef_p;
-  ArrayColumn<Double> chanWidth_p;
-  ArrayQuantColumn<Double> chanWidthQuant_p;
-  ArrayColumn<Int> chanRange_p;
+  ScalarColumn<int> measFreqRef_p;
+  ArrayColumn<double> chanWidth_p;
+  ArrayQuantColumn<double> chanWidthQuant_p;
+  ArrayColumn<int> chanRange_p;
   ArrayColumn<std::string> polznType_p;
   ScalarColumn<std::string> jonesType_p;
   ScalarColumn<std::string> msName_p;
@@ -189,17 +189,17 @@ class CalDescColumns2
   virtual ~CalDescColumns2() {};
 
   // Read-write column accessors
-  ScalarColumn<Int>& numSpw() {return numSpw_p;};
-  ArrayColumn<Int>& numChan() {return numChan_p;};
-  ScalarColumn<Int>& numReceptors() {return numReceptors_p;};
-  ScalarColumn<Int>& nJones() {return nJones_p;};
-  ArrayColumn<Int>& spwId() {return spwId_p;};
-  ArrayColumn<Double>& chanFreq() {return chanFreq_p;};
+  ScalarColumn<int>& numSpw() {return numSpw_p;};
+  ArrayColumn<int>& numChan() {return numChan_p;};
+  ScalarColumn<int>& numReceptors() {return numReceptors_p;};
+  ScalarColumn<int>& nJones() {return nJones_p;};
+  ArrayColumn<int>& spwId() {return spwId_p;};
+  ArrayColumn<double>& chanFreq() {return chanFreq_p;};
   ArrayMeasColumn<MFrequency>& chanFreqMeas() {return chanFreqMeas_p;};
-  ScalarColumn<Int>& measFreqRef() {return measFreqRef_p;};
-  ArrayColumn<Double>& chanWidth() {return chanWidth_p;}
-  ArrayQuantColumn<Double>& chanWidthQuant() {return chanWidthQuant_p;}
-  ArrayColumn<Int>& chanRange() {return chanRange_p;}
+  ScalarColumn<int>& measFreqRef() {return measFreqRef_p;};
+  ArrayColumn<double>& chanWidth() {return chanWidth_p;}
+  ArrayQuantColumn<double>& chanWidthQuant() {return chanWidthQuant_p;}
+  ArrayColumn<int>& chanRange() {return chanRange_p;}
   ArrayColumn<std::string>& polznType() {return polznType_p;}
   ScalarColumn<std::string>& jonesType() {return jonesType_p;};
   ScalarColumn<std::string>& msName() {return msName_p;};
@@ -215,11 +215,11 @@ class CalDescColumns2
 
   // Attach a table column accessor
   void attach (CalTable2& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
   void attach (CalTable2& calTable, TableMeasColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
-  void attach (CalTable2& calTable, ArrayQuantColumn<Double>& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
+  void attach (CalTable2& calTable, ArrayQuantColumn<double>& tabCol,
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -227,17 +227,17 @@ class CalDescColumns2
   CalDescColumns2& operator= (const CalDescColumns2&);
 
   // Private column accessors
-  ScalarColumn<Int> numSpw_p;
-  ArrayColumn<Int> numChan_p;
-  ScalarColumn<Int> numReceptors_p;
-  ScalarColumn<Int> nJones_p;
-  ArrayColumn<Int> spwId_p;
-  ArrayColumn<Double> chanFreq_p;
+  ScalarColumn<int> numSpw_p;
+  ArrayColumn<int> numChan_p;
+  ScalarColumn<int> numReceptors_p;
+  ScalarColumn<int> nJones_p;
+  ArrayColumn<int> spwId_p;
+  ArrayColumn<double> chanFreq_p;
   ArrayMeasColumn<MFrequency> chanFreqMeas_p;
-  ScalarColumn<Int> measFreqRef_p;
-  ArrayColumn<Double> chanWidth_p;
-  ArrayQuantColumn<Double> chanWidthQuant_p;
-  ArrayColumn<Int> chanRange_p;
+  ScalarColumn<int> measFreqRef_p;
+  ArrayColumn<double> chanWidth_p;
+  ArrayQuantColumn<double> chanWidthQuant_p;
+  ArrayColumn<int> chanRange_p;
   ArrayColumn<std::string> polznType_p;
   ScalarColumn<std::string> jonesType_p;
   ScalarColumn<std::string> msName_p;

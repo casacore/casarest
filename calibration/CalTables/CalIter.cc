@@ -46,7 +46,7 @@ CalIter::CalIter (CalTable& calTable) : calTable_p(&calTable)
 
 //----------------------------------------------------------------------------
 
-CalIter::CalIter (CalTable& calTable, const Vector<Int>& iterIndices,
+CalIter::CalIter (CalTable& calTable, const Vector<int>& iterIndices,
 		  Sort::Order order, Sort::Option option) : 
   calTable_p(NULL)
 {

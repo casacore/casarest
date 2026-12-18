@@ -48,7 +48,7 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 SpectralModel::SpectralModel()
-  :itsRefFreq(Quantum<Double>(1, "GHz"), MFrequency::DEFAULT),
+  :itsRefFreq(Quantum<double>(1, "GHz"), MFrequency::DEFAULT),
    itsFreqUnit("GHz"),
    itsFreqErr(0, itsFreqUnit)
 {
@@ -97,10 +97,10 @@ const MFrequency& SpectralModel::refFrequency() const {
   return itsRefFreq;
 }
 
-Double SpectralModel::refFreqInFrame(const MFrequency::Ref& elframe) const {
+double SpectralModel::refFreqInFrame(const MFrequency::Ref& elframe) const {
     const MFrequency& refFreq(refFrequency());
-    Double nu0;
-    Bool stupidTransform = (elframe.getType() == MFrequency::REST) ||  (elframe.getType() == MFrequency::N_Types) || (refFreq.getRef().getType() == MFrequency::REST) ||  (refFreq.getRef().getType() == MFrequency::N_Types);
+    double nu0;
+    bool stupidTransform = (elframe.getType() == MFrequency::REST) ||  (elframe.getType() == MFrequency::N_Types) || (refFreq.getRef().getType() == MFrequency::REST) ||  (refFreq.getRef().getType() == MFrequency::N_Types);
   if (elframe != refFreq.getRef() && !stupidTransform) {
     try{
       nu0 = (MFrequency::Convert(refFreq, elframe))().getValue().getValue();
@@ -130,7 +130,7 @@ void SpectralModel::convertFrequencyUnit(const Unit& freqUnit) {
   DebugAssert(SpectralModel::ok(), AipsError);
 }
 
-void SpectralModel::setRefFrequencyError(const Quantum<Double>& newRefFreqErr){
+void SpectralModel::setRefFrequencyError(const Quantum<double>& newRefFreqErr){
   if (badError(newRefFreqErr)) {
     LogIO logErr(LogOrigin("SpectralModel", "setRefFrequencyError"));
     logErr << "The errors must be positive values with units like Hz"
@@ -140,56 +140,56 @@ void SpectralModel::setRefFrequencyError(const Quantum<Double>& newRefFreqErr){
   DebugAssert(SpectralModel::ok(), AipsError);
 }
 
-const Quantum<Double>& SpectralModel::refFrequencyError() const {
+const Quantum<double>& SpectralModel::refFrequencyError() const {
   return itsFreqErr;
 }
 
-void  SpectralModel::sample(Vector<Double>& scale, 
+void  SpectralModel::sample(Vector<double>& scale,
 			    const Vector<MFrequency::MVType>& frequencies, 
 			    const MFrequency::Ref& refFrame) const {
   DebugAssert(SpectralModel::ok(), AipsError);
-  const uInt nSamples = frequencies.nelements();
+  const unsigned int nSamples = frequencies.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
   
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = sample(MFrequency(frequencies(i), refFrame));
   }
 }
 
-Bool SpectralModel::fromRecord(std::string& errorMessage,
+bool SpectralModel::fromRecord(std::string& errorMessage,
 				  const RecordInterface& record) {
   const std::string freqString("frequency");
   if (!record.isDefined(freqString)) {
     errorMessage += "The 'frequency' field does not exist\n";
-    return False;
+    return false;
   }
   const RecordFieldId frequency(freqString);
   if (record.dataType(frequency) != TpRecord) {
     if ((record.dataType(frequency) == TpString) && 
 	(record.shape(frequency) == IPosition(1,1)) &&
 	(record.asString(frequency) == std::string("current"))) {
-      return True;
+      return true;
     } else {
       errorMessage += "The 'frequency' field must be a record\n";
       errorMessage += "or the string 'current' (to use the current value)\n";
-      return False;
+      return false;
     }
   }
   const Record& freqRecord = record.asRecord(frequency);
   MeasureHolder mh;
   if (!mh.fromRecord(errorMessage, freqRecord)) {
     errorMessage += "Could not parse the reference frequency\n";
-    return False;
+    return false;
   }
   if (!mh.isMFrequency()) {
     errorMessage += "The reference frequency is not a frequency measure\n";
-    return False;
+    return false;
   }
   SpectralModel::setRefFrequency(mh.asMFrequency());
-  return True;
+  return true;
 }
 
-Bool SpectralModel::toRecord(std::string& errorMessage,
+bool SpectralModel::toRecord(std::string& errorMessage,
 			     RecordInterface& record) const {
   DebugAssert(SpectralModel::ok(), AipsError);
   record.define(RecordFieldId("type"), ComponentType::name(type()));
@@ -197,7 +197,7 @@ Bool SpectralModel::toRecord(std::string& errorMessage,
   const MeasureHolder mh(refFrequency());
   if (!mh.toRecord(errorMessage, freqRecord)) {
     errorMessage += "Could not convert the reference frequency to a record\n";
-    return False;
+    return false;
   }
   const std::string m0String("m0");
   if (freqRecord.isDefined(m0String)) {
@@ -207,7 +207,7 @@ Bool SpectralModel::toRecord(std::string& errorMessage,
       QuantumHolder qh;
       std::string error;
       if (qh.fromRecord(error, m0Rec) && qh.isQuantumDouble()) {
-	Quantum<Double> q = qh.asQuantumDouble();
+	Quantum<double> q = qh.asQuantumDouble();
 	q.convert(frequencyUnit());
 	qh = QuantumHolder(q);
 	if (qh.toRecord(error, m0Rec)) {
@@ -217,7 +217,7 @@ Bool SpectralModel::toRecord(std::string& errorMessage,
     }
   }
   record.defineRecord(RecordFieldId("frequency"), freqRecord);
-  return True;
+  return true;
 }
 
 ComponentType::SpectralShape SpectralModel::
@@ -243,18 +243,18 @@ getType(std::string& errorMessage, const RecordInterface& record) {
   return ComponentType::spectralShape(typeVal);
 }
 
-Bool SpectralModel::ok() const {
+bool SpectralModel::ok() const {
   if (itsFreqUnit != Unit("GHz")) {
     LogIO logErr(LogOrigin("SpectralModel", "ok()"));
     logErr << LogIO::SEVERE << "The reference frequency has units with " 
 	   << endl << " different dimensions than the Hz."
            << LogIO::POST;
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
-Bool SpectralModel::badError(const Quantum<Double>& quantum) {
+bool SpectralModel::badError(const Quantum<double>& quantum) {
   const UnitVal hz(1, "Hz");
   return !(quantum.check(hz)) || (quantum.getValue() < 0.0);
 }

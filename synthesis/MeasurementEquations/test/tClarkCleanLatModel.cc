@@ -47,19 +47,19 @@
 #include <casacore/casa/namespace.h>
 int main()
 {
-  Bool Failed = False;
+  bool Failed = false;
   // Setup the sizes for the model,psf and dirty image.
-  const uInt moddims = 2, modSize = 256; 
-  const uInt dirtySize = modSize;
-  const uInt psfdims = 2, psfSize = 256;
-  const uInt maxIterations=50000;
-  const Float fluxLimit=1E-2;
+  const unsigned int moddims = 2, modSize = 256;
+  const unsigned int dirtySize = modSize;
+  const unsigned int psfdims = 2, psfSize = 256;
+  const unsigned int maxIterations=50000;
+  const float fluxLimit=1E-2;
   // Create a psf 
-  TempLattice<Float> psf(IPosition(4, psfSize, psfSize, 1, 1));
+  TempLattice<float> psf(IPosition(4, psfSize, psfSize, 1, 1));
   psf.set(0);
   IPosition psfOrigin(4,128,128,0,0);
   psf.putAt(1.0f, psfOrigin);
-  for (uInt i = 0; i < psfdims; i++){
+  for (unsigned int i = 0; i < psfdims; i++){
     psfOrigin(i)++; 
     psf.putAt(0.3f, psfOrigin);
     psfOrigin(i)--; psfOrigin(i)--; 
@@ -78,15 +78,15 @@ int main()
 
 
   // Create a model Image
-  TempLattice<Float> model(IPosition(4, modSize, modSize, 1, 1));
+  TempLattice<float> model(IPosition(4, modSize, modSize, 1, 1));
   model.set(0.0);
   {
     Time now;
     MLCG gen(now.seconds(), now.seconds()); 
     DiscreteUniform rnd(&gen, 0, modSize-1);
     IPosition pos(4, 0);
-    for (uInt j = 0; j < uInt(pow((int) modSize, (int) moddims)/400); j++){
-      for (uInt k = 0; k < moddims; k++){
+    for (unsigned int j = 0; j < static_cast<unsigned int>(pow((int) modSize, (int) moddims)/400); j++){
+      for (unsigned int k = 0; k < moddims; k++){
 	pos(k) = rnd.asInt();
 	if(pos(k) < 64)
 	  pos(k) +=64;
@@ -98,9 +98,9 @@ int main()
     }
   }
   // Create the dirty image (by convolving the psf with the model)
-  TempLattice<Float> dirty(IPosition(4, dirtySize, dirtySize, 1, 1));
+  TempLattice<float> dirty(IPosition(4, dirtySize, dirtySize, 1, 1));
   {
-    LatticeConvolver<Float> conv(psf, model.shape());
+    LatticeConvolver<float> conv(psf, model.shape());
     conv.linear(dirty, model);
   }
 
@@ -111,7 +111,7 @@ int main()
   //  Now start testing the Clean model
   //  Firstly Set the initial model to all zeros
 
-  TempLattice<Float> cleanModel(IPosition(4, modSize, modSize, 1, 1));
+  TempLattice<float> cleanModel(IPosition(4, modSize, modSize, 1, 1));
   cleanModel.set(0.0);
 
   myModel.setModel(cleanModel);
@@ -140,7 +140,7 @@ int main()
   //pgplotter_p->ask(False);
 
   Timer timer;
-  Bool ans = myModel.solve(convEqn);
+  bool ans = myModel.solve(convEqn);
   if (!ans) {
     cout << "ClarkCleanLatModel claims failure" << endl;
   }
@@ -157,20 +157,20 @@ int main()
   cout << "The maximum number of minor iterations in a major cycle was "
        << myModel.getMaxNumberMinorIterations() << endl;
   // Now get the results
-  TempLattice<Float> solvedModel(myModel.getModel().shape());
+  TempLattice<float> solvedModel(myModel.getModel().shape());
   {
     LatticeExprNode  myLEN = myModel.getModel();
-    solvedModel.copyData((LatticeExpr<Float>) myLEN );
+    solvedModel.copyData((LatticeExpr<float>) myLEN );
   }
 
-  TempLattice<Float> solvedResidual(solvedModel.shape());
+  TempLattice<float> solvedResidual(solvedModel.shape());
   convEqn.residual(solvedResidual, myModel);
 
-  if (myModel.numberIterations() < (Int)maxIterations) {
+  if (myModel.numberIterations() < (int)maxIterations) {
   // if less than the maximum number of Residuals is used then
   // check the Residual is less than the fluxlimit
 
-    Float maxResidual;
+    float maxResidual;
     {
       LatticeExprNode myLEN;
       myLEN = max(abs( solvedResidual ) );
@@ -180,7 +180,7 @@ int main()
     cout << "maxResidual " << maxResidual << " fluxLimit " << fluxLimit << endl;
     if (maxResidual > 2,0*fluxLimit) {
       cout << "Failed ";
-      Failed = True;
+      Failed = true;
     }
     else {
       cout << "Passed";
@@ -189,9 +189,9 @@ int main()
   // The sum of the residual and deconvolved model should be close to the
   // actual model used (however there are always pathological cases) 
 
-    solvedModel.copyData((LatticeExpr<Float>) (solvedModel + solvedResidual));
+    solvedModel.copyData((LatticeExpr<float>) (solvedModel + solvedResidual));
     
-    Float maxError;
+    float maxError;
     {
       LatticeExprNode myLEN;
       myLEN = max(abs( solvedModel - model ) );
@@ -199,13 +199,13 @@ int main()
     }
     if (maxError > 2.0*fluxLimit) {
       cout << "Failed the model comparison test" << endl;
-      Failed = True;
+      Failed = true;
     }   else {
       cout << "Passed the model comparison test" << endl;
     }
   } else {
     cout << "Cannot complete the test. Too few iterations used" << endl;
-    Failed = True;
+    Failed = true;
   }
   if (Failed) {
     cout << "FAIL" << endl;

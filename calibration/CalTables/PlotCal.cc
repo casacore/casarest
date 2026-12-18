@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 #include <tableplot/TablePlot/TablePlot.h>
+#include <numbers>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casacore/tables/Tables/TableDesc.h>
@@ -83,8 +84,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #endif
 
 extern "C" {
-  void cheb(Int*, Double*, Double*, Int*);
-  void getbspl(Int*, Double*, Double*, Double*, Double*, Int*);
+  void cheb(int*, double*, double*, int*);
+  void getbspl(int*, double*, double*, double*, double*, int*);
 }
 
 /******************/
@@ -96,14 +97,14 @@ extern "C" {
     calType_p(""),
     nxPanels_p(1), 
     nyPanels_p(1),
-    multiPlot_p(False), 
-    overPlot_p(False), 
+    multiPlot_p(false),
+    overPlot_p(false),
     plotType_p("PHASE"),
     polType_p(""),
     xAxis_p(""),
     yAxis_p(""),
     iterAxes_p(),
-    iterating_p(False),
+    iterating_p(false),
     titleMain_p(""), 
     whichPol_p(0),
     nCalDesc_p(0),
@@ -112,7 +113,7 @@ extern "C" {
     stepFreq_p(),
     nchan_p(),
     resetCallBack_p(NULL),
-    noMS_p(True),
+    noMS_p(true),
     MSstartChan_p()
 {
 
@@ -139,7 +140,7 @@ extern "C" {
     tp_p=NULL;
   }
 
-  Bool PlotCal::open(std::string tabName){
+  bool PlotCal::open(std::string tabName){
 
     // This shouldn't happen
     if(tp_p ==NULL)
@@ -153,7 +154,7 @@ extern "C" {
 
     whichPol_p=0;
 
-    return True;
+    return true;
   }
 
   void  PlotCal::close(){
@@ -169,25 +170,25 @@ extern "C" {
   }
 
 
-  Bool PlotCal::clearPlot(Int subplot){
+  bool PlotCal::clearPlot(int subplot){
 
-    Int nx, ny , panel;
+    int nx, ny , panel;
     subplotToPanel(subplot, nx, ny, panel);
     
     tp_p->clearPlot(nx,ny,panel);
     //tp_p->clearPlot();
-    return True;
+    return true;
   }
   
-  Bool PlotCal::setPlotParam(Int subplot,
-                             const Bool overplot,
+  bool PlotCal::setPlotParam(int subplot,
+                             const bool overplot,
                              const std::string& iteration,
-                             const Vector<Double>& plotrange,
-                             const Bool& showflags,
+                             const Vector<double>& plotrange,
+                             const bool& showflags,
                              const std::string& plotsymbol,
                              const std::string& plotcolor,
-                             const Double& markersize,
-                             const Double& fontsize) {
+                             const double& markersize,
+                             const double& fontsize) {
 
    LogIO os(LogOrigin("PlotCal", "setPlotParam", WHERE));
 
@@ -195,7 +196,7 @@ extern "C" {
    plotopts_p = Record();
 
    // Handle panels
-   Int nxPanels, nyPanels, panel;
+   int nxPanels, nyPanels, panel;
    subplotToPanel(subplot, nyPanels, nxPanels, panel);
    nxPanels_p=nxPanels;
    if(nxPanels_p < 1)
@@ -209,14 +210,14 @@ extern "C" {
 
 
    // Handle overplot && iteration
-   multiPlot_p=False;
+   multiPlot_p=false;
    iterAxes_p.resize();
    if (iteration.length()>0) {
 
      std::string ucIter = upcase(iteration);
 
      iterAxes_p.resize(4);
-     Int iter=0;
+     int iter=0;
      if ( (ucIter.find("ANT") != std::string::npos) ||
 	  (ucIter.find("BASE") != std::string::npos) ) {
        iterAxes_p(iter)="ANTENNA1";
@@ -234,15 +235,15 @@ extern "C" {
        iterAxes_p(iter)="FIELD_ID";
        ++iter;
      }
-     iterAxes_p.resize(iter,True);
-     multiPlot_p=True;
+     iterAxes_p.resize(iter,true);
+     multiPlot_p=true;
    }
 
    // Handle overplot (multiplot trumps overplot)
    overPlot_p = overplot;
    if (multiPlot_p && overplot) {
      cout << "NB: Plot iteration requested, turning off overplot" << endl;
-     overPlot_p=False;
+     overPlot_p=false;
    }
    plotopts_p.define("overplot", overPlot_p);
 
@@ -262,11 +263,11 @@ extern "C" {
    plotopts_p.define("showflags",showflags);
 
    // The plot range
-   Vector<Double> pltr=plotrange;
+   Vector<double> pltr=plotrange;
    if (plotrange.nelements()<4)
-     pltr=Vector<Double>(4,0.0);
+     pltr=Vector<double>(4,0.0);
    plotopts_p.define("plotrange",pltr);
-   plotopts_p.define( RecordFieldId("plotrangesset"), Vector<Bool>(4,True) );
+   plotopts_p.define( RecordFieldId("plotrangesset"), Vector<bool>(4,true) );
 
    //Define the plot symbol as defined by matplotlib...
    setPlotSymbols(plotsymbol);
@@ -285,11 +286,11 @@ extern "C" {
    
    //    cout << itsPlotOptions.print() << endl;
    
-   return True;
+   return true;
 
   }
 
-Bool PlotCal::selectCal(const std::string& antenna,
+bool PlotCal::selectCal(const std::string& antenna,
 			const std::string& field,
 			const std::string& spw,
 			const std::string& time,
@@ -297,15 +298,15 @@ Bool PlotCal::selectCal(const std::string& antenna,
 
   LogIO os(LogOrigin("plotcal", "selectCal", WHERE)); 
   
-  Vector<Int> antId; 
-  Vector<Int> fldId;
-  Vector<Int> spwId;
+  Vector<int> antId;
+  Vector<int> fldId;
+  Vector<int> spwId;
   //  Matrix<Int> chanId;
 
-  Bool antSel=False;
-  Bool fldSel=False;
-  Bool spwSel=False;
-  Bool timeSel=False;
+  bool antSel=false;
+  bool fldSel=false;
+  bool spwSel=false;
+  bool timeSel=false;
   
   if (msName_p=="" || !Table::isReadable(msName_p)) {
     cout << "Note: Either your CalTable pre-dates name-based selection, or" << endl;
@@ -313,33 +314,33 @@ Bool PlotCal::selectCal(const std::string& antenna,
     cout << "      with this cal table does not exist.  All antennas," << endl;
     cout << "      fields, spws are being selected for plotting." << endl;
 
-    noMS_p=True;
+    noMS_p=true;
   }
   else {
 
-    noMS_p=False;
+    noMS_p=false;
     
     // Use MSSelection-assistance
     antId=getAntIdx(antenna);
     if (antenna.length()>0 && antId.nelements()==0)
       throw(AipsError("Specified antenna(s) select no calibration solutions."));
     if(antId.nelements()>0 && antId(0)!=-1)
-      antSel=True;
+      antSel=true;
     
     fldId=getFieldIdx(field);
     if (field.length()>0 && fldId.nelements()==0)
       throw(AipsError("Specified field(s) select no calibration solutions."));
     if(fldId.nelements()>0 && fldId(0)!=-1)
-      fldSel=True;
+      fldSel=true;
     
     spwId=getSpwIdx(spw,chanId_p);
     if (spw.length()>0 && spwId.nelements()==0)
       throw(AipsError("Specified spw(s) select no calibration solutions."));
     if(spwId.nelements()>0 && spwId(0)!=-1) 
-      spwSel=True;
+      spwSel=true;
     
     if(time.length()>0)
-      timeSel=True;
+      timeSel=true;
 
     // Polarization selection (includes '/')
     polType_p=upcase(poln);
@@ -364,7 +365,7 @@ Bool PlotCal::selectCal(const std::string& antenna,
     if(spwSel){
 
       std::string col="CAL_DESC_ID";
-      Vector<Int> caldescids=getCalDescIds(spwId);
+      Vector<int> caldescids=getCalDescIds(spwId);
 
       if (caldescids.nelements() > 0) {
 	if(condition.isNull())
@@ -379,17 +380,17 @@ Bool PlotCal::selectCal(const std::string& antenna,
     
     if (timeSel) {
       
-      Matrix<Double> timeRng=getTimeRange(time);
+      Matrix<double> timeRng=getTimeRange(time);
       
       if (timeRng.nrow()>0) {
 	
 	TableExprNode timeTEN;
 	
-	for (uInt itm=0;itm<timeRng.ncolumn();++itm) {
+	for (unsigned int itm=0;itm<timeRng.ncolumn();++itm) {
 	  
 	  // Form single time selection
 	  TableExprNode thistimeTEN;
-	  Vector<Double> thistime(timeRng.column(itm));
+	  Vector<double> thistime(timeRng.column(itm));
 	  if (thistime(0)!=thistime(1)) {
 	    thistimeTEN=(tab_p.col("TIME") >= min(thistime));
 	    thistimeTEN=thistimeTEN && (tab_p.col("TIME") <= max(thistime));
@@ -432,7 +433,7 @@ Bool PlotCal::selectCal(const std::string& antenna,
       if(tabSel_p.nrow()==0) {
 	tabSel_p=tab_p;
 	throw(AipsError("Combined selection selects nothing."));
-	return False;
+	return false;
       }
     }
   }
@@ -440,10 +441,10 @@ Bool PlotCal::selectCal(const std::string& antenna,
     // Select whole cal table for plotting
     tabSel_p = tab_p;
   
-  return True;
+  return true;
 }
 
-Bool PlotCal::plot(std::string xaxis, std::string yaxis) {
+bool PlotCal::plot(std::string xaxis, std::string yaxis) {
 
   LogIO os(LogOrigin("PlotCal", "plot", WHERE));
 
@@ -453,7 +454,7 @@ Bool PlotCal::plot(std::string xaxis, std::string yaxis) {
   if(tabName_p==""){
     os << LogIO::WARN << "No caltable has been specified."
        << LogIO::POST;
-    return False;
+    return false;
   }
   
   // Disable the Next button for now
@@ -477,13 +478,13 @@ Bool PlotCal::plot(std::string xaxis, std::string yaxis) {
   else 
     throw(AipsError("The cal table (type "+calType_p+") you specified is not supported yet."));
   
-  return False;
+  return false;
 
 }
 
 
-Bool
-PlotCal::saveFigure( const std::string& filename, const Int dpi,
+bool
+PlotCal::saveFigure( const std::string& filename, const int dpi,
       const std::string& orientation, const std::string& papertype,
       const std::string& facecolor,	const std::string& edgecolor )
 {
@@ -491,73 +492,73 @@ PlotCal::saveFigure( const std::string& filename, const Int dpi,
     if(tabName_p==""){
 	os << LogIO::WARN << "No caltable has been specified."
 	   << LogIO::POST;
-	return False;
+	return false;
     }
 
-    Bool ret = 
+    bool ret =
 	tp_p->saveFigure( filename, dpi, orientation, papertype, facecolor, edgecolor );
 
     return ret;
 }
 
-  Bool PlotCal::iterPlotNext(){
+  bool PlotCal::iterPlotNext(){
 
     // Do nothing if not iterating
-    if(!iterating_p) return False;
+    if(!iterating_p) return false;
 
     Vector<std::string> labcol;
-    Vector<Vector<Double> > labval;
-    Int ret;
+    Vector<Vector<double> > labval;
+    int ret;
     ret=tp_p->iterMultiPlotNext(labcol, labval);
 
-    if (ret==-1) iterPlotStop(False);
+    if (ret==-1) iterPlotStop(false);
 
-    return True;
+    return true;
 
   }
 
-  Bool PlotCal::iterPlotStop( Bool rmplotter ){
+  bool PlotCal::iterPlotStop( bool rmplotter ){
 
     tp_p->iterMultiPlotStop( rmplotter );
-    iterating_p=False;
+    iterating_p=false;
 
     // Disable the Next button
     tp_p->changeGuiButtonState("iternext","disabled");
 
-    return True;
+    return true;
   }
   
-  Bool PlotCal::markRegion(Int nrows, Int ncols, Int panel, Vector<Double>& region){
+  bool PlotCal::markRegion(int nrows, int ncols, int panel, Vector<double>& region){
     tp_p->markRegions(nrows, ncols, panel, region);
-    return True;
+    return true;
   }
 
 
-  Bool PlotCal::flagData(Bool direction){
+  bool PlotCal::flagData(bool direction){
 
     tp_p->flagData( direction );
-    return True;      
+    return true;
 
   }
 
-Bool  PlotCal::locateData()
+bool  PlotCal::locateData()
 {
   Vector<std::string> selectColumns(1);
   selectColumns[0] = "";
   
-  PtrBlock<Record*> data;
+  Block<Record*> data;
   tp_p->locateData( selectColumns, data );
   
   // Clenup the memory that was allocated -- table plot doesn't know
   // when we are done with this info so it doesn't do it for us!
-  for ( uInt i=0; i < data.nelements(); i++ )
+  for ( unsigned int i=0; i < data.nelements(); i++ )
     {
       delete data[i];
       data[i] = NULL;
     }
   data.resize(0);
   
-  return True;
+  return true;
 }
 
 
@@ -681,7 +682,7 @@ void PlotCal::getAxisTaQL(const std::string& axis,
 
 
 
-Bool PlotCal::doPlot(){
+bool PlotCal::doPlot(){
 
   LogIO os(LogOrigin("PlotCal", "doPlot", WHERE));
 
@@ -714,7 +715,7 @@ Bool PlotCal::doPlot(){
   // The table for plotting (we may slice it later)
   Table plotTab;
 
-  Int nchan;
+  int nchan;
   if (calType_p=="BPOLY") {
 
     // form a virtual "B" table
@@ -771,7 +772,7 @@ Bool PlotCal::doPlot(){
 
     // Stop any prior iteration condition
     tp_p->iterMultiPlotStop();
-    iterating_p=False;
+    iterating_p=false;
 
     Block<std::string> layercols;
 
@@ -796,7 +797,7 @@ Bool PlotCal::doPlot(){
 
     if(multiPlot_p){
 
-      Int nlayers=0;
+      int nlayers=0;
       layercols.resize(nlayers);
 
       if (iterAxes_p.nelements()>0) {
@@ -806,13 +807,13 @@ Bool PlotCal::doPlot(){
    
 	if (!anyEQ(iterAxes_p,std::string("CAL_DESC_ID"))) {
 	  nlayers++;
-	  layercols.resize(nlayers,True);
+	  layercols.resize(nlayers,true);
 	  layercols[nlayers-1]="CAL_DESC_ID";
 	}
    
 	if (!anyEQ(iterAxes_p,std::string("ANTENNA1"))) {
 	  nlayers++;
-	  layercols.resize(nlayers,True);
+	  layercols.resize(nlayers,true);
 	  layercols[nlayers-1]="ANTENNA1";
 	}
 
@@ -836,9 +837,9 @@ Bool PlotCal::doPlot(){
       Vector<Table> vt;
       Vector<std::string> tabnames;
       Vector<std::string> dummysel;
-      Vector<Int> cdlist;
+      Vector<int> cdlist;
 
-      Int numLayer=0;
+      int numLayer=0;
       numLayer=multiTables(plotTab,
 			   vt,tabnames,
 			   cdlist,
@@ -854,13 +855,13 @@ Bool PlotCal::doPlot(){
       tp_p->checkInputs(itsPlotOptions,plotTaQL_p,iterAxes_p);
       if(tp_p->iterMultiPlotStart( itsPlotOptions, plotTaQL_p,iterAxes_p)==-1){
 	cout << "Error in iteration plot initialization." << endl;
-	return False;
+	return false;
       }
 
-      iterating_p=True;
+      iterating_p=true;
       
       Vector<std::string> labcol;
-      Vector<Vector<Double> > labval;
+      Vector<Vector<double> > labval;
       tp_p->iterMultiPlotNext(labcol,labval);
       tp_p->changeGuiButtonState("iternext","enabled");
 
@@ -869,7 +870,7 @@ Bool PlotCal::doPlot(){
     }
     else{
 
-      iterating_p=False;
+      iterating_p=false;
 
       layercols.resize(2);
       layercols[0]="CAL_DESC_ID";
@@ -879,9 +880,9 @@ Bool PlotCal::doPlot(){
       Vector<Table> vt;
       Vector<std::string> tabnames;
       Vector<std::string> dummysel;
-      Vector<Int> cdlist;
+      Vector<int> cdlist;
 
-      Int numAnt=multiTables(plotTab,vt,tabnames,cdlist,layercols);
+      int numAnt=multiTables(plotTab,vt,tabnames,cdlist,layercols);
 
       dummysel.resize(numAnt);
       dummysel.set("");
@@ -905,16 +906,16 @@ Bool PlotCal::doPlot(){
 
   }
   
-  return True;
+  return true;
 
 }
   
   
-  Bool PlotCal::timePlotK(){
+  bool PlotCal::timePlotK(){
 
     cout << "K plotting disabled for the moment." << endl;
 
-    return False;
+    return false;
 
  /*
     iterating_p=False;
@@ -1017,15 +1018,15 @@ Bool PlotCal::doPlot(){
   }
 
 
-Int PlotCal::multiTables(const Table& tablein,
+int PlotCal::multiTables(const Table& tablein,
 			 Vector<Table>& tablesout,
 			 Vector<std::string>& tablesoutnames,
-			 Vector<Int>& cdlist,
+			 Vector<int>& cdlist,
 			 Block<std::string> colNames){
   
   TableIterator titer(tablein,colNames);
   
-  Int ntab(0);
+  int ntab(0);
   while (!titer.pastEnd()) {
     ntab++;
     titer.next();
@@ -1039,16 +1040,16 @@ Int PlotCal::multiTables(const Table& tablein,
   
   titer.reset();
 
-  Int itab=0;
+  int itab=0;
   while (!titer.pastEnd() && itab<ntab) {
     tablesout(itab) = titer.table();
     tablesoutnames(itab)=tablesout(itab).tableName();
 
-    cdlist(itab) = ScalarColumn<Int>(tablesout(itab),"CAL_DESC_ID")(0);
+    cdlist(itab) = ScalarColumn<int>(tablesout(itab),"CAL_DESC_ID")(0);
     if (cdlist(itab)<0) cdlist(itab)=0;
 
     fldlist_p(itab).resize();
-    fldlist_p(itab) = ScalarColumn<Int>(tablesout(itab),"FIELD_ID").getColumn();
+    fldlist_p(itab) = ScalarColumn<int>(tablesout(itab),"FIELD_ID").getColumn();
 
     //    cout << "fldlist_p(itab) = " << fldlist_p(itab) << endl;
 
@@ -1135,7 +1136,7 @@ Int PlotCal::multiTables(const Table& tablein,
       nCalDesc_p=cdtab.nrow();
       if (nCalDesc_p>0) {
 
-	ArrayColumn<Int> spwcol(cdtab,"SPECTRAL_WINDOW_ID");
+	ArrayColumn<int> spwcol(cdtab,"SPECTRAL_WINDOW_ID");
 	tabSpws_p.resize();
 	tabSpws_p = spwcol.getColumn();
 	
@@ -1148,11 +1149,11 @@ Int PlotCal::multiTables(const Table& tablein,
 	MSstartChan_p.resize(nCalDesc_p);
 	MSstartChan_p=0;
 	if (calType_p=="B" || calType_p=="MF") {
-	  ArrayColumn<Int> stchancol(cdtab,"CHAN_RANGE");
-	  Array<Int> stchan=stchancol.getColumn();
-	  for (Int i=0;i<nCalDesc_p;++i) {
+	  ArrayColumn<int> stchancol(cdtab,"CHAN_RANGE");
+	  Array<int> stchan=stchancol.getColumn();
+	  for (int i=0;i<nCalDesc_p;++i) {
 	    MSstartChan_p(i)=stchan(IPosition(4,0,0,0,i));
-	    startFreq_p(i)=Double(MSstartChan_p(i));
+	    startFreq_p(i)=double(MSstartChan_p(i));
 	  }
 	}
 
@@ -1172,23 +1173,23 @@ Int PlotCal::multiTables(const Table& tablein,
     }
   }
 
-  void PlotCal::virtualKTab( Table& tabB, Int& nAnt,  
-			     Vector<Int>& ant1hash, Vector<Int>& ant2hash ){
+  void PlotCal::virtualKTab( Table& tabB, int& nAnt,
+			     Vector<int>& ant1hash, Vector<int>& ant2hash ){
 
     TableDesc td("", "1", TableDesc::Scratch);
     td.comment() = "A memory K table to have the array size to satisfy tableplot";
-    td.addColumn (ScalarColumnDesc<Int>("ANTENNA1"));
-    td.addColumn (ScalarColumnDesc<Int>("ANTENNA2"));
-    td.addColumn (ScalarColumnDesc<Int>("BASELINE"));
-    td.addColumn (ArrayColumnDesc<Float>("PHASE"));
-    td.addColumn (ArrayColumnDesc<Float>("AMP"));
-    td.addColumn (ArrayColumnDesc<Float>("DELAY"));
-    td.addColumn (ArrayColumnDesc<Float>("DELAYRATE"));
-    td.addColumn (ScalarColumnDesc<Int>("CAL_DESC_ID"));
-    td.addColumn (ArrayColumnDesc<Bool> ("FLAG"));
-    td.addColumn (ScalarColumnDesc<Double> ("TIME"));
+    td.addColumn (ScalarColumnDesc<int>("ANTENNA1"));
+    td.addColumn (ScalarColumnDesc<int>("ANTENNA2"));
+    td.addColumn (ScalarColumnDesc<int>("BASELINE"));
+    td.addColumn (ArrayColumnDesc<float>("PHASE"));
+    td.addColumn (ArrayColumnDesc<float>("AMP"));
+    td.addColumn (ArrayColumnDesc<float>("DELAY"));
+    td.addColumn (ArrayColumnDesc<float>("DELAYRATE"));
+    td.addColumn (ScalarColumnDesc<int>("CAL_DESC_ID"));
+    td.addColumn (ArrayColumnDesc<bool> ("FLAG"));
+    td.addColumn (ScalarColumnDesc<double> ("TIME"));
     
-    Int nrows=tabSel_p.nrow();
+    int nrows=tabSel_p.nrow();
     
     
     // Now create a new table from the description.
@@ -1197,15 +1198,15 @@ Int PlotCal::multiTables(const Table& tablein,
     
     
     ArrayColumn<Complex>  origGain(tabSel_p,"GAIN");
-    ArrayColumn<Bool> solnOk(tabSel_p, "SOLUTION_OK") ;
-    ScalarColumn<Int> origBaseline(tabSel_p, "ANTENNA1");
-    ScalarColumn<Int> origCalDesc(tabSel_p, "CAL_DESC_ID");
-    ScalarColumn<Double> origTime(tabSel_p, "TIME");
+    ArrayColumn<bool> solnOk(tabSel_p, "SOLUTION_OK") ;
+    ScalarColumn<int> origBaseline(tabSel_p, "ANTENNA1");
+    ScalarColumn<int> origCalDesc(tabSel_p, "CAL_DESC_ID");
+    ScalarColumn<double> origTime(tabSel_p, "TIME");
     Cube<Complex> ydata=origGain.getColumn();
-    Vector<Int> baselines=origBaseline.getColumn();
+    Vector<int> baselines=origBaseline.getColumn();
     //Let's determine nAnt now
-    Int maxbaseline=max(baselines);
-    Int baseId=0;
+    int maxbaseline=max(baselines);
+    int baseId=0;
     nAnt=0;
     while(baseId <= maxbaseline){
       baseId=nAnt*(nAnt+1)/2;
@@ -1214,9 +1215,9 @@ Int PlotCal::multiTables(const Table& tablein,
     --nAnt;
     ant1hash.resize(maxbaseline+1);
     ant2hash.resize(maxbaseline+1);
-    Int ibl=0;
-    for (Int k=0; k < nAnt; ++k){
-      for (Int j=k; j < nAnt; ++j){
+    int ibl=0;
+    for (int k=0; k < nAnt; ++k){
+      for (int j=k; j < nAnt; ++j){
 	ibl=k*nAnt-k*(k+1)/2+j;
 	ant1hash(ibl)=k;
 	ant2hash(ibl)=j;
@@ -1224,34 +1225,34 @@ Int PlotCal::multiTables(const Table& tablein,
     }
     //===
 
-    Cube<Bool> soln=solnOk.getColumn();
-    Cube<Bool> flag(1, 1, nrows);
-    Vector<Int> ant1(nrows);
-    Vector<Int> ant2(nrows);
-    Cube<Float> newPhase(1,1,nrows);
+    Cube<bool> soln=solnOk.getColumn();
+    Cube<bool> flag(1, 1, nrows);
+    Vector<int> ant1(nrows);
+    Vector<int> ant2(nrows);
+    Cube<float> newPhase(1,1,nrows);
     newPhase.set(0);
-    Cube<Float> newAmp(1,1,nrows);
+    Cube<float> newAmp(1,1,nrows);
     newAmp.set(0);
-    Cube<Float> newDelay(1,1,nrows);
+    Cube<float> newDelay(1,1,nrows);
     newDelay.set(0);
-    Cube<Float> newDelayRate(1,1,nrows);
+    Cube<float> newDelayRate(1,1,nrows);
     newDelayRate.set(0);
 
-    for (Int k=0; k < nrows ; ++k){
+    for (int k=0; k < nrows ; ++k){
       ant1[k]=ant1hash[baselines[k]];
       ant2[k]=ant2hash[baselines[k]];
       if(whichPol_p==0){
-	newPhase(0,0,k)=arg(ydata(0,0,k))*(180.0/C::pi);
+	newPhase(0,0,k)=arg(ydata(0,0,k))*(180.0/std::numbers::pi);
 	newAmp(0,0,k)=abs(ydata(0,0,k));
 	newDelay(0,0,k)=real(ydata(1,0,k));
       }
       else if(whichPol_p==1){
-	newPhase(0,0,k)=arg(ydata(2,0,k))*(180.0/C::pi);
+	newPhase(0,0,k)=arg(ydata(2,0,k))*(180.0/std::numbers::pi);
 	newAmp(0,0,k)=abs(ydata(2,0,k));
 	newDelay(0,0,k)=real(ydata(3,0,k));
       }
       else if(whichPol_p==2){
-	newPhase(0,0,k)=(arg(ydata(0,0,k))-arg(ydata(2,0,k)))*180.0/C::pi;
+	newPhase(0,0,k)=(arg(ydata(0,0,k))-arg(ydata(2,0,k)))*180.0/std::numbers::pi;
 	while(newPhase(0,0,k) > 180.0){
 	  newPhase(0,0,k)-=360.0;
 	}
@@ -1265,7 +1266,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	newDelay(0,0,k)=real(ydata(1,0,k)-ydata(3,0,k));
       }
       else if(whichPol_p==3){
-	newPhase(0,0,k)=arg( (ydata(0,0,k) + ydata(2,0,k))/2.0)*180.0/C::pi;
+	newPhase(0,0,k)=arg( (ydata(0,0,k) + ydata(2,0,k))/2.0)*180.0/std::numbers::pi;
 	newAmp(0,0,k)=abs((ydata(0,0,k)+ydata(2,0,k))/2.0);
 	newDelay(0,0,k)=real(ydata(3,0,k)+ydata(1,0,k))/2.0;	  
       }
@@ -1276,33 +1277,33 @@ Int PlotCal::multiTables(const Table& tablein,
     }
  
 
-    ScalarColumn<Int> newAnt1(tabB, "ANTENNA1");
+    ScalarColumn<int> newAnt1(tabB, "ANTENNA1");
     newAnt1.putColumn(ant1);
-    ScalarColumn<Int> newAnt2(tabB, "ANTENNA2");
+    ScalarColumn<int> newAnt2(tabB, "ANTENNA2");
     newAnt2.putColumn(ant2);
-    ScalarColumn<Int> cal_desc(tabB, "CAL_DESC_ID");
+    ScalarColumn<int> cal_desc(tabB, "CAL_DESC_ID");
     cal_desc.putColumn(origCalDesc);
-    ArrayColumn<Bool> flagCol(tabB, "FLAG");
+    ArrayColumn<bool> flagCol(tabB, "FLAG");
     flagCol.putColumn(flag);
     label_p[1]="Time";
     plotopts_p.define("timeplot", "x");
-    ScalarColumn<Double> newtime(tabB, "TIME");
+    ScalarColumn<double> newtime(tabB, "TIME");
     newtime.putColumn(origTime);
-    ArrayColumn<Float> phase(tabB, "PHASE");
+    ArrayColumn<float> phase(tabB, "PHASE");
     phase.putColumn(newPhase);
-    ArrayColumn<Float> amp(tabB, "AMP");
+    ArrayColumn<float> amp(tabB, "AMP");
     amp.putColumn(newAmp);
-    ArrayColumn<Float> del(tabB, "DELAY");
+    ArrayColumn<float> del(tabB, "DELAY");
     del.putColumn(newDelay);
-    ArrayColumn<Float> delrat(tabB, "DELAYRATE");
+    ArrayColumn<float> delrat(tabB, "DELAYRATE");
     delrat.putColumn(newDelayRate);
-    ScalarColumn<Int> newBas(tabB, "BASELINE");
+    ScalarColumn<int> newBas(tabB, "BASELINE");
     newBas.putColumn(baselines);
 
 
   }
 
-  void PlotCal::subplotToPanel(const Int&subplot, Int& nrows, Int& ncols, Int& panel){
+  void PlotCal::subplotToPanel(const int&subplot, int& nrows, int& ncols, int& panel){
     
     LogIO os(LogOrigin("plotcal", "subplotToPanel", WHERE));
     nrows=0;
@@ -1329,12 +1330,12 @@ Int PlotCal::multiTables(const Table& tablein,
     LogIO os(LogOrigin("plotcal", "setplotsymplols", WHERE));
     //Stolen from msplot
     std::string plotsymbol;
-    Int nblanks=plotSymbol.freq(" ");
+    int nblanks=plotSymbol.freq(" ");
     if(nblanks > 0){
       std::string *splitstrings = new std::string[nblanks+1];
       nblanks=split(plotSymbol, splitstrings, nblanks+1, " ");
       plotsymbol=splitstrings[0];
-      for (Int k = 1 ; k < nblanks; ++k)
+      for (int k = 1 ; k < nblanks; ++k)
 	plotsymbol=plotsymbol+splitstrings[k];
     }
     else{
@@ -1377,11 +1378,11 @@ Int PlotCal::multiTables(const Table& tablein,
       antNames = ROMSAntennaColumns(ms.antenna()).name().getColumn();
      
       if ((calType_p.find("M") != std::string::npos)) {
-	Int nant=antNames.nelements();
+	int nant=antNames.nelements();
 	Vector<std::string> blNames(nant*(nant+1)/2);
-	Int k=0;
-	for (Int i=0;i<nant;++i)
-	  for (Int j=i;j<nant;++j,++k) 
+	int k=0;
+	for (int i=0;i<nant;++i)
+	  for (int j=i;j<nant;++j,++k)
 	    blNames(k)=antNames(i)+"-"+antNames(j);
 	antNames.resize();
 	antNames = blNames;
@@ -1400,7 +1401,7 @@ Int PlotCal::multiTables(const Table& tablein,
 
 
   // Interpret antenna indices (via MSSelection)
-  Vector<Int> PlotCal::getAntIdx(const std::string& antenna) {
+  Vector<int> PlotCal::getAntIdx(const std::string& antenna) {
     
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1417,15 +1418,15 @@ Int PlotCal::multiTables(const Table& tablein,
 
 	mssel.setAntennaExpr(antenna);
 
-	Int nAnt=ms.antenna().nrow();
+	int nAnt=ms.antenna().nrow();
 
-	Vector<Int> a1=mssel.getAntenna1List(&ms);
-	Vector<Int> a2=mssel.getAntenna2List(&ms);
-	Vector<Int> bllist;
-	Int nbl=0;
-	Int i,j;
-	for (uInt ii=0;ii<a1.nelements();++ii) {
-	  for (uInt jj=0;jj<a2.nelements();++jj) {
+	Vector<int> a1=mssel.getAntenna1List(&ms);
+	Vector<int> a2=mssel.getAntenna2List(&ms);
+	Vector<int> bllist;
+	int nbl=0;
+	int i,j;
+	for (unsigned int ii=0;ii<a1.nelements();++ii) {
+	  for (unsigned int jj=0;jj<a2.nelements();++jj) {
 	    if (a1(ii)>a2(jj)) {
 	      j=a1(ii);
 	      i=a2(jj);
@@ -1434,7 +1435,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	      i=a1(ii);
 	      j=a2(jj);
 	    }
-	    bllist.resize(nbl+1,True);
+	    bllist.resize(nbl+1,true);
 	    bllist(nbl)=(i+1)*(i+2)/2 + (nAnt-i-1)*i + j-i-1;
 	    ++nbl;
 	  }
@@ -1448,13 +1449,13 @@ Int PlotCal::multiTables(const Table& tablein,
       }
     }
     else {
-      return Vector<Int>();
+      return Vector<int>();
     }
 
   }
 
   // Interpret field indices (MSSelection)
-  Vector<Int> PlotCal::getFieldIdx(const std::string& field) {
+  Vector<int> PlotCal::getFieldIdx(const std::string& field) {
     
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1463,13 +1464,13 @@ Int PlotCal::multiTables(const Table& tablein,
       return mssel.getFieldList(&ms);
     }
     else {
-      return Vector<Int>();
+      return Vector<int>();
     }
     
   }
 
   // Get cal_desc indices (via MSSelection on spws)
-  Vector<Int> PlotCal::getSpwIdx(const std::string& spw, Matrix<Int>& chanId) {
+  Vector<int> PlotCal::getSpwIdx(const std::string& spw, Matrix<int>& chanId) {
 
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1488,21 +1489,21 @@ Int PlotCal::multiTables(const Table& tablein,
       return mssel.getSpwList(&ms);
     }
     else {
-      return Vector<Int>();
+      return Vector<int>();
     }
 
   }
 
   // Get cal_desc indices (from spw indices)
-  Vector<Int> PlotCal::getCalDescIds(const Vector<Int> selspws) {
+  Vector<int> PlotCal::getCalDescIds(const Vector<int> selspws) {
     
-    Vector<Int> allcds(nCalDesc_p);
-    Vector<Bool> cdmask(nCalDesc_p,False);
+    Vector<int> allcds(nCalDesc_p);
+    Vector<bool> cdmask(nCalDesc_p,false);
     indgen(allcds);
 
-    for (Int icd=0;icd<nCalDesc_p;++icd) {
-      cdmask(icd)=False;
-      for (Int ispw=0;ispw<Int(selspws.nelements());++ispw)
+    for (int icd=0;icd<nCalDesc_p;++icd) {
+      cdmask(icd)=false;
+      for (int ispw=0;ispw<int(selspws.nelements());++ispw)
 	cdmask(icd)|=anyEQ(tabSpws_p.column(icd),selspws(ispw));
     }
 
@@ -1511,7 +1512,7 @@ Int PlotCal::multiTables(const Table& tablein,
   }
 
   // Interpret field indices (MSSelection)
-  Matrix<Double> PlotCal::getTimeRange(const std::string& time) {
+  Matrix<double> PlotCal::getTimeRange(const std::string& time) {
 
     if (msName_p!="" && Table::isReadable(msName_p)) {
       MeasurementSet ms(msName_p);
@@ -1520,7 +1521,7 @@ Int PlotCal::multiTables(const Table& tablein,
       return mssel.getTimeList(&ms);
     }
     else {
-      return Matrix<Double>();
+      return Matrix<double>();
     }
 
   }
@@ -1531,25 +1532,25 @@ Int PlotCal::multiTables(const Table& tablein,
       throw(AipsError("MS is not available to get frequencies for freq axis. Please plot channels instead."));
 
     MeasurementSet ms(msName_p);
-    ArrayColumn<Double> chanfreqcol(ROMSSpWindowColumns(ms.spectralWindow()).chanFreq());
+    ArrayColumn<double> chanfreqcol(ROMSSpWindowColumns(ms.spectralWindow()).chanFreq());
 
     startFreq_p.resize(nCalDesc_p);
     stepFreq_p.resize(nCalDesc_p);
     nchan_p.resize(nCalDesc_p);
 
-    for (Int icd=0;icd<nCalDesc_p;++icd) {
+    for (int icd=0;icd<nCalDesc_p;++icd) {
 
-      Int ispw=tabSpws_p(0,icd);
+      int ispw=tabSpws_p(0,icd);
       if (ispw<0) ispw=0;
       //      cout << icd << " " << tabSpws_p(0,icd) << "  chanfreqcol.shape() = " << chanfreqcol.shape(ispw) << endl;
 
-      Vector<Double> chanfreq = chanfreqcol(ispw);
-      Int nchan=chanfreq.nelements();
+      Vector<double> chanfreq = chanfreqcol(ispw);
+      int nchan=chanfreq.nelements();
 
       nchan_p(icd)=nchan;  // used in virtualBPoly()
 
       startFreq_p(icd) = chanfreq(MSstartChan_p(icd));
-      stepFreq_p(icd)= nchan>1 ? (chanfreq(nchan-1)-chanfreq(0))/Double(nchan-1): 0.0;
+      stepFreq_p(icd)= nchan>1 ? (chanfreq(nchan-1)-chanfreq(0))/double(nchan-1): 0.0;
 
       //      cout << "    " << startFreq_p(icd) << " " << stepFreq_p(icd) << endl;
 
@@ -1563,14 +1564,14 @@ Int PlotCal::multiTables(const Table& tablein,
 
 
 
-  void PlotCal::virtualBPoly( Table& tabB, Int& nchan ){
+  void PlotCal::virtualBPoly( Table& tabB, int& nchan ){
 
     //    cout << "Evalutating BPOLY solutions...." << endl;
 
     //    ScalarColumn<Int> origAnt1(tabSel_p, "ANTENNA1");
-    ScalarColumn<Int> origFld(tabSel_p, "FIELD_ID");
-    ScalarColumn<Int> origCalDesc(tabSel_p, "CAL_DESC_ID");
-    ScalarColumn<Double> origTime(tabSel_p, "TIME");
+    ScalarColumn<int> origFld(tabSel_p, "FIELD_ID");
+    ScalarColumn<int> origCalDesc(tabSel_p, "CAL_DESC_ID");
+    ScalarColumn<double> origTime(tabSel_p, "TIME");
 
     // The following is cribbed from MeasurementComponents/BPoly.cc
     //-------------------------------------------------------------
@@ -1580,7 +1581,7 @@ Int PlotCal::multiTables(const Table& tablein,
     // Attach a calibration table columns accessor
     BJonesPolyMCol col(calTable);
     
-    Int ndesc=calTable.nRowDesc();
+    int ndesc=calTable.nRowDesc();
 
     startFreq_p.resize(ndesc);
     stepFreq_p.resize(ndesc);
@@ -1589,34 +1590,34 @@ Int PlotCal::multiTables(const Table& tablein,
     getFreqInfo();
 
     // Fill the bandpass correction cache
-    Int nrow = calTable.nRowMain();
+    int nrow = calTable.nRowMain();
 
-    Int npolin=2;
+    int npolin=2;
 
     IPosition ipin(3,npolin,max(nchan_p),nrow);
     
-    Cube<Bool> flag(ipin);
-    flag=True;
+    Cube<bool> flag(ipin);
+    flag=true;
     Cube<Complex> gain(ipin);
     gain.set(Complex(1.0));
-    Float Amp(0.0),Pha(0.0);
+    float Amp(0.0),Pha(0.0);
 
-    Vector<Int> origAnt1(nrow,0);
+    Vector<int> origAnt1(nrow,0);
 
     IPosition ipos(3,0,0,0);
     IPosition iposOK(2,0,0);
 
     whichPol_p=0;
     
-    for (Int row=0; row < nrow; row++) {
+    for (int row=0; row < nrow; row++) {
       
       // CalDescId
-      Int idesc=col.calDescId().asInt(row);
+      int idesc=col.calDescId().asInt(row);
 
-      Int nchan=nchan_p(idesc);
+      int nchan=nchan_p(idesc);
 
       // Antenna id.
-      Int antennaId = col.antenna1().asInt(row);
+      int antennaId = col.antenna1().asInt(row);
       origAnt1(row)=antennaId;
       ipos(2)=antennaId;
       iposOK(1)=antennaId;
@@ -1628,53 +1629,53 @@ Int PlotCal::multiTables(const Table& tablein,
       Complex factor = col.scaleFactor().asComplex(row);
       
       // Extract the polynomial coefficients in amplitude and phase
-      Int nAmp = col.nPolyAmp().asInt(row);
-      Int nPhase = col.nPolyPhase().asInt(row);
-      Matrix<Double> ampCoeff(nAmp,2);
-      Matrix<Double> phaseCoeff(nPhase,2);
-      Array<Double> ampCoeffArray, phaseCoeffArray;
+      int nAmp = col.nPolyAmp().asInt(row);
+      int nPhase = col.nPolyPhase().asInt(row);
+      Matrix<double> ampCoeff(nAmp,2);
+      Matrix<double> phaseCoeff(nPhase,2);
+      Array<double> ampCoeffArray, phaseCoeffArray;
       col.polyCoeffAmp().get(row, ampCoeffArray);
       col.polyCoeffPhase().get(row, phaseCoeffArray);
       
       IPosition ampPos = ampCoeffArray.shape();
       ampPos = 0;
-      for (Int k=0; k < 2*nAmp; k++) {
+      for (int k=0; k < 2*nAmp; k++) {
 	ampPos.setLast(IPosition(1,k));
 	ampCoeff(k%nAmp,k/nAmp) = ampCoeffArray(ampPos);
       };
       
       IPosition phasePos = phaseCoeffArray.shape();
       phasePos = 0;
-      for (Int k=0; k < 2*nPhase; k++) {
+      for (int k=0; k < 2*nPhase; k++) {
 	phasePos.setLast(IPosition(1,k));
 	phaseCoeff(k%nPhase,k/nPhase) = phaseCoeffArray(phasePos);
       };
       
       // Extract the valid domain for the polynomial
-      Vector<Double> freqDomain(2);
+      Vector<double> freqDomain(2);
       col.validDomain().get(row, freqDomain);
-      Double x1 = freqDomain(0);
-      Double x2 = freqDomain(1);
+      double x1 = freqDomain(0);
+      double x2 = freqDomain(1);
 
-      Vector<Double> freq(nchan);
-      Double dfreq( (x2-x1)/Double(nchan-1) );
-      for (Int ichan=0;ichan<nchan;++ichan)
-	freq(ichan)=(startFreq_p(idesc)+Double(ichan)*stepFreq_p(idesc))*1.0e6;
+      Vector<double> freq(nchan);
+      double dfreq( (x2-x1)/double(nchan-1) );
+      for (int ichan=0;ichan<nchan;++ichan)
+	freq(ichan)=(startFreq_p(idesc)+double(ichan)*stepFreq_p(idesc))*1.0e6;
 
 
-      for (Int ipol=0;ipol<2;ipol++) {
+      for (int ipol=0;ipol<2;ipol++) {
 	
-	Vector<Double> ac(ampCoeff.column(ipol));
-	Vector<Double> pc(phaseCoeff.column(ipol));
+	Vector<double> ac(ampCoeff.column(ipol));
+	Vector<double> pc(phaseCoeff.column(ipol));
 	
 	// Only do non-triv calc if coeffs are non-triv
-	if (anyNE(ac,Double(0.0)) ||
-	    anyNE(pc,Double(0.0)) ) {
+	if (anyNE(ac,double(0.0)) ||
+	    anyNE(pc,double(0.0)) ) {
 	  
 	  ipos(0)=ipol;
 	  
 	  // Loop over frequency channel
-	  for (Int chan=0; chan < nchan; chan++) {
+	  for (int chan=0; chan < nchan; chan++) {
 	    ipos(1)=chan;
 	    iposOK(0)=chan;
 	    
@@ -1684,7 +1685,7 @@ Int PlotCal::multiTables(const Table& tablein,
 	      Pha = getChebVal(pc, x1, x2, freq(chan));
 	      gain(ipol,chan,row)=Complex(Amp)*Complex(cos(Pha),sin(Pha));
 	      // Set flag for valid cache value
-	      flag(ipol,chan,row) = False;
+	      flag(ipol,chan,row) = false;
 	    }
 	  }
 	}
@@ -1697,42 +1698,42 @@ Int PlotCal::multiTables(const Table& tablein,
       throw(AipsError("No unflagged solutions to plot."));
 
     // Handle x-axis issues
-    Vector<Double> newtime=origTime.getColumn();
+    Vector<double> newtime=origTime.getColumn();
 
     // A Table Description for the virtual table for TablePlot
     TableDesc td("", "1", TableDesc::Scratch);
     td.comment() = "A memory B table (derived from BPOLY)";
-    td.addColumn (ScalarColumnDesc<Double> ("TIME"));
-    td.addColumn (ScalarColumnDesc<Int>("ANTENNA1"));
-    td.addColumn (ScalarColumnDesc<Int>("FIELD_ID"));
-    td.addColumn (ScalarColumnDesc<Int>("CAL_DESC_ID"));
+    td.addColumn (ScalarColumnDesc<double> ("TIME"));
+    td.addColumn (ScalarColumnDesc<int>("ANTENNA1"));
+    td.addColumn (ScalarColumnDesc<int>("FIELD_ID"));
+    td.addColumn (ScalarColumnDesc<int>("CAL_DESC_ID"));
     td.addColumn (ArrayColumnDesc<Complex>("GAIN"));
-    td.addColumn (ArrayColumnDesc<Bool> ("FLAG"));
+    td.addColumn (ArrayColumnDesc<bool> ("FLAG"));
     
     // Now create a new table from the description.
     SetupNewTable aNewTab("BGscratch", td, Table::New);
     tabB = Table (aNewTab, Table::Memory, nrow);
     
-    ScalarColumn<Double> newtimecol(tabB, "TIME");
+    ScalarColumn<double> newtimecol(tabB, "TIME");
     newtimecol.putColumn(newtime);
-    ScalarColumn<Int> newAnt1(tabB, "ANTENNA1");
+    ScalarColumn<int> newAnt1(tabB, "ANTENNA1");
     newAnt1.putColumn(origAnt1);
-    ScalarColumn<Int> fieldid(tabB, "FIELD_ID");
+    ScalarColumn<int> fieldid(tabB, "FIELD_ID");
     fieldid.putColumn(origFld);
-    ScalarColumn<Int> cal_desc(tabB, "CAL_DESC_ID");
+    ScalarColumn<int> cal_desc(tabB, "CAL_DESC_ID");
     cal_desc.putColumn(origCalDesc);
     ArrayColumn<Complex> newGain(tabB, "GAIN");
     newGain.putColumn(gain);
-    ArrayColumn<Bool> flagCol(tabB, "FLAG");
+    ArrayColumn<bool> flagCol(tabB, "FLAG");
     flagCol.putColumn(flag);
 
     //    cout << "...done." << endl;
 
   }
 
-  Double PlotCal::getChebVal (const Vector<Double>& coeff,
-			      const Double& xinit, const Double& xfinal,
-			      const Double& x)
+  double PlotCal::getChebVal (const Vector<double>& coeff,
+			      const double& xinit, const double& xfinal,
+			      const double& x)
   {
     // Compute a Chebyshev polynomial value using the CLIC library
     // Input:
@@ -1744,21 +1745,21 @@ Int PlotCal::multiTables(const Table& tablein,
     //    getChebVal  Double                      Chebyshev polynomial value
     //
     // Re-scale x-ordinate
-    Double xcap=0;
+    double xcap=0;
     xcap=((x-xinit)-(xfinal-x))/(xfinal-xinit);
     
     // Compute polynomial
-    Int deg=coeff.shape().asVector()(0);
-    Vector<Double> val(deg);
-    Bool check;
-    Int checkval;
+    int deg=coeff.shape().asVector()(0);
+    Vector<double> val(deg);
+    bool check;
+    int checkval;
     cheb(&deg,
 	 &xcap,
 	 val.getStorage(check),
 	 &checkval);
     
-    Double soly=0.0;
-    for (Int mm=0; mm< deg; mm++){
+    double soly=0.0;
+    for (int mm=0; mm< deg; mm++){
       soly+= coeff[mm]*val[mm];
     }
     
@@ -1785,39 +1786,39 @@ void PlotCal::virtualGSpline( Table& tabG ) {
   calBuffer.synchronize();
   calBuffer.fillCache();
 
-  Double freqRatio=1.0;
-  Double vbFreqHz = 1.0; // 1.0e9*mean(currFreq());
+  double freqRatio=1.0;
+  double vbFreqHz = 1.0; // 1.0e9*mean(currFreq());
 
   //  cout << "vbFreqHz = " << vbFreqHz << endl;
 
-  Vector<Int> antidlist=calBuffer.antenna1();
-  Int nAnt=GenSort<Int>::sort(antidlist,Sort::Ascending,
+  Vector<int> antidlist=calBuffer.antenna1();
+  int nAnt=GenSort<int>::sort(antidlist,Sort::Ascending,
 			      Sort::NoDuplicates);
-  antidlist.resize(nAnt,True);
+  antidlist.resize(nAnt,true);
 
-  Int nTime(1000);
-  Int nRow(nAnt*nTime);
-  Vector<Double> times(nRow,0.0);
-  Vector<Int> ant1(nRow,-1);
+  int nTime(1000);
+  int nRow(nAnt*nTime);
+  Vector<double> times(nRow,0.0);
+  Vector<int> ant1(nRow,-1);
   Cube<Complex> gainspl(2,1,nRow);
   gainspl.set(Complex(1.0));
-  Cube<Bool> flag(2,1,nRow);
-  flag.set(True);
+  Cube<bool> flag(2,1,nRow);
+  flag.set(true);
     
   // Row counter
-  Int irow(0);
-  Double dt=-1.0;
-  Double mintime=-1.0;
+  int irow(0);
+  double dt=-1.0;
+  double mintime=-1.0;
   // Compute splines per antenna
-  for (Int iant=0; iant < nAnt; ++iant) {
+  for (int iant=0; iant < nAnt; ++iant) {
     
     // Match this antenna id. and the visibility buffer field id. 
     // in the calibration buffer
 
-    Int antid=antidlist(iant);
+    int antid=antidlist(iant);
 
 
-    Vector<Int> matchingRows = 
+    Vector<int> matchingRows =
       calBuffer.matchAntenna1AndFieldId(antid,0);
     
     // First sample is iant; will increment by nAnt below
@@ -1826,7 +1827,7 @@ void PlotCal::virtualGSpline( Table& tabG ) {
     if (matchingRows.nelements() > 0) {
 	  
       // Matching calibration solution found
-      Int row = matchingRows(0);
+      int row = matchingRows(0);
       
       Complex gain(calBuffer.scaleFactor()(row));
       std::string mode = calBuffer.polyMode()(row);
@@ -1840,45 +1841,45 @@ void PlotCal::virtualGSpline( Table& tabG ) {
       refFreqPos = 0;
       refFreqPos.setLast(IPosition(1,row));
       MFrequency refFreq = calBuffer.refFreqMeas()(refFreqPos);
-      Double refFreqHz = refFreq.get("Hz").getValue();
+      double refFreqHz = refFreq.get("Hz").getValue();
       vbFreqHz = refFreqHz;
       freqRatio = abs(refFreqHz) > 0 ? vbFreqHz / refFreqHz : 1.0;
       //      cout << "freqRatio = " << freqRatio << endl;
 
-      Vector<Double> ampKnots;
-      Vector<Double> phaseKnots;
-      Vector<Double> ampCoeff;
-      Vector<Double> phaseCoeff;
-      Int nPolyA(0);
-      Int nPolyP(0);
+      Vector<double> ampKnots;
+      Vector<double> phaseKnots;
+      Vector<double> ampCoeff;
+      Vector<double> phaseCoeff;
+      int nPolyA(0);
+      int nPolyP(0);
 
       // Compute amplitude polynomial
       if ((mode.find("AMP") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	// Extract amplitude spline polynomial knots
 	IPosition ampKnotsPos = calBuffer.splineKnotsAmp().shape();
 	ampKnotsPos = 0;
-	Int nAmpKnotsPos = ampKnotsPos.nelements();
+	int nAmpKnotsPos = ampKnotsPos.nelements();
 	ampKnotsPos[nAmpKnotsPos-1] = row;
-	Int nKnots = calBuffer.nKnotsAmp()(row);
+	int nKnots = calBuffer.nKnotsAmp()(row);
 	ampKnots.resize(nKnots);
-	for (Int k=0; k < nKnots; k++) {
+	for (int k=0; k < nKnots; k++) {
 	  ampKnotsPos[nAmpKnotsPos-2] = k;
 	  ampKnots(k) = calBuffer.splineKnotsAmp()(ampKnotsPos);
 	};
 
 	if (dt<0.0) {
-	  dt=(max(ampKnots)-min(ampKnots))/Double(nTime);
+	  dt=(max(ampKnots)-min(ampKnots))/double(nTime);
 	  mintime=ampKnots(0)+dt/2.0;
 	}
 
 	// Extract amplitude spline polynomial coefficients
 	IPosition ampCoeffPos = calBuffer.polyCoeffAmp().shape();
 	ampCoeffPos = 0;
-	Int nAmpCoeffPos = ampCoeffPos.nelements();
+	int nAmpCoeffPos = ampCoeffPos.nelements();
 	ampCoeffPos[nAmpCoeffPos-1] = row;
 	nPolyA = calBuffer.nPolyAmp()(row);
 	ampCoeff.resize(2*nPolyA);
-	for (Int k=0; k < 2*nPolyA; k++) {
+	for (int k=0; k < 2*nPolyA; k++) {
 	  ampCoeffPos[nAmpCoeffPos-2] = k;
 	  ampCoeff(k) = calBuffer.polyCoeffAmp()(ampCoeffPos);
 	};
@@ -1893,28 +1894,28 @@ void PlotCal::virtualGSpline( Table& tabG ) {
 	// Extract phase spline polynomial knots
 	IPosition phaseKnotsPos = calBuffer.splineKnotsPhase().shape();
 	phaseKnotsPos = 0;
-	Int nPhaseKnotsPos = phaseKnotsPos.nelements();
+	int nPhaseKnotsPos = phaseKnotsPos.nelements();
 	phaseKnotsPos[nPhaseKnotsPos-1] = row;
-	Int nKnots = calBuffer.nKnotsPhase()(row);
+	int nKnots = calBuffer.nKnotsPhase()(row);
 	phaseKnots.resize(nKnots);
-	for (Int k=0; k < nKnots; k++) {
+	for (int k=0; k < nKnots; k++) {
 	  phaseKnotsPos[nPhaseKnotsPos-2] = k;
 	  phaseKnots(k) = calBuffer.splineKnotsPhase()(phaseKnotsPos);
 	};
 
 	if (dt<0.0) {
-	  dt=(max(phaseKnots)-min(phaseKnots))/Double(nTime);
+	  dt=(max(phaseKnots)-min(phaseKnots))/double(nTime);
 	  mintime=phaseKnots(0)+dt/2.0;
 	}
 
 	// Extract phase spline polynomial coefficients
 	IPosition phaseCoeffPos = calBuffer.polyCoeffPhase().shape();
 	phaseCoeffPos = 0;
-	Int nPhaseCoeffPos = phaseCoeffPos.nelements();
+	int nPhaseCoeffPos = phaseCoeffPos.nelements();
 	phaseCoeffPos[nPhaseCoeffPos-1] = row;
 	nPolyP = calBuffer.nPolyPhase()(row);
 	phaseCoeff.resize(2*nPolyP);
-	for (Int k=0; k < 2*nPolyP; k++) {
+	for (int k=0; k < 2*nPolyP; k++) {
 	  phaseCoeffPos[nPhaseCoeffPos-2] = k;
 	  phaseCoeff(k) = calBuffer.polyCoeffPhase()(phaseCoeffPos);
 	};
@@ -1922,20 +1923,20 @@ void PlotCal::virtualGSpline( Table& tabG ) {
       };
       
       
-      for (Int itime=0;itime<nTime;++itime) {
+      for (int itime=0;itime<nTime;++itime) {
 	
-	times(irow)=mintime + Double(itime)*dt;
+	times(irow)=mintime + double(itime)*dt;
 	ant1(irow)=antid;
 
 	//	cout << itime << " " << MVTime(times(irow)/C::day).string(MVTime::YMD,7) << endl;
 
-	Vector<Double> ac;
-	Vector<Double> pc;
-	Vector<Double> ampVal(2,1.0);
-	Vector<Double> phaseVal(2,0.0);
+	Vector<double> ac;
+	Vector<double> pc;
+	Vector<double> ampVal(2,1.0);
+	Vector<double> phaseVal(2,0.0);
 	
 	// Fill the gainspl array 
-	for (Int ipol=0;ipol<2;++ipol) {
+	for (int ipol=0;ipol<2;++ipol) {
 
 	  if ((mode.find("AMP") != std::string::npos) || (mode.find("A&P") != std::string::npos)) {
 	    ac.reference(ampCoeff(IPosition(1,ipol*nPolyA),
@@ -1960,7 +1961,7 @@ void PlotCal::virtualGSpline( Table& tabG ) {
 
 	  gainspl(ipol,0,irow) = gain * ampVal(ipol) * Complex(cos(phaseVal(ipol)), 
 							       sin(phaseVal(ipol)) );
-	  flag(ipol,0,irow) = False;
+	  flag(ipol,0,irow) = false;
 
       /*
 	  cout << itime << iant << ipol << " "
@@ -1989,28 +1990,28 @@ void PlotCal::virtualGSpline( Table& tabG ) {
   // A Table Description for the virtual table for TablePlot
   TableDesc td("", "1", TableDesc::Scratch);
   td.comment() = "A memory G table (derived from GSPLINE)";
-  td.addColumn (ScalarColumnDesc<Double> ("TIME"));
-  td.addColumn (ScalarColumnDesc<Int>("ANTENNA1"));
-  td.addColumn (ScalarColumnDesc<Int>("FIELD_ID"));
-  td.addColumn (ScalarColumnDesc<Int>("CAL_DESC_ID"));
+  td.addColumn (ScalarColumnDesc<double> ("TIME"));
+  td.addColumn (ScalarColumnDesc<int>("ANTENNA1"));
+  td.addColumn (ScalarColumnDesc<int>("FIELD_ID"));
+  td.addColumn (ScalarColumnDesc<int>("CAL_DESC_ID"));
   td.addColumn (ArrayColumnDesc<Complex>("GAIN"));
-  td.addColumn (ArrayColumnDesc<Bool> ("FLAG"));
+  td.addColumn (ArrayColumnDesc<bool> ("FLAG"));
     
   // Now create a new table from the description.
   SetupNewTable aNewTab("BGscratch", td, Table::New);
   tabG = Table (aNewTab, Table::Memory, nRow);
   
-  ScalarColumn<Double> newtimecol(tabG, "TIME");
+  ScalarColumn<double> newtimecol(tabG, "TIME");
   newtimecol.putColumn(times);
-  ScalarColumn<Int> newAnt1(tabG, "ANTENNA1");
+  ScalarColumn<int> newAnt1(tabG, "ANTENNA1");
   newAnt1.putColumn(ant1);
-  ScalarColumn<Int> fieldid(tabG, "FIELD_ID");
+  ScalarColumn<int> fieldid(tabG, "FIELD_ID");
   fieldid.fillColumn(0);
-  ScalarColumn<Int> cal_desc(tabG, "CAL_DESC_ID");
+  ScalarColumn<int> cal_desc(tabG, "CAL_DESC_ID");
   cal_desc.fillColumn(0);
   ArrayColumn<Complex> newGain(tabG, "GAIN");
   newGain.putColumn(gainspl);
-  ArrayColumn<Bool> flagCol(tabG, "FLAG");
+  ArrayColumn<bool> flagCol(tabG, "FLAG");
   flagCol.putColumn(flag);
 
   //  cout << "...done." << endl;
@@ -2022,9 +2023,9 @@ void PlotCal::virtualGSpline( Table& tabG ) {
 //----------------------------------------------------------------------------
 
 
-Double PlotCal::getSplineVal (Double x, 
-			      Vector<Double>& knots,
-			      Vector<Double>& coeff)
+double PlotCal::getSplineVal (double x,
+			      Vector<double>& knots,
+			      Vector<double>& coeff)
 {
 // Compute a polynomial spline value using the GILDAS routine getbspl
 // Input:
@@ -2037,10 +2038,10 @@ Double PlotCal::getSplineVal (Double x,
   LogIO os (LogOrigin("GJonesSpline", "getSplineVal()", WHERE));
 
   // Use GILDAS library routine, getbspl
-  Int numOfknots=knots.nelements();
-  Int failflag;
-  Bool dum;
-  Double yval;
+  int numOfknots=knots.nelements();
+  int failflag;
+  bool dum;
+  double yval;
   getbspl(&numOfknots, 
 	  knots.getStorage(dum),
 	  coeff.getStorage(dum),

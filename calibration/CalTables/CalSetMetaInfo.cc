@@ -88,7 +88,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------
   //
-  std::string CalSetMetaInfo::getAntName(Int ant)
+  std::string CalSetMetaInfo::getAntName(int ant)
   {
     return (*calTableMSAC).name().getColumn()(ant);
   }
@@ -102,7 +102,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------
   //
-  std::string CalSetMetaInfo::getFieldName(Int field)
+  std::string CalSetMetaInfo::getFieldName(int field)
   {
     return (*calTableMSFC).name().getColumn()(field);
   }
@@ -116,7 +116,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------
   //
-  std::string CalSetMetaInfo::getSpwName(Int spw)
+  std::string CalSetMetaInfo::getSpwName(int spw)
   {
 	return (*calTableMSSpC).name().getColumn()(spw);
   }
@@ -130,16 +130,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------
   //
-  Double CalSetMetaInfo::getSpwRefFreq(Int spw)
+  double CalSetMetaInfo::getSpwRefFreq(int spw)
   {
     return (*calTableMSSpC).refFrequency().getColumn()(spw);
   }
   //
   //----------------------------------------------------------------
   //
-  Vector<Double> CalSetMetaInfo::getSpwRefFreqs()
+  Vector<double> CalSetMetaInfo::getSpwRefFreqs()
   {
-    return Vector<Double>((*calTableMSSpC).refFrequency().getColumn());
+    return Vector<double>((*calTableMSSpC).refFrequency().getColumn());
   }
   //
   //----------------------------------------------------------------
@@ -153,7 +153,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------
   //
-  Double CalSetMetaInfo::getSpwTotalBandwidth(Int spw)
+  double CalSetMetaInfo::getSpwTotalBandwidth(int spw)
   {
     return (*calTableMSSpC).totalBandwidth().getColumn()(spw);
   }
@@ -190,26 +190,26 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // this restriction will show up).  However, this is a good first
   // step.
   //
-  Bool CalSetMetaInfo::verify(CalSetMetaInfo& otherCSMI)
+  bool CalSetMetaInfo::verify(CalSetMetaInfo& otherCSMI)
   {
-    Bool spwVerified=False, antennaVerified=False, fieldVerified=False;
+    bool spwVerified=false, antennaVerified=false, fieldVerified=false;
     ostringstream spwMesg, antMesg, fieldMesg;
     // Verify that the entires in the SPW table are identical
     {
       Vector<std::string> thisSpwNames=getSpwNames(),
 	otherSpwNames=otherCSMI.getSpwNames();
-      Vector<Double> thisSpwRefFreq=getSpwRefFreqs(),
+      Vector<double> thisSpwRefFreq=getSpwRefFreqs(),
 	otherSpwRefFreq(otherCSMI.getSpwRefFreqs());
 
-      uInt n=thisSpwNames.nelements(),i;
+      unsigned int n=thisSpwNames.nelements(),i;
       spwVerified = (n <= otherSpwNames.nelements());
       if (spwVerified)
 	for(i=0;i<n;i++)
 	  {
 	    if (thisSpwNames(i) != otherSpwNames(i))
-	      {spwVerified = False;break;}
+	      {spwVerified = false;break;}
 	    if (thisSpwRefFreq(i) != otherSpwRefFreq(i))
-	      {spwVerified = False;break;}
+	      {spwVerified = false;break;}
 	  }
       if (!spwVerified)
 	spwMesg << "CalSetMetaInfo::verify: "
@@ -219,13 +219,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     {
       Vector<std::string> thisAntNames=getAntNames(),
 	otherAntNames=otherCSMI.getAntNames();
-      uInt n=thisAntNames.nelements(),i;
+      unsigned int n=thisAntNames.nelements(),i;
       antennaVerified = (n <= otherAntNames.nelements());
       if (antennaVerified)
 	for(i=0;i<n;i++)
 	  {
 	    if (thisAntNames(i) != otherAntNames(i))
-	      {antennaVerified = False;break;}
+	      {antennaVerified = false;break;}
 	  }
       if (!antennaVerified)
 	  antMesg << "CalSetMetaInfo::verify: "
@@ -235,13 +235,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     {
       Vector<std::string> thisFieldNames=getFieldNames(),
 	otherFieldNames=otherCSMI.getFieldNames();
-      uInt n=thisFieldNames.nelements(),i;
+      unsigned int n=thisFieldNames.nelements(),i;
       fieldVerified = (n <= otherFieldNames.nelements());
       if (fieldVerified)
 	for(i=0;i<n;i++)
 	  {
 	    if (thisFieldNames(i) != otherFieldNames(i))
-	      {fieldVerified = False;break;}
+	      {fieldVerified = false;break;}
 	  }
       if (!fieldVerified)
 	  fieldMesg << "CalSetMetaInfo::verify: "

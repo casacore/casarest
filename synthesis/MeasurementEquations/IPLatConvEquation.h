@@ -127,8 +127,8 @@ class IPLatConvEquation:
 public:
 
   // Construct the LatConvEquation setting the psf and measured data
-  IPLatConvEquation(Lattice<Float> & psf, 
-		  Lattice<Float> & dirtyImage);
+  IPLatConvEquation(Lattice<float> & psf,
+		  Lattice<float> & dirtyImage);
 
   // Somewhere I read that a destructor should alway be defined even if it
   // does nothing (as this one does).
@@ -137,14 +137,14 @@ public:
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual Bool residual(Lattice<Float> & result, 
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool residual(Lattice<float> & result,
+			const LinearModel< Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual Bool residual(Lattice<Float> & result, Float & chisq, 
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool residual(Lattice<float> & result, float & chisq,
+			const LinearModel< Lattice<float> > & model);
 
 private:
 
@@ -152,7 +152,7 @@ private:
   IPLatConvEquation();
 
   // Factor by which we normalize the PSF for the second convolution
-  Float itsQ;
+  float itsQ;
 
 };
 

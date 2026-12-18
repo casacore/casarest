@@ -57,7 +57,7 @@ ROCalHistoryColumns::ROCalHistoryColumns (const CalTable& calTable)
 void ROCalHistoryColumns::attach (const CalTable& calTable, 
 				  TableColumn& tabCol, 
 				  MSCalEnums::colDef colEnum, 
-				  const Bool& optional)
+				  const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -106,7 +106,7 @@ CalHistoryColumns::CalHistoryColumns (CalTable& calTable)
 void CalHistoryColumns::attach (CalTable& calTable, 
 				TableColumn& tabCol, 
 				MSCalEnums::colDef colEnum, 
-				const Bool& optional)
+				const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

@@ -44,9 +44,9 @@
 int main() {
 	{
 		cout << "Test constructor" << endl;
-		Double amp = 5.5;
-		Double center = 2.2;
-		Double fwhm = 3.3;
+		double amp = 5.5;
+		double center = 2.2;
+		double fwhm = 3.3;
 		LorentzianSpectralElement lse(amp, center, fwhm);
 		AlwaysAssert(lse.getAmpl() == amp, AipsError);
 		AlwaysAssert(lse.getCenter() == center, AipsError);

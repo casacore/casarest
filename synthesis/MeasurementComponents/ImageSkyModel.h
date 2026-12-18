@@ -95,27 +95,27 @@ class ImageSkyModel : public SkyModel {
 public:
 
   // Empty constructor
-  ImageSkyModel(const Int maxNumModels=1);
+  ImageSkyModel(const int maxNumModels=1);
 
-  void setMaxNumberModels(const Int maxNumModels);
+  void setMaxNumberModels(const int maxNumModels);
 
   // Copy constructor
   ImageSkyModel(const ImageSkyModel& sm);
 
   // Add a componentlist
-  virtual Bool add(ComponentList& compList);
+  virtual bool add(ComponentList& compList);
   //update componentlist
-  virtual Bool updatemodel(ComponentList& compList);
+  virtual bool updatemodel(ComponentList& compList);
 
 
   // Add an image. maxNumXfr is the maximum Number of transfer functions
   // that we might want to associate with this image.
-  virtual Int add(ImageInterface<Float>& image, const Int maxNumXfr=100);
+  virtual int add(ImageInterface<float>& image, const int maxNumXfr=100);
   //update model image...you have to have added it before...nmodels_p held has to be bigger that image here
   //its left to the caller to make sure the image is conformant...otherwise you are in trouble.
-  virtual Bool  updatemodel(const Int thismodel, ImageInterface<Float>& image);
+  virtual bool  updatemodel(const int thismodel, ImageInterface<float>& image);
   // Add a residual image
-  virtual Bool addResidual(Int image, ImageInterface<Float>& residual);
+  virtual bool addResidual(int image, ImageInterface<float>& residual);
 
   // Destructor
   virtual ~ImageSkyModel();
@@ -124,25 +124,25 @@ public:
   ImageSkyModel& operator=(const ImageSkyModel& other);
 
   // Number of models contained
-  virtual Int numberOfModels() {return nmodels_p;};
+  virtual int numberOfModels() {return nmodels_p;};
 
   // MFS : Number of taylor terms per model
-  virtual Int numberOfTaylorTerms() {return 1;};
+  virtual int numberOfTaylorTerms() {return 1;};
 
   // MFS : Reference Frequency
-  virtual Double getReferenceFrequency(){return 0.0;}
+  virtual double getReferenceFrequency(){return 0.0;}
 
   // MFS : Index of Taylor term in array of nmodels x ntaylorterms
   //virtual Int getTaylorIndex(Int index){return 0;}
-  virtual Int getTaylorIndex(Int index){return (Int)(index/nfields_p);}
+  virtual int getTaylorIndex(int index){return (int)(index/nfields_p);}
 
   // Is this model solveable?
-  Bool isSolveable(Int model=0);
+  bool isSolveable(int model=0);
 
   // Free and fix the model (returns previous status). Free means that
   // it will be solved for in any solution.
-  Bool free(Int model=0);
-  Bool  fix(Int model=0);
+  bool free(int model=0);
+  bool  fix(int model=0);
 
   // Initialize for gradient search
   virtual void initializeGradients();
@@ -151,50 +151,50 @@ public:
   virtual void finalizeGradients() {};
 
   // Does this have a component list?
-  Bool hasComponentList();
+  bool hasComponentList();
 
-  Bool isEmpty(Int model=0);
+  bool isEmpty(int model=0);
 
   // Return the component list
   virtual ComponentList& componentList();
 
   // Return actual images to be used by SkyEquation. 
   // <group>
-  ImageInterface<Float>& image(Int model=0);
-  ImageInterface<Complex>& cImage(Int model=0);
-  ImageInterface<Complex>& XFR(Int model=0, Int numXFR=0);
-  ImageInterface<Float>& PSF(Int model=0);
-  ImageInterface<Float>& gS(Int model=0);
-  ImageInterface<Float>& residual(Int model=0);
-  ImageInterface<Float>& ggS(Int model=0);
+  ImageInterface<float>& image(int model=0);
+  ImageInterface<Complex>& cImage(int model=0);
+  ImageInterface<Complex>& XFR(int model=0, int numXFR=0);
+  ImageInterface<float>& PSF(int model=0);
+  ImageInterface<float>& gS(int model=0);
+  ImageInterface<float>& residual(int model=0);
+  ImageInterface<float>& ggS(int model=0);
   // if (doFluxScale(mod))  image(mod) *  fluxScale(mod)  
   // gives actual brightness distribution
-  ImageInterface<Float>& fluxScale(Int model=0);
-  ImageInterface<Float>& work(Int model=0);
-  ImageInterface<Float>& deltaImage(Int model=0);
+  ImageInterface<float>& fluxScale(int model=0);
+  ImageInterface<float>& work(int model=0);
+  ImageInterface<float>& deltaImage(int model=0);
   // </group>
 
   // tells if this model needs to be multiplied by a flux scale image
-  Bool doFluxScale(Int model=0);
+  bool doFluxScale(int model=0);
   // require use of flux scale image
-  void mandateFluxScale(Int model=0);
+  void mandateFluxScale(int model=0);
 
-  Bool hasXFR(Int model=0);
+  bool hasXFR(int model=0);
 
   // Add to Sum weights, Chi-Squared
-  void addStatistics(Float sumwt, Float chisq) {sumwt_p+=sumwt;chisq_p+=chisq;}
+  void addStatistics(float sumwt, float chisq) {sumwt_p+=sumwt;chisq_p+=chisq;}
 
   // Weight per model (channels, polarizations)
-  Matrix<Float>& weight(Int model=0);
+  Matrix<float>& weight(int model=0);
 
   // Solve for this SkyModel: This replaces the image with
   // the residual image
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Solve explicitly for the residuals: same as solve for
   // this class
   // modelToMs determines if predicted vis is put in the MODEL_DATA column
-  Bool solveResiduals (SkyEquation& me, Bool modelToMS=False);
+  bool solveResiduals (SkyEquation& me, bool modelToMS=false);
 
   // Make the approximate PSFs needed for each model
   virtual void makeApproxPSFs(SkyEquation& se);
@@ -203,10 +203,10 @@ public:
   // addResidual, or a scratch image.
   // For example in WFImageSkyModel it might return the whole main image
   //rather than facets 
-  virtual ImageInterface<Float>& getResidual (Int model=0);
+  virtual ImageInterface<float>& getResidual (int model=0);
 
   // Return the fitted beam for each model
-  Vector<Float>& beam(Int model=0);
+  Vector<float>& beam(int model=0);
 
   // Set PGPlotter to be used
   void setPGPlotter(PGPlotter& pgp) { pgplotter_p = &pgp; }
@@ -226,7 +226,7 @@ public:
   void setCycleMaxPsfFraction(float x) { cycleMaxPsfFraction_p = x; }
 
   // Set the variable that switches on the progress display
-  void setDisplayProgress (const Bool display ) {displayProgress_p = display; };
+  void setDisplayProgress (const bool display ) {displayProgress_p = display; };
 
   // Set a variable to indicate the polarization frame in the data (circular or linear).
   // This is used along with the user's choice of output Stokes parameter
@@ -247,7 +247,7 @@ public:
   template<class M>
   static TempImage<M>* getTempImage(const TiledShape& imgShp,
                                     const CoordinateSystem& imgCoords,
-                                    const uInt nMouthsToFeed=1);
+                                    const unsigned int nMouthsToFeed=1);
 
 protected:
 
@@ -256,22 +256,22 @@ protected:
   // The modelToMS parameter is for committing to MODEL_DATA column of the MS
   // the predicted visibilities.
 
-  Bool makeNewtonRaphsonStep(SkyEquation& se, 
-			     Bool incremental=False, Bool modelToMS=False);
+  bool makeNewtonRaphsonStep(SkyEquation& se,
+			     bool incremental=false, bool modelToMS=false);
 
 
   // Get PGPlotter to be used
   PGPlotter* getPGPlotter() { return pgplotter_p; }
 
-  Int maxnmodels_p;
-  Int nmodels_p;
+  int maxnmodels_p;
+  int nmodels_p;
   //MFS
-  Int nfields_p;
+  int nfields_p;
 
-  Int maxNumXFR_p;
+  int maxNumXFR_p;
 
-  Float sumwt_p; 
-  Float chisq_p; 
+  float sumwt_p;
+  float chisq_p;
 
   // ComponentList
   ComponentList* componentList_p;
@@ -279,46 +279,46 @@ protected:
   // Images
   Vector<std::string> imageNames_p;
   // Everything here can be just interface
-  PtrBlock<ImageInterface<Float> * > image_p;
-  PtrBlock<ImageInterface<Float> * > residual_p;
+  Block<ImageInterface<float> * > image_p;
+  Block<ImageInterface<float> * > residual_p;
 
   // We actually create these
-  PtrBlock<TempImage<Complex> * > cimage_p;
-  PtrBlock<TempImage<Complex> * > cxfr_p;
-  PtrBlock<TempImage<Float> * > residualImage_p;
-  PtrBlock<TempImage<Float> * > gS_p;
-  PtrBlock<TempImage<Float> * > psf_p;
-  PtrBlock<TempImage<Float> * > ggS_p;
+  Block<TempImage<Complex> * > cimage_p;
+  Block<TempImage<Complex> * > cxfr_p;
+  Block<TempImage<float> * > residualImage_p;
+  Block<TempImage<float> * > gS_p;
+  Block<TempImage<float> * > psf_p;
+  Block<TempImage<float> * > ggS_p;
   // if (doFluxScale_p), image_p * fluxScale_p gives the true brightness
-  PtrBlock<TempImage<Float> * > fluxScale_p;
-  PtrBlock<TempImage<Float> * > work_p;
-  PtrBlock<TempImage<Float> * > deltaimage_p;
-  Block<Bool> solve_p;
-  Block<Bool> doFluxScale_p;
+  Block<TempImage<float> * > fluxScale_p;
+  Block<TempImage<float> * > work_p;
+  Block<TempImage<float> * > deltaimage_p;
+  Block<bool> solve_p;
+  Block<bool> doFluxScale_p;
 
-  PtrBlock<Matrix<Float> * > weight_p;
+  Block<Matrix<float> * > weight_p;
 
-  PtrBlock<Vector<Float> * > beam_p;
+  Block<Vector<float> * > beam_p;
 
   LogSink logSink_p;
   LogSink& logSink() {return logSink_p;};
 
   PGPlotter *pgplotter_p;
-  Bool displayProgress_p;
+  bool displayProgress_p;
   // This is the factor by which you multiply the worst outer
   // sidelobe by to get the threshold for the current cycle
-  Float cycleFactor_p;
+  float cycleFactor_p;
   // Cycle threshold will double in this number of iterations
   // (ie, use a large number if you don't want cycle threshold
   // to inch up)
-  Float cycleSpeedup_p;
+  float cycleSpeedup_p;
   // Cycle threshold = maxResidual x min(Max-Psf-Fraction , cyclefactor x maxpsfsidelobe)
-  Float cycleMaxPsfFraction_p;
+  float cycleMaxPsfFraction_p;
   // If PSF is done..should not redo it.
-  Bool donePSF_p;
+  bool donePSF_p;
   // check if model has been modified especially for continuing
   // a deconvolution
-  Bool modified_p;
+  bool modified_p;
   // Parameter to indicate the polaraization type of the data (circular or linear)
   // Required by cImage() to decide shapes.
   SkyModel::PolRep dataPolRep_p;

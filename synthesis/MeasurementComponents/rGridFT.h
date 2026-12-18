@@ -136,17 +136,17 @@ public:
   // mTangent is specified then the uvw rotation is done for
   // that location iso the image center.
   // <group>
-  rGridFT(Long cachesize, Int tilesize, std::shared_ptr<VisibilityResamplerBase>& visResampler,
-	  std::string convType="SF", Float padding=1.0, Bool usezero=True, Bool useDoublePrec=False);
-  rGridFT(Long cachesize, Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler, std::string convType,
-	 MPosition mLocation, Float padding=1.0, Bool usezero=True, 
-	 Bool useDoublePrec=False);
-  rGridFT(Long cachesize, Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,std::string convType,
-	 MDirection mTangent, Float padding=1.0, Bool usezero=True,
-	 Bool useDoublePrec=False);
-  rGridFT(Long cachesize, Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,std::string convType,
-	 MPosition mLocation, MDirection mTangent, Float passing=1.0,
-	 Bool usezero=True, Bool useDoublePrec=False);
+  rGridFT(long cachesize, int tilesize, std::shared_ptr<VisibilityResamplerBase>& visResampler,
+	  std::string convType="SF", float padding=1.0, bool usezero=true, bool useDoublePrec=false);
+  rGridFT(long cachesize, int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler, std::string convType,
+	 MPosition mLocation, float padding=1.0, bool usezero=true,
+	 bool useDoublePrec=false);
+  rGridFT(long cachesize, int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,std::string convType,
+	 MDirection mTangent, float padding=1.0, bool usezero=true,
+	 bool useDoublePrec=false);
+  rGridFT(long cachesize, int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,std::string convType,
+	 MPosition mLocation, MDirection mTangent, float passing=1.0,
+	 bool usezero=true, bool useDoublePrec=false);
   // </group>
 
   // Construct from a Record containing the rGridFT state
@@ -173,7 +173,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   
@@ -184,11 +184,11 @@ public:
 
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   
@@ -196,42 +196,42 @@ public:
   void makeImage(FTMachine::Type type,
 		 VisSet& vs,
 		 ImageInterface<Complex>& image,
-		 Matrix<Float>& weight);
+		 Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
     {throw(AipsError("rGridFT::normalizeImage() called"));}
 
   // Get the final weights image
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Save and restore the rGridFT to and from a record
-  virtual Bool toRecord(std::string& error, RecordInterface& outRec,
-			Bool withImage=False);
-  virtual Bool fromRecord(std::string& error, const RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, RecordInterface& outRec,
+			bool withImage=false);
+  virtual bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Can this FTMachine be represented by Fourier convolutions?
-  virtual Bool isFourier() {return True;}
+  virtual bool isFourier() {return true;}
 
-  virtual void setNoPadding(Bool nopad){noPadding_p=nopad;};
+  virtual void setNoPadding(bool nopad){noPadding_p=nopad;};
 
   virtual std::string name();
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected);
 
 protected:
 
 
   // Padding in FFT
-  Float padding_p;
+  float padding_p;
 
   // Get the appropriate data pointer
-  Array<Complex>* getDataPointer(const IPosition&, Bool);
+  Array<Complex>* getDataPointer(const IPosition&, bool);
 
   void ok();
 
@@ -239,20 +239,20 @@ protected:
 
   // Is this record on Grid? check both ends. This assumes that the
   // ends bracket the middle
-  Bool recordOnGrid(const VisBuffer& vb, Int rownr) const;
+  bool recordOnGrid(const VisBuffer& vb, int rownr) const;
 
   // Image cache
   LatticeCache<Complex> * imageCache;
 
   // Sizes
-  Long cachesize;
-  Int  tilesize;
+  long cachesize;
+  int  tilesize;
 
   // Gridder
-  ConvolveGridder<Double, Complex>* gridder;
+  ConvolveGridder<double, Complex>* gridder;
 
   // Is this tiled?
-  Bool isTiled;
+  bool isTiled;
 
   // Array lattice
   std::shared_ptr<Lattice<Complex> > arrayLattice;
@@ -263,29 +263,29 @@ protected:
 
   std::string convType;
 
-  Float maxAbsData;
+  float maxAbsData;
 
   // Useful IPositions
   IPosition centerLoc, offsetLoc;
 
   // Image Scaling and offset
-  Vector<Double> uvScale, uvOffset;
+  Vector<double> uvScale, uvOffset;
 
   // Array for non-tiled gridding
   Array<Complex> griddedData;
   Array<DComplex> griddedData2;
 
-  Int priorCacheSize;
+  int priorCacheSize;
 
   // Grid/degrid zero spacing points?
 
-  Bool usezero_p;
+  bool usezero_p;
 
   //force no padding
-  Bool noPadding_p;
+  bool noPadding_p;
 
   //Check if using put that avoids non-necessary reads
-  Bool usePut2_p;
+  bool usePut2_p;
 
   //machine name
   std::string machineName_p;

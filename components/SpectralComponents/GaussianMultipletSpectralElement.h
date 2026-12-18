@@ -126,7 +126,7 @@ public:
 	// Gaussian parameter.
 	GaussianMultipletSpectralElement(
 		const std::vector<GaussianSpectralElement>& estimates,
-		const Matrix<Double>& fixedRelationships
+		const Matrix<double>& fixedRelationships
 	);
 
 	// copy semantics
@@ -143,7 +143,7 @@ public:
 		const GaussianMultipletSpectralElement& other
 	);
 
-	Bool operator==(
+	bool operator==(
 		const GaussianMultipletSpectralElement& other
 	) const;
 
@@ -151,7 +151,7 @@ public:
 	const std::vector<GaussianSpectralElement>& getGaussians() const;
 
 	// get the constraints matrix
-	const Matrix<Double>& getConstraints() const;
+	const Matrix<double>& getConstraints() const;
 
 	//<group>
 	// These methods must be public because the architecture of
@@ -161,19 +161,19 @@ public:
 	// object configuration but rather set them implicitly at
 	// construction via the Vector<GaussianSpectralElement>
 	// passed to the constructor.
-	void set(const Vector<Double>& param);
+	void set(const Vector<double>& param);
 
-	void setError(const Vector<Double> &err);
+	void setError(const Vector<double> &err);
 
-	void fix(const Vector<Bool>& fix);
+	void fix(const Vector<bool>& fix);
 	// </group>
 	// Save to a record.
-	Bool toRecord(RecordInterface& out) const;
+	bool toRecord(RecordInterface& out) const;
 
 private:
 	std::vector<GaussianSpectralElement> _gaussians;
-	Matrix<Double> _constraints;
-	Matrix<uInt> _paramIndices;
+	Matrix<double> _constraints;
+	Matrix<unsigned int> _paramIndices;
 };
 
 ostream &operator<<(ostream &os, const GaussianMultipletSpectralElement &elem);

@@ -38,7 +38,7 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-ClarkCleanProgress::ClarkCleanProgress(PGPlotter* pgplotter, Int inc)
+ClarkCleanProgress::ClarkCleanProgress(PGPlotter* pgplotter, int inc)
   : itsPgplotter(pgplotter),
     currentIndex(0),
     currentTotalIterations(0),
@@ -65,14 +65,14 @@ ClarkCleanProgress::~ClarkCleanProgress()
 
 
 // Call back function
-Bool ClarkCleanProgress::info(const Bool lastcall,
-			      const Int iteration,
-			      const Int numberIterations,
-			      const Float& maxResid,
+bool ClarkCleanProgress::info(const bool lastcall,
+			      const int iteration,
+			      const int numberIterations,
+			      const float& maxResid,
 			      const IPosition& posMaxResid,
-			      const Float& totalFlux0,
-			      const Bool majorIteration,
-			      const Bool resetBaseFlux) 
+			      const float& totalFlux0,
+			      const bool majorIteration,
+			      const bool resetBaseFlux)
 {
   LogIO os(LogOrigin("ClarkCleanProgress", "info()", WHERE));
 
@@ -90,18 +90,18 @@ Bool ClarkCleanProgress::info(const Bool lastcall,
   if (resetBaseFlux && currentIndex != 0) {
     baseFlux = totalFluxes(currentIndex-1);
   }
-  Float totalFlux = totalFlux0 + baseFlux;
+  float totalFlux = totalFlux0 + baseFlux;
 
   // resize if required
   if (currentIndex >= totalFluxes.nelements() ) {
-    uInt nn = totalFluxes.nelements(); 
-    totalFluxes.resize(2*nn+1, True);
-    maxResiduals.resize(2*nn+1, True);
-    negResiduals.resize(2*nn+1, True);
-    posResiduals.resize(2*nn+1, True);
-    iterationNumber.resize(2*nn+1, True);
+    unsigned int nn = totalFluxes.nelements();
+    totalFluxes.resize(2*nn+1, true);
+    maxResiduals.resize(2*nn+1, true);
+    negResiduals.resize(2*nn+1, true);
+    posResiduals.resize(2*nn+1, true);
+    iterationNumber.resize(2*nn+1, true);
     // Do this so trailing (ie, unfilled) elements don't get plotted
-    for (uInt i=nn; i < 2*nn+1; i++) {
+    for (unsigned int i=nn; i < 2*nn+1; i++) {
       iterationNumber(i) = 9999999;
     }
   }
@@ -117,7 +117,7 @@ Bool ClarkCleanProgress::info(const Bool lastcall,
     negResiduals(currentIndex) = log10(abs(maxResid));
     posResiduals(currentIndex) = -20;
   }
-  Float myMinFlux = min (0.0, totalFlux);
+  float myMinFlux = min (0.0, totalFlux);
 
   currentIndex++;
 
@@ -125,27 +125,27 @@ Bool ClarkCleanProgress::info(const Bool lastcall,
     if ( lastcall || ( (iteration) % plottingIncrement) == 0) {
       // Then we get to do a plot
 
-      Bool redrawBox = False;
+      bool redrawBox = false;
 
       if ( totalFlux > (0.9*currentFluxScale)) {
 	currentFluxScale = abs(3.0 * currentFluxScale);
-	redrawBox = True;
+	redrawBox = true;
       }
       if (myMinFlux < currentMinFluxScale) {
         currentMinFluxScale = -abs( 3.0 * myMinFlux);
-        redrawBox = True;
+        redrawBox = true;
       }
       if (abs(maxResid) < (1.2*currentMinResidual)) {
 	currentMinResidual /= 3.0;
-	redrawBox = True;
+	redrawBox = true;
       }
-      if ( numberIterations > (Int)currentTotalIterations) {
+      if ( numberIterations > (int)currentTotalIterations) {
 	currentTotalIterations = numberIterations;
-	redrawBox = True;
+	redrawBox = true;
       }
 
       if (redrawBox || lastcall || resetBaseFlux) {
-	basicSetUp(True);      
+	basicSetUp(true);
 	plotVectors();
       } else {
 	plotOne(iteration+1, maxResid, totalFlux);
@@ -160,57 +160,57 @@ Bool ClarkCleanProgress::info(const Bool lastcall,
       "   flux [Jy] = " << totalFlux << endl;
   }
 
-  return True;
+  return true;
 };
 
 // Call back function
-Bool ClarkCleanProgress::finalize()
+bool ClarkCleanProgress::finalize()
 
 {
   LogIO os(LogOrigin("ClarkCleanProgress", "info()", WHERE));
 
-  basicSetUp(True);      
+  basicSetUp(true);
   plotVectors();
 
   os << "Max Resid = " << maxResiduals(currentIndex-1)<<  endl;
   os << "Iteration " <<  iterationNumber(currentIndex-1) << 
     "   flux [Jy] = " << totalFluxes(currentIndex-1) << endl;
 
-  return True;
+  return true;
 };
 
 // checks to see if the pointer is non null;
 // also checks to see if it is attached to a plot, and
 // checks to see if the PGPlotter pointer is dangling
-Bool ClarkCleanProgress::hasPGPlotter() 
+bool ClarkCleanProgress::hasPGPlotter()
 {
   if (itsPgplotter == 0) {
-    return False;
+    return false;
   } else {
     try {
       if (itsPgplotter->isAttached()) {
-	return True;
+	return true;
       } else {
-	return False;
+	return false;
       }
     } catch (AipsError x) {
-      return False;
+      return false;
     } 
   }
-  return False;
+  return false;
 };
 
 
-void  ClarkCleanProgress::basicSetUp(Bool doPlot)
+void  ClarkCleanProgress::basicSetUp(bool doPlot)
 {
 
-  Float logMinRes = log10(abs(currentMinResidual));
-  Float logMaxRes = log10(abs(currentMaxResidual));
-  Float deltaY = abs(logMaxRes - logMinRes);
+  float logMinRes = log10(abs(currentMinResidual));
+  float logMaxRes = log10(abs(currentMaxResidual));
+  float deltaY = abs(logMaxRes - logMinRes);
   logMaxRes += 0.05*deltaY;
   logMinRes -= 0.05*deltaY;
-  Float xMax = Float(currentTotalIterations)*1.15;
-  Float xMin = -0.05*Float(currentTotalIterations);
+  float xMax = float(currentTotalIterations)*1.15;
+  float xMin = -0.05*float(currentTotalIterations);
 
   if(itsPgplotter){
 
@@ -268,13 +268,13 @@ void  ClarkCleanProgress::basicSetUp(Bool doPlot)
 
 void ClarkCleanProgress::plotVectors()
 {
-  Float logMinRes = log10(abs(currentMinResidual));
-  Float logMaxRes = log10(abs(currentMaxResidual));
-  Float deltaY = abs(logMaxRes - logMinRes);
+  float logMinRes = log10(abs(currentMinResidual));
+  float logMaxRes = log10(abs(currentMaxResidual));
+  float deltaY = abs(logMaxRes - logMinRes);
   logMaxRes += 0.05*deltaY;
   logMinRes -= 0.05*deltaY;
-  Float xMax = Float(currentTotalIterations)*1.15;
-  Float xMin = -0.05*Float(currentTotalIterations);
+  float xMax = float(currentTotalIterations)*1.15;
+  float xMin = -0.05*float(currentTotalIterations);
 
   if(itsPgplotter){
   itsPgplotter->sch(0.6);
@@ -302,20 +302,20 @@ void ClarkCleanProgress::plotVectors()
 
 
 
-void  ClarkCleanProgress::plotOne(const Int iteration, 
-				  const Float resid, const Float flux)
+void  ClarkCleanProgress::plotOne(const int iteration,
+				  const float resid, const float flux)
 {
 
-  Float logMinRes = log10(abs(currentMinResidual));
-  Float logMaxRes = log10(abs(currentMaxResidual));
-  Float deltaY = abs(logMaxRes - logMinRes);
+  float logMinRes = log10(abs(currentMinResidual));
+  float logMaxRes = log10(abs(currentMaxResidual));
+  float deltaY = abs(logMaxRes - logMinRes);
   logMaxRes += 0.05*deltaY;
   logMinRes -= 0.05*deltaY;
-  Float xMax = Float(currentTotalIterations)*1.15;
-  Float xMin = -0.05*Float(currentTotalIterations);
+  float xMax = float(currentTotalIterations)*1.15;
+  float xMin = -0.05*float(currentTotalIterations);
 
-  Vector<Float> x(1);
-  Vector<Float> y(1);
+  Vector<float> x(1);
+  Vector<float> y(1);
   x(0) = iteration;
   if(itsPgplotter){
   itsPgplotter->sch(0.6);

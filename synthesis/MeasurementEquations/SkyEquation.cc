@@ -92,7 +92,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 			 FTMachine& ift)
   : sm_(&sm), vs_(&vs), ft_(&ft), ift_(&ift), cft_(0), ej_(0), dj_(0), 
-    tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(False), noModelCol_p(False), isBeginingOfSkyJonesCache_p(True), doflat_p(False)
+    tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(false), noModelCol_p(false), isBeginingOfSkyJonesCache_p(true), doflat_p(false)
 {
   rvi_p=&(vs_->iter());
   wvi_p=&(vs_->iter());
@@ -103,7 +103,7 @@ SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 //----------------------------------------------------------------------
 SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft)
   : sm_(&sm), vs_(&vs), ft_(&ft), ift_(&ft), cft_(0), ej_(0), dj_(0), 
-    tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(False),noModelCol_p(False), isBeginingOfSkyJonesCache_p(True), doflat_p(False)
+    tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(false),noModelCol_p(false), isBeginingOfSkyJonesCache_p(true), doflat_p(false)
 {
   rvi_p=&(vs_->iter());
   wvi_p=&(vs_->iter());
@@ -116,7 +116,7 @@ SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft)
 SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 			 FTMachine& ift, ComponentFTMachine& cft)
   : sm_(&sm), vs_(&vs), ft_(&ft), ift_(&ift), cft_(&cft), ej_(0),
-    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(False),noModelCol_p(False),isBeginingOfSkyJonesCache_p(True), doflat_p(False)
+    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(false),noModelCol_p(false),isBeginingOfSkyJonesCache_p(true), doflat_p(false)
 {
   rvi_p=&(vs_->iter());
   wvi_p=&(vs_->iter());
@@ -127,10 +127,10 @@ SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 
 //----------------------------------------------------------------------
 SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-			 ComponentFTMachine& cft, Bool noModelCol)
+			 ComponentFTMachine& cft, bool noModelCol)
   : sm_(&sm), vs_(&vs), ft_(&ft), ift_(&ft), cft_(&cft), ej_(0),
-    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(False), 
-    noModelCol_p(noModelCol),isBeginingOfSkyJonesCache_p(True),doflat_p(False)
+    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(false),
+    noModelCol_p(noModelCol),isBeginingOfSkyJonesCache_p(true),doflat_p(false)
 {
 
   rvi_p=&(vs_->iter());
@@ -140,10 +140,10 @@ SkyEquation::SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 };
 
 SkyEquation::SkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft,
-			 ComponentFTMachine& cft, Bool noModelCol)
+			 ComponentFTMachine& cft, bool noModelCol)
   : sm_(&sm), ft_(&ft), ift_(&ft), cft_(&cft), ej_(0),
-    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(False), 
-    noModelCol_p(noModelCol),isBeginingOfSkyJonesCache_p(True), doflat_p(False){
+    dj_(0), tj_(0), fj_(0), iDebug_p(0), isPSFWork_p(false),
+    noModelCol_p(noModelCol),isBeginingOfSkyJonesCache_p(true), doflat_p(false){
 
 
   //visiter is read only
@@ -212,7 +212,7 @@ void SkyEquation::setSkyJones(SkyJones& j) {
 //  predictComponents(incrementa,initialized,MS::MODEL_DATA);
 //}
 
-void SkyEquation::predictComponents(Bool& incremental, Bool& initialized,  MS::PredefinedColumns Type){
+void SkyEquation::predictComponents(bool& incremental, bool& initialized,  MS::PredefinedColumns Type){
   // Initialize 
   
   
@@ -267,13 +267,13 @@ void SkyEquation::predictComponents(Bool& incremental, Bool& initialized,  MS::P
 //	pm.update(Double(cohDone));
       }
     }
-    if(!incremental&&!initialized) initialized=True;
+    if(!incremental&&!initialized) initialized=true;
   }
 
 
 }
 
-void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
+void SkyEquation::predict(bool incremental,  MS::PredefinedColumns Type) {
 
 
 
@@ -291,13 +291,13 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
 
   // Reset the visibilities only if this is not an incremental
   // change to the model
-  Bool initialized=False;
+  bool initialized=false;
   // **** predictcomponents doesn't do anything if incremental!
   // it gets components into vb->model, and writes to vi::(Type)
   predictComponents(incremental, initialized, Type);
  
   // Now do the images
-  for (Int model=0;model<sm_->numberOfModels();model++) {      
+  for (int model=0;model<sm_->numberOfModels();model++) {
     
     if( (sm_->isEmpty(model)) && (model==0) && !initialized && !incremental){ 
       // We are at the begining with an empty model start
@@ -347,12 +347,12 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
       vi.originChunks();
       vi.origin();      
       initializeGet(* vb, 0, model, incremental);
-      Int cohDone=0;
+      int cohDone=0;
       
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : predicting coherences";
-      ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName.str(), "", "", "", True);
+      ProgressMeter pm(1.0, double(vi.numberCoh()),
+		       modelName.str(), "", "", "", true);
       // Loop over all visibilities
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
@@ -380,12 +380,12 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
 	    throw (AipsError("Programmer made a wrong call"));
 	  }
 	  cohDone+=vb->nRow();
-	  pm.update(Double(cohDone));
+	  pm.update(double(cohDone));
 	}
       }
       finalizeGet();
       unScaleImage(model, incremental);
-      if(!incremental&&!initialized) initialized=True;
+      if(!incremental&&!initialized) initialized=true;
     
     } else {
       cout << "WARN: model is empty." << endl;
@@ -394,7 +394,7 @@ void SkyEquation::predict(Bool incremental,  MS::PredefinedColumns Type) {
 }
 
 //----------------------------------------------------------------------
-void SkyEquation::gradientsChiSquared(const Matrix<Bool>& required,
+void SkyEquation::gradientsChiSquared(const Matrix<bool>& required,
 				      SkyJones& sj) {
   // Keep compiler happy
   if(&sj) {};
@@ -404,30 +404,30 @@ void SkyEquation::gradientsChiSquared(const Matrix<Bool>& required,
 }
 
 //----------------------------------------------------------------------
-void SkyEquation::gradientsChiSquared(Bool incremental, Bool commitModel) {
+void SkyEquation::gradientsChiSquared(bool incremental, bool commitModel) {
   AlwaysAssert(ok(),AipsError);
 
   if ((ft_->name() == "PBWProjectFT"))
     {
-      ft_->setNoPadding(False);
+      ft_->setNoPadding(false);
       fullGradientsChiSquared(incremental);
     }
   else
     {
-  Bool forceFull=True;
+  bool forceFull=true;
   // for these 2 gridders force incremental
   if((ft_->name() == "MosaicFT") || (ft_->name() == "WProjectFT"))
-    forceFull=True;
+    forceFull=true;
 
   if( (sm_->numberOfModels() != 1) || !ft_->isFourier() || !incremental 
       || forceFull){
     if(commitModel || !noModelCol_p){
-      ft_->setNoPadding(False);
+      ft_->setNoPadding(false);
       fullGradientsChiSquared(incremental);
     }
     else{
       // For now use corrected_data...
-      ft_->setNoPadding(True);
+      ft_->setNoPadding(true);
       cout << "This mode is gone...we should not be coming here" << endl;
     }
   }
@@ -437,7 +437,7 @@ void SkyEquation::gradientsChiSquared(Bool incremental, Bool commitModel) {
     }
 }
 //----------------------------------------------------------------------
-void SkyEquation::fullGradientsChiSquared(Bool incremental) {
+void SkyEquation::fullGradientsChiSquared(bool incremental) {
 
   AlwaysAssert(ok(),AipsError);
 
@@ -453,7 +453,7 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
   ROVisIter& vi(*rvi_p);
 
   // Loop over all models in SkyModel
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  for (int model=0;model<sm_->numberOfModels();model++) {
 
     // Reset the various SkyJones
     resetSkyJones();
@@ -481,21 +481,21 @@ void SkyEquation::fullGradientsChiSquared(Bool incremental) {
       }
 
       initializePut(vb, model);
-      Int cohDone=0;
+      int cohDone=0;
       
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming residuals";
-      ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName.str(), "", "", "", True);
+      ProgressMeter pm(1.0, double(vi.numberCoh()),
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
 	  vb.modelVisCube()-=vb.correctedVisCube();
 	  //	  vb.setVisCube(vb.modelVisCube());
-	  put(vb, model, False, FTMachine::MODEL);
+	  put(vb, model, false, FTMachine::MODEL);
 	  cohDone+=vb.nRow();
-	  pm.update(Double(cohDone));
+	  pm.update(double(cohDone));
 	}
       }
       // Do the transform, apply the SkyJones transformation
@@ -531,7 +531,7 @@ void SkyEquation::incrementGradientsChiSquared() {
   resetSkyJones();
 
   // Loop over all models in SkyModel
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  for (int model=0;model<sm_->numberOfModels();model++) {
 
     if(sm_->isSolveable(model)) {
 
@@ -551,7 +551,7 @@ void SkyEquation::incrementGradientsChiSquared() {
 					  SkyModel::CIRCULAR);
       }
 
-      Int numXFR=0;
+      int numXFR=0;
       vi.originChunks();
       vi.origin();
       initializePutConvolve(vb, model, numXFR);
@@ -581,7 +581,7 @@ void SkyEquation::makeComplexXFRs()
   ROVisIter& vi(*rvi_p);
 
   // Loop over all models in SkyModel
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  for (int model=0;model<sm_->numberOfModels();model++) {
 
     if(sm_->isSolveable(model)) {
 
@@ -601,16 +601,16 @@ void SkyEquation::makeComplexXFRs()
       // Initialize put (i.e. transform to Sky) for this model
       // and XFR
       vi.origin();
-      Int numXFR=0;
+      int numXFR=0;
       vi.originChunks();
       vi.origin();
       initializePutXFR(vb, model, numXFR);
-      Int cohDone=0;
+      int cohDone=0;
       
       ostringstream modelName;modelName<<"Model "<<model+1
 				    <<" : transforming to PSF";
-      ProgressMeter pm(1.0, Double(vi.numberCoh()),
-		       modelName.str(), "", "", "", True);
+      ProgressMeter pm(1.0, double(vi.numberCoh()),
+		       modelName.str(), "", "", "", true);
       // Loop over the visibilities, putting VisBuffers
       
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -619,7 +619,7 @@ void SkyEquation::makeComplexXFRs()
 	  vb.setVisCube(Complex(1.0,0.0));
 	  putXFR(vb, model, numXFR);
 	  cohDone+=vb.nRow();
-	  pm.update(Double(cohDone));
+	  pm.update(double(cohDone));
 	}
       }
       // Do the transform, apply the SkyJones transformation
@@ -631,7 +631,7 @@ void SkyEquation::makeComplexXFRs()
 
 //----------------------------------------------------------------------
 // Solve for a SkyJones
-Bool SkyEquation::solveSkyJones(SkyJones& sj) {
+bool SkyEquation::solveSkyJones(SkyJones& sj) {
   setSkyJones(sj);
   return sj.solve(*this);
 }
@@ -640,7 +640,7 @@ Bool SkyEquation::solveSkyJones(SkyJones& sj) {
 // We make an approximate PSF for each plane.We only do this per model
 // since we may not need all PSFs.
 // ************* Note that this overwrites the model! ******************
-void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
+void SkyEquation::makeApproxPSF(int model, ImageInterface<float>& psf) {
 
   LogIO os(LogOrigin("SkyEquation", "makeApproxPSF"));
 
@@ -651,11 +651,11 @@ void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
   
   ft_->setNoPadding(noModelCol_p);
 
-  isPSFWork_p= True; // avoid PB correction etc for PSF estimation
-  Bool doPSF=True;
+  isPSFWork_p= true; // avoid PB correction etc for PSF estimation
+  bool doPSF=true;
   if(ft_->name() == "MosaicFT") {
     // Reset the various SkyJones
-    doPSF=False;
+    doPSF=false;
     resetSkyJones();
     
     VisIter& vi(*wvi_p);
@@ -679,8 +679,8 @@ void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
     IPosition start(4, sm_->image(model).shape()(0)/2,
 		    sm_->image(model).shape()(1)/2, 0, 0);
     IPosition shape(4, 1, 1, sm_->image(model).shape()(2), sm_->image(model).shape()(3));
-    Array<Float> line(shape);
-    TempImage<Float> savedModel(sm_->image(model).shape(),
+    Array<float> line(shape);
+    TempImage<float> savedModel(sm_->image(model).shape(),
 				sm_->image(model).coordinates());
     savedModel.copyData(sm_->image(model));
     sm_->image(model).set(0.0);
@@ -745,17 +745,17 @@ void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
   finalizePut(* vb_p, model);
   sm_->finalizeGradients();
   fixImageScale();
-  LatticeExpr<Float> le(iif(sm_->ggS(model)>(0.0),
+  LatticeExpr<float> le(iif(sm_->ggS(model)>(0.0),
   			    (sm_->gS(model)/sm_->ggS(model)), 0.0));
   psf.copyData(le);
   LatticeExprNode maxPSF=max(psf);
-  Float maxpsf=maxPSF.getFloat();
+  float maxpsf=maxPSF.getFloat();
   if(abs(maxpsf-1.0) > 1e-3) {
     os << "Maximum of approximate PSF for field " << model << " = "
        << maxpsf << " : renormalizing to unity" <<  LogIO::POST;
   }
   if(maxpsf > 0.0 ){
-    LatticeExpr<Float> len(psf/maxpsf);
+    LatticeExpr<float> len(psf/maxpsf);
     psf.copyData(len);
  
   }
@@ -766,16 +766,16 @@ void SkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& psf) {
  
 
 
-  isPSFWork_p=False; // resseting this flag so that subsequent calculation uses
+  isPSFWork_p=false; // resseting this flag so that subsequent calculation uses
   // the right SkyJones correction;
   
   
 }
 
-void SkyEquation::makeApproxPSF(PtrBlock<TempImage<Float> *>& PSFs) {
+void SkyEquation::makeApproxPSF(Block<TempImage<float> *>& PSFs) {
 
-  Int nmodels=PSFs.nelements();
-  for (Int model=0; model < nmodels; ++model){
+  int nmodels=PSFs.nelements();
+  for (int model=0; model < nmodels; ++model){
     makeApproxPSF(model, *(PSFs[model]));
     
   }
@@ -784,7 +784,7 @@ void SkyEquation::makeApproxPSF(PtrBlock<TempImage<Float> *>& PSFs) {
 }
 //----------------------------------------------------------------------
 // Solve for a SkyModel
-Bool SkyEquation::solveSkyModel() {
+bool SkyEquation::solveSkyModel() {
   return sm_->solve(*this);
 }
 
@@ -793,8 +793,8 @@ Bool SkyEquation::solveSkyModel() {
 // ***************************************************************************
 
 // Initialize
-void SkyEquation::initializeGet(const VisBuffer& vb, Int row, Int model,
-				Bool incremental) {
+void SkyEquation::initializeGet(const VisBuffer& vb, int row, int model,
+				bool incremental) {
 
   AlwaysAssert(ok(),AipsError);
   if(incremental) {
@@ -808,12 +808,12 @@ void SkyEquation::initializeGet(const VisBuffer& vb, Int row, Int model,
 //
 
 // Add the sky visibility for this coherence sample
-VisBuffer& SkyEquation::get(VisBuffer& result, Int model,
-			    Bool incremental,
+VisBuffer& SkyEquation::get(VisBuffer& result, int model,
+			    bool incremental,
 			    MS::PredefinedColumns Type) {
 
   AlwaysAssert(ok(),AipsError);
-  Int nRow=result.nRow();
+  int nRow=result.nRow();
 
   // we'll always return MODEL, but maybe expect existing data in another col 
   // yes this is a bit convoluted - probably should change whatever calls 
@@ -837,12 +837,12 @@ VisBuffer& SkyEquation::get(VisBuffer& result, Int model,
   //result.modelVisCube(); // get the visibility so vb will have it
   VisBufferAutoPtr vb (result);
 
-  Bool FTChanged=changedFTMachine(* vb);
+  bool FTChanged=changedFTMachine(* vb);
 
   // we might need to recompute the "sky" for every single row, but we
   // avoid this if possible.
-  Bool internalChanges=False;  // Does this VB change inside itself?
-  Bool firstOneChanges=False;  // Has this VB changed from the previous one?
+  bool internalChanges=false;  // Does this VB change inside itself?
+  bool firstOneChanges=false;  // Has this VB changed from the previous one?
   if(ft_->name()!="MosaicFT"){
     changedSkyJonesLogic(result, firstOneChanges, internalChanges);
   } 
@@ -850,7 +850,7 @@ VisBuffer& SkyEquation::get(VisBuffer& result, Int model,
     // Yes there are changes within this buffer: go row by row.
     // This will automatically catch a change in the FTMachine so
     // we don't have to check for that.
-    for (Int row=0; row<nRow; row++) {
+    for (int row=0; row<nRow; row++) {
       finalizeGet();
       initializeGet(result, row, model, incremental);
       ft_->get(* vb,row);
@@ -887,7 +887,7 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
   AlwaysAssert(sm_,AipsError);
   AlwaysAssert(cft_,AipsError);
 
-  Int nRow=result.nRow();
+  int nRow=result.nRow();
 
   result.modelVisCube(); // get the visibility so vb will have it
   VisBufferAutoPtr vb (result);
@@ -904,11 +904,11 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
   }
   // we might need to recompute the "sky" for every single row, but
   // we avoid this, if possible
-  Bool internalChanges=False; // Does this VB change inside itself
-  Bool firstOneChanges=False; // Has this VB changed from the previous one?
+  bool internalChanges=false; // Does this VB change inside itself
+  bool firstOneChanges=false; // Has this VB changed from the previous one?
   changedSkyJonesLogic(result,firstOneChanges,internalChanges);
   if (internalChanges) // yes, we have to go row by row
-      for (Int row=0;row<nRow;++row) {
+      for (int row=0;row<nRow;++row) {
 	   SkyComponent tempComponent=corruptedComponent.copy();
 	   applySkyJones(tempComponent,* vb,row);
 	   cft_->get(* vb,tempComponent,row);
@@ -933,7 +933,7 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
   AlwaysAssert(sm_,AipsError);
   AlwaysAssert(cft_,AipsError);
 
-  Int nRow=result.nRow();
+  int nRow=result.nRow();
 
   result.modelVisCube(); // get the visibility so vb will have it
   VisBufferAutoPtr vb(result);
@@ -945,12 +945,12 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
   
   // we might need to recompute the "sky" for every single row, but
   // we avoid this, if possible
-  Bool internalChanges=False; // Does this VB change inside itself
-  Bool firstOneChanges=False; // Has this VB changed from the previous one?
+  bool internalChanges=false; // Does this VB change inside itself
+  bool firstOneChanges=false; // Has this VB changed from the previous one?
   changedSkyJonesLogic(result,firstOneChanges,internalChanges);
 
-  uInt ncomponents=compList.nelements();
-  for (uInt icomp=0;icomp<ncomponents;icomp++) {
+  unsigned int ncomponents=compList.nelements();
+  for (unsigned int icomp=0;icomp<ncomponents;icomp++) {
     SkyComponent component=compList.component(icomp).copy();
     if(vb->polFrame()==MSIter::Linear) {
       if(component.flux().pol()==ComponentType::STOKES) {
@@ -963,7 +963,7 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
       }
     }
     if (internalChanges) // yes, we have to go row by row
-        for (Int row=0;row<nRow;++row) {
+        for (int row=0;row<nRow;++row) {
 	     SkyComponent tempComponent=component.copy();
 	     applySkyJones(tempComponent,* vb,row);
 	     cft_->get(* vb,tempComponent,row);
@@ -983,7 +983,7 @@ VisBuffer& SkyEquation::get(VisBuffer& result,
 // Corrupt a SkyComponent
 SkyComponent& SkyEquation::applySkyJones(SkyComponent& corruptedComponent,
 					 const VisBuffer& vb,
-					 Int row)
+					 int row)
 {
   if(!isPSFWork_p && (ft_->name() != "MosaicFT")){
     if(ej_) ej_->apply(corruptedComponent,corruptedComponent,vb,row);
@@ -994,34 +994,34 @@ SkyComponent& SkyEquation::applySkyJones(SkyComponent& corruptedComponent,
   return corruptedComponent;
 }
 
-void SkyEquation::initializePut(const VisBuffer& vb, Int model) {
+void SkyEquation::initializePut(const VisBuffer& vb, int model) {
   AlwaysAssert(ok(),AipsError);
   ift_->initializeToSky(sm_->cImage(model),sm_->weight(model),vb);
   assertSkyJones(vb, -1);
-  vb_p->assign(vb, False);
+  vb_p->assign(vb, false);
   vb_p->updateCoordInfo();
 }
 
 
-void SkyEquation::put(const VisBuffer & vb, Int model, Bool dopsf, FTMachine::Type col) {
+void SkyEquation::put(const VisBuffer & vb, int model, bool dopsf, FTMachine::Type col) {
 
   AlwaysAssert(ok(),AipsError);
 
-  Bool IFTChanged=changedIFTMachine(vb);
+  bool IFTChanged=changedIFTMachine(vb);
 
   // we might need to recompute the "sky" for every single row, but we
   // avoid this if possible.
 
   
-  Int nRow=vb.nRow();
-  Bool internalChanges=False;  // Does this VB change inside itself?
-  Bool firstOneChanges=False;  // Has this VB changed from the previous one?
+  int nRow=vb.nRow();
+  bool internalChanges=false;  // Does this VB change inside itself?
+  bool firstOneChanges=false;  // Has this VB changed from the previous one?
   if(ft_->name() != "MosaicFT"){
     changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
   }
   if(internalChanges) {
     // Yes there are changes: go row by row. 
-    for (Int row=0; row<nRow; row++) {
+    for (int row=0; row<nRow; row++) {
       if(IFTChanged||changedSkyJones(vb,row)) {
 	// Need to apply the SkyJones from the previous row
 	// and finish off before starting with this row
@@ -1037,27 +1037,27 @@ void SkyEquation::put(const VisBuffer & vb, Int model, Bool dopsf, FTMachine::Ty
       finalizePut(* vb_p, model);
     }
     initializePut(vb, model);
-    isBeginingOfSkyJonesCache_p=False;
+    isBeginingOfSkyJonesCache_p=false;
     ift_->put(vb, -1, dopsf, col);
   }
   else {
     ift_->put(vb, -1, dopsf, col);
   }
 
-  isBeginingOfSkyJonesCache_p=False;
+  isBeginingOfSkyJonesCache_p=false;
 }
 
 
 
 
-void SkyEquation::finalizePut(const VisBuffer& vb, Int model) {
+void SkyEquation::finalizePut(const VisBuffer& vb, int model) {
 
   // Actually do the transform. Update weights as we do so.
   ift_->finalizeToSky();
   // 1. Now get the (unnormalized) image and add the 
   // weight to the summed weights
-  Matrix<Float> delta;
-  sm_->cImage(model).copyData(ift_->getImage(delta, False));
+  Matrix<float> delta;
+  sm_->cImage(model).copyData(ift_->getImage(delta, false));
   sm_->weight(model)+=delta;
   // 2. Apply the SkyJones and add to grad chisquared
   applySkyJonesInv(vb, -1, sm_->cImage(model), sm_->work(model),
@@ -1075,29 +1075,29 @@ void SkyEquation::finalizePut(const VisBuffer& vb, Int model) {
 
 
 
-void SkyEquation::initializePutXFR(const VisBuffer& vb, Int model,
-				   Int numXFR) {
+void SkyEquation::initializePutXFR(const VisBuffer& vb, int model,
+				   int numXFR) {
   AlwaysAssert(ok(),AipsError);
-  Matrix<Float> weight;
+  Matrix<float> weight;
   ift_->initializeToSky(sm_->XFR(model, numXFR), weight, vb);
   assertSkyJones(vb, -1);
-  vb_p->assign(vb, False);
+  vb_p->assign(vb, false);
   vb_p->updateCoordInfo();
 }
 
-void SkyEquation::putXFR(const VisBuffer & vb, Int model, Int& numXFR) {
+void SkyEquation::putXFR(const VisBuffer & vb, int model, int& numXFR) {
 
   AlwaysAssert(ok(),AipsError);
 
-  Bool IFTChanged=changedIFTMachine(vb);
+  bool IFTChanged=changedIFTMachine(vb);
 
-  Bool internalChanges=False;  // Does this VB change inside itself?
-  Bool firstOneChanges=False;  // Has this VB changed from the previous one?
+  bool internalChanges=false;  // Does this VB change inside itself?
+  bool firstOneChanges=false;  // Has this VB changed from the previous one?
   changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
   if(internalChanges) {
     // Yes there are changes within this buffer: go row by row. 
-    Int nRow=vb.nRow();
-    for (Int row=0; row<nRow; row++) {
+    int nRow=vb.nRow();
+    for (int row=0; row<nRow; row++) {
       if(IFTChanged||changedSkyJones(vb,row)) {
 	// Need to apply the SkyJones from the previous row
 	// and finish off before starting with this row
@@ -1106,25 +1106,25 @@ void SkyEquation::putXFR(const VisBuffer & vb, Int model, Int& numXFR) {
 	numXFR++; 
 	initializePutXFR(vb, model, numXFR);
       }
-      ift_->put(vb, row, True);
+      ift_->put(vb, row, true);
     }
   }
   else if (IFTChanged||firstOneChanges) {
     finalizePutXFR(* vb_p, model, numXFR);
     numXFR++; 
     initializePutXFR(vb, model, numXFR);
-    ift_->put(vb, -1, True);
+    ift_->put(vb, -1, true);
   } else {
-    ift_->put(vb, -1, True);
+    ift_->put(vb, -1, true);
   }
 }
 
-void SkyEquation::finalizePutXFR(const VisBuffer& vb, Int model, Int numXFR) 
+void SkyEquation::finalizePutXFR(const VisBuffer& vb, int model, int numXFR)
 {
   // Actually do the transform. FFT back to the visibility plane
   ift_->finalizeToSky();
-  Matrix<Float> weights;
-  sm_->XFR(model, numXFR).copyData(ift_->getImage(weights, False));
+  Matrix<float> weights;
+  sm_->XFR(model, numXFR).copyData(ift_->getImage(weights, false));
   LatticeFFT::cfft2d(sm_->XFR(model, numXFR));
   assertSkyJones(vb, -1);
   //  TempImage<Complex> *tip = ( TempImage<Complex> *) ( &(sm_->XFR(model, numXFR)) );
@@ -1133,31 +1133,31 @@ void SkyEquation::finalizePutXFR(const VisBuffer& vb, Int model, Int numXFR)
 
 // Here we do the whole thing: apply SkyJones, FFT, cross-multiply
 // by the XFR, inverseFFT and then apply SkyJones again
-void SkyEquation::initializePutConvolve(const VisBuffer& vb, Int model,
-					Int numXFR) 
+void SkyEquation::initializePutConvolve(const VisBuffer& vb, int model,
+					int numXFR)
 {
   LogIO os(LogOrigin("SkyEquation", "initializePutConvolve"));
   AlwaysAssert(ok(),AipsError);
   AlwaysAssert(model>-1, AipsError);
   AlwaysAssert(numXFR>-1, AipsError);
   assertSkyJones(vb, -1);
-  vb_p->assign(vb, False);
+  vb_p->assign(vb, false);
   vb_p->updateCoordInfo();
 }
 
 // Here we step through the visbuffer and do the convolution
 // if something changes
-void SkyEquation::putConvolve(const VisBuffer & vb, Int model, Int& numXFR) {
+void SkyEquation::putConvolve(const VisBuffer & vb, int model, int& numXFR) {
 
   AlwaysAssert(ok(),AipsError);
 
-  Int nRow=vb.nRow();
-  Bool internalChanges=False;  // Does this VB change inside itself?
-  Bool firstOneChanges=False;  // Has this VB changed from the previous one?
+  int nRow=vb.nRow();
+  bool internalChanges=false;  // Does this VB change inside itself?
+  bool firstOneChanges=false;  // Has this VB changed from the previous one?
   changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
   if(internalChanges) {
     // Yes there are changes within this buffer: go row by row. 
-    for (Int row=0; row<nRow; row++) {
+    for (int row=0; row<nRow; row++) {
       if(changedSkyJones(vb,row)) {
 	// Need to apply the SkyJones from the previous row
 	// and finish off before starting with this row
@@ -1175,8 +1175,8 @@ void SkyEquation::putConvolve(const VisBuffer & vb, Int model, Int& numXFR) {
 };
 
 // Here we do the convolution and transform back
-void SkyEquation::finalizePutConvolve(const VisBuffer& vb, Int model,
-				      Int numXFR) 
+void SkyEquation::finalizePutConvolve(const VisBuffer& vb, int model,
+				      int numXFR)
 {
   LogIO os(LogOrigin("SkyEquation", "finalizePutConvolve"));
 
@@ -1184,74 +1184,74 @@ void SkyEquation::finalizePutConvolve(const VisBuffer& vb, Int model,
   LatticeFFT::cfft2d(sm_->cImage(model));
   LatticeExpr<Complex> latticeExpr(conj(sm_->XFR(model, numXFR))*sm_->cImage(model));
   sm_->cImage(model).copyData(latticeExpr);
-  LatticeFFT::cfft2d(sm_->cImage(model), False);
+  LatticeFFT::cfft2d(sm_->cImage(model), false);
   applySkyJonesInv(vb, -1, sm_->cImage(model), sm_->work(model),
 		   sm_->gS(model));
 }
 
 void SkyEquation::changedSkyJonesLogic(const VisBuffer& vb, 
-				       Bool& firstOneChanges,
-				       Bool& internalChanges)
+				       bool& firstOneChanges,
+				       bool& internalChanges)
 {
   if(changedSkyJones(vb,0)) {
-    firstOneChanges=True;
+    firstOneChanges=true;
   }
-  Int lastrow = -1;
+  int lastrow = -1;
   if(changedSkyJonesBuffer(vb, 0, lastrow)) {
-    internalChanges=True;
+    internalChanges=true;
   } 
   return;
 };
 
 
 // Has the total SkyJones changed since the last application of the SkyJones?
-Bool SkyEquation::changedSkyJones(const VisBuffer& vb, Int row) {
-  if(ej_) if(ej_->changed(vb,row)) return True; // Electric field pattern
-  if(dj_) if(dj_->changed(vb,row)) return True; // Polarization field pattern
-  if(tj_) if(tj_->changed(vb,row)) return True; // Atmospheric gain
-  if(fj_) if(fj_->changed(vb,row)) return True; // Faraday rotation
-  return False;
+bool SkyEquation::changedSkyJones(const VisBuffer& vb, int row) {
+  if(ej_) if(ej_->changed(vb,row)) return true; // Electric field pattern
+  if(dj_) if(dj_->changed(vb,row)) return true; // Polarization field pattern
+  if(tj_) if(tj_->changed(vb,row)) return true; // Atmospheric gain
+  if(fj_) if(fj_->changed(vb,row)) return true; // Faraday rotation
+  return false;
 };
 
 
 // Has the FT Machine changed since the last application ?
-Bool SkyEquation::changedFTMachine(const VisBuffer& vb) {
+bool SkyEquation::changedFTMachine(const VisBuffer& vb) {
   return ft_->changed(vb);
 };
 
 // Has the Inverse FT Machine changed since the last application ?
-Bool SkyEquation::changedIFTMachine(const VisBuffer& vb) {
+bool SkyEquation::changedIFTMachine(const VisBuffer& vb) {
   return ift_->changed(vb);
 };
 
 
 // Does the SkyJones change in this buffer starting at row1?
-Bool SkyEquation::changedSkyJonesBuffer
-(const VisBuffer& vb, Int row1, Int& row2) {
-  Int row2temp = 0;
+bool SkyEquation::changedSkyJonesBuffer
+(const VisBuffer& vb, int row1, int& row2) {
+  int row2temp = 0;
   row2 = vb.nRow() - 1;
-  Bool didChange = False;
+  bool didChange = false;
   if(ej_) {  // Electric field pattern
     if(ej_->changedBuffer(vb,row1, row2temp)) {
-      didChange = True;
+      didChange = true;
       row2 = min (row2, row2temp);
     }
   }
   if(dj_) {  // Polarization field pattern
     if(dj_->changedBuffer(vb,row1, row2temp)) {
-      didChange = True;
+      didChange = true;
       row2 = min (row2, row2temp);
     }
   }
   if(tj_) {  // Atmospheric gain
     if(tj_->changedBuffer(vb,row1, row2temp)) {
-      didChange = True;
+      didChange = true;
       row2 = min (row2, row2temp);
     }
   }
   if(fj_) {  // Faraday rotation
     if(fj_->changedBuffer(vb,row1, row2temp)) {
-      didChange = True;
+      didChange = true;
       row2 = min (row2, row2temp);
     }
   }
@@ -1266,13 +1266,13 @@ void SkyEquation::resetSkyJones()
   if(tj_) tj_->reset(); // Atmospheric gain
   if(fj_) fj_->reset(); // Faraday rotation
 
-  isBeginingOfSkyJonesCache_p=True;
+  isBeginingOfSkyJonesCache_p=true;
   
 };
 
 // Assure that we've taken care of the SkyJones terms
 // (needed for e.g. putXFR)
-void SkyEquation::assertSkyJones(const VisBuffer& vb, Int row) {
+void SkyEquation::assertSkyJones(const VisBuffer& vb, int row) {
   if(ej_) ej_->assure(vb,row); // Electric field pattern
   if(dj_) dj_->assure(vb,row); // Polarization field pattern
   if(tj_) tj_->assure(vb,row); // Atmospheric gain
@@ -1280,8 +1280,8 @@ void SkyEquation::assertSkyJones(const VisBuffer& vb, Int row) {
 };
 
 ImageInterface<Complex>& SkyEquation::applySkyJones(const VisBuffer& vb,
-						    Int row,
-						    ImageInterface<Float>& in,
+						    int row,
+						    ImageInterface<float>& in,
 						    ImageInterface<Complex>& out) {
 
   //Pol axis need not be same
@@ -1293,10 +1293,10 @@ ImageInterface<Complex>& SkyEquation::applySkyJones(const VisBuffer& vb,
 
   // Now apply the SkyJones as needed
   if(!isPSFWork_p  && (ft_->name() != "MosaicFT")){
-    if(ej_) ej_->apply(out,out,vb,row,True);
-    if(dj_) dj_->apply(out,out,vb,row,True);
-    if(tj_) tj_->apply(out,out,vb,row,True);
-    if(fj_) fj_->apply(out,out,vb,row,True);
+    if(ej_) ej_->apply(out,out,vb,row,true);
+    if(dj_) dj_->apply(out,out,vb,row,true);
+    if(tj_) tj_->apply(out,out,vb,row,true);
+    if(fj_) fj_->apply(out,out,vb,row,true);
   }
   return out;
 };
@@ -1304,10 +1304,10 @@ ImageInterface<Complex>& SkyEquation::applySkyJones(const VisBuffer& vb,
 
 // Calculate gradChisq. In the SkyModel, this is used to update
 // the estimated image.
-void SkyEquation::applySkyJonesInv(const VisBuffer& vb, Int row,
+void SkyEquation::applySkyJonesInv(const VisBuffer& vb, int row,
 				   ImageInterface<Complex>& in,
-                                   ImageInterface<Float>& work,
-				   ImageInterface<Float>& gS) {
+                                   ImageInterface<float>& work,
+				   ImageInterface<float>& gS) {
 
   AlwaysAssert(in.shape()[0]==work.shape()[0], AipsError);
   AlwaysAssert(in.shape()[1]==work.shape()[1], AipsError);
@@ -1319,10 +1319,10 @@ void SkyEquation::applySkyJonesInv(const VisBuffer& vb, Int row,
   // direction
   if(!isPSFWork_p && (ft_->name() != "MosaicFT")){
 
-    if(ej_) ej_->apply(in,in,vb,row,False);
-    if(dj_) dj_->apply(in,in,vb,row,False);
-    if(tj_) tj_->apply(in,in,vb,row,False);
-    if(fj_) fj_->apply(in,in,vb,row,False);
+    if(ej_) ej_->apply(in,in,vb,row,false);
+    if(dj_) dj_->apply(in,in,vb,row,false);
+    if(tj_) tj_->apply(in,in,vb,row,false);
+    if(fj_) fj_->apply(in,in,vb,row,false);
   }
   // Convert to IQUV format
   if(isPSFWork_p) 
@@ -1336,7 +1336,7 @@ void SkyEquation::applySkyJonesInv(const VisBuffer& vb, Int row,
     }
 
   // Now add to the existing gradChisq image
-  LatticeExpr<Float> le(gS+work);
+  LatticeExpr<float> le(gS+work);
   gS.copyData(le);
 
 };
@@ -1345,10 +1345,10 @@ void SkyEquation::applySkyJonesInv(const VisBuffer& vb, Int row,
 
 // Calculate gradgradChisq. In the SkyModel, this is
 // used to update the estimated image.
-void SkyEquation::applySkyJonesSquare(const VisBuffer& vb, Int row,
-				      Matrix<Float>& weights,
-				      ImageInterface<Float>& work,
-				      ImageInterface<Float>& ggS) {
+void SkyEquation::applySkyJonesSquare(const VisBuffer& vb, int row,
+				      Matrix<float>& weights,
+				      ImageInterface<float>& work,
+				      ImageInterface<float>& ggS) {
 
   AlwaysAssert(work.shape()==ggS.shape(), AipsError);
 
@@ -1364,7 +1364,7 @@ void SkyEquation::applySkyJonesSquare(const VisBuffer& vb, Int row,
   }
   // Now add to the existing gradgradChisq image
   if((ft_->name() != "MosaicFT")){
-    LatticeExpr<Float> le(ggS+work);
+    LatticeExpr<float> le(ggS+work);
     ggS.copyData(le);
   }
   else{
@@ -1374,7 +1374,7 @@ void SkyEquation::applySkyJonesSquare(const VisBuffer& vb, Int row,
 };
 
 
-Bool SkyEquation::ok() {
+bool SkyEquation::ok() {
 
   AlwaysAssert(sm_,AipsError);
   //AlwaysAssert(vs_,AipsError);
@@ -1382,33 +1382,33 @@ Bool SkyEquation::ok() {
   AlwaysAssert(ift_,AipsError);
   AlwaysAssert(rvi_p, AipsError);
 
-  return(True);
+  return(true);
 }
 
 
-void SkyEquation::scaleImage(Int model)
+void SkyEquation::scaleImage(int model)
 {
   
   if (sm_->doFluxScale(model)){  
 
-    LatticeExpr<Float> latticeExpr( iif(sm_->fluxScale(model) <= (0.0), 0.0, (sm_->image(model))/(sm_->fluxScale(model))) );
+    LatticeExpr<float> latticeExpr( iif(sm_->fluxScale(model) <= (0.0), 0.0, (sm_->image(model))/(sm_->fluxScale(model))) );
     sm_->image(model).copyData(latticeExpr);
     
   }
 };
 
-void SkyEquation::unScaleImage(Int model)
+void SkyEquation::unScaleImage(int model)
 {
 
   if ( sm_->doFluxScale(model)){
 
-    LatticeExpr<Float> latticeExpr( sm_->image(model) * (sm_->fluxScale(model)) );
+    LatticeExpr<float> latticeExpr( sm_->image(model) * (sm_->fluxScale(model)) );
     sm_->image(model).copyData(latticeExpr);
         
   }
 };
 
-void SkyEquation::scaleImage(Int model, Bool incremental)
+void SkyEquation::scaleImage(int model, bool incremental)
 {
   if (incremental) {
     scaleDeltaImage(model);
@@ -1417,7 +1417,7 @@ void SkyEquation::scaleImage(Int model, Bool incremental)
   }
 };
 
-void SkyEquation::unScaleImage(Int model, Bool incremental)
+void SkyEquation::unScaleImage(int model, bool incremental)
 {
   if (incremental) {
     unScaleDeltaImage(model);
@@ -1426,17 +1426,17 @@ void SkyEquation::unScaleImage(Int model, Bool incremental)
   }
 };
 
-void SkyEquation::scaleDeltaImage(Int model)
+void SkyEquation::scaleDeltaImage(int model)
 {
   if ((sm_->doFluxScale(model))){
-    sm_->deltaImage(model).copyData( (LatticeExpr<Float>)
+    sm_->deltaImage(model).copyData( (LatticeExpr<float>)
 				     (iif(sm_->fluxScale(model) <= (0.0), 0.0,
 					  ((sm_->deltaImage(model))/(sm_->fluxScale(model))) )) );
   }
   
 };
 
-void SkyEquation::getCoverageImage(Int model, ImageInterface<Float>& im){
+void SkyEquation::getCoverageImage(int model, ImageInterface<float>& im){
   if ((sm_->doFluxScale(model))){
     ft_->getFluxImage(im);
   }
@@ -1444,10 +1444,10 @@ void SkyEquation::getCoverageImage(Int model, ImageInterface<Float>& im){
 }
 
 
-void SkyEquation::unScaleDeltaImage(Int model)
+void SkyEquation::unScaleDeltaImage(int model)
 {
   if ( (sm_->doFluxScale(model))){
-    LatticeExpr<Float> latticeExpr( sm_->deltaImage(model) * (sm_->fluxScale(model)) );
+    LatticeExpr<float> latticeExpr( sm_->deltaImage(model) * (sm_->fluxScale(model)) );
     sm_->deltaImage(model).copyData(latticeExpr);
   } 
 };
@@ -1463,16 +1463,16 @@ void SkyEquation::fixImageScale()
   // undo the weighting.
   
   if(ej_ || (ft_->name() == "MosaicFT") ) {
-    Float ggSMax=0.0;
-    for (Int model=0;model<sm_->numberOfModels();model++) {
+    float ggSMax=0.0;
+    for (int model=0;model<sm_->numberOfModels();model++) {
     
       LatticeExprNode LEN = max( sm_->ggS(model) );
       ggSMax =  max(ggSMax,LEN.getFloat());
     }
 
     ggSMax_p=ggSMax;
-    Float ggSMin1;
-    Float ggSMin2;
+    float ggSMin1;
+    float ggSMin2;
     
     ggSMin1 = ggSMax * constPB_p * constPB_p;
     ggSMin2 = ggSMax * minPB_p * minPB_p;
@@ -1487,8 +1487,8 @@ void SkyEquation::fixImageScale()
     }
     */
 	
-    for (Int model=0;model<sm_->numberOfModels();model++) {
-      sm_->fluxScale(model).removeRegion ("mask0", RegionHandler::Any, False);
+    for (int model=0;model<sm_->numberOfModels();model++) {
+      sm_->fluxScale(model).removeRegion ("mask0", RegionHandler::Any, false);
       if ((ft_->name()!="MosaicFT")) {
 	if(scaleType_p=="SAULT"){
 	  
@@ -1499,14 +1499,14 @@ void SkyEquation::fixImageScale()
 	  // if ggS < ggSMin2, set to Zero;
 	  // if ggS > ggSMin2 && < ggSMin1, set to ggSMin1/ggS
 	  // if ggS > ggSMin1, set to 1.0
-	  sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	  sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					       sqrt((sm_->ggS(model))/ggSMin1) )) );
-	  sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	  sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) > (ggSMin1), 1.0,
 					       (sm_->fluxScale(model)) )) );
 	  // truncate ggS at ggSMin1
-	  sm_->ggS(model).copyData( (LatticeExpr<Float>) 
+	  sm_->ggS(model).copyData( (LatticeExpr<float>)
 				    (iif(sm_->ggS(model) < (ggSMin1), ggSMin1*(sm_->fluxScale(model)), 
 					 sm_->ggS(model)) )
 				    );
@@ -1514,10 +1514,10 @@ void SkyEquation::fixImageScale()
 
 	else{
 
-	  sm_->fluxScale(model).copyData( (LatticeExpr<Float>) 
+	  sm_->fluxScale(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					       sqrt((sm_->ggS(model))/ggSMax) )) );
-	  sm_->ggS(model).copyData( (LatticeExpr<Float>) 
+	  sm_->ggS(model).copyData( (LatticeExpr<float>)
 					  (iif(sm_->ggS(model) < (ggSMin2), 0.0,
 					       sqrt((sm_->ggS(model))*ggSMax) )) );
 
@@ -1538,10 +1538,10 @@ void SkyEquation::fixImageScale()
 	*/
 	 
 	
-	  Int nXX=sm_->ggS(model).shape()(0);
-	  Int nYY=sm_->ggS(model).shape()(1);
-	  Int npola= sm_->ggS(model).shape()(2);
-	  Int nchana= sm_->ggS(model).shape()(3);
+	  int nXX=sm_->ggS(model).shape()(0);
+	  int nYY=sm_->ggS(model).shape()(1);
+	  int npola= sm_->ggS(model).shape()(2);
+	  int nchana= sm_->ggS(model).shape()(3);
 	  IPosition blc(4,nXX, nYY, npola, nchana);
 	  IPosition trc(4, nXX, nYY, npola, nchana);
 	  blc(0)=0; blc(1)=0; trc(0)=nXX-1; trc(1)=nYY-1; 
@@ -1549,22 +1549,22 @@ void SkyEquation::fixImageScale()
 
 	  //Those damn weights per plane can be wildly different so 
 	  //deal with it properly here
-	  for (Int j=0; j < npola; ++j){
-	    for (Int k=0; k < nchana ; ++k){
+	  for (int j=0; j < npola; ++j){
+	    for (int k=0; k < nchana ; ++k){
 	      
 	      blc(2)=j; trc(2)=j;
 	      blc(3)=k; trc(3)=k;
 	      Slicer sl(blc, trc, Slicer::endIsLast);
-	      SubImage<Float> fscalesub(sm_->fluxScale(model), sl, True);
-	      SubImage<Float> ggSSub(sm_->ggS(model), sl, True);
-	      Float planeMax;
+	      SubImage<float> fscalesub(sm_->fluxScale(model), sl, true);
+	      SubImage<float> ggSSub(sm_->ggS(model), sl, true);
+	      float planeMax;
 	      LatticeExprNode LEN = max( ggSSub );
 	      planeMax =  LEN.getFloat();
 	      if(planeMax !=0){
-		fscalesub.copyData( (LatticeExpr<Float>) 
+		fscalesub.copyData( (LatticeExpr<float>)
 				    (iif(ggSSub < (ggSMin2), 
 					 0.0, (ggSSub/planeMax))));
-		ggSSub.copyData( (LatticeExpr<Float>) 
+		ggSSub.copyData( (LatticeExpr<float>)
 				 (iif(ggSSub < (ggSMin2), 0.0, 
 				      planeMax) ));
 	
@@ -1614,7 +1614,7 @@ void SkyEquation::checkVisIterNumRows(ROVisibilityIterator& vi){
 
   vi.originChunks();
   vi.origin();
-  Int nAnt=vb->numberAnt();
+  int nAnt=vb->numberAnt();
   if(nAnt >1){
     if (vb->nRow() < (nAnt*(nAnt-1)/4)){
       vi.setRowBlocking( nAnt*(nAnt-1)/2+nAnt);

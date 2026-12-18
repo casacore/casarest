@@ -98,10 +98,10 @@ public:
   std::string myName_p;
   std::string msFileName_p;
 
-  TempImage<Float> *psf_p;
-  Matrix<Float> weight_p;
-  Vector<Float> beam_p; 
-  Array<Float> *beamArray_p;
+  TempImage<float> *psf_p;
+  Matrix<float> weight_p;
+  Vector<float> beam_p;
+  Array<float> *beamArray_p;
   FTMachine* ft_p;
 
   // Form and fit the PSF/beam

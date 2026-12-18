@@ -90,7 +90,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const std::string& srcName, const
   casacore::ToUpperCaseInPlace(tmpSrcName);
   for(std::map<FSS::Source, Vector<std::string> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
-    for(Int i = it->second.nelements(); i--;){
+    for(int i = it->second.nelements(); i--;){
       if((tmpSrcName.find(it->second[i]) != std::string::npos)){
         srcEnum = it->first;
         break;
@@ -115,7 +115,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const std::string& srcName, const
           }
       }
       // input source coordinates (input dir must be in J2000)
-      Quantum<Vector<Double> > radec = dir.getAngle();
+      Quantum<Vector<double> > radec = dir.getAngle();
       std::string srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
       std::string srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
       //String radius("0.0001454441rad"); //search radius is set to 30arcsec

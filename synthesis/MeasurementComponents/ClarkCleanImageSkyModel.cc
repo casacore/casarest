@@ -73,11 +73,11 @@ ClarkCleanImageSkyModel::~ClarkCleanImageSkyModel()
 };
 
 // Clean solver
-Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
+bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("ClarkCleanImageSkyModel","solve",WHERE));
   
-  Bool converged=False; 
+  bool converged=false;
   if(numberOfModels()>1) {
     os << "Cannot process more than one field" << LogIO::EXCEPTION;
   }
@@ -92,61 +92,61 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
 
   if(numberIterations() < 1){
 
-    return True;
+    return true;
   }
 
   
   if(hasMask(0))
     converged = clean(image(0), residual(0), PSF(0), mask(0), gain(), numberIterations(),  
-	  threshold(), cycleFactor_p, True, doPolJoint_p);
+	  threshold(), cycleFactor_p, true, doPolJoint_p);
   else{
-    ImageInterface<Float> *tmpMask=0;
+    ImageInterface<float> *tmpMask=0;
     converged = clean(image(0), residual(0), PSF(0), *tmpMask, gain(), numberIterations(),  
-	  threshold(), cycleFactor_p, False, doPolJoint_p);
+	  threshold(), cycleFactor_p, false, doPolJoint_p);
   }
-  modified_p=True;
+  modified_p=true;
   return(converged);
 };
 
 
-  Bool ClarkCleanImageSkyModel::clean(ImageInterface<Float>& image, ImageInterface<Float> & residual, 
-				      ImageInterface<Float>& psf, ImageInterface<Float>& mask, Float gain, Int numIter,  
-				      Float thresh, Float cycleFactor, Bool useMask, Bool doPolJoint){
+  bool ClarkCleanImageSkyModel::clean(ImageInterface<float>& image, ImageInterface<float> & residual,
+				      ImageInterface<float>& psf, ImageInterface<float>& mask, float gain, int numIter,
+				      float thresh, float cycleFactor, bool useMask, bool doPolJoint){
 
-    Bool converged=False;
+    bool converged=false;
     LogIO os(LogOrigin("ClarkCleanImageSkyModel","clean",WHERE)); 
-    Int nx=image.shape()(0);
-    Int ny=image.shape()(1);
-    Int npol=image.shape()(2);
-    Int nchan=image.shape()(3);
-    Int polloop=1;
+    int nx=image.shape()(0);
+    int ny=image.shape()(1);
+    int npol=image.shape()(2);
+    int nchan=image.shape()(3);
+    int polloop=1;
     Vector<std::string> stokesID(npol, "");
     if (!doPolJoint) {
       polloop=npol;
       CoordinateSystem cs=image.coordinates();
-      Int stokesindex=cs.findCoordinate(Coordinate::STOKES);
+      int stokesindex=cs.findCoordinate(Coordinate::STOKES);
       StokesCoordinate stcoord=cs.stokesCoordinate(stokesindex);
-      for (Int jj=0; jj < npol ; ++jj){
+      for (int jj=0; jj < npol ; ++jj){
 	stokesID(jj)=Stokes::name(Stokes::type(stcoord.stokes()(jj)));      
       }
     }
   
   
-    Int newNx=nx;
-    Int newNy=ny;
+    int newNx=nx;
+    int newNy=ny;
 
-    Int xbeg, xend, ybeg, yend;
+    int xbeg, xend, ybeg, yend;
     //default clean box
     xbeg=nx/4; 
     xend=3*nx/4-1;
     ybeg=ny/4; 
     yend=3*ny/4-1;
 
-    Bool isCubeMask=False; 
+    bool isCubeMask=false;
     //AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
   
-    Lattice<Float>* mask_sl = 0;
-    RO_LatticeIterator<Float>* maskli = 0;
+    Lattice<float>* mask_sl = 0;
+    RO_LatticeIterator<float>* maskli = 0;
   
     if(useMask) {
       // AlwaysAssert(mask(0).shape()(0)==nx, AipsError);
@@ -156,7 +156,7 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
       }
       if(nchan >1){
 	if(mask.shape()(3)==nchan){
-	  isCubeMask=True;
+	  isCubeMask=true;
 	  os << "Using multichannel mask" << LogIO::POST;
 	}
 	else{
@@ -169,14 +169,14 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
       LatticeStepper mls(mask.shape(),
 			 IPosition(4, nx, ny, 1, 1),
 			 IPosition(4, 0, 1, 3, 2));
-      maskli= new RO_LatticeIterator<Float>(mask, mls);
+      maskli= new RO_LatticeIterator<float>(mask, mls);
       maskli->reset();
       mask_sl=makeMaskSubLat(nx, ny, newNx, newNy, *maskli, xbeg, xend, 
 			     ybeg, yend);
     }
 
 
-    for (Int ichan=0; ichan < nchan; ichan++) {
+    for (int ichan=0; ichan < nchan; ichan++) {
       if(useMask && isCubeMask && ichan >0) {
 	(*maskli)++;
 	if(mask_sl) delete mask_sl;
@@ -188,9 +188,9 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
       if(nchan>1) {
 	os<<"Processing channel "<<ichan+1<<" of "<<nchan<<LogIO::POST;
       }
-      for (Int ipol=0; ipol < polloop; ++ipol){
-	Int polbeg=0;
-	Int polend=npol-1;
+      for (int ipol=0; ipol < polloop; ++ipol){
+	int polbeg=0;
+	int polend=npol-1;
 	if(!doPolJoint){
 	  polbeg=ipol;
 	  polend=ipol;
@@ -203,29 +203,29 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
 		     IPosition(4, nx-1, ny-1, 0, ichan),
 		     psf.shape());
 
-	SubLattice<Float> psf_sl(psf, psfbox, False);
-	SubLattice<Float>  residual_sl(residual, imagebox, True);
-	SubLattice<Float>  model_sl=SubLattice<Float>   (image, imagebox, True);
+	SubLattice<float> psf_sl(psf, psfbox, false);
+	SubLattice<float>  residual_sl(residual, imagebox, true);
+	SubLattice<float>  model_sl=SubLattice<float>   (image, imagebox, true);
     
     
-	ArrayLattice<Float> psftmp;
+	ArrayLattice<float> psftmp;
 	
 	if(nx != newNx){
 	  
-	  psftmp=ArrayLattice<Float> (IPosition(4, newNx, newNy, 1, 1));
+	  psftmp=ArrayLattice<float> (IPosition(4, newNx, newNy, 1, 1));
 	  psftmp.set(0.0);
-	  Array<Float> tmparr=psf_sl.get();
+	  Array<float> tmparr=psf_sl.get();
 	  psftmp.putSlice(tmparr, IPosition(4, (newNx-nx)/2, (newNy-ny)/2, 0,0));
-	  psf_sl=SubLattice<Float>(psftmp, True);
+	  psf_sl=SubLattice<float>(psftmp, true);
  
 	}
       
-	TempLattice<Float> dirty_sl( residual_sl.shape());
+	TempLattice<float> dirty_sl( residual_sl.shape());
 	dirty_sl.copyData(residual_sl);
-	TempLattice<Float> localmodel(model_sl.shape());
+	TempLattice<float> localmodel(model_sl.shape());
 	localmodel.set(0.0);
       
-	Float psfmax;
+	float psfmax;
 	{
 	  LatticeExprNode node = max(psf_sl);
 	  psfmax = node.getFloat();
@@ -257,13 +257,13 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
 	  cleaner.setCycleFactor(cycleFactor);
 	  // clean if there is no mask or if it has mask AND mask is not empty 
 	  cleaner.solve(eqn);
-	  cleaner.setChoose(False);
+	  cleaner.setChoose(false);
 	  os << LogIO::NORMAL // Loglevel INFO
 	     << "Clean used " << cleaner.numberIterations() << " iterations" 
 	     << " in this round to get to a max residual of " << cleaner.threshold()
 	     << LogIO::POST;
 	  
-	  LatticeExpr<Float> expr= model_sl + localmodel; 
+	  LatticeExpr<float> expr= model_sl + localmodel;
 	  model_sl.copyData(expr);
 	
 	 
@@ -292,27 +292,27 @@ Bool ClarkCleanImageSkyModel::solve(SkyEquation& se) {
 
   }
 
-Lattice<Float>* ClarkCleanImageSkyModel::makeMaskSubLat(const Int& nx, 
-							    const Int& ny, 
-							Int& newNx, Int& newNy,
-							    RO_LatticeIterator<Float>& maskIter,
-							   Int& xbeg,
-							   Int& xend,
-							   Int& ybeg,
-							   Int& yend) {
+Lattice<float>* ClarkCleanImageSkyModel::makeMaskSubLat(const int& nx,
+							    const int& ny,
+							int& newNx, int& newNy,
+							    RO_LatticeIterator<float>& maskIter,
+							   int& xbeg,
+							   int& xend,
+							   int& ybeg,
+							   int& yend) {
 
   LogIO os(LogOrigin("ClarkCleanImageSkyModel","makeMaskSubLat",WHERE)); 
 
 
   newNx=nx;
   newNy=ny;
-  SubLattice<Float>* mask_sl = 0;
+  SubLattice<float>* mask_sl = 0;
   xbeg=nx/4;
   ybeg=ny/4;
   
   xend=xbeg+nx/2-1;
   yend=ybeg+ny/2-1;  
-  Matrix<Float> mask= maskIter.matrixCursor();
+  Matrix<float> mask= maskIter.matrixCursor();
   if(max(mask) < 0.000001) {
     //zero mask ....
     return mask_sl;
@@ -325,8 +325,8 @@ Lattice<Float>* ClarkCleanImageSkyModel::makeMaskSubLat(const Int& nx,
   yend=0;
 
   
-  for (Int iy=0;iy<ny;iy++) {
-    for (Int ix=0;ix<nx;ix++) {
+  for (int iy=0;iy<ny;iy++) {
+    for (int ix=0;ix<nx;ix++) {
       if(mask(ix,iy)>0.000001) {
 	xbeg=min(xbeg,ix);
 	ybeg=min(ybeg,iy);
@@ -338,16 +338,16 @@ Lattice<Float>* ClarkCleanImageSkyModel::makeMaskSubLat(const Int& nx,
   }
   // Now have possible BLC. Make sure that we don't go over the
   // edge later
-  Bool larger_quarter=False;
+  bool larger_quarter=false;
   if((xend - xbeg)>nx/2) {
     // xbeg=nx/4-1; //if larger than quarter take inner of mask
     //os << LogIO::WARN << "Mask span over more than half the x-axis: Considering inner half of the x-axis"  << LogIO::POST;
-    larger_quarter=True;
+    larger_quarter=true;
   } 
   if((yend - ybeg)>ny/2) { 
     //ybeg=ny/4-1;
     //os << LogIO::WARN << "Mask span over more than half the y-axis: Considering inner half of the y-axis" << LogIO::POST;
-    larger_quarter=True;
+    larger_quarter=true;
   }  
 
   // make sure xend, yend does not go out of bounds
@@ -365,13 +365,13 @@ Lattice<Float>* ClarkCleanImageSkyModel::makeMaskSubLat(const Int& nx,
   if ((xend > xbeg) && (yend > ybeg) ) {
 
     IPosition latshape(4, mask.shape()(0), mask.shape()(1), 1,1);
-    ArrayLattice<Float> arrayLat(latshape);
+    ArrayLattice<float> arrayLat(latshape);
     LCBox maskbox (IPosition(4, xbeg, ybeg, 0, 0), 
 		   IPosition(4, xend, yend, 0, 0), 
     		   latshape);
     
     arrayLat.putSlice(mask, IPosition(4,0,0,0,0));
-    mask_sl=new SubLattice<Float> (arrayLat, maskbox, False);
+    mask_sl=new SubLattice<float> (arrayLat, maskbox, false);
     
 
 

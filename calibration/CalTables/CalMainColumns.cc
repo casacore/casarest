@@ -80,8 +80,8 @@ ROCalMainColumns::ROCalMainColumns (const CalTable& calTable)
   // optional columns)
   attach (calTable, time_p, MSC::TIME);
   attach (calTable, timeMeas_p, MSC::TIME);
-  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, True);
-  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, True);
+  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, true);
+  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, true);
   attach (calTable, interval_p, MSC::INTERVAL);
   attach (calTable, intervalQuant_p, MSC::INTERVAL);
   attach (calTable, antenna1_p, MSC::ANTENNA1);
@@ -92,9 +92,9 @@ ROCalMainColumns::ROCalMainColumns (const CalTable& calTable)
   attach (calTable, scanNo_p, MSC::SCAN_NUMBER);
   attach (calTable, processorId_p, MSC::PROCESSOR_ID);
   attach (calTable, stateId_p, MSC::STATE_ID);
-  attach (calTable, phaseId_p, MSC::PHASE_ID, True);
-  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, True);
-  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, True);
+  attach (calTable, phaseId_p, MSC::PHASE_ID, true);
+  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, true);
+  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, true);
   attach (calTable, freqGrp_p, MSC::FREQ_GROUP);
   attach (calTable, freqGrpName_p, MSC::FREQ_GROUP_NAME);
   attach (calTable, fieldName_p, MSC::FIELD_NAME);
@@ -134,7 +134,7 @@ ROCalMainColumns::ROCalMainColumns (const CalTable& calTable)
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       TableColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -162,7 +162,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ArrayMeasColumn<MFrequency>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -191,7 +191,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ArrayMeasColumn<MEpoch>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -220,7 +220,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ArrayMeasColumn<MDirection>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -249,7 +249,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 void ROCalMainColumns::attach (const CalTable& calTable, 
 			       ScalarMeasColumn<MEpoch>& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -276,9 +276,9 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void ROCalMainColumns::attach (const CalTable& calTable, 
-			       ScalarQuantColumn<Double>& tabCol, 
+			       ScalarQuantColumn<double>& tabCol,
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -351,8 +351,8 @@ CalMainColumns::CalMainColumns (CalTable& calTable)
   // optional columns)
   attach (calTable, time_p, MSC::TIME);
   attach (calTable, timeMeas_p, MSC::TIME);
-  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, True);
-  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, True);
+  attach (calTable, timeEP_p, MSC::TIME_EXTRA_PREC, true);
+  attach (calTable, timeEPQuant_p, MSC::TIME_EXTRA_PREC, true);
   attach (calTable, interval_p, MSC::INTERVAL);
   attach (calTable, intervalQuant_p, MSC::INTERVAL);
   attach (calTable, antenna1_p, MSC::ANTENNA1);
@@ -363,9 +363,9 @@ CalMainColumns::CalMainColumns (CalTable& calTable)
   attach (calTable, scanNo_p, MSC::SCAN_NUMBER);
   attach (calTable, processorId_p, MSC::PROCESSOR_ID);
   attach (calTable, stateId_p, MSC::STATE_ID);
-  attach (calTable, phaseId_p, MSC::PHASE_ID, True);
-  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, True);
-  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, True);
+  attach (calTable, phaseId_p, MSC::PHASE_ID, true);
+  attach (calTable, pulsarBin_p, MSC::PULSAR_BIN, true);
+  attach (calTable, pulsarGateId_p, MSC::PULSAR_GATE_ID, true);
   attach (calTable, freqGrp_p, MSC::FREQ_GROUP);
   attach (calTable, freqGrpName_p, MSC::FREQ_GROUP_NAME);
   attach (calTable, fieldName_p, MSC::FIELD_NAME);
@@ -405,7 +405,7 @@ CalMainColumns::CalMainColumns (CalTable& calTable)
 void CalMainColumns::attach (CalTable& calTable, 
 			     TableColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -433,7 +433,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MEpoch>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -462,7 +462,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MFrequency>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -491,7 +491,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ArrayMeasColumn<MDirection>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -520,7 +520,7 @@ void CalMainColumns::attach (CalTable& calTable,
 void CalMainColumns::attach (CalTable& calTable, 
 			     ScalarMeasColumn<MEpoch>& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -547,9 +547,9 @@ void CalMainColumns::attach (CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void CalMainColumns::attach (CalTable& calTable, 
-			     ScalarQuantColumn<Double>& tabCol, 
+			     ScalarQuantColumn<double>& tabCol,
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:

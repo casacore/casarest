@@ -46,7 +46,7 @@ Mueller::Mueller() :
   ok_(NULL),
   oki_(NULL),
   cOne_(1.0), 
-  vtmp_(VisVector::Four,True)
+  vtmp_(VisVector::Four,true)
 {}
 
 // Formation from Jones matrix outer product: General version
@@ -57,7 +57,7 @@ void Mueller::fromJones(const Jones& jones1, const Jones& jones2) {
 
   mi_=m_;
   oki_=ok_;
-  Int i,j,io2,jo2,im2,jm2;
+  int i,j,io2,jo2,im2,jm2;
   for (i=0;i<4;++i) {
     io2=(i/2)*2;
     im2=(i%2)*2;
@@ -81,7 +81,7 @@ void Mueller::apply(VisVector& v) {
     Complex *vo,*vi;
     Complex tc;
     vo=v.v_;
-    Int i,j;
+    int i,j;
     for (j=0;j<4;++j,++vo) {
       vi=vtmp_.v_;
       (*vo) = (*vi);
@@ -102,7 +102,7 @@ void Mueller::apply(VisVector& v) {
   }  
 }
 
-void Mueller::apply(VisVector& v, Bool& vflag) {
+void Mueller::apply(VisVector& v, bool& vflag) {
 
   throw(AipsError("Mueller::apply(v,vflag) (general) NYI."));
 
@@ -123,7 +123,7 @@ void Mueller::apply(VisVector& out, const VisVector& in) {
 
 void Mueller::zero() {
   mi_=m_;
-  for (Int i=0;i<16;++i,++mi_)
+  for (int i=0;i<16;++i,++mi_)
     *mi_=0.0;
 }
 
@@ -138,7 +138,7 @@ void MuellerDiag::fromJones(const Jones& jones1, const Jones& jones2) {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<4;++i,++mi_) {
+  for (int i=0;i<4;++i,++mi_) {
     (*mi_)  = jones1.j_[i/2]*conj(jones2.j_[i%2]);
     (*oki_) = (jones1.ok_[i/2]&&jones2.ok_[i%2]);
   }
@@ -150,12 +150,12 @@ void MuellerDiag::invert() {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<4;++i,++mi_,++oki_) 
+  for (int i=0;i<4;++i,++mi_,++oki_)
     if ((*oki_) && abs(*mi_)>0.0)
       (*mi_) = cOne_/(*mi_);
     else {
       (*mi_)=Complex(0.0);
-      (*oki_)=False;
+      (*oki_)=false;
     }
   
 }
@@ -170,12 +170,12 @@ void MuellerDiag::apply(VisVector& v) {
   switch (v.type()) {
   case VisVector::Four: {
     // element-by-element apply of Mueller diagonal to VisVector 4-vector
-    for (Int i=0;i<4;++i,++mi_,++vi) (*vi)*=(*mi_);
+    for (int i=0;i<4;++i,++mi_,++vi) (*vi)*=(*mi_);
     break;
   }
   case VisVector::Two: {
     // Mueller corner elements apply to VisVector 2-vector
-    for (Int i=0;i<2;++i,++vi,mi_+=3) (*vi)*=(*mi_);
+    for (int i=0;i<2;++i,++vi,mi_+=3) (*vi)*=(*mi_);
     break;
   }
   case VisVector::One: {
@@ -186,7 +186,7 @@ void MuellerDiag::apply(VisVector& v) {
   }
 }
 
-void MuellerDiag::apply(VisVector& v, Bool& vflag) {
+void MuellerDiag::apply(VisVector& v, bool& vflag) {
 
   if (!ok_) throw(AipsError("Illegal use of MuellerDiag::apply(v,vflag)."));
 
@@ -208,7 +208,7 @@ void MuellerDiag::apply(VisVector& v, Bool& vflag) {
 
 void MuellerDiag::zero() {
   mi_=m_;
-  for (Int i=0;i<4;++i,++mi_)
+  for (int i=0;i<4;++i,++mi_)
     *mi_=0.0;
 }
 
@@ -223,7 +223,7 @@ void MuellerDiag2::fromJones(const Jones& jones1, const Jones& jones2) {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<2;++i,++mi_,++oki_) {
+  for (int i=0;i<2;++i,++mi_,++oki_) {
     (*mi_) = jones1.j_[i]*conj(jones2.j_[i]);
     (*oki_) = (jones1.ok_[i]&&jones2.ok_[i]);
   }
@@ -235,12 +235,12 @@ void MuellerDiag2::invert() {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<2;++i,++mi_,++oki_) 
+  for (int i=0;i<2;++i,++mi_,++oki_)
     if ((*oki_)&& abs(*mi_)>0.0)
       (*mi_) = cOne_/(*mi_);
     else {
       (*mi_) = Complex(0.0);
-      (*oki_) = False;
+      (*oki_) = false;
     }
   
 }
@@ -258,7 +258,7 @@ void MuellerDiag2::apply(VisVector& v) {
     break;
   case VisVector::Two: 
     // Element-by-element apply of "corners-only" Mueller to VisVector 2-vector
-    for (Int i=0;i<2;++i) v.v_[i]*=m_[i];
+    for (int i=0;i<2;++i) v.v_[i]*=m_[i];
     break;
   case VisVector::One: {
     // Mueller corner element used as scalar (pol-sensitivity TBD)
@@ -269,7 +269,7 @@ void MuellerDiag2::apply(VisVector& v) {
  
 }
 
-void MuellerDiag2::apply(VisVector& v, Bool& vflag) {
+void MuellerDiag2::apply(VisVector& v, bool& vflag) {
 
   if (!ok_) throw(AipsError("Illegal use of MuellerDiag2::apply(v,vflag)."));
 
@@ -292,7 +292,7 @@ void MuellerDiag2::apply(VisVector& v, Bool& vflag) {
 
 void MuellerDiag2::zero() {
   mi_=m_;
-  for (Int i=0;i<2;++i,++mi_)
+  for (int i=0;i<2;++i,++mi_)
     *mi_=0.0;
 }
 
@@ -317,7 +317,7 @@ void MuellerScal::invert() {
     (*m_) = cOne_/(*m_);
   else {
     zero();
-    (*ok_)=False;
+    (*ok_)=false;
   }
 
 }
@@ -325,10 +325,10 @@ void MuellerScal::invert() {
 // In-place multiply onto a VisVector: optimized Scalar version
 void MuellerScal::apply(VisVector& v) {
   // Apply single value to all vector elements
-  for (Int i=0;i<v.vistype_;i++) v.v_[i]*=(*m_);
+  for (int i=0;i<v.vistype_;i++) v.v_[i]*=(*m_);
 }
 
-void MuellerScal::apply(VisVector& v, Bool& vflag) {
+void MuellerScal::apply(VisVector& v, bool& vflag) {
 
   if (!ok_) throw(AipsError("Illegal use of MuellerScal::apply(v,vflag)."));
 
@@ -355,12 +355,12 @@ void AddMuellerDiag2::invert() {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<2;++i,++mi_,++oki_) 
+  for (int i=0;i<2;++i,++mi_,++oki_)
     if ((*oki_))
       (*mi_)*=-1.0;  // negate
     else {
       (*mi_) = Complex(0.0);
-      (*oki_) = False;
+      (*oki_) = false;
     }
   
 }
@@ -380,7 +380,7 @@ void AddMuellerDiag2::apply(VisVector& v) {
     break;
   case VisVector::Two: 
     // Element-by-element apply of "corners-only" Mueller to VisVector 2-vector
-    for (Int i=0;i<2;++i) v.v_[i]+=m_[i]; // add
+    for (int i=0;i<2;++i) v.v_[i]+=m_[i]; // add
     break;
   case VisVector::One: {
     // Mueller corner element used as scalar (pol-sensitivity TBD)
@@ -402,12 +402,12 @@ void AddMuellerDiag::invert() {
 
   mi_=m_;
   oki_=ok_;
-  for (Int i=0;i<4;++i,++mi_,++oki_) 
+  for (int i=0;i<4;++i,++mi_,++oki_)
     if ((*oki_))
       (*mi_)*=-1.0;  // negate
     else {
       (*mi_) = Complex(0.0);
-      (*oki_) = False;
+      (*oki_) = false;
     }
   
 }
@@ -531,9 +531,9 @@ ostream& operator<<(ostream& os, const Mueller& mat) {
   switch (mat.type()) {
   case Mueller::General: {
     cout << "General Mueller: " << endl;;
-    for (Int i=0;i<4;++i) {
+    for (int i=0;i<4;++i) {
       cout << " [" << *mi++;
-      for (Int j=1;j<4;++j,++mi) cout << ", " << *mi;
+      for (int j=1;j<4;++j,++mi) cout << ", " << *mi;
       cout << "]";
       if (i<3) cout << endl;
     }
@@ -544,7 +544,7 @@ ostream& operator<<(ostream& os, const Mueller& mat) {
     cout << " [";
     cout << *mi;
     ++mi;
-    for (Int i=1;i<4;++i,++mi) cout << ", " << *mi;
+    for (int i=1;i<4;++i,++mi) cout << ", " << *mi;
     cout << "]";
     break;
   }
@@ -560,7 +560,7 @@ ostream& operator<<(ostream& os, const Mueller& mat) {
     cout << " [";
     cout << *mi;
     ++mi;
-    for (Int i=1;i<4;++i,++mi) cout << ", " << *mi;
+    for (int i=1;i<4;++i,++mi) cout << ", " << *mi;
     cout << "]";
     break;
   }

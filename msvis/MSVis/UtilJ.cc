@@ -64,8 +64,8 @@ format (const char * formatString, ...)
 }
 
 
-Bool
-getEnv (const std::string & name, const Bool & defaultValue)
+bool
+getEnv (const std::string & name, const bool & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -75,22 +75,22 @@ getEnv (const std::string & name, const Bool & defaultValue)
 	else{
 		std::string stringValue = value;
 		casacore::ToLowerCaseInPlace(stringValue);
-		Bool truthValue = True;
+		bool truthValue = true;
 
 		if (stringValue == "false" ||
 			stringValue == "f" ||
 			stringValue == "0" ||
 			stringValue == "no"){
 
-			truthValue = False;
+			truthValue = false;
 		}
 
 		return truthValue;
 	}
 }
 
-Int
-getEnv (const std::string & name, const Int & defaultValue)
+int
+getEnv (const std::string & name, const int & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -143,7 +143,7 @@ getTimestamp ()
 	return buffer2;
 }
 
-Bool
+bool
 isEnvDefined (const std::string & name)
 {
 	char * value = getenv (name.c_str());
@@ -171,7 +171,7 @@ printBacktrace (ostream & os, const std::string & prefix)
 }
 
 void
-sleepMs (Int milliseconds)
+sleepMs (int milliseconds)
 {
     struct timespec t, tRemaining;
     t.tv_sec = milliseconds / 1000;
@@ -183,7 +183,7 @@ sleepMs (Int milliseconds)
     // the remainder of one interation becomes the wait value proper on the
     // next iteration.
 
-    Bool done;
+    bool done;
     do {
         done = nanosleep (& t, & tRemaining) == 0 || errno != EINTR;
         t = tRemaining;
@@ -201,7 +201,7 @@ toStdError (const std::string & m, const std::string & prefix)
 
 
 void
-throwIf (bool condition, const std::string & message, const std::string & file, Int line)
+throwIf (bool condition, const std::string & message, const std::string & file, int line)
 {
 
 	// If the condition is met then throw an AipsError
@@ -218,7 +218,7 @@ throwIf (bool condition, const std::string & message, const std::string & file, 
 }
 
 void
-throwIfError (int errorCode, const std::string & prefix, const std::string & file, Int line)
+throwIfError (int errorCode, const std::string & prefix, const std::string & file, int line)
 {
 	// If the provided error code is not equal to success (0) then
 	// throw an AipsError using the provided suffix and then details
@@ -265,15 +265,15 @@ DeltaThreadTimes::operator+= (const DeltaThreadTimes & other)
 
 std::string
 DeltaThreadTimes::formatAverage (const std::string & floatFormat,
-                           Double scale,
+                           double scale,
                            const std::string & units) const // to convert to ms
 {
     std::string realFormat = casacore::utilj::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
                                              floatFormat.c_str(), floatFormat.c_str(), units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double e = elapsed_p / n * scale;
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double e = elapsed_p / n * scale;
+    double p = c / e * 100;
 
     std::string result = casacore::utilj::format (realFormat.c_str(), e, c, p);
 
@@ -282,7 +282,7 @@ DeltaThreadTimes::formatAverage (const std::string & floatFormat,
 
 std::string
 DeltaThreadTimes::formatStats (const std::string & floatFormat,
-                         Double scale,
+                         double scale,
                          const std::string & units) const  // to convert to ms
 {
     std::string realFormat = casacore::utilj::format ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
@@ -295,12 +295,12 @@ DeltaThreadTimes::formatStats (const std::string & floatFormat,
                                              floatFormat.c_str(),
                                              floatFormat.c_str(),
                                              units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double cS = sqrt (cpuSsq_p / n_p - c * c);
-    Double e = elapsed_p / n * scale;
-    Double eS = sqrt (elapsedSsq_p / n_p - e * e);
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double cS = sqrt (cpuSsq_p / n_p - c * c);
+    double e = elapsed_p / n * scale;
+    double eS = sqrt (elapsedSsq_p / n_p - e * e);
+    double p = c / e * 100;
 
     std::string result = casacore::utilj::format (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
                                          c, cpuMin_p, cpuMax_p, cS, p);
@@ -308,7 +308,7 @@ DeltaThreadTimes::formatStats (const std::string & floatFormat,
     return result;
 }
 
-AipsErrorTrace::AipsErrorTrace ( const std::string &msg, const std::string &filename, uInt lineNumber,
+AipsErrorTrace::AipsErrorTrace ( const std::string &msg, const std::string &filename, unsigned int lineNumber,
                                  Category c)
 : AipsError (msg, filename, lineNumber, c)
 {

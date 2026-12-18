@@ -81,46 +81,46 @@ public:
 //	PCFSpectralElement& operator=(const PCFSpectralElement &other);
 
 	// Get amplitude
-	Double getAmpl() const;
+	double getAmpl() const;
 	// Get center value
-	Double getCenter() const;
+	double getCenter() const;
 	// Get the width
 	// <group>
-	virtual Double getWidth() const;
+	virtual double getWidth() const;
 
-	virtual Double getFWHM() const = 0;
+	virtual double getFWHM() const = 0;
 
 	// get the integral from -inf to inf
-	virtual Double getIntegral() const = 0;
+	virtual double getIntegral() const = 0;
 	// </group>
 	// Get amplitude error estimate
-	Double getAmplErr() const;
+	double getAmplErr() const;
 	// Get center value error estimate
-	Double getCenterErr() const;
+	double getCenterErr() const;
 	// Get the width error estimate
 	// <group>
-	virtual Double getWidthErr() const;
-	virtual Double getFWHMErr() const = 0;
+	virtual double getWidthErr() const;
+	virtual double getFWHMErr() const = 0;
 
 
-	virtual Double getIntegralErr() const;
+	virtual double getIntegralErr() const;
 	// </group>
 	// Get error estimates of parameters
 
 
-	void set(const Vector<Double>& param);
+	void set(const Vector<double>& param);
 
-	void setAmpl(const Double ampl);
+	void setAmpl(const double ampl);
 
-	void setCenter(const Double center);
+	void setCenter(const double center);
 
-	virtual void setWidth(const Double width);
+	virtual void setWidth(const double width);
 
 
-	void fixAmpl(const Bool fix=True);
-	void fixCenter(const Bool fix=True);
-	void fixWidth(const Bool fix=True);
-	void fixFWHM(const Bool fix=True) { fixWidth(fix); }
+	void fixAmpl(const bool fix=true);
+	void fixCenter(const bool fix=true);
+	void fixWidth(const bool fix=true);
+	void fixFWHM(const bool fix=true) { fixWidth(fix); }
 
 	// fix parameters via encoded string. If s contains a, fix amplitude. If s contains f, fix width.
 	// If s contains c, fix center.
@@ -128,11 +128,11 @@ public:
 	// </group>
 
 
-	Bool fixedAmpl() const;
-	Bool fixedCenter() const;
-	Bool fixedWidth() const;
+	bool fixedAmpl() const;
+	bool fixedCenter() const;
+	bool fixedWidth() const;
 
-	Bool fixedFWHM() const { return fixedWidth(); }
+	bool fixedFWHM() const { return fixedWidth(); }
 
 protected:
 	PCFSpectralElement(
@@ -141,12 +141,12 @@ protected:
 
 	// param should have three elements: amplitude, center, and width
 	PCFSpectralElement(
-		SpectralElement::Types type, const Vector<Double>& param
+		SpectralElement::Types type, const Vector<double>& param
 	);
 
 	PCFSpectralElement(
-		SpectralElement::Types type, Double amp,
-		Double center, Double width
+		SpectralElement::Types type, double amp,
+		double center, double width
 	);
 
 	PCFSpectralElement(const PCFSpectralElement& other);

@@ -150,15 +150,15 @@ public:
   PBMath();
   
   // Make a PB of common type
-  explicit PBMath(PBMath::CommonPB myPBType, Bool useSymmetricBeam=False);
+  explicit PBMath(PBMath::CommonPB myPBType, bool useSymmetricBeam=false);
 
   //Make a PB from a telescopename and frequency
 
-  PBMath(std::string& telescopeName, Bool useSymmetricBeam=False,
+  PBMath(std::string& telescopeName, bool useSymmetricBeam=false,
 	 Quantity freq=Quantity(0.0, "Hz"));
 
   //Make a PB by dish diameter
-  PBMath(Double dishDiam, Bool useSymmetricBeam, Quantity freq);
+  PBMath(double dishDiam, bool useSymmetricBeam, Quantity freq);
 
   // Make a PB from a RecordInterface
   explicit PBMath(const RecordInterface& myrec);
@@ -166,49 +166,49 @@ public:
   // Make a Gaussian Primary beam
   PBMath(PBMathInterface::PBClass theclass, Quantity halfWidth, 
 	 Quantity maxRad, Quantity refFreq, 
-	 Bool isThisVP=False,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 						 Quantity(0.0, "deg"),
 						 MDirection::Ref(MDirection::AZEL)), 
 				      Quantity(1.0, "GHz")),
-	 Bool useSymmetricBeam=False);
+	 bool useSymmetricBeam=false);
   
 
   // Make a Polynomial, Inverse Polynomial, or Numeric Primary beam
   // (These three have identical calling signatures, they can only be distinguished
   // by the PBClass enumeration)
-  PBMath(PBMathInterface::PBClass theclass, const Vector<Double>& coeff, 
+  PBMath(PBMathInterface::PBClass theclass, const Vector<double>& coeff,
 	 Quantity maxRad, Quantity refFreq, 
-	 Bool isThisVP=False,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 						 Quantity(0.0, "deg"),
 						 MDirection::Ref(MDirection::AZEL)),
 				      Quantity(1.0, "GHz")),
-	 Bool useSymmetricBeam=False);
+	 bool useSymmetricBeam=false);
 
   
 
   // Make a Numeric Primary beam (FLOAT!)
-  PBMath(PBMathInterface::PBClass theclass, const Vector<Float>& coeff, 
+  PBMath(PBMathInterface::PBClass theclass, const Vector<float>& coeff,
 	 Quantity maxRad, Quantity refFreq, 
-	 Bool isThisVP=False,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 						 Quantity(0.0, "deg"),
 						 MDirection::Ref(MDirection::AZEL)),
 				      Quantity(1.0, "GHz")),
-	 Bool useSymmetricBeam=False);
+	 bool useSymmetricBeam=false);
 
   
   // Make a CosPolynomial beam type
-  PBMath(PBMathInterface::PBClass theclass, const Vector<Double>& coeff, 
-	 const Vector<Double>& scale, 
+  PBMath(PBMathInterface::PBClass theclass, const Vector<double>& coeff,
+	 const Vector<double>& scale,
 	 Quantity maxRad, Quantity refFreq,
-	 Bool isThisVP=False,
+	 bool isThisVP=false,
 	 BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 						 Quantity(0.0, "deg"),
 						 MDirection::Ref(MDirection::AZEL)),
 				      Quantity(1.0, "GHz")),
-	 Bool useSymmetricBeam=False);
+	 bool useSymmetricBeam=false);
   
   // Make an Airy beam type
   PBMath(PBMathInterface::PBClass theclass, Quantity dishDiam, Quantity blockageDiam,
@@ -217,14 +217,14 @@ public:
 						 Quantity(0.0, "deg"),
 						 MDirection::Ref(MDirection::AZEL)),
 				      Quantity(1.0, "GHz")),
-	 Bool useSymmetricBeam=False);
+	 bool useSymmetricBeam=false);
   
   // Make an Image-based beam
   PBMath(PBMathInterface::PBClass theclass,
-	 ImageInterface<Float>& reJones);
+	 ImageInterface<float>& reJones);
   PBMath(PBMathInterface::PBClass theclass,
-	 ImageInterface<Float>& reJones,
-	 ImageInterface<Float>& imJones);
+	 ImageInterface<float>& reJones,
+	 ImageInterface<float>& imJones);
   
   // Instantiate from a Table
   //  PBMath(const Table& theTable, Int row);
@@ -242,12 +242,12 @@ public:
   // comparison operator: just checks that the objects are same
   // (could have two different objects with identical data, these are treated
   // as !=)
-  Bool operator==(const PBMath& other) const;
+  bool operator==(const PBMath& other) const;
   
   // comparison operator: just checks that the objects are different
   // (could have two different objects with identical data, these are treated
   // as !=)
-  Bool operator!=(const PBMath& other) const;
+  bool operator!=(const PBMath& other) const;
   
   // copy()      returns a copy of the PBMath
   // PBMath copy() const;
@@ -261,34 +261,34 @@ public:
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Bool inverse = False,
-				   Bool conjugate = False,
-				   Float cutoff = 0.01,
-				   Bool forward=True);
+				   bool inverse = false,
+				   bool conjugate = false,
+				   float cutoff = 0.01,
+				   bool forward=true);
 
   ImageInterface<Complex>& applyPB(const ImageInterface<Complex>& in,
 				   ImageInterface<Complex>& out,
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Bool inverse = False,
-				   Float cutoff = 0.01,
-				   Bool forward = True);
+				   bool inverse = false,
+				   float cutoff = 0.01,
+				   bool forward = true);
 
-  ImageInterface<Float>& applyPB(const ImageInterface<Float>& in,
-				   ImageInterface<Float>& out,
+  ImageInterface<float>& applyPB(const ImageInterface<float>& in,
+				   ImageInterface<float>& out,
 				   const MDirection& sp,
 				   const Quantity parAngle = Quantity(0.0,"deg"),
 				   const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				   Float cutoff = 0.01);
+				   float cutoff = 0.01);
 
 
-  ImageInterface<Float>& applyPB2(const ImageInterface<Float>& in,
-				  ImageInterface<Float>& out,
+  ImageInterface<float>& applyPB2(const ImageInterface<float>& in,
+				  ImageInterface<float>& out,
 				  const MDirection& sp,
 				  const Quantity parAngle = Quantity(0.0,"deg"),
 				  const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-				  Float cutoff=0.01);
+				  float cutoff=0.01);
   // </group>
   
   // Apply Jones matrix to a sky component (and adjoint)
@@ -299,10 +299,10 @@ public:
 			const Quantity frequency,
 			const Quantity parAngle = Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			Bool inverse = False,
-			Bool conjugate = False,
-			Float cutoff = 0.01,
-			Bool forward = True);
+			bool inverse = false,
+			bool conjugate = false,
+			float cutoff = 0.01,
+			bool forward = true);
 
   SkyComponent& applyPB(SkyComponent& in,
 			SkyComponent& out,
@@ -310,9 +310,9 @@ public:
 			const Quantity frequency,
 			const Quantity parAngle = Quantity(0.0,"deg"),
 			const BeamSquint::SquintType doSquint = BeamSquint::NONE,
-			Bool inverse = False,
-			Float cutoff = 0.01,
-			Bool forward = True);
+			bool inverse = false,
+			float cutoff = 0.01,
+			bool forward = true);
 
   SkyComponent& applyPB2(SkyComponent& in,
 			 SkyComponent& out,
@@ -329,19 +329,19 @@ public:
   
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for Stokes I?
-  void setUseSymmetric(Bool useSym=True) { pb_pointer_p->setUseSymmetric(useSym); }
+  void setUseSymmetric(bool useSym=true) { pb_pointer_p->setUseSymmetric(useSym); }
 
   // Get value of useSymmetric
-  Bool getUseSymmetric() { return pb_pointer_p->getUseSymmetric(); }
+  bool getUseSymmetric() { return pb_pointer_p->getUseSymmetric(); }
   
   // Get the type of PB this is
   PBMathInterface::PBClass whichPBClass() { return pb_pointer_p->whichPBClass(); }  
 
   // Summarize the Voltage Pattern;
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
   // Is the state of the PBMath OK?
-  Bool ok() const;
+  bool ok() const;
 
   // Get the BLC, TRC of the primary beam on an Image for a given pointing
   // Note: BLC and TRC are not necesarily constrained to lie within the
@@ -351,18 +351,18 @@ public:
   // iChan: frequency channel to take: lowest frequency channel is safe for all
   ImageRegion* extent (const ImageInterface<Complex>& im, 
 		       const MDirection& pointing,
-		       const Int row,
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int row,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType);
-  ImageRegion* extent (const ImageInterface<Float>& im, 
+  ImageRegion* extent (const ImageInterface<float>& im,
 		       const MDirection& pointing,
-		       const Int row,
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int row,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType);
 
-  Int support (const CoordinateSystem& cs);
+  int support (const CoordinateSystem& cs);
 
   // given the Telescope name and the frequency, guess the most approrpiate
   // CommonPB primary beam type and the band
@@ -403,11 +403,11 @@ protected:
 				 const MDirection& sp,
 				 const Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 Bool inverse,
-				 Bool conjugate,
-				 Int ipower,  // ie, 1=VP, 2=PB
-				 Float cutoff=0.01,
-				 Bool forward=True); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB
+				 float cutoff=0.01,
+				 bool forward=true);
 
   SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
@@ -415,11 +415,11 @@ protected:
 		      const Quantity frequency,	      
 		      const Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      Bool inverse,
-		      Bool conjugate,
-		      Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      Float cutoff=0.01,
-		      Bool forward=True); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff=0.01,
+		      bool forward=true);
   // </group>  
 
 
@@ -431,16 +431,16 @@ private:
   // These should probably move to RecordInterface when we are happy with their performance
   // <group>
 
-  Bool getQuantity(const RecordInterface& rec, const std::string& item,
+  bool getQuantity(const RecordInterface& rec, const std::string& item,
 		   Quantity& returnedQuantity) const;
-  Bool getMDirection(const RecordInterface& rec, const std::string& item,
+  bool getMDirection(const RecordInterface& rec, const std::string& item,
 		     MDirection& returnedMDirection) const;
   //Function to initialize the state of the tool
-  void initByTelescope(PBMath::CommonPB myPBType, Bool useSymmetricBeam=False, 
-		       Double frequency=0.0);
+  void initByTelescope(PBMath::CommonPB myPBType, bool useSymmetricBeam=false,
+		       double frequency=0.0);
 
   //Function to initialize the by dish diameter 
-  void initByDiameter(Double diam, Bool useSymmetricBeam, Double freq); 
+  void initByDiameter(double diam, bool useSymmetricBeam, double freq);
 
   // </group>
 

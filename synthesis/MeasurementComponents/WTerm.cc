@@ -26,32 +26,33 @@
 //#
 //# $Id$
 #include <synthesis/MeasurementComponents/WTerm.h>
+#include <numbers>
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   void WTerm::applySky(Matrix<Complex>& screen, 
-		       const Int wPixel, 
-		       const Vector<Double>& sampling,
-		       const Double wScale,
-		       const Int inner)
+		       const int wPixel,
+		       const Vector<double>& sampling,
+		       const double wScale,
+		       const int inner)
   {
-    Int convSize = screen.shape()(0);
+    int convSize = screen.shape()(0);
     if(wPixel>0) 
       {
 	screen=0.0;
-	Double twoPiW=2.0*C::pi*Double(wPixel*wPixel)/wScale;
-	for (Int iy=-inner/2;iy<inner/2;iy++) 
+	double twoPiW=2.0*std::numbers::pi*double(wPixel*wPixel)/wScale;
+	for (int iy=-inner/2;iy<inner/2;iy++)
 	  {
-	    Double m=sampling(1)*Double(iy);
-	    Double msq=m*m;
-	    for (Int ix=-inner/2;ix<inner/2;ix++) 
+	    double m=sampling(1)*double(iy);
+	    double msq=m*m;
+	    for (int ix=-inner/2;ix<inner/2;ix++)
 	      {
-		Double l=sampling(0)*Double(ix);
-		Double rsq=l*l+msq;
+		double l=sampling(0)*double(ix);
+		double rsq=l*l+msq;
 		if(rsq<1.0) 
 		  {
-		    Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+		    double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
 		    screen(ix+convSize/2,iy+convSize/2)=Complex(cos(phase),sin(phase));
 		  }
 	      }

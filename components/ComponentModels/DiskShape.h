@@ -153,12 +153,12 @@ public:
   // the widths & position angle.
   // <group>
   DiskShape(const MDirection& direction,
-	    const Quantum<Double>& majorAxis,
-	    const Quantum<Double>& minorAxis,
-	    const Quantum<Double>& positionAngle);
-  DiskShape(const MDirection& direction, const Quantum<Double>& width,
-	    const Double axialRatio,
-	    const Quantum<Double>& positionAngle);
+	    const Quantum<double>& majorAxis,
+	    const Quantum<double>& minorAxis,
+	    const Quantum<double>& positionAngle);
+  DiskShape(const MDirection& direction, const Quantum<double>& width,
+	    const double axialRatio,
+	    const Quantum<double>& positionAngle);
   // </group>
 
   // The copy constructor uses copy semantics.
@@ -178,25 +178,25 @@ public:
   // values are in radians. There are also functions in the base class for
   // doing this with other angular units.
   // <group>
-  virtual void setWidthInRad(const Double majorAxis,
-			     const Double minorAxis, 
-			     const Double positionAngle);
-  virtual Double majorAxisInRad() const;
-  virtual Double minorAxisInRad() const;
-  virtual Double positionAngleInRad() const;
+  virtual void setWidthInRad(const double majorAxis,
+			     const double minorAxis,
+			     const double positionAngle);
+  virtual double majorAxisInRad() const;
+  virtual double minorAxisInRad() const;
+  virtual double positionAngleInRad() const;
   // </group>
 
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-  virtual Double sample(const MDirection& direction, 
+  virtual double sample(const MDirection& direction,
 			const MVAngle& pixelLatSize,
 			const MVAngle& pixelLongSize) const;
 
   // Same as the previous function except that many directions can be sampled
   // at once. The reference frame and pixel size must be the same for all the
   // specified directions.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
 		      const Vector<MDirection::MVType>& directions, 
 		      const MDirection::Ref& refFrame,
 		      const MVAngle& pixelLatSize,
@@ -212,19 +212,19 @@ public:
   // The reference position for the transform is the direction of the
   // component. As this component is symmetric about this point the transform
   // is always a real value.
-  virtual DComplex visibility(const Vector<Double>& uvw,
-			      const Double& frequency) const;
+  virtual DComplex visibility(const Vector<double>& uvw,
+			      const double& frequency) const;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. The uvw Matrix must have a first dimension of three, and
   // a second dimension that is the same as the length of the scale
   // Vector. Otherwise and exception is thrown (when compiled in debug mode).
-  virtual void visibility(Vector<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Double& frequency) const;
+  virtual void visibility(Vector<DComplex>& scale, const Matrix<double>& uvw,
+			  const double& frequency) const;
 
   //same as above except with many frequencies
-  virtual void visibility(Matrix<DComplex>& scale, const Matrix<Double>& uvw,
-   			  const Vector<Double>& frequency) const;
+  virtual void visibility(Matrix<DComplex>& scale, const Matrix<double>& uvw,
+                          const Vector<double>& frequency) const;
 
   // Return a pointer to a copy of this object upcast to a ComponentShape
   // object. The class that uses this function is responsible for deleting the
@@ -234,7 +234,7 @@ public:
   // Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns True if everything is fine
   // otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
@@ -242,20 +242,20 @@ public:
   virtual std::string sizeToString() const;
 
 private:
-  Double calcSample(const MDirection::MVType& compDirValue, 
+  double calcSample(const MDirection::MVType& compDirValue,
 		    const MDirection::MVType& dirVal, 
-		    const Double majRad, const Double minRad, 
-		    const Double pixValue) const;
-  Double calcVis(Double u, Double v, const Double factor) const;
-  static void rotateVis(Double& u, Double& v, 
-			const Double cpa, const Double spa);
+		    const double majRad, const double minRad,
+		    const double pixValue) const;
+  double calcVis(double u, double v, const double factor) const;
+  static void rotateVis(double& u, double& v,
+			const double cpa, const double spa);
 
   //# The parameters of the disk
   // <group>
-  Double itsMajValue;
-  Double itsMinValue;
-  Double itsPaValue;
-  Double itsHeight;
+  double itsMajValue;
+  double itsMinValue;
+  double itsPaValue;
+  double itsHeight;
   // </group>
 };
 
