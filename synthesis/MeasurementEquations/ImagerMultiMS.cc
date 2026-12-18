@@ -26,6 +26,8 @@
 //# $Id$
 
 #include <synthesis/MeasurementEquations/ImagerMultiMS.h>
+#include <algorithm>
+#include <cstddef>
 #include <string>
 #include <memory>
 #include <casacore/casa/BasicSL/String.h>
@@ -317,7 +319,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       uInt nrow = chansels.nrow();
       dataspectralwindowids_p.resize();
       const ROMSSpWindowColumns spwc(thisms.spectralWindow());
-      uInt nspw = spwc.nrow();
+      const std::size_t nspw = spwc.nrow();
       const ScalarColumn<Int> spwNchans(spwc.numChan());
       Vector<Int> nchanvec = spwNchans.getColumn();
       //cout<<"SetDataOnThisMS::numMS_p="<<numMS_p<<" nchanvec="<<nchanvec<<endl;
@@ -328,15 +330,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
           maxnchan=max(nchanvec[i],maxnchan);
       }
       //cout<<"spwchansels_p.shape()="<<spwchansels_p.shape()<<endl;
-      uInt maxnspw = 0;
+      std::size_t maxnspw = 0;
       if (numMS_p ==1) {
         maxnspw=nspw;
       }
       else {
         for (uInt i=0;i<numMS_p-1;i++) {
-          maxnspw=max(maxnspw,blockSpw_p[i].nelements());
+          maxnspw = std::max(maxnspw, blockSpw_p[i].nelements());
         }
-        maxnspw=max(nspw,maxnspw);
+        maxnspw = std::max(nspw, maxnspw);
       }
       spwchansels_p.resize(nms,maxnspw,maxnchan,True);
       //cout<<"After resize: spwchansels_p.shape()="<<spwchansels_p.shape()<<endl;
