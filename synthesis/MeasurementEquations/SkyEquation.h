@@ -30,6 +30,7 @@
 #define SYNTHESIS_SKYEQUATION_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Logging/LogMessage.h>
@@ -143,12 +144,12 @@ public:
   // using an FTMachine ft for transforms in both directions and
   // a ComponentFTMachine for the component lists
   SkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-	      ComponentFTMachine& cft,  Bool noModelcol=False);
+	      ComponentFTMachine& cft,  bool noModelcol=false);
 
 
   //SkyEquation with ROVisIter
   SkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft,
-	      ComponentFTMachine& cft, Bool noModelCol);
+	      ComponentFTMachine& cft, bool noModelCol);
 
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for Sky->Vis and ift for Vis->Sky
@@ -192,10 +193,10 @@ public:
 
   // Make an approximate PSF for each model. The PSF is approximate
   // in the sense that it is a shift-invariant approximation
-  virtual void makeApproxPSF(Int model, ImageInterface<Float>& PSF);
+  virtual void makeApproxPSF(int model, ImageInterface<float>& PSF);
 
   // make all the approx psfs in one go
-  virtual void makeApproxPSF(PtrBlock<TempImage<Float> *>& PSFs);
+  virtual void makeApproxPSF(Block<TempImage<float> *>& PSFs);
 
   // Make complex XFRs needed for incrementGradientChiSquared
   virtual void makeComplexXFRs();
@@ -204,25 +205,25 @@ public:
   // incremental then the model visibilities are not reset
   // but are simply added to
   //virtual void predict(Bool incremental=False);
-  virtual void predict(Bool incremental=False, MS::PredefinedColumns Type=MS::MODEL_DATA);
+  virtual void predict(bool incremental=false, MS::PredefinedColumns Type=MS::MODEL_DATA);
 
   // Find sum of weights, Chi-squared, and the first and second derivatives
   // by transforming to the measurements. 
   // <group>
-  virtual void gradientsChiSquared(const Matrix<Bool>& required, SkyJones& sj);
-  virtual void gradientsChiSquared(Bool incremental, Bool commitToMS=False);
+  virtual void gradientsChiSquared(const Matrix<bool>& required, SkyJones& sj);
+  virtual void gradientsChiSquared(bool incremental, bool commitToMS=false);
   // </group>
 
   // Solve for variables. Both the SkyModel and the SkyJones can in
   // principle be solved for.
   // <group>
-  virtual Bool solveSkyModel();
-  virtual Bool solveSkyJones(SkyJones& sj);
+  virtual bool solveSkyModel();
+  virtual bool solveSkyJones(SkyJones& sj);
   // </group>
 
   // Set image plane weighting
-  void setImagePlaneWeighting(const String& type, const Float minPB, 
-			      const Float constPB)
+  void setImagePlaneWeighting(const std::string& type, const float minPB,
+			      const float constPB)
     {scaleType_p = type; minPB_p = minPB; constPB_p = constPB;}
 
   // Lock and unlock the underlying MeasurementSet
@@ -230,14 +231,14 @@ public:
   virtual void unlock();
   
   // Return the name of the underlying MeasurementSet
-  virtual String associatedMSName();
+  virtual std::string associatedMSName();
 
 
   //assign  the flux scale that the ftmachines have if they have
-  virtual void getCoverageImage(Int model, ImageInterface<Float>& im);
+  virtual void getCoverageImage(int model, ImageInterface<float>& im);
   //Set this to true if the residual image for mosaic is to be in
   //pb^2 units (optimum mode for clean search for centimetric imaging)
-  virtual void doFlatNoise(Bool doFlat=False){doflat_p=doFlat;};
+  virtual void doFlatNoise(bool doFlat=false){doflat_p=doFlat;};
   
  protected:
 
@@ -250,26 +251,26 @@ public:
   // Do the full calculation - this must be called if the FTMachine 
   // cannot be represented by a Fourier transform
 
-  virtual void fullGradientsChiSquared(Bool incremental=False);
+  virtual void fullGradientsChiSquared(bool incremental=false);
 
   SkyEquation() {};
   
   // Check for validity
-  Bool ok();
+  bool ok();
   
   // Apply Sky Jones to an image, also adjoint operation
   // <group>
-  virtual void initializeGet(const VisBuffer& vb, Int row, Int model,
-			     Bool incremental);
+  virtual void initializeGet(const VisBuffer& vb, int row, int model,
+			     bool incremental);
   
 
-  virtual VisBuffer& get(VisBuffer& vb, Int model, Bool incremental, MS::PredefinedColumns Type=MS::MODEL_DATA);
+  virtual VisBuffer& get(VisBuffer& vb, int model, bool incremental, MS::PredefinedColumns Type=MS::MODEL_DATA);
   virtual void finalizeGet();
-  virtual void initializePut(const VisBuffer &vb, Int model);
+  virtual void initializePut(const VisBuffer &vb, int model);
   
-  virtual void put(const VisBuffer& vb, Int model, Bool dopsf=False, FTMachine::Type col=FTMachine::OBSERVED);
+  virtual void put(const VisBuffer& vb, int model, bool dopsf=false, FTMachine::Type col=FTMachine::OBSERVED);
   
-  virtual void finalizePut(const VisBuffer& vb, Int Model);
+  virtual void finalizePut(const VisBuffer& vb, int Model);
  
   // This encapsulates all of the change logic we should have to deal
   // with (short of returning a range of rows that has the same
@@ -278,50 +279,50 @@ public:
   // internal SkyJones changes in the VB which require going
   // row by row in the get/put formalism.
   virtual void changedSkyJonesLogic(const VisBuffer& vb, 
-				    Bool& firstOneChanges,
-				    Bool& internalChanges);
+				    bool& firstOneChanges,
+				    bool& internalChanges);
 
   // Have the SkyJones changed since their last application?
-  virtual Bool changedSkyJones(const VisBuffer& vb, Int row);
+  virtual bool changedSkyJones(const VisBuffer& vb, int row);
 
   // Has the FTMachine changed since  last application?
   // <group>
-  virtual Bool changedFTMachine(const VisBuffer& vb);
-  virtual Bool changedIFTMachine(const VisBuffer& vb);
+  virtual bool changedFTMachine(const VisBuffer& vb);
+  virtual bool changedIFTMachine(const VisBuffer& vb);
   // </group>
 
   // Do the Sky Jones change in this Visbuffer, starting from row1?
   // Returns row2, the last row with the same skyJones
-  virtual Bool changedSkyJonesBuffer(const VisBuffer& vb, Int row1, Int& row2);
+  virtual bool changedSkyJonesBuffer(const VisBuffer& vb, int row1, int& row2);
 
   virtual void resetSkyJones();
-  virtual void assertSkyJones(const VisBuffer& vb, Int row);
-  virtual ImageInterface<Complex>& applySkyJones(const VisBuffer& vb, Int row,
-						 ImageInterface<Float>& in,
+  virtual void assertSkyJones(const VisBuffer& vb, int row);
+  virtual ImageInterface<Complex>& applySkyJones(const VisBuffer& vb, int row,
+						 ImageInterface<float>& in,
 						 ImageInterface<Complex>& out);
-  virtual void applySkyJonesInv(const VisBuffer& vb, Int row,
+  virtual void applySkyJonesInv(const VisBuffer& vb, int row,
 				ImageInterface<Complex>& in,
-				ImageInterface<Float>& work,
-				ImageInterface<Float>& out);
-  virtual void applySkyJonesSquare(const VisBuffer& vb, Int row,
-                                   Matrix<Float>& weights, 
-                                   ImageInterface<Float>& work,
-                                   ImageInterface<Float>& ggS);
+				ImageInterface<float>& work,
+				ImageInterface<float>& out);
+  virtual void applySkyJonesSquare(const VisBuffer& vb, int row,
+                                   Matrix<float>& weights,
+                                   ImageInterface<float>& work,
+                                   ImageInterface<float>& ggS);
   // </group>
 
   // Puts for calculating the complex XFRs
   // <group>
-  virtual void initializePutXFR(const VisBuffer &vb, Int model, Int numXFR);
-  virtual void putXFR(const VisBuffer& vb, Int model, Int& numXFR);
-  virtual void finalizePutXFR(const VisBuffer& vb, Int Model, Int numXFR);
+  virtual void initializePutXFR(const VisBuffer &vb, int model, int numXFR);
+  virtual void putXFR(const VisBuffer& vb, int model, int& numXFR);
+  virtual void finalizePutXFR(const VisBuffer& vb, int Model, int numXFR);
   // </group>
 
   // Puts for calculating the complex convolutions
   // <group>
-  virtual void initializePutConvolve(const VisBuffer &vb, Int model,
-				     Int numXFR);
-  virtual void putConvolve(const VisBuffer& vb, Int model, Int& numXFR);
-  virtual void finalizePutConvolve(const VisBuffer& vb, Int Model, Int numXFR);
+  virtual void initializePutConvolve(const VisBuffer &vb, int model,
+				     int numXFR);
+  virtual void putConvolve(const VisBuffer& vb, int model, int& numXFR);
+  virtual void finalizePutConvolve(const VisBuffer& vb, int Model, int numXFR);
   // </group>
 
   // Get, etc. for a SkyComponent is much simpler
@@ -332,7 +333,7 @@ public:
   
   SkyComponent& applySkyJones(SkyComponent& corruptedComponent,
 			      const VisBuffer& vb,
-			      Int row);
+			      int row);
   // </group>
 
   // Modify the ggS and Create the imageScale
@@ -340,12 +341,12 @@ public:
 
   // Deal with scaling or unscaling image or deltaImage
   // <group>
-  virtual void scaleImage(Int model, Bool incremental);
-  virtual void unScaleImage(Int model, Bool incremental);
-  virtual void scaleImage(Int model=0);
-  virtual void unScaleImage(Int model=0);
-  virtual void scaleDeltaImage(Int model=0);
-  virtual void unScaleDeltaImage(Int model=0);
+  virtual void scaleImage(int model, bool incremental);
+  virtual void unScaleImage(int model, bool incremental);
+  virtual void scaleImage(int model=0);
+  virtual void unScaleImage(int model=0);
+  virtual void scaleDeltaImage(int model=0);
+  virtual void unScaleDeltaImage(int model=0);
   // </group>
 
   // Check the VisIter chunck size...force a more reasonable chunk 
@@ -354,7 +355,7 @@ public:
   virtual void checkVisIterNumRows(ROVisibilityIterator& vi);
 
   //virtual void predictComponents(Bool& incremental, Bool& initialized);
-  virtual void predictComponents(Bool& incremental, Bool& initialized,  MS::PredefinedColumns Type=MS::MODEL_DATA);
+  virtual void predictComponents(bool& incremental, bool& initialized,  MS::PredefinedColumns Type=MS::MODEL_DATA);
 
   
   // SkyModel
@@ -384,14 +385,14 @@ public:
 
   // Workspace
   // <group>
-  Float chisq, sumwt;
-  Float ggSMax_p;
+  float chisq, sumwt;
+  float ggSMax_p;
   // </group>
 
   LogSink logSink_p;
   LogSink& logSink() {return logSink_p;};
 
-  Int iDebug_p;
+  int iDebug_p;
   
   // Previous VisBuffer, used to determine how to apply
   // SkyJones;  
@@ -400,21 +401,21 @@ public:
 
   mutable VisBufferAutoPtr vb_p;
 
-  Float minPB_p;   // ignore model flux below this level in the generalized PB
-  Float constPB_p; // make the fluxscale constant for PB above this level
-  String scaleType_p;  // types:  NONE, or SAULT
+  float minPB_p;   // ignore model flux below this level in the generalized PB
+  float constPB_p; // make the fluxscale constant for PB above this level
+  std::string scaleType_p;  // types:  NONE, or SAULT
 
-  Bool isPSFWork_p; // working for PSF estimation
+  bool isPSFWork_p; // working for PSF estimation
 
-  Bool noModelCol_p;
+  bool noModelCol_p;
 
-  Vector<Bool> modelIsEmpty_p;
+  Vector<bool> modelIsEmpty_p;
 
   //SkyJones::changed returns a True the first time its called
   //We have to ignore this at the very begining and first call to 'changed'
   //and not call finalizePut
-  Bool isBeginingOfSkyJonesCache_p;
-  Bool doflat_p;
+  bool isBeginingOfSkyJonesCache_p;
+  bool doflat_p;
 };
 
 } //# NAMESPACE CASACORE - END

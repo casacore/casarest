@@ -50,8 +50,8 @@ FVisJonesMRec::FVisJonesMRec (const Record& inpRec) :
 {
 };
 
-AddField(FVisJonesMRec,Float,RotMeas,ROT_MEASURE);
-AddField(FVisJonesMRec,Float,RotMeasErr,ROT_MEASURE_ERROR);
+AddField(FVisJonesMRec,float,RotMeas,ROT_MEASURE);
+AddField(FVisJonesMRec,float,RotMeasErr,ROT_MEASURE_ERROR);
 
 FVisJonesIonoMRec::FVisJonesIonoMRec() : FVisJonesMRec()
 {
@@ -62,8 +62,8 @@ FVisJonesIonoMRec::FVisJonesIonoMRec (const Record& inpRec) :
 {
 };
 
-AddField(FVisJonesIonoMRec,Float,TEC,IONOSPH_TEC);
-AddField(FVisJonesIonoMRec,Float,TECErr,IONOSPH_TEC_ERROR);
+AddField(FVisJonesIonoMRec,float,TEC,IONOSPH_TEC);
+AddField(FVisJonesIonoMRec,float,TECErr,IONOSPH_TEC_ERROR);
 
 } //# NAMESPACE CASACORE - END
 

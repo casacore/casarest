@@ -37,7 +37,7 @@
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Arrays/Vector.h>
-#define CF_TYPE Double
+#define CF_TYPE double
 
 namespace casacore{
   // <summary>  
@@ -75,11 +75,11 @@ namespace casacore{
   {
   public:
     ConvolutionFunction():logIO_p() {};
-    ConvolutionFunction(Int dim) {nDim=dim;};
+    ConvolutionFunction(int dim) {nDim=dim;};
     virtual ~ConvolutionFunction();
     
     // Set the dimention of the convolution function.
-    virtual void setDimension(Int n){nDim = n;};
+    virtual void setDimension(int n){nDim = n;};
 
     // Given the pixel co-ordinates and an offset values, this returns
     // the value of the convolution function.  This is however not
@@ -101,27 +101,27 @@ namespace casacore{
     // convolution function(s) are computed.
     virtual void makeConvFunction(const ImageInterface<Complex>& image,
 				  const VisBuffer& vb,
-				  const Int wConvSize,
-				  const Float pa,
+				  const int wConvSize,
+				  const float pa,
 				  CFStore& cfs,
 				  CFStore& cfwts) = 0;
     // This method computes the average response function.  This is
     // typically image-plane equivalent of the convolution functions,
     // averaged over various axis.  The precise averaging will be
     // implementation dependent in the derived classes.
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
-				     ImageInterface<Float>& theavgPB,
-				     Bool reset=True) = 0;
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+				     ImageInterface<float>& theavgPB,
+				     bool reset=true) = 0;
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     ImageInterface<Complex>& theavgPB,
-				     Bool reset=True) = 0;
+				     bool reset=true) = 0;
 
     //
-    virtual void setPolMap(const Vector<Int>& polMap) = 0;
+    virtual void setPolMap(const Vector<int>& polMap) = 0;
     //    virtual void setFeedStokes(const Vector<Int>& feedStokes) = 0;
-    virtual Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R)=0;
+    virtual bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)=0;
 
 
     // virtual void setParams(const Vector<Int>& polMap, const Vector<Int>& feedStokes)
@@ -130,7 +130,7 @@ namespace casacore{
     virtual void prepareConvFunction(const VisBuffer& vb, CFStore& cfs)=0;
 
   private:
-    Int nDim;
+    int nDim;
   protected:
     LogIO& logIO() {return logIO_p;}
     LogIO logIO_p;

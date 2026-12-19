@@ -46,7 +46,7 @@ int main() {
 	{
 		try {
 			cout << "Test constructor" << endl;
-			Vector<Double> p(3);
+			Vector<double> p(3);
 			p[0] = log(5.5);
 			p[1] = 2.2;
 			p[2] = 3.3;

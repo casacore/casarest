@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATH1DPOLY_H
 
 #include <casacore/casa/aips.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/PBMath1D.h>
 #include <casacore/measures/Measures.h>
 
@@ -98,14 +99,14 @@ public:
   // Instantiation from arguments; default = no squint
   // squint is the offset from pointing center if the Stokes R beam
   // useSymmetricBeam forces a fit to the squinted beam
-  PBMath1DPoly(const Vector<Double>& coeff, Quantity maxRad, 
+  PBMath1DPoly(const Vector<double>& coeff, Quantity maxRad,
 	       Quantity refFreq, 
-	       Bool isThisVP=False,
+	       bool isThisVP=false,
 	       BeamSquint squint=BeamSquint(MDirection(Quantity(0.0, "deg"),
 						       Quantity(0.0, "deg"),
 						       MDirection::Ref(MDirection::AZEL)),
 					    Quantity(1.0, "GHz")),
-	       Bool useSymmetricBeam=False);
+	       bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   //PBMath1DPoly(const Table& BeamSubTable, Int row,
@@ -118,7 +119,7 @@ public:
   PBMath1DPoly& operator=(const PBMath1DPoly& other);
 
   // Clone the object
-  //  CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   // Destructor
   ~PBMath1DPoly();  
@@ -130,7 +131,7 @@ public:
   // Bool flushToTable(Table& beamSubTable, Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 
@@ -139,7 +140,7 @@ protected:
 
 private:    
 
-  Vector<Double> coeff_p;
+  Vector<double> coeff_p;
 
 };
 

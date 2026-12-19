@@ -43,20 +43,20 @@ namespace casacore{
 				      std::complex<CF_TYPE>& dweight2
 				      )
   */
-  CF_TYPE IlluminationConvFunc::getValue(Double *coord,
-					 Double *raoff1, Double *raoff2, 
-					 Double *decoff1, Double *decoff2,
-					 Double *area,
-					 Int *doGrad,
+  CF_TYPE IlluminationConvFunc::getValue(double *coord,
+					 double *raoff1, double *raoff2,
+					 double *decoff1, double *decoff2,
+					 double *area,
+					 int *doGrad,
 					 Complex& weight,
 					 Complex& dweight1,
 					 Complex& dweight2,
-					 Double& currentCFPA
+					 double& currentCFPA
 					 // ,Double lsigma
 					 )
   {
     DComplex Kij;
-    Double Rij,u,v,dra,ddec,s, MY_PI=M_PI;
+    double Rij,u,v,dra,ddec,s, MY_PI=M_PI;
     //    Double cpa,spa;
     //
     // If the PA of the convolution function changed, set up a new
@@ -91,7 +91,7 @@ namespace casacore{
     //
     // Compute it using lookup tables for exponentials.
     //
-    Double tt=imag(Kij);
+    double tt=imag(Kij);
 
     //    weight = ExpTable((-Eij0-Rij))*CExpTable(tt)/ *area;
     weight = ExpTable((-Rij))*CExpTable(tt)/ *area;
@@ -126,15 +126,15 @@ namespace casacore{
   //
   //------------------------------------------------------------------------
   //
-  CF_TYPE IlluminationConvFunc::area(Vector<Int>& convSupport, Vector<Double>& uvScale)
+  CF_TYPE IlluminationConvFunc::area(Vector<int>& convSupport, Vector<double>& uvScale)
   {
     CF_TYPE u,v, area=0;
 
-    for(Int i=-convSupport(0);i<convSupport(0);i++)
+    for(int i=-convSupport(0);i<convSupport(0);i++)
       {
 	u = i*M_PI/uvScale(0);
 	u *= u;
-	for(Int j=-convSupport(0);j<convSupport(0);j++)
+	for(int j=-convSupport(0);j<convSupport(0);j++)
 	  {
 	    v = j*M_PI/uvScale(1);
 	    v *= v;
@@ -150,12 +150,12 @@ namespace casacore{
   //
   //------------------------------------------------------------------------
   //
-  Vector<Int> IlluminationConvFunc::supportSize(Vector<Double>& uvScale)
+  Vector<int> IlluminationConvFunc::supportSize(Vector<double>& uvScale)
   {
     CF_TYPE u;
-    Vector<Int> supportSize(uvScale.shape());
+    Vector<int> supportSize(uvScale.shape());
 
-    for(Int i=0;i<100;i++)
+    for(int i=0;i<100;i++)
       {
 	u=i*M_PI/uvScale(0);
 	u=u*u/(4*sigma);

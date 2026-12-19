@@ -34,30 +34,30 @@
 int main()
 {
   {
-    uInt npol = 1;
-    uInt ndim = 2;
+    unsigned int npol = 1;
+    unsigned int ndim = 2;
     CCList list1 (npol, ndim, 10);  // 1 pol, 2-D, 10 components    
     DebugAssert(list1.nPol() == npol , AipsError);
     DebugAssert(list1.nDim() == ndim , AipsError);
     
-    Block<Float> flux(npol);
-    Block<Int>   pos(ndim); 
-    for (uInt i = 0; i< 15; i++) {
-      for (uInt j = 0; j < ndim; j++){
+    Block<float> flux(npol);
+    Block<int>   pos(ndim);
+    for (unsigned int i = 0; i< 15; i++) {
+      for (unsigned int j = 0; j < ndim; j++){
 	pos[j] = 100*i + j;
       }
-      for (uInt j = 0; j < npol; j++){
+      for (unsigned int j = 0; j < npol; j++){
 	flux[j] = 100*i + j;
       }
       list1.addComp( flux, pos );
       cout << " i, nComp(), freeComp() = " << i << " " << list1.nComp()<<
 	" "<< list1.freeComp() << endl;
     }
-    Float *flux_p = list1.fluxPtr();
-    Int *pos_p = list1.positionPtr();
+    float *flux_p = list1.fluxPtr();
+    int *pos_p = list1.positionPtr();
 
     cout << " Retrieve some CCs " << endl;
-    for (uInt i=0;i<15;i++) {
+    for (unsigned int i=0;i<15;i++) {
       cout <<  *pos_p <<" "<< *(pos_p+1) <<" "<< *flux_p << endl;
       pos_p+= list1.nDim();
       flux_p+= list1.nPol();

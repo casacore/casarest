@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/IPosition.h>
 #include <casacore/lattices/Lattices/TempLattice.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -42,22 +43,22 @@
 #include <casacore/casa/iomanip.h>
 
 #include <casacore/casa/namespace.h>
-void plotLattice(Lattice<Float>* latp, const String& title);
+void plotLattice(Lattice<float>* latp, const std::string& title);
 
 int main()
 {
-  Bool anyFailures = False;
+  bool anyFailures = false;
   {
-    Bool failed = False;
-    const uInt moddims = 1, modSize = 6; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 1, psfSize = 4;
+    bool failed = false;
+    const unsigned int moddims = 1, modSize = 6;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 1, psfSize = 4;
     // Create a psf 
-    TempLattice<Float> psf(IPosition(psfdims, psfSize));
+    TempLattice<float> psf(IPosition(psfdims, psfSize));
     psf.set(0.01f);
     IPosition psfOrigin(psfdims,psfSize/2);
     psf.putAt(1.0f, psfOrigin);
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf.putAt(0.5f, psfOrigin); 
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -66,26 +67,26 @@ int main()
     }
     // cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    TempLattice<Float> model(IPosition(moddims, modSize));
+    TempLattice<float> model(IPosition(moddims, modSize));
     model.set(0.0f);
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(&gen, 0, modSize-1);
       IPosition pos(moddims, 0);
-      for (uInt j = 0; j < (uInt)(pow((int) modSize, (int) moddims)/5); j++){
-	for (uInt k = 0; k < moddims; k++){
+      for (unsigned int j = 0; j < (unsigned int)(pow((int) modSize, (int) moddims)/5); j++){
+	for (unsigned int k = 0; k < moddims; k++){
 	  pos(k) = rnd.asInt();
 	}
-	Float flux = rnd();
+	float flux = rnd();
 	model.putAt(flux, pos);
       }
     }
     // cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    TempLattice<Float> dirty(IPosition(dirtydims, dirtySize));
+    TempLattice<float> dirty(IPosition(dirtydims, dirtySize));
     {
-      LatticeConvolver<Float> conv(psf, model.shape());
+      LatticeConvolver<float> conv(psf, model.shape());
       conv.linear(dirty, model);
     }
     // cout << "Dirty:" << dirty << endl;
@@ -94,32 +95,32 @@ int main()
     // Now create a Lattice model using the already existing model
     LatticeModel  myModel(model);
     // let it do some evaluating
-    TempLattice<Float> result(IPosition(dirtydims, dirtySize));
+    TempLattice<float> result(IPosition(dirtydims, dirtySize));
 
     cout << " result shape = " << result.shape() << endl;
     cout << " model shape = " << model.shape() << endl;
-    const Lattice<Float> & modelLattice = myModel.getModel();
+    const Lattice<float> & modelLattice = myModel.getModel();
     cout << " myModel shape = " << modelLattice.shape() << endl;
 
     ConvEqn.evaluate(result, myModel);
     // cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result.get(), dirty.get(), Double(1E-5)) == False){
+    if (allNearAbs(result.get(), dirty.get(), double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout << " the 1D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      TempLattice<Float> residual(model.shape());
+      TempLattice<float> residual(model.shape());
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      TempLattice<Float> zero(residual.shape());
+      TempLattice<float> zero(residual.shape());
       zero.set(0.0f);
-      if (allNearAbs(residual.get(), zero.get(), Double(1E-5)) == False){
+      if (allNearAbs(residual.get(), zero.get(), double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
@@ -127,41 +128,41 @@ int main()
     }
     // test out residual with chisq
     if (!failed){
-      Float chisq;
-      TempLattice<Float> residual(model.shape());
+      float chisq;
+      TempLattice<float> residual(model.shape());
       ConvEqn.residual(residual, chisq, myModel);
       //      cout << "Residual:" << residual << endl;
-      TempLattice<Float> zero(residual.shape());
+      TempLattice<float> zero(residual.shape());
       zero.set(0.0f);
       if (abs(chisq) > 1e-5){
 	cout << "Failed on residual chisq";
-	failed = True;
+	failed = true;
       }
-      if (allNearAbs(residual.get(), zero.get(), Double(1E-5)) == False){
+      if (allNearAbs(residual.get(), zero.get(), double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       if (!failed) {
 	cout << "Passed";
 	cout << " the 1D test (residual with chis2)" << endl;
       }
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
   }
 
 
 
-  if (anyFailures == False) {
-    Bool failed = False;
-    const uInt moddims = 2, modSize = 12; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 2, psfSize = 12;
+  if (anyFailures == false) {
+    bool failed = false;
+    const unsigned int moddims = 2, modSize = 12;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 2, psfSize = 12;
     // Create a psf 
-    TempLattice<Float> psf(IPosition(psfdims, psfSize));
+    TempLattice<float> psf(IPosition(psfdims, psfSize));
     psf.set(0.01f);
     IPosition psfOrigin(psfdims,psfSize/2);
     psf.putAt(1.0, psfOrigin);
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf.putAt(0.5, psfOrigin); 
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -170,28 +171,28 @@ int main()
     }
     // cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    TempLattice<Float> model(IPosition(moddims, modSize));
+    TempLattice<float> model(IPosition(moddims, modSize));
     model.set(0.0f);
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(& gen, 0, modSize-1);
       IPosition pos(moddims, 0);
-      for (uInt j = 0; j < uInt(pow((int) modSize, (int) moddims)/5); j++){
-	for (uInt k = 0; k < moddims; k++){
+      for (unsigned int j = 0; j < static_cast<unsigned int>(pow((int) modSize, (int) moddims)/5); j++){
+	for (unsigned int k = 0; k < moddims; k++){
 	  pos(k) = rnd.asInt();
 	}
-	Float flux = rnd();
+	float flux = rnd();
 	model.putAt(flux, pos);
       }
     }
     //    cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    TempLattice<Float> dirty(IPosition(dirtydims, dirtySize));
+    TempLattice<float> dirty(IPosition(dirtydims, dirtySize));
     {
       cout << "psf shape: " << psf.shape() << endl;
       cout << "model shape: " << model.shape () << endl;
-      LatticeConvolver<Float> conv(psf, model.shape());
+      LatticeConvolver<float> conv(psf, model.shape());
       conv.linear(dirty, model);
     }
     //    cout << "Dirty:" << dirty << endl;
@@ -200,46 +201,46 @@ int main()
     // Now create an lattice model using the already existing model
     LatticeModel myModel(model);
     // let it do some evaluating
-    TempLattice<Float> result(model.shape());
+    TempLattice<float> result(model.shape());
     ConvEqn.evaluate(result, myModel);
     //    cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result.get(), dirty.get(), Double(1E-5)) == False){
+    if (allNearAbs(result.get(), dirty.get(), double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout <<  " the multiple 1D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      TempLattice<Float> residual(model.shape());
+      TempLattice<float> residual(model.shape());
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      TempLattice<Float> zero(residual.shape());
+      TempLattice<float> zero(residual.shape());
       zero.set(0.0);
-      if (allNearAbs(residual.get(), zero.get(), Double(1E-5)) == False){
+      if (allNearAbs(residual.get(), zero.get(), double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
       cout << " the multiple 1D test (residual)" << endl;
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
   }
 
 
-  if (anyFailures == False) {
-    Bool failed = False;
-    const uInt moddims = 2, modSize = 12; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 2, psfSize = 12;
+  if (anyFailures == false) {
+    bool failed = false;
+    const unsigned int moddims = 2, modSize = 12;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 2, psfSize = 12;
     // Create a psf 
-    TempLattice<Float> psf(IPosition(psfdims, psfSize));
+    TempLattice<float> psf(IPosition(psfdims, psfSize));
     psf.set(0.01f);
     IPosition psfOrigin(psfdims,psfSize/2);
     psf.putAt(1.0, psfOrigin);
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf.putAt(0.5f, psfOrigin);
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -248,26 +249,26 @@ int main()
     }
     //    cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    TempLattice<Float> model(IPosition(moddims, modSize));
+    TempLattice<float> model(IPosition(moddims, modSize));
     model.set(0.0f);
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(&gen, 0, modSize-1);
       IPosition pos(moddims, 0);
-      for (uInt j = 0; j < (uInt)(pow((int) modSize, (int) moddims)/5); j++){
-	for (uInt k = 0; k < moddims; k++){
+      for (unsigned int j = 0; j < (unsigned int)(pow((int) modSize, (int) moddims)/5); j++){
+	for (unsigned int k = 0; k < moddims; k++){
 	  pos(k) = rnd.asInt();
 	}
-	Float flux = rnd();
+	float flux = rnd();
 	model.putAt(flux, pos);
       }
     }
     //    cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    TempLattice<Float> dirty(IPosition(dirtydims, dirtySize));
+    TempLattice<float> dirty(IPosition(dirtydims, dirtySize));
     {
-      LatticeConvolver<Float> conv(psf, model.shape());
+      LatticeConvolver<float> conv(psf, model.shape());
       conv.linear(dirty, model);
     }
     //    cout << "Dirty:" << dirty << endl;
@@ -276,62 +277,62 @@ int main()
     // Now create an lattice model using the already existing model
     LatticeModel  myModel(model);
     // let it do some evaluating
-    TempLattice<Float> result(model.shape());
+    TempLattice<float> result(model.shape());
     ConvEqn.evaluate( result, myModel);
     //    cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result.get(), dirty.get(), Double(1E-5)) == False){
+    if (allNearAbs(result.get(), dirty.get(), double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout << " the 2D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      TempLattice<Float> residual(model.shape());
+      TempLattice<float> residual(model.shape());
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      TempLattice<Float> zero(residual.shape());
+      TempLattice<float> zero(residual.shape());
       zero.set(0.0);
-      if (allNearAbs(residual.get(), zero.get(), Double(1E-5)) == False){
+      if (allNearAbs(residual.get(), zero.get(), double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
       cout << " the 2D test (residual)" << endl;
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
 
 
     // Verify shift evaluate with Lattices
-    Lattice<Float> * newpsf = ConvEqn.evaluate(psf.shape()/4, Float(1.0), psf.shape()/2);
+    Lattice<float> * newpsf = ConvEqn.evaluate(psf.shape()/4, float(1.0), psf.shape()/2);
     plotLattice(newpsf, "Center one");
     delete newpsf;
-    newpsf = ConvEqn.evaluate(psf.shape()/2, Float(2.0), psf.shape()/2);
+    newpsf = ConvEqn.evaluate(psf.shape()/2, float(2.0), psf.shape()/2);
     plotLattice(newpsf, "Center one scaled");
     delete newpsf;
 
 
     // Verify evaluate with Larger Lattices
-    newpsf = ConvEqn.evaluate(psf.shape(), Float(1.0), 2*psf.shape());
+    newpsf = ConvEqn.evaluate(psf.shape(), float(1.0), 2*psf.shape());
     plotLattice(newpsf, "Center one, padded");
     delete newpsf;
     // Verify shift evaluate with Larger Lattices
-    newpsf = ConvEqn.evaluate(psf.shape()/2, Float(1.0), 2*psf.shape());
+    newpsf = ConvEqn.evaluate(psf.shape()/2, float(1.0), 2*psf.shape());
     plotLattice(newpsf, "shifted and padded");
     delete newpsf;
-    newpsf = ConvEqn.evaluate(psf.shape()/2, Float(2.0), 2*psf.shape());
+    newpsf = ConvEqn.evaluate(psf.shape()/2, float(2.0), 2*psf.shape());
     plotLattice(newpsf, "shifted and padded and scaled");
     delete newpsf;
 
 
     // Verify shift evaluate with Arrays
-    Array<Float> psfPatch;
-    ConvEqn.evaluate(psfPatch, psf.shape()/2, Float(1.0), psf.shape()/2);
-    ConvEqn.evaluate(psfPatch, psf.shape()/2, Float(2.0), psf.shape()/2);
+    Array<float> psfPatch;
+    ConvEqn.evaluate(psfPatch, psf.shape()/2, float(1.0), psf.shape()/2);
+    ConvEqn.evaluate(psfPatch, psf.shape()/2, float(2.0), psf.shape()/2);
 
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
 
   }
   if (anyFailures) 
@@ -341,13 +342,13 @@ int main()
 }
 
 
-void plotLattice(Lattice<Float>* latp, const String & title) {
+void plotLattice(Lattice<float>* latp, const std::string & title) {
   cout << title << endl;
-  uInt i;
-  uInt j;    
+  unsigned int i;
+  unsigned int j;
   IPosition sh = latp->shape();
-  uInt ni = sh(0);
-  uInt nj = sh(1);
+  unsigned int ni = sh(0);
+  unsigned int nj = sh(1);
   cout << setprecision(2);
   for (j=0;j<nj;j++) {
     for(i=0;i<ni;i++) {

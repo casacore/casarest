@@ -26,6 +26,8 @@
 //# $Id: tComponentList.cc 19477 2006-06-15 22:32:06Z kgolap $
 
 #include <casacore/casa/aips.h>
+#include <cfloat>
+#include <string>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SkyComponent.h>
@@ -62,7 +64,7 @@ int main() {
       mymodel.add(defaultGauss);
       {
  	SkyComponent otherPoint(ComponentType::POINT);
-	otherPoint.flux() = Flux<Double>(2.0, 0.0, 0.1, 0.01);
+	otherPoint.flux() = Flux<double>(2.0, 0.0, 0.1, 0.01);
 	otherPoint.shape().setRefDirection(MDirection(Quantity(10, "deg"),
 						      Quantity(87,"deg"),
 						      MDirection::J2000));
@@ -75,7 +77,7 @@ int main() {
  	SkyComponent SkyCompGauss(ComponentType::GAUSSIAN);
  	mymodel.add(SkyCompGauss);
  	{
- 	  Flux<Double> flux(4.0, 2.0, 0.1, 0.1);
+          Flux<double> flux(4.0, 2.0, 0.1, 0.1);
  	  SkyCompGauss.flux() = flux;
  	}
  	{
@@ -84,7 +86,7 @@ int main() {
  	  SkyCompGauss.shape().setRefDirection(newDirection);
  	}
  	{
- 	  Vector<Double> newParameters(3);
+          Vector<double> newParameters(3);
  	  newParameters(0) = Quantity(30, "'").getValue("rad"); 
  	  newParameters(1) = Quantity(15, "'").getValue("rad");
  	  newParameters(2) = Quantity(60, "deg").getValue("rad");
@@ -97,14 +99,14 @@ int main() {
       // reset the flux of the first component. Reference semantics means
       // this changes the value in the list also.
       {
- 	Flux<Double> flux(5.0, 1.0, 0.1, 0.05);
+        Flux<double> flux(5.0, 1.0, 0.1, 0.05);
  	defaultGauss.flux() = flux;
       }
 
 
-      String error;
+      std::string error;
       Record myrecord;
-      Bool ok=mymodel.toRecord(error, myrecord);
+      bool ok=mymodel.toRecord(error, myrecord);
       ComponentList model;
       ok= ok && model.fromRecord(error, myrecord);
       if(ok)
@@ -144,7 +146,7 @@ int main() {
       MDirection sampleDirection1, sampleDirection2, sampleDirection3;
       {
   	SkyComponent alpha1Crux(ComponentType::POINT);
-	alpha1Crux.flux() = Flux<Double>(0.235, 0.0, 0.0, 0.235);
+	alpha1Crux.flux() = Flux<double>(0.235, 0.0, 0.0, 0.235);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(26, "min")).get() 
 				    + MVAngle(Quantity(35.9, "s")).get()), 
@@ -158,7 +160,7 @@ int main() {
       }
       {
   	SkyComponent alpha2Crux(ComponentType::POINT);
-  	alpha2Crux.flux() = Flux<Double>(0.147, 0.147, 0.0, 0.0);
+        alpha2Crux.flux() = Flux<double>(0.147, 0.147, 0.0, 0.0);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(26, "min")).get()
 				    + MVAngle(Quantity(36.5, "s")).get()), 
@@ -172,7 +174,7 @@ int main() {
       }
       {
   	SkyComponent betaCrux(ComponentType::POINT);
-  	betaCrux.flux() = Flux<Double>(0.318, 0.0, 0.318, 0.0);
+        betaCrux.flux() = Flux<double>(0.318, 0.0, 0.318, 0.0);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(47, "min")).get()
 				    + MVAngle(Quantity(43.3, "s")).get()), 
@@ -186,7 +188,7 @@ int main() {
       }
       {
 	SkyComponent gammaCrux(ComponentType::GAUSSIAN);
- 	gammaCrux.flux() = Flux<Double>(.225);
+        gammaCrux.flux() = Flux<double>(.225);
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(31, "min")).get()
 				    + MVAngle(Quantity(16.7, "s")).get()), 
@@ -198,7 +200,7 @@ int main() {
  	//	const MVAngle width(Quantity(35, "mas"));
  	const MVAngle width(Quantity(10, "'"));
  	const MVAngle pa(Quantity(0, "deg"));
- 	Vector<Double> shapeParms(gammaCrux.shape().nParameters());
+        Vector<double> shapeParms(gammaCrux.shape().nParameters());
  	shapeParms(0) = shapeParms(1) = width.radian();
  	shapeParms(2) = pa.radian();
 	gammaCrux.shape().setParameters(shapeParms);
@@ -209,7 +211,7 @@ int main() {
       {
  	SkyComponent deltaCrux(ComponentType::POINT,
 			       ComponentType::SPECTRAL_INDEX);
- 	const Flux<Double> flux(0.0769);
+        const Flux<double> flux(0.0769);
  	deltaCrux.flux() = flux;
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(15, "min")).get()
@@ -220,7 +222,7 @@ int main() {
 				   MDirection::J2000);
  	deltaCrux.shape().setRefDirection(direction);
 	deltaCrux.spectrum().setRefFrequency(MFrequency(Quantity(2, "GHz")));
-	Vector<Double> specParms(1, 0.5);
+	Vector<double> specParms(1, 0.5);
 	deltaCrux.spectrum().setParameters(specParms);
 	deltaCrux.label() = "Delta Crux";
  	crux.add(deltaCrux);
@@ -228,7 +230,7 @@ int main() {
       }
       {
 	SkyComponent epsilonCrux(ComponentType::POINT);
- 	epsilonCrux.flux() = Flux<Double>(0.0373);
+        epsilonCrux.flux() = Flux<double>(0.0373);
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(21, "min")).get()
 				    + MVAngle(Quantity(21.5, "s")).get()),
@@ -243,7 +245,7 @@ int main() {
       }
       const MVAngle pixelSize(Quantity(1.0, "'"));
       const MVAngle halfSize(pixelSize.radian()/2.0);
-      Vector<Double> sampledFlux(4);
+      Vector<double> sampledFlux(4);
       const MFrequency defaultFreq(Quantity(4, "GHz"));
       crux.sample(sampleDirection1, pixelSize, pixelSize, defaultFreq)
 	.value(sampledFlux);
@@ -251,7 +253,7 @@ int main() {
       crux.sample(sampleDirection1, pixelSize, halfSize, defaultFreq)
 	.value(sampledFlux);
       AlwaysAssert(near(sampledFlux(0), 0.00099286, 1E-6), AipsError);
-      AlwaysAssert(near(sampledFlux(1), 0.0, C::dbl_epsilon), AipsError);
+      AlwaysAssert(near(sampledFlux(1), 0.0, DBL_EPSILON), AipsError);
       AlwaysAssert(near(sampledFlux(2), 0.0, 1E-10), AipsError);
       AlwaysAssert(near(sampledFlux(3), 0.0, 1E-10), AipsError);
       crux.sample(sampleDirection2, pixelSize, pixelSize, defaultFreq)
@@ -335,18 +337,18 @@ int main() {
 // 		   AipsError);
 
        cout << "Passed the sampling & projection tests" << endl;
-       crux.rename(Path(String("tComponentList_tmp.model")), Table::New);
+       crux.rename(Path(std::string("tComponentList_tmp.model")), Table::New);
        //       image.table().markForDelete();
     }
      {
        // Create a model by reading the previous one from disk
-       Path path0(String("tComponentList_tmp.model"));
+       Path path0(std::string("tComponentList_tmp.model"));
        ComponentList model0(path0);
        AlwaysAssert(model0.nelements()==6, AipsError);
 //
        AlwaysAssert(model0.component(2).shape().type()==ComponentType::POINT, AipsError);
        AlwaysAssert(model0.component(3).shape().type()==ComponentType::GAUSSIAN, AipsError);
-       model0.rename(Path(String("tComponentList_tmp_renamed.model")));
+       model0.rename(Path(std::string("tComponentList_tmp_renamed.model")));
        model0.component(1).flux().convertUnit("WU");
        model0.component(2).flux().convertUnit("WU");
        model0.component(3).flux().convertUnit("WU");
@@ -356,14 +358,14 @@ int main() {
      }
     {
       // Check that the Table has been renamed and not copied
-      AlwaysAssert(Table::isWritable(String("tComponentList_tmp.model")) == False,
+      AlwaysAssert(Table::isWritable(std::string("tComponentList_tmp.model")) == false,
   		   AipsError);
-      AlwaysAssert(Table::isReadable(String("tComponentList_tmp.model")) == False,
+      AlwaysAssert(Table::isReadable(std::string("tComponentList_tmp.model")) == false,
   		   AipsError);
 
       // Open (readonly) the renamed model and copy it so we can mess with.
-      Path path0(String("tComponentList_tmp_renamed.model"));
-      const ComponentList model0(path0,True);
+      Path path0(std::string("tComponentList_tmp_renamed.model"));
+      const ComponentList model0(path0,true);
       AlwaysAssert(model0.nelements() == 6, AipsError);
       AlwaysAssert(model0.component(2).shape().type() == ComponentType::POINT,
   		   AipsError);
@@ -373,13 +375,13 @@ int main() {
       try {
   	RO_Model.remove(0);
       } catch (AipsError x) {
- 	if (!x.getMesg().contains("ROFlag == False")) {
+        if (!(x.getMesg().find("ROFlag == False") != std::string::npos)) {
  	  cout << x.getMesg() << endl << "FAIL" << endl;
  	  return 1;
   	}
       }
       ComponentList RW_Model(model0.copy());
-      Flux<Double> newFlux(1.0);
+      Flux<double> newFlux(1.0);
       RW_Model.component(1).flux() = newFlux;
       // I cannot use       
       // RO_Model.component(1).flux(); here because the component(i)
@@ -387,10 +389,10 @@ int main() {
       // recommend if opening a Model file readonly to always use
       // const ComponentList model(...)
       AlwaysAssert(allNear(RW_Model.component(1).flux().value(), 
-			   newFlux.value(), C::dbl_epsilon),
+			   newFlux.value(), DBL_EPSILON),
  		   AipsError);
       AlwaysAssert(!allNear(model0.component(1).flux().value(), 
-			    newFlux.value(), C::dbl_epsilon),
+			    newFlux.value(), DBL_EPSILON),
  		   AipsError);
       RW_Model.remove(0);
       AlwaysAssert(model0.nelements() == 6, AipsError);
@@ -403,15 +405,15 @@ int main() {
 		   ComponentType::POINT, AipsError);
       AlwaysAssert(RW_Model.component(2).shape().type() == 
 		   ComponentType::GAUSSIAN, AipsError);
-      RW_Model.rename(Path(String("tComponentList_tmp_copied.model")));
+      RW_Model.rename(Path(std::string("tComponentList_tmp_copied.model")));
       cout << "Passed the Table reading/writing tests" << endl;
     }
     {
-      Path path0(String("tComponentList_tmp_renamed.model"));
+      Path path0(std::string("tComponentList_tmp_renamed.model"));
       ComponentList original(path0);
 //
-      Path path1(String("tComponentList_tmp_copied.model"));
-      ComponentList modified(path1, False);
+      Path path1(std::string("tComponentList_tmp_copied.model"));
+      ComponentList modified(path1, false);
 //
       AlwaysAssert(original.nelements() == 6, AipsError);
       AlwaysAssert(original.component(2).shape().type() == 
@@ -423,25 +425,25 @@ int main() {
 		   ComponentType::POINT, AipsError);
       AlwaysAssert(modified.component(2).shape().type() == 
 		   ComponentType::GAUSSIAN, AipsError);
-      Flux<Double> expectedFlux(1.0);
+      Flux<double> expectedFlux(1.0);
       AlwaysAssert(!allNear(original.component(0).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon), 
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(!allNear(original.component(1).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(modified.component(0).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       ComponentList newList(modified);
       newList.remove(0);
       expectedFlux.setValue(2.0);
       newList.component(0).flux() = expectedFlux;
       AlwaysAssert(!allNear(modified.component(0).flux().value(), 
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(modified.component(1).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       newList = original;
       AlwaysAssert(newList.nelements() == 6, AipsError);
@@ -450,10 +452,10 @@ int main() {
       AlwaysAssert(newList.nelements() == 5, AipsError);
       newList.component(0).flux() = expectedFlux;
       AlwaysAssert(!allNear(original.component(0).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(original.component(1).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       cout << "Passed the copy and assignment tests" << endl;
       //      original.rename("junk.model", Table::Scratch);

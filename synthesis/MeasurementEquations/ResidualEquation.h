@@ -126,16 +126,16 @@ public:
   // gives the residual when the model is propagated through the
   // equation and compared with the data. It returns False if the answer
   // could not be computed.
-  virtual Bool residual(Domain & answer,
+  virtual bool residual(Domain & answer,
 			const LinearModel<Domain> & model) = 0;
 
   // Same as above, but also calculates Chi^2 (rms of residual image)
-  virtual Bool residual(Domain & answer, Float & chisq,
+  virtual bool residual(Domain & answer, float & chisq,
                       const LinearModel<Domain> & model) = 0;
 
   // Same as above, but also calculates Chi^2 (rms of residual image)
   // considering a mask image
-  virtual Bool residual(Domain & answer, Float & chisq,
+  virtual bool residual(Domain & answer, float & chisq,
 			Domain & mask,
 			const LinearModel<Domain> & model) = 0;
 

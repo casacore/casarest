@@ -122,27 +122,27 @@ template <class Domain> class LinearModel;
 // </todo>
 
 class LatConvEquation: 
-  public LinearEquation< Lattice<Float>, Lattice<Float> >
+  public LinearEquation< Lattice<float>, Lattice<float> >
 {
 public:
 
   // Construct the LatConvEquation setting the psf and measured data
-  LatConvEquation(Lattice<Float> & psf, 
-		  Lattice<Float> & dirtyImage);
+  LatConvEquation(Lattice<float> & psf,
+		  Lattice<float> & dirtyImage);
 
   // destroy
   virtual ~LatConvEquation();
   
   // Do the convolution of the model supplied by the LinearModel class with
   // the internal psf. Return the answer in result .
-  virtual Bool evaluate(Lattice<Float> & result, 
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool evaluate(Lattice<float> & result,
+			const LinearModel< Lattice<float> > & model);
 
   // Do the convolution of the a point source model at position 'position'
   // with amplitude 'amplitude' and the internal psf. Return the answer in
   // result. 
-  Lattice<Float> * evaluate(const IPosition & position, 
-			    const Float amplitude, 
+  Lattice<float> * evaluate(const IPosition & position,
+			    const float amplitude,
 			    const IPosition & modelShape);
 
   // Do the convolution of the a point source model at position 'position'
@@ -150,28 +150,28 @@ public:
   // result, which is an array
   // Calling this will result in throwing away creating a new PSF owned by
   // this object;
-  Bool evaluate(Array<Float> & result, const IPosition & position, 
-		const Float amplitude, 
+  bool evaluate(Array<float> & result, const IPosition & position,
+		const float amplitude,
 		const IPosition & modelShape);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.  
-  virtual Bool residual(Lattice<Float> & result, 
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool residual(Lattice<float> & result,
+			const LinearModel< Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq.
-  virtual Bool residual(Lattice<Float> & result, Float & chisq, 
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool residual(Lattice<float> & result, float & chisq,
+			const LinearModel< Lattice<float> > & model);
 
   // Calculate the convolution of the model (supplied by the LinearModel
   // class) and the psf and the difference between this and the supplied
   // (presumably measured) convolution.   Also return chisq, considering mask
-  virtual Bool residual(Lattice<Float> & result, Float & chisq, 
-			Lattice<Float> & mask,
-			const LinearModel< Lattice<Float> > & model);
+  virtual bool residual(Lattice<float> & result, float & chisq,
+			Lattice<float> & mask,
+			const LinearModel< Lattice<float> > & model);
 
   // return the psf size used in the convolution. The returned size does not
   // include any zero padding  
@@ -181,12 +181,12 @@ protected:
 
   // Don't use this one, due to the Lattice<Float> &
   LatConvEquation();
-  Lattice<Float> * itsMeas;
-  Lattice<Float> * itsPsf;
-  LatticeConvolver<Float> itsConv;
+  Lattice<float> * itsMeas;
+  Lattice<float> * itsPsf;
+  LatticeConvolver<float> itsConv;
   IPosition itsPsfOrigin;
   IPosition itsRealPsfSize;
-  Bool itsVirgin;
+  bool itsVirgin;
 };
 
 

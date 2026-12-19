@@ -30,6 +30,7 @@
 #define CALIBRATION_ROCALMAINCOLUMNS2_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -56,48 +57,48 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual ~ROCalMainColumns2() {};
     
     // Read-only column accessors
-    const ScalarColumn<Double>& time() const {return time_p;};
+    const ScalarColumn<double>& time() const {return time_p;};
     const ScalarMeasColumn<MEpoch>& timeMeas() const {return timeMeas_p;};
-    const ScalarColumn<Double>& timeEP() const {return timeEP_p;};
-    const ScalarQuantColumn<Double>& timeEPQuant() const 
+    const ScalarColumn<double>& timeEP() const {return timeEP_p;};
+    const ScalarQuantColumn<double>& timeEPQuant() const
     {return timeEPQuant_p;};
-    const ScalarColumn<Double>& interval() const {return interval_p;};
-    const ScalarQuantColumn<Double>& intervalQuant() const
+    const ScalarColumn<double>& interval() const {return interval_p;};
+    const ScalarQuantColumn<double>& intervalQuant() const
     {return intervalQuant_p;};
-    const ScalarColumn<Int>& antenna1() const {return antenna1_p;};
-    const ScalarColumn<Int>& feed1() const {return feed1_p;};
-    const ScalarColumn<Int>& fieldId() const {return fieldId_p;};
-    const ScalarColumn<Int>& arrayId() const {return arrayId_p;};
-    const ScalarColumn<Int>& obsId() const {return obsId_p;};
-    const ScalarColumn<Int>& scanNo() const {return scanNo_p;};
-    const ScalarColumn<Int>& processorId() const {return processorId_p;};
-    const ScalarColumn<Int>& stateId() const {return stateId_p;};
-    const ScalarColumn<Int>& phaseId() const {return phaseId_p;};
-    const ScalarColumn<Int>& pulsarBin() const {return pulsarBin_p;};
-    const ScalarColumn<Int>& pulsarGateId() const {return pulsarGateId_p;};
-    const ScalarColumn<Int>& freqGrp() const {return freqGrp_p;};
-    const ScalarColumn<String>& freqGrpName() const {return freqGrpName_p;};
-    const ScalarColumn<String>& fieldName() const {return fieldName_p;};
-    const ScalarColumn<String>& fieldCode() const {return fieldCode_p;};
-    const ScalarColumn<String>& sourceName() const {return sourceName_p;};
-    const ScalarColumn<String>& sourceCode() const {return sourceCode_p;};
-    const ScalarColumn<Int>& calGrp() const {return calGrp_p;};
+    const ScalarColumn<int>& antenna1() const {return antenna1_p;};
+    const ScalarColumn<int>& feed1() const {return feed1_p;};
+    const ScalarColumn<int>& fieldId() const {return fieldId_p;};
+    const ScalarColumn<int>& arrayId() const {return arrayId_p;};
+    const ScalarColumn<int>& obsId() const {return obsId_p;};
+    const ScalarColumn<int>& scanNo() const {return scanNo_p;};
+    const ScalarColumn<int>& processorId() const {return processorId_p;};
+    const ScalarColumn<int>& stateId() const {return stateId_p;};
+    const ScalarColumn<int>& phaseId() const {return phaseId_p;};
+    const ScalarColumn<int>& pulsarBin() const {return pulsarBin_p;};
+    const ScalarColumn<int>& pulsarGateId() const {return pulsarGateId_p;};
+    const ScalarColumn<int>& freqGrp() const {return freqGrp_p;};
+    const ScalarColumn<std::string>& freqGrpName() const {return freqGrpName_p;};
+    const ScalarColumn<std::string>& fieldName() const {return fieldName_p;};
+    const ScalarColumn<std::string>& fieldCode() const {return fieldCode_p;};
+    const ScalarColumn<std::string>& sourceName() const {return sourceName_p;};
+    const ScalarColumn<std::string>& sourceCode() const {return sourceCode_p;};
+    const ScalarColumn<int>& calGrp() const {return calGrp_p;};
     //const ArrayColumn<Complex>& gain() const {return gain_p;};
     const ArrayColumn<T>& gain() const {return gain_p;};
-    const ArrayColumn<Float>& solvePar() const {return solvePar_p;};
-    const ArrayColumn<Int>& refAnt() const {return refAnt_p;};
-    const ArrayColumn<Int>& refFeed() const {return refFeed_p;};
-    const ArrayColumn<Int>& refReceptor() const {return refReceptor_p;};
-    const ArrayColumn<Double>& refFreq() const {return refFreq_p;};
+    const ArrayColumn<float>& solvePar() const {return solvePar_p;};
+    const ArrayColumn<int>& refAnt() const {return refAnt_p;};
+    const ArrayColumn<int>& refFeed() const {return refFeed_p;};
+    const ArrayColumn<int>& refReceptor() const {return refReceptor_p;};
+    const ArrayColumn<double>& refFreq() const {return refFreq_p;};
     const ArrayMeasColumn<MFrequency>& refFreqMeas() const 
     {return refFreqMeas_p;};
-    const ScalarColumn<Int>& measFreqRef() const {return measFreqRef_p;};
-    const ArrayColumn<Double>& refDir() const {return refDir_p;};
+    const ScalarColumn<int>& measFreqRef() const {return measFreqRef_p;};
+    const ArrayColumn<double>& refDir() const {return refDir_p;};
     const ArrayMeasColumn<MDirection>& refDirMeas() const 
     {return refDirMeas_p;};
-    const ScalarColumn<Int>& measDirRef() const {return measDirRef_p;};
-    const ScalarColumn<Int>& calDescId() const {return calDescId_p;};
-    const ScalarColumn<Int>& calHistoryId() const {return calHistoryId_p;};
+    const ScalarColumn<int>& measDirRef() const {return measDirRef_p;};
+    const ScalarColumn<int>& calDescId() const {return calDescId_p;};
+    const ScalarColumn<int>& calHistoryId() const {return calHistoryId_p;};
     
   protected:
     // Prohibit public use of the null constructor, which
@@ -111,20 +112,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Attach a table column accessor
     void attach (const CalTable2& calTable, TableColumn& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
     void attach (const CalTable2& calTable, 
 		 ArrayMeasColumn<MEpoch>& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
     void attach (const CalTable2& calTable, 
 		 ArrayMeasColumn<MFrequency>& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
     void attach (const CalTable2& calTable, 
 		 ArrayMeasColumn<MDirection>& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
     void attach (const CalTable2& calTable, ScalarMeasColumn<MEpoch>& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
-    void attach (const CalTable2& calTable, ScalarQuantColumn<Double>& tabCol, 
-		 MSCalEnums::colDef colEnum, const Bool& optional = False);
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
+    void attach (const CalTable2& calTable, ScalarQuantColumn<double>& tabCol,
+		 MSCalEnums::colDef colEnum, const bool& optional = false);
     
   private:
     // Prohibit copy constructor and assignment operator 
@@ -132,44 +133,44 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     ROCalMainColumns2& operator= (const ROCalMainColumns2&);
     
     // Private column accessors
-    ScalarColumn<Double> time_p;
+    ScalarColumn<double> time_p;
     ScalarMeasColumn<MEpoch> timeMeas_p;
-    ScalarColumn<Double> timeEP_p;
-    ScalarQuantColumn<Double> timeEPQuant_p;
-    ScalarColumn<Double> interval_p;
-    ScalarQuantColumn<Double> intervalQuant_p;
-    ScalarColumn<Int> antenna1_p;
-    ScalarColumn<Int> feed1_p;
-    ScalarColumn<Int> fieldId_p;
-    ScalarColumn<Int> arrayId_p;
-    ScalarColumn<Int> obsId_p;
-    ScalarColumn<Int> scanNo_p;
-    ScalarColumn<Int> processorId_p;
-    ScalarColumn<Int> stateId_p;
-    ScalarColumn<Int> phaseId_p;
-    ScalarColumn<Int> pulsarBin_p;
-    ScalarColumn<Int> pulsarGateId_p;
-    ScalarColumn<Int> freqGrp_p;
-    ScalarColumn<String> freqGrpName_p;
-    ScalarColumn<String> fieldName_p;
-    ScalarColumn<String> fieldCode_p;
-    ScalarColumn<String> sourceName_p;
-    ScalarColumn<String> sourceCode_p;
-    ScalarColumn<Int> calGrp_p;
+    ScalarColumn<double> timeEP_p;
+    ScalarQuantColumn<double> timeEPQuant_p;
+    ScalarColumn<double> interval_p;
+    ScalarQuantColumn<double> intervalQuant_p;
+    ScalarColumn<int> antenna1_p;
+    ScalarColumn<int> feed1_p;
+    ScalarColumn<int> fieldId_p;
+    ScalarColumn<int> arrayId_p;
+    ScalarColumn<int> obsId_p;
+    ScalarColumn<int> scanNo_p;
+    ScalarColumn<int> processorId_p;
+    ScalarColumn<int> stateId_p;
+    ScalarColumn<int> phaseId_p;
+    ScalarColumn<int> pulsarBin_p;
+    ScalarColumn<int> pulsarGateId_p;
+    ScalarColumn<int> freqGrp_p;
+    ScalarColumn<std::string> freqGrpName_p;
+    ScalarColumn<std::string> fieldName_p;
+    ScalarColumn<std::string> fieldCode_p;
+    ScalarColumn<std::string> sourceName_p;
+    ScalarColumn<std::string> sourceCode_p;
+    ScalarColumn<int> calGrp_p;
     //ArrayColumn<Complex> gain_p;
     ArrayColumn<T> gain_p;
-    ArrayColumn<Float> solvePar_p;
-    ArrayColumn<Int> refAnt_p;
-    ArrayColumn<Int> refFeed_p;
-    ArrayColumn<Int> refReceptor_p;
-    ArrayColumn<Double> refFreq_p;
+    ArrayColumn<float> solvePar_p;
+    ArrayColumn<int> refAnt_p;
+    ArrayColumn<int> refFeed_p;
+    ArrayColumn<int> refReceptor_p;
+    ArrayColumn<double> refFreq_p;
     ArrayMeasColumn<MFrequency> refFreqMeas_p;
-    ScalarColumn<Int> measFreqRef_p;
-    ArrayColumn<Double> refDir_p;
+    ScalarColumn<int> measFreqRef_p;
+    ArrayColumn<double> refDir_p;
     ArrayMeasColumn<MDirection> refDirMeas_p;
-    ScalarColumn<Int> measDirRef_p;
-    ScalarColumn<Int> calDescId_p;
-    ScalarColumn<Int> calHistoryId_p;
+    ScalarColumn<int> measDirRef_p;
+    ScalarColumn<int> calDescId_p;
+    ScalarColumn<int> calHistoryId_p;
   };
   
 }

@@ -29,6 +29,7 @@
 #define COMPONENTS_SPECTRALMODEL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/Utilities/RecordTransformable.h>
@@ -39,7 +40,7 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 class RecordInterface;
-class String;
+
 
 // <summary>Base class for spectral models</summary>
 
@@ -163,7 +164,7 @@ public:
   // String. 
   // <group>
   virtual ComponentType::SpectralShape type() const = 0;
-  virtual const String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference frequency
@@ -186,29 +187,29 @@ public:
   // implicitly assume a Gaussian distribution. They must have units with the
   // same dimensions as the Hz.
   // <group>
-  void setRefFrequencyError(const Quantum<Double>& newRefFreqErr);
-  const Quantum<Double>& refFrequencyError() const;
+  void setRefFrequencyError(const Quantum<double>& newRefFreqErr);
+  const Quantum<double>& refFrequencyError() const;
   // </group>
 
   // Return the scaling factor that indicates what proportion of the flux is at
   // the specified frequency. ie. if the centreFrequency argument is the
   // reference frequency then this function will always return one. At other
   // frequencies it will return a non-negative number.
-  virtual Double sample(const MFrequency& centerFrequency) const = 0;
+  virtual double sample(const MFrequency& centerFrequency) const = 0;
 
   // return full Stokes version especially for models which have different 
   // frequency dependence for the Stokes param (1 or 4 elements)
   // So as allow for fractional pol change and angle change of linear pol w.r.t frequency
   // A a four Vector of original IQUV should be passed in and it will hold the return values 
 
-  virtual void sampleStokes(const MFrequency& centerFrequency, Vector<Double>& stokesval ) const = 0;
+  virtual void sampleStokes(const MFrequency& centerFrequency, Vector<double>& stokesval ) const = 0;
   // Same as the previous function except that many frequencies can be sampled
   // at once. The reference frame must be the same for all the specified
   // frequencies. A default implementation of this function is available that
   // uses the sample function described above.  However customised versions of
   // this function will be more efficient as intermediate values only need to
   // be computed once.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
                       const Vector<MFrequency::MVType>& frequencies, 
                       const MFrequency::Ref& refFrame) const = 0;
 
@@ -216,7 +217,7 @@ public:
 // Vector of   four Vectors of original IQUV should be passed in and it will hold the return values
 // Uitimately this math should really go in Flux and FluxRep to where a rotation of linear pol is allowed
    
-  virtual void sampleStokes(Vector<Vector<Double> >& stokesval, 
+  virtual void sampleStokes(Vector<Vector<double> >& stokesval,
                       const Vector<MFrequency::MVType>& frequencies, 
                       const MFrequency::Ref& refFrame) const = 0;
   // Return a pointer to a copy of the derived object upcast to a SpectralModel
@@ -226,11 +227,11 @@ public:
 
   // return the number of parameters in this spectral shape and set/get them.
   // <group>
-  virtual uInt nParameters() const = 0;
-  virtual void setParameters(const Vector<Double>& newParms) = 0;
-  virtual Vector<Double> parameters() const = 0;
-  virtual void setErrors(const Vector<Double>& newErrors) = 0;
-  virtual Vector<Double> errors() const = 0;
+  virtual unsigned int nParameters() const = 0;
+  virtual void setParameters(const Vector<double>& newParms) = 0;
+  virtual Vector<double> parameters() const = 0;
+  virtual void setErrors(const Vector<double>& newErrors) = 0;
+  virtual Vector<double> errors() const = 0;
   // </group>
 
   // These functions convert between a record and a SpectralModel. This way
@@ -243,9 +244,9 @@ public:
   // representation of a frequency measure.  The interpretation of all other
   // fields depends on the specific spectral model used.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(String& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 
@@ -256,7 +257,7 @@ public:
   // parameters. The new units must have the same dimensions as the existing
   // ones. If there is any problem parsing the record then an error message is
   // appended to the supplied string and the function returns False. 
-  virtual Bool convertUnit(String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record) = 0;
 
   // Return the spectral shape that the supplied record represents. The
@@ -265,13 +266,13 @@ public:
   // (which contains a string) could not be translated into a known spectral
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::SpectralShape getType(String& errorMessage,
+  static ComponentType::SpectralShape getType(std::string& errorMessage,
 					      const RecordInterface& record);
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns True if everything is fine
   // otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
 protected:
   // The constructors and assignment operator are protected as only derived
@@ -294,10 +295,10 @@ protected:
   //exception is thrown if convert does not work.
   //No direction or epoch is available..so better ask for  a frame 
   // that works or better convert to the frame of the refFrequency .
-  Double refFreqInFrame(const MFrequency::Ref& frame) const;
+  double refFreqInFrame(const MFrequency::Ref& frame) const;
   // returns True if the quantum is not a non-negative quantity with units
   // dimensionally identical to the Hz
-  static Bool badError(const Quantum<Double>& quantum);
+  static bool badError(const Quantum<double>& quantum);
 
 private:
   //# The reference frequency of the spectral model

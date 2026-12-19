@@ -27,6 +27,9 @@
 //# $Id$
 
 #include <casacore/casa/Quanta/UnitMap.h>
+#include <numbers>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
 #include <casacore/casa/Containers/Block.h>
@@ -59,7 +62,7 @@
 #define MAXPOINTINGERROR 250.0 // Max. pointing error in arcsec used to
 // determine the resolution of the
 // tabulated exp() function.
-#define DORES True
+#define DORES true
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -84,14 +87,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //---------------------------------------------------------------
     //
     IlluminationConvFunc awEij;
-    void awcppeij(Double *griduvw, Double *area,
-		 Double *raoff1, Double *decoff1,
-		 Double *raoff2, Double *decoff2, 
-		 Int *doGrad,
+    void awcppeij(double *griduvw, double *area,
+		 double *raoff1, double *decoff1,
+		 double *raoff2, double *decoff2,
+		 int *doGrad,
 		 Complex *weight,
 		 Complex *dweight1,
 		 Complex *dweight2,
-		 Double *currentCFPA)
+		 double *currentCFPA)
     {
       Complex w,d1,d2;
       awEij.getValue(griduvw, raoff1, raoff2, decoff1, decoff2,
@@ -107,19 +110,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   AWProjectFT::AWProjectFT()
     : FTMachine(), padding_p(1.0), nWPlanes_p(1),
       imageCache(0), cachesize(0), tilesize(16),
-      gridder(0), isTiled(False), 
+      gridder(0), isTiled(false),
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
-      pointingToImage(0), usezero_p(False),
+      pointingToImage(0), usezero_p(false),
       // convFunc_p(), convWeights_p(),
       epJ_p(),
-      doPBCorrection(True), /*cfCache_p(cfcache),*/ paChangeDetector(),
-      rotateAperture_p(True),
-      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(False),
+      doPBCorrection(true), /*cfCache_p(cfcache),*/ paChangeDetector(),
+      rotateAperture_p(true),
+      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
       visResampler_p(), sensitivityPatternQualifier_p(0),sensitivityPatternQualifierStr_p(""),
       rotatedConvFunc_p()
   {
     convSize=0;
-    tangentSpecified_p=False;
+    tangentSpecified_p=false;
     lastIndex_p=0;
     paChangeDetector.reset();
     pbLimit_p=5e-2;
@@ -132,12 +135,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Set up the Conv. Func. disk cache manager object.
     //
-    // if (!cfCache_p.null()) delete &cfCache_p;
+    // if (cfCache_p != nullptr) delete &cfCache_p;
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     convSize=CONVSIZE;
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
@@ -146,30 +149,30 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
-			   CountedPtr<CFCache>& cfcache,
-			   CountedPtr<ConvolutionFunction>& cf,
-			   CountedPtr<VisibilityResamplerBase>& visResampler,
-			   Bool applyPointingOffset,
-			   Bool doPBCorr,
-			   Int itilesize, 
-			   Float pbLimit,
-			   Bool usezero)
+  AWProjectFT::AWProjectFT(int nWPlanes, long icachesize,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
+			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
+			   bool applyPointingOffset,
+			   bool doPBCorr,
+			   int itilesize,
+			   float pbLimit,
+			   bool usezero)
     : FTMachine(cfcache,cf), padding_p(1.0), nWPlanes_p(nWPlanes),
       imageCache(0), cachesize(icachesize), tilesize(itilesize),
-      gridder(0), isTiled(False), 
+      gridder(0), isTiled(false),
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
       pointingToImage(0), usezero_p(usezero),
       // convFunc_p(), convWeights_p(),
       epJ_p(),
       doPBCorrection(doPBCorr), /*cfCache_p(cfcache),*/ paChangeDetector(),
-      rotateAperture_p(True),
-      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(False),
+      rotateAperture_p(true),
+      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
       visResampler_p(visResampler), sensitivityPatternQualifier_p(0),sensitivityPatternQualifierStr_p(""),
       rotatedConvFunc_p()
   {
     convSize=0;
-    tangentSpecified_p=False;
+    tangentSpecified_p=false;
     lastIndex_p=0;
     paChangeDetector.reset();
     pbLimit_p=pbLimit;
@@ -182,12 +185,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Set up the Conv. Func. disk cache manager object.
     //
-    // if (!cfCache_p.null()) delete &cfCache_p;
+    // if (cfCache_p != nullptr) delete &cfCache_p;
     // cfCache_p=cfcache;
     convSampling=OVERSAMPLING;
     convSize=CONVSIZE;
-    Long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
-    hostRAM = hostRAM/(sizeof(Float)*2); // In complex pixels
+    long hostRAM = (HostInfo::memoryTotal(true)*1024); // In bytes
+    hostRAM = hostRAM/(sizeof(float)*2); // In complex pixels
     if (cachesize > hostRAM) cachesize=hostRAM;
     sigma=1.0;
     canComputeResiduals_p=DORES;
@@ -203,7 +206,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Construct from the input state record
     //
-    String error;
+    std::string error;
     
     if (!fromRecord(stateRec)) {
       log_l << "Failed to create " << name() << " object." << LogIO::EXCEPTION;
@@ -255,7 +258,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    uvOffset.resize();
 	    uvScale=other.uvScale;
 	    uvOffset=other.uvOffset;
-	    gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+	    gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 							   uvScale, uvOffset,
 							   "SF");
 	  }
@@ -332,9 +335,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     nchan = image->shape()(3);
     
     if(image->shape().product()>cachesize) 
-      isTiled=True;
+      isTiled=true;
     else 
-      isTiled=False;
+      isTiled=false;
     
     sumWeight.resize(npol, nchan);
     sumCFWeight.resize(npol, nchan);
@@ -343,9 +346,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     uvScale.resize(3);
     uvScale=0.0;
-    uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
-    uvScale(1)=Float(ny)*image->coordinates().increment()(1); 
-    uvScale(2)=Float(wConvSize)*abs(image->coordinates().increment()(0));
+    uvScale(0)=float(nx)*image->coordinates().increment()(0);
+    uvScale(1)=float(ny)*image->coordinates().increment()(1);
+    uvScale(2)=float(wConvSize)*abs(image->coordinates().increment()(0));
     
     uvOffset.resize(3);
     uvOffset(0)=nx/2;
@@ -353,7 +356,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     uvOffset(2)=0;
     
     if(gridder) delete gridder; gridder=0;
-    gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+    gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						   uvScale, uvOffset,
 						   "SF");
     
@@ -364,23 +367,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // extended convolution function can fit easily
     if(isTiled) 
       {
-	Float tileOverlap=0.5;
+	float tileOverlap=0.5;
 	tilesize=min(256,tilesize);
 	IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-	Vector<Float> tileOverlapVec(4);
+	Vector<float> tileOverlapVec(4);
 	tileOverlapVec=0.0;
 	tileOverlapVec(0)=tileOverlap;
 	tileOverlapVec(1)=tileOverlap;
 	if (sizeof(long) < 4)  // 32-bit machine
 	  {
-	    Int tmpCacheVal=static_cast<Int>(cachesize);
+	    int tmpCacheVal=static_cast<int>(cachesize);
 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 						   tileOverlapVec,
 						   (tileOverlap>0.0));
 	  }
 	else  // 64-bit machine
 	  {
-	    Long tmpCacheVal=cachesize;
+	    long tmpCacheVal=cachesize;
 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 						   tileOverlapVec,
 						   (tileOverlap>0.0));
@@ -388,15 +391,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       }
     
 #if(USETABLES)
-    Double StepSize;
-    Int N=500000;
+    double StepSize;
+    int N=500000;
     StepSize = abs((((2*nx)/uvScale(0))/(sigma) + 
 		    MAXPOINTINGERROR*1.745329E-02*(sigma)/3600.0))/N;
     if (!awEij.isReady())
       {
 	log_l << "Making lookup table for exp function with a resolution of " 
 	      << StepSize << " radians.  "
-	      << "Memory used: " << sizeof(Float)*N/(1024.0*1024.0)<< " MB." 
+	      << "Memory used: " << sizeof(float)*N/(1024.0*1024.0)<< " MB."
 	      << LogIO::NORMAL 
 	      <<LogIO::POST;
 	
@@ -406,7 +409,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	
 	log_l << "Making lookup table for complex exp function with a resolution of " 
 	      << 2*M_PI/N << " radians.  "
-	      << "Memory used: " << 2*sizeof(Float)*N/(1024.0*1024.0) << " MB." 
+	      << "Memory used: " << 2*sizeof(float)*N/(1024.0*1024.0) << " MB."
 	      << LogIO::NORMAL
 	      << LogIO::POST;
 	awEij.initCExpTable(N);
@@ -415,7 +418,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #endif
     //    vpSJ->reset();
     paChangeDetector.reset();
-    makingPSF = False;
+    makingPSF = false;
   }
   //
   //---------------------------------------------------------------
@@ -426,7 +429,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 							 MEpoch& last)
   {
     LogIO log_l(LogOrigin("AWProjectFT","makeCoordinateMachine"));
-    Double time = getCurrentTimeStamp(vb);
+    double time = getCurrentTimeStamp(vb);
     
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
     //  epoch = MEpoch(Quantity(time,Second),MEpoch::TAI);
@@ -434,7 +437,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // ...now make an object to hold the observatory position info...
     //
     MPosition pos;
-    String ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
+    std::string ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       log_l << "Observatory position for "+ ObsName + " not found"
@@ -460,17 +463,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   int AWProjectFT::findPointingOffsets(const VisBuffer& vb, 
-					Array<Float> &l_off,
-					Array<Float> &m_off,
-					Bool Evaluate)
+					Array<float> &l_off,
+					Array<float> &m_off,
+					bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findPointingOffsets"));
-    Int NAnt = 0;
+    int NAnt = 0;
     MEpoch LAST;
-    Double thisTime = getCurrentTimeStamp(vb);
+    double thisTime = getCurrentTimeStamp(vb);
     //    Array<Float> pointingOffsets = epJ->nearest(thisTime);
-    if (epJ_p.null()) return 0;
-    Array<Float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
+    if (epJ_p == nullptr) return 0;
+    Array<float> pointingOffsets; epJ_p->nearest(thisTime,pointingOffsets);
     NAnt=pointingOffsets.shape()(2);
     l_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
     m_off.resize(IPosition(3,1,1,NAnt)); // Poln x NChan x NAnt 
@@ -510,18 +513,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // An array of shape [2,1,1]!
     //
-    Array<Double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
-    Double RA0   = phaseDir(IPosition(3,0,0,0));
-    Double Dec0  = phaseDir(IPosition(3,1,0,0));
+    Array<double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
+    double RA0   = phaseDir(IPosition(3,0,0,0));
+    double Dec0  = phaseDir(IPosition(3,1,0,0));
     //  
     // Compute reference (HA,Dec)
     //
-    Double LST   = LAST.get(Day).getValue();
-    Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
+    double LST   = LAST.get(Day).getValue();
+    double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*std::numbers::pi;// Convert to Raidan
     
-    Double HA0;
+    double HA0;
     HA0 = LST - RA0;
     Quantity QHA0(HA0,Radian), QDEC0(Dec0,Radian);
     //
@@ -532,8 +535,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     MDirection tmpHADec = toHADec(AzEl0);
     
-    Double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
-    Double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
+    double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
+    double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
     
     //
     // Convert the antenna pointing offsets from (Az,El)-->(RA,Dec)-->(l,m) 
@@ -553,7 +556,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// Convert offsetted (Az,El) to (HA,Dec) and then to (RA,Dec)
 	//
 	MDirection HADec = toHADec(AzEl);
-	Double HA,Dec,RA, dRA;
+	double HA,Dec,RA, dRA;
 	HA  = HADec.getAngle(Radian).getValue()(0);
 	Dec = HADec.getAngle(Radian).getValue()(1);
 	RA  = LST - HA;
@@ -578,14 +581,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   int AWProjectFT::findPointingOffsets(const VisBuffer& vb, 
-					 Cube<Float>& pointingOffsets,
-					Array<Float> &l_off,
-					Array<Float> &m_off,
-					Bool Evaluate)
+					 Cube<float>& pointingOffsets,
+					Array<float> &l_off,
+					Array<float> &m_off,
+					bool Evaluate)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findPointingOffsets"));
-    Int NAnt = 0;
-    Float tmp;
+    int NAnt = 0;
+    float tmp;
     // TBD: adapt the following to VisCal mechanism:
     MEpoch LAST;
     
@@ -636,18 +639,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // An array of shape [2,1,1]!
     //
-    Array<Double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
-    Double RA0   = phaseDir(IPosition(3,0,0,0));
-    Double Dec0  = phaseDir(IPosition(3,1,0,0));
+    Array<double> phaseDir = vb.msColumns().field().phaseDir().getColumn();
+    double RA0   = phaseDir(IPosition(3,0,0,0));
+    double Dec0  = phaseDir(IPosition(3,1,0,0));
     //  
     // Compute reference (HA,Dec)
     //
-    Double LST   = LAST.get(Day).getValue();
-    Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
+    double LST   = LAST.get(Day).getValue();
+    double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*std::numbers::pi;// Convert to Raidan
     
-    Double HA0;
+    double HA0;
     HA0 = LST - RA0;
     Quantity QHA0(HA0,Radian), QDEC0(Dec0,Radian);
     //
@@ -658,8 +661,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     MDirection tmpHADec = toHADec(AzEl0);
     
-    Double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
-    Double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
+    double Az0_Rad = AzEl0.getAngle(Radian).getValue()(0);
+    double El0_Rad = AzEl0.getAngle(Radian).getValue()(1);
     
     //
     // Convert the antenna pointing offsets from (Az,El)-->(RA,Dec)-->(l,m) 
@@ -679,7 +682,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// Convert offsetted (Az,El) to (HA,Dec) and then to (RA,Dec)
 	//
 	MDirection HADec = toHADec(AzEl);
-	Double HA,Dec,RA, dRA;
+	double HA,Dec,RA, dRA;
 	HA  = HADec.getAngle(Radian).getValue()(0);
 	Dec = HADec.getAngle(Radian).getValue()(1);
 	RA  = LST - HA;
@@ -705,7 +708,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   void AWProjectFT::makeSensitivityImage(const VisBuffer& vb, 
 					 const ImageInterface<Complex>& imageTemplate,
-					 ImageInterface<Float>& sensitivityImage)
+					 ImageInterface<float>& sensitivityImage)
   {
     if (convFuncCtor_p->makeAverageResponse(vb, imageTemplate, sensitivityImage))
       cfCache_p->flush(sensitivityImage,sensitivityPatternQualifierStr_p); 
@@ -714,7 +717,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::normalizeAvgPB(ImageInterface<Complex>& inImage,
-				   ImageInterface<Float>& outImage)
+				   ImageInterface<float>& outImage)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "normalizeAvgPB"));
     if (pbNormalized_p) return;
@@ -724,9 +727,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     outImage.resize(inShape);
     outImage.setCoordinateInfo(inImage.coordinates());
 
-    Bool isRefIn, isRefOut;
+    bool isRefIn, isRefOut;
     Array<Complex> inBuf;
-    Array<Float> outBuf;
+    Array<float> outBuf;
 
     isRefIn  = inImage.get(inBuf);
     isRefOut = outImage.get(outBuf);
@@ -777,7 +780,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	  outBuf(plane1) = real(outBuf(ndx));
 	}
 
-    pbNormalized_p = True;
+    pbNormalized_p = true;
   }
   //
   //---------------------------------------------------------------
@@ -786,12 +789,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT", "normalizeAvgPB"));
     if (pbNormalized_p) return;
-    Bool isRefF;
-    Array<Float> avgPBBuf;
+    bool isRefF;
+    Array<float> avgPBBuf;
     isRefF=avgPB_p->get(avgPBBuf);
     //    Float pbMax = max(avgPBBuf);
       {
-	pbPeaks.resize(avgPB_p->shape()(2),True);
+	pbPeaks.resize(avgPB_p->shape()(2),true);
 	// if (makingPSF) pbPeaks = 1.0;
 	// else pbPeaks /= (Float)noOfPASteps;
 	pbPeaks = 1.0;
@@ -799,10 +802,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      << LogIO::NORMAL << LogIO::POST;
 	
 	IPosition avgPBShape(avgPB_p->shape()),ndx(4,0,0,0,0);
-	Vector<Float> peak(avgPBShape(2));
+	Vector<float> peak(avgPBShape(2));
 	
 	
-	Float pbMax = max(avgPBBuf);
+	float pbMax = max(avgPBBuf);
 	if (fabs(pbMax-1.0) > 1E-3)
 	  {
 	    //	    avgPBBuf = avgPBBuf/noOfPASteps;
@@ -842,21 +845,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      avgPBBuf(plane1) = avgPBBuf(ndx);
 	    }
       }
-      pbNormalized_p = True;
+      pbNormalized_p = true;
   }
   //
   //---------------------------------------------------------------
-  void AWProjectFT::makeCFPolMap(const VisBuffer& vb, const Vector<Int>& locCfStokes,
-				 Vector<Int>& polM)
+  void AWProjectFT::makeCFPolMap(const VisBuffer& vb, const Vector<int>& locCfStokes,
+				 Vector<int>& polM)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findPointingOffsets"));
-    Vector<Int> msStokes = vb.corrType();
-    Int nPol = msStokes.nelements();
+    Vector<int> msStokes = vb.corrType();
+    int nPol = msStokes.nelements();
     polM.resize(polMap.shape());
     polM = -1;
 
-    for(Int i=0;i<nPol;i++)
-      for(uInt j=0;j<locCfStokes.nelements();j++)
+    for(int i=0;i<nPol;i++)
+      for(unsigned int j=0;j<locCfStokes.nelements();j++)
 	if (locCfStokes(j) == msStokes(i))
 	    {polM(i) = j;break;}
   }
@@ -871,8 +874,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // conjugate map will be [0,-1,-1,1].
   //
   void AWProjectFT::makeConjPolMap(const VisBuffer& vb, 
-				     const Vector<Int> cfPolMap, 
-				     Vector<Int>& conjPolMap)
+				     const Vector<int> cfPolMap,
+				     Vector<int>& conjPolMap)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "makConjPolMap"));
     //
@@ -882,7 +885,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Extract the shape of the array to be sliced.
     //
-    Array<Int> stokesForAllIFs = vb.msColumns().polarization().corrType().getColumn();
+    Array<int> stokesForAllIFs = vb.msColumns().polarization().corrType().getColumn();
     IPosition stokesShape(stokesForAllIFs.shape());
     IPosition firstIFStart(stokesShape),firstIFLength(stokesShape);
     //
@@ -891,16 +894,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // array could have only one column as well.
     //
     firstIFStart(0)=0;firstIFLength(0)=stokesShape(0);
-    for(uInt i=1;i<stokesShape.nelements();i++) {firstIFStart(i)=0;firstIFLength(i)=1;}
+    for(unsigned int i=1;i<stokesShape.nelements();i++) {firstIFStart(i)=0;firstIFLength(i)=1;}
     //
     // Construct the slicer and produce the slice.  .nonDegenerate
     // required to ensure the result of slice is a pure vector.
     //
-    Vector<Int> visStokes = stokesForAllIFs(Slicer(firstIFStart,firstIFLength)).nonDegenerate();
+    Vector<int> visStokes = stokesForAllIFs(Slicer(firstIFStart,firstIFLength)).nonDegenerate();
 
     conjPolMap = cfPolMap;
     
-    Int i,j,N = cfPolMap.nelements();
+    int i,j,N = cfPolMap.nelements();
     for(i=0;i<N;i++)
       if (cfPolMap[i] > -1)
 	if      (visStokes[i] == Stokes::RR) 
@@ -938,14 +941,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT", "findConvFunction"));
     if (!paChangeDetector.changed(vb,0)) return;
-    Int cfSource=CFDefs::NOTCACHED;
+    int cfSource=CFDefs::NOTCACHED;
     CoordinateSystem ftcoords;
     // Think of a generic call to get the key-values.  And a
     // overloadable method (or an externally supplied one?) to convert
     // the values to key-ids.  That will ensure that AWProjectFT
     // remains the A-Projection algorithm implementation configurable
     // by the behaviour of the supplied objects.
-    Float pa=getVBPA(vb);
+    float pa=getVBPA(vb);
     ok();
 
     lastPAUsedForWtImg = currentCFPA = pa;
@@ -953,7 +956,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Loacate the required conv. function.
     //
-    Int mosXPos=0, mosYPos=0;
+    int mosXPos=0, mosYPos=0;
     // cfSource=cfCache_p->locateConvFunction(cfs_p, wConvSize, Quantity(pa,"rad"),
     //     				   paChangeDetector.getParAngleTolerance(),
     //     				   mosXPos, mosYPos);
@@ -988,7 +991,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // convFunc_p.reference(*cfs_p.data);
     // convWeights_p.reference(*cfwts_p.data);
 
-    convSampling = (Int)cfs_p.sampling(0);
+    convSampling = (int)cfs_p.sampling(0);
     //
     // Load the average PB (sensitivity pattern) from the cache.  If
     // not found in the cache, make one and cache it.
@@ -1008,16 +1011,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// Compute the aggregate memory used by the cached convolution
 	// functions.
 	//
-	Int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
-	String unit(" KB");
-	Float memoryKB=0;
-	memoryKB=(Float)cfCache_p->size();
+	int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
+	std::string unit(" KB");
+	float memoryKB=0;
+	memoryKB=(float)cfCache_p->size();
 	
-	memoryKB = Int(memoryKB/1024.0+0.5);
+	memoryKB = int(memoryKB/1024.0+0.5);
 	if (memoryKB > 1024) {memoryKB /=1024; unit=" MB";}
 	
 	log_l << "Memory used in gridding functions = "
-	      << (Int)(memoryKB+0.5) << unit << " out of a maximum of "
+	      << (int)(memoryKB+0.5) << unit << " out of a maximum of "
 	      << maxMemoryMB << " MB" << LogIO::POST;
 	//
 	// Show the list of support sizes along the w-axis for the current PA.
@@ -1047,7 +1050,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     ok();
     
     init();
-    makingPSF = False;
+    makingPSF = false;
     initMaps(vb);
     visResampler_p->setMaps(chanMap, polMap);
     
@@ -1064,17 +1067,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=True;
-    else isTiled=False;
+    if(image->shape().product()>cachesize) isTiled=true;
+    else isTiled=false;
     //
     // If we are memory-based then read the image in and create an
     // ArrayLattice otherwise just use the PagedImage
     //
 
-    isTiled=False;
+    isTiled=false;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, False);
+        lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else 
       {
@@ -1090,7 +1093,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
       }
 
@@ -1098,11 +1101,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     log_l << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
     
-    Vector<Float> sincConv(nx);
-    Float centerX=nx/2;
-    for (Int ix=0;ix<nx;ix++) 
+    Vector<float> sincConv(nx);
+    float centerX=nx/2;
+    for (int ix=0;ix<nx;ix++)
       {
-	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	float x=std::numbers::pi*float(ix-centerX)/(float(nx)*float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else            sincConv(ix)=sin(x)/x;
       }
@@ -1120,7 +1123,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       LatticeIterator<Complex> lix(*lattice, lsx);
 	  
       verifyShapes(avgPB_p->shape(), image->shape());
-      Array<Float> avgBuf; avgPB_p->get(avgBuf);
+      Array<float> avgBuf; avgPB_p->get(avgBuf);
       if (max(avgBuf) < 1e-04)
 	log_l << "Normalization by PB requested but either PB not "
 	      <<"found in the cache or is ill-formed."
@@ -1128,7 +1131,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	  
 
       LatticeStepper lpb(avgPB_p->shape(),cursorShape,axisPath);
-      LatticeIterator<Float> lipb(*avgPB_p, lpb);
+      LatticeIterator<float> lipb(*avgPB_p, lpb);
 
       Vector<Complex> griddedVis;
       //
@@ -1138,11 +1141,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       //
       for(lix.reset(),lipb.reset();!lix.atEnd();lix++,lipb++) 
 	{
-	  Int iy=lix.position()(1);
+	  int iy=lix.position()(1);
 	  gridder->correctX1D(correction,iy);
 	  griddedVis = lix.rwVectorCursor();
 	  
-	  Vector<Float> PBCorrection(lipb.rwVectorCursor().shape());
+	  Vector<float> PBCorrection(lipb.rwVectorCursor().shape());
 	  PBCorrection = lipb.rwVectorCursor();
 	  for(int ix=0;ix<nx;ix++) 
 	    {
@@ -1190,7 +1193,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void AWProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
 				     const VisBuffer& vb,
 				     Array<Complex>& griddedVis,
-				     Vector<Double>& uvscale)
+				     Vector<double>& uvscale)
   {
     initializeToVis(iimage, vb);
     griddedVis.assign(griddedData); //using the copy for storage
@@ -1221,7 +1224,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // initialize the grid.
   //
   void AWProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
-				     Matrix<Float>& weight,
+				     Matrix<float>& weight,
 				     const VisBuffer& vb)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "initializeToSky"));
@@ -1241,8 +1244,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=True;
-    else                                   isTiled=False;
+    if(image->shape().product()>cachesize) isTiled=true;
+    else                                   isTiled=false;
     
     sumWeight=0.0;
     sumCFWeight = 0.0;
@@ -1257,14 +1260,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, False);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
       }
     else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	lattice=arrayLattice;
 	// if(useDoubleGrid_p) 
 	//   visResampler_p->initializeToSky(griddedData2, sumWeight);
@@ -1305,7 +1308,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   Array<Complex>* AWProjectFT::getDataPointer(const IPosition& centerLoc2D,
-					       Bool readonly) 
+					       bool readonly)
   {
     Array<Complex>* result;
     // Is tiled: get tiles and set up offsets
@@ -1322,7 +1325,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  void AWProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+  void AWProjectFT::put(const VisBuffer& vb, int row, bool dopsf,
 			FTMachine::Type type)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "put"));
@@ -1332,13 +1335,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     findConvFunction(*image, vb);
     Nant_p     = vb.msColumns().antenna().nrow();
 
-    const Matrix<Float> *imagingweight;
+    const Matrix<float> *imagingweight;
     imagingweight=&(vb.imagingWeight());
 
     Cube<Complex> data;
     //Fortran gridder need the flag as ints 
-    Cube<Int> flags;
-    Matrix<Float> elWeight;
+    Cube<int> flags;
+    Matrix<float> elWeight;
     interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
 
 
@@ -1351,13 +1354,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // else if(type==FTMachine::CORRECTED) data=&(vb.correctedVisCube());
     // else                                data=&(vb.visCube());
     
-    Int NAnt;
-    if (doPointing) NAnt = findPointingOffsets(vb,l_offsets,m_offsets,True);
+    int NAnt;
+    if (doPointing) NAnt = findPointingOffsets(vb,l_offsets,m_offsets,true);
     
     //
     // If row is -1 then we pass through all rows
     //
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -1377,14 +1380,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // noticeable for Stokes I continuum and irrelevant for other
     // cases.
     //
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<endRow;i++) 
+    for (int i=startRow;i<endRow;i++)
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -1456,7 +1459,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-------------------------------------------------------------------------
   // Gridding
   void AWProjectFT::resampleDataToGrid(Array<Complex>& griddedData_l, VBStore& vbs, 
-				       const VisBuffer& vb, Bool& dopsf)
+				       const VisBuffer& vb, bool& dopsf)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "resampleDataToGrid"));
     visResampler_p->DataToGrid(griddedData_l, vbs, sumWeight, dopsf); 
@@ -1464,11 +1467,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  void AWProjectFT::get(VisBuffer& vb, Int row)
+  void AWProjectFT::get(VisBuffer& vb, int row)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "get"));
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -1487,18 +1490,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     findConvFunction(*image, vb);
     
     Nant_p     = vb.msColumns().antenna().nrow();
-    Int NAnt=0;
-    if (doPointing)   NAnt = findPointingOffsets(vb,l_offsets,m_offsets,True);
+    int NAnt=0;
+    if (doPointing)   NAnt = findPointingOffsets(vb,l_offsets,m_offsets,true);
     
     // Get the uvws in a form that Fortran can use
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<endRow;i++) 
+    for (int i=startRow;i<endRow;i++)
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -1532,7 +1535,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // flags(vb.flagCube())=True;
 
     Cube<Complex> data;
-    Cube<Int> flags;
+    Cube<int> flags;
     getInterpolateArrays(vb, data, flags);
 
     //   {
@@ -1579,23 +1582,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::normalizeImage(Lattice<Complex>& skyImage,
-				   const Matrix<Double>& sumOfWts,
-				   Lattice<Float>& sensitivityImage,
+				   const Matrix<double>& sumOfWts,
+				   Lattice<float>& sensitivityImage,
 				   Lattice<Complex>& sensitivitySqImage,
-				   Bool fftNorm)
+				   bool fftNorm)
   {
     //
     // Apply the gridding correction
     //    
-    Int inx = skyImage.shape()(0);
-    Int iny = skyImage.shape()(1);
+    int inx = skyImage.shape()(0);
+    int iny = skyImage.shape()(1);
     Vector<Complex> correction(inx);
 	  
-    Vector<Float> sincConv(nx);
-    Float centerX=nx/2;
-    for (Int ix=0;ix<nx;ix++) 
+    Vector<float> sincConv(nx);
+    float centerX=nx/2;
+    for (int ix=0;ix<nx;ix++)
       {
-	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	float x=std::numbers::pi*float(ix-centerX)/(float(nx)*float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else 	    sincConv(ix)=sin(x)/x;
       }
@@ -1606,7 +1609,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     LatticeIterator<Complex> lix(skyImage, lsx);
     
     LatticeStepper lavgpb(sensitivityImage.shape(),cursorShape,axisPath);
-    LatticeIterator<Float> liavgpb(sensitivityImage, lavgpb);
+    LatticeIterator<float> liavgpb(sensitivityImage, lavgpb);
     LatticeStepper lavgpbSq(sensitivitySqImage.shape(),cursorShape,axisPath);
     LatticeIterator<Complex> liavgpbSq(sensitivitySqImage, lavgpbSq);
 	  
@@ -1614,16 +1617,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	!lix.atEnd();
 	lix++,liavgpb++,liavgpbSq++) 
       {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	
 	if(sumOfWts(pol, chan)>0.0) 
 	  {
-	    Int iy=lix.position()(1);
+	    int iy=lix.position()(1);
 	    gridder->correctX1D(correction,iy);
 	    
 	    Vector<Complex> PBCorrection(liavgpb.rwVectorCursor().shape());
-	    Vector<Float> avgPBVec(liavgpb.rwVectorCursor().shape());
+	    Vector<float> avgPBVec(liavgpb.rwVectorCursor().shape());
 	    Vector<Complex> avgPBSqVec(liavgpbSq.rwVectorCursor().shape());
 	    
 	    avgPBSqVec= liavgpbSq.rwVectorCursor();
@@ -1673,12 +1676,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    
 	    if(fftNorm)
 	      {
-		Complex rnorm(Float(inx)*Float(iny)/sumOfWts(pol,chan));
+		Complex rnorm(float(inx)*float(iny)/sumOfWts(pol,chan));
 		lix.rwCursor()*=rnorm;
 	      }
 	    else 
 	      {
-		Complex rnorm(Float(inx)*Float(iny));
+		Complex rnorm(float(inx)*float(iny));
 		lix.rwCursor()*=rnorm;
 	      }
 	  }
@@ -1690,22 +1693,22 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::normalizeImage(Lattice<Complex>& skyImage,
-				   const Matrix<Double>& sumOfWts,
-				   Lattice<Float>& sensitivityImage,
-				   Bool fftNorm)
+				   const Matrix<double>& sumOfWts,
+				   Lattice<float>& sensitivityImage,
+				   bool fftNorm)
   {
     //
     // Apply the gridding correction
     //    
-    Int inx = skyImage.shape()(0);
-    Int iny = skyImage.shape()(1);
+    int inx = skyImage.shape()(0);
+    int iny = skyImage.shape()(1);
     Vector<Complex> correction(inx);
 	  
-    Vector<Float> sincConv(nx);
-    Float centerX=nx/2;
-    for (Int ix=0;ix<nx;ix++) 
+    Vector<float> sincConv(nx);
+    float centerX=nx/2;
+    for (int ix=0;ix<nx;ix++)
       {
-	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	float x=std::numbers::pi*float(ix-centerX)/(float(nx)*float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else 	    sincConv(ix)=sin(x)/x;
       }
@@ -1720,21 +1723,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Array<Float> senArray;sensitivityImage.get(senArray,True);
     // ArrayLattice<Float> senLat(senArray,True);
     //    LatticeIterator<Float> liavgpb(senLat, lavgpb);
-    LatticeIterator<Float> liavgpb(sensitivityImage, lavgpb);
+    LatticeIterator<float> liavgpb(sensitivityImage, lavgpb);
 
     for(lix.reset(),liavgpb.reset();
 	!lix.atEnd();
 	lix++,liavgpb++) 
       {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	
 	if(sumOfWts(pol, chan)>0.0) 
 	  {
-	    Int iy=lix.position()(1);
+	    int iy=lix.position()(1);
 	    gridder->correctX1D(correction,iy);
 	    
-	    Vector<Float> avgPBVec(liavgpb.rwVectorCursor().shape());
+	    Vector<float> avgPBVec(liavgpb.rwVectorCursor().shape());
 	    
 	    avgPBVec = liavgpb.rwVectorCursor();
 
@@ -1752,7 +1755,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 		// This without the PS functions
 		//
 		//                Float tt=sqrt(avgPBVec(i))/avgPBVec(i);
-		Float tt = pbFunc(avgPBVec(i),pbLimit_p);
+		float tt = pbFunc(avgPBVec(i),pbLimit_p);
                   //		PBCorrection(i)=pbFunc(avgPBVec(i),pbLimit_p)*sincConv(i)*sincConv(iy);
                   //                lix.rwVectorCursor()(i) /= PBCorrection(i);
 		//                lix.rwVectorCursor()(i) *= tt;
@@ -1766,12 +1769,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    
 	    if(fftNorm)
 	      {
-		Complex rnorm(Float(inx)*Float(iny)/sumOfWts(pol,chan));
+		Complex rnorm(float(inx)*float(iny)/sumOfWts(pol,chan));
 		lix.rwCursor()*=rnorm;
 	      }
 	    else 
 	      {
-		Complex rnorm(Float(inx)*Float(iny));
+		Complex rnorm(float(inx)*float(iny));
 		lix.rwCursor()*=rnorm;
 	      }
 	  }
@@ -1784,8 +1787,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   // Finalize the FFT to the Sky. Here we actually do the FFT and
   // return the resulting image
-  ImageInterface<Complex>& AWProjectFT::getImage(Matrix<Float>& weights,
-						  Bool fftNormalization) 
+  ImageInterface<Complex>& AWProjectFT::getImage(Matrix<float>& weights,
+						  bool fftNormalization)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "getImage"));
     //
@@ -1824,7 +1827,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// x and y transforms (lattice has the gridded vis.  Make the
 	// dirty images)
 	//
-	LatticeFFT::cfft2d(*lattice,False);
+	LatticeFFT::cfft2d(*lattice,false);
 	//
 	// Now normalize the dirty image.
 	//
@@ -1860,8 +1863,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   // Get weight image
-  void AWProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
-				    Matrix<Float>& weights) 
+  void AWProjectFT::getWeightImage(ImageInterface<float>& weightImage,
+				    Matrix<float>& weights)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "getWeightImage"));
     
@@ -1870,43 +1873,43 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     const IPosition latticeShape = weightImage.shape();
     
-    Int nx=latticeShape(0);
-    Int ny=latticeShape(1);
+    int nx=latticeShape(0);
+    int ny=latticeShape(1);
     
     IPosition loc(2, 0);
     IPosition cursorShape(4, nx, ny, 1, 1);
     IPosition axisPath(4, 0, 1, 2, 3);
     LatticeStepper lsx(latticeShape, cursorShape, axisPath);
-    LatticeIterator<Float> lix(weightImage, lsx);
+    LatticeIterator<float> lix(weightImage, lsx);
     for(lix.reset();!lix.atEnd();lix++) 
       {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	lix.rwCursor()=weights(pol,chan);
       }
   }
   //
   //---------------------------------------------------------------
   //
-  Bool AWProjectFT::toRecord(RecordInterface& outRec, Bool withImage) 
+  bool AWProjectFT::toRecord(RecordInterface& outRec, bool withImage)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "toRecord"));
     
     // Save the current AWProjectFT object to an output state record
-    Bool retval = True;
-    Double cacheVal=(Double) cachesize;
+    bool retval = true;
+    double cacheVal=(double) cachesize;
     outRec.define("cache", cacheVal);
     outRec.define("tile", tilesize);
     
-    Vector<Double> phaseValue(2);
-    String phaseUnit;
+    Vector<double> phaseValue(2);
+    std::string phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
-    Vector<Double> dirValue(3);
-    String dirUnit;
+    Vector<double> dirValue(3);
+    std::string dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
     outRec.define("dirvalue", dirValue);
@@ -1915,8 +1918,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     outRec.define("padding", padding_p);
     outRec.define("maxdataval", maxAbsData);
     
-    Vector<Int> center_loc(4), offset_loc(4);
-    for (Int k=0; k<4 ; k++)
+    Vector<int> center_loc(4), offset_loc(4);
+    for (int k=0; k<4 ; k++)
       {
 	center_loc(k)=centerLoc(k);
 	offset_loc(k)=offsetLoc(k);
@@ -1929,7 +1932,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       { 
 	ImageInterface<Complex>& tempimage(*image);
 	Record imageContainer;
-	String error;
+	std::string error;
 	retval = (retval || tempimage.toRecord(error, imageContainer));
 	outRec.defineRecord("image", imageContainer);
       }
@@ -1938,20 +1941,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //---------------------------------------------------------------
   //
-  Bool AWProjectFT::fromRecord(const RecordInterface& inRec)
+  bool AWProjectFT::fromRecord(const RecordInterface& inRec)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "fromRecord"));
 
-    Bool retval = True;
+    bool retval = true;
     imageCache=0; lattice=0; arrayLattice=0;
-    Double cacheVal;
+    double cacheVal;
     inRec.get("cache", cacheVal);
-    cachesize=(Long) cacheVal;
+    cachesize=(long) cacheVal;
     inRec.get("tile", tilesize);
     
-    Vector<Double> phaseValue(2);
+    Vector<double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
-    String phaseUnit;
+    std::string phaseUnit;
     inRec.get("phaseunit",phaseUnit);
     Quantity val1(phaseValue(0), phaseUnit);
     Quantity val2(phaseValue(1), phaseUnit); 
@@ -1960,9 +1963,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     mTangent_p=phasecenter;
     // This should be passed down too but the tangent plane is 
     // expected to be specified in all meaningful cases.
-    tangentSpecified_p=True;  
-    Vector<Double> dirValue(3);
-    String dirUnit;
+    tangentSpecified_p=true;
+    Vector<double> dirValue(3);
+    std::string dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
     MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -1972,10 +1975,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     inRec.get("padding", padding_p);
     inRec.get("maxdataval", maxAbsData);
     
-    Vector<Int> center_loc(4), offset_loc(4);
+    Vector<int> center_loc(4), offset_loc(4);
     inRec.get("centerloc", center_loc);
     inRec.get("offsetloc", offset_loc);
-    uInt ndim4 = 4;
+    unsigned int ndim4 = 4;
     centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 			center_loc(3));
     offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1987,14 +1990,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	Record imageAsRec=inRec.asRecord("image");
 	if(!image) image= new TempImage<Complex>(); 
 	
-	String error;
+	std::string error;
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, False);
+          lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
 	else 
 	  {
 	    //
@@ -2012,7 +2015,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
 	    lattice=arrayLattice;
 	  }
 	
@@ -2036,7 +2039,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void AWProjectFT::makeImage(FTMachine::Type type, 
 			      VisSet& vs,
 			      ImageInterface<Complex>& theImage,
-			      Matrix<Float>& weight) 
+			      Matrix<float>& weight)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "makeImage"));
     
@@ -2070,7 +2073,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	for (vi.origin(); vi.more(); vi++) 
 	  {
-	    if (type==FTMachine::PSF) makingPSF=True;
+	    if (type==FTMachine::PSF) makingPSF=true;
 	    findConvFunction(theImage,vb);
 	    
 	    switch(type) 
@@ -2078,31 +2081,31 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      case FTMachine::RESIDUAL:
 		vb.visCube()=vb.correctedVisCube();
 		vb.visCube()-=vb.modelVisCube();
-		put(vb, -1, False);
+		put(vb, -1, false);
 		break;
 	      case FTMachine::MODEL:
 		vb.visCube()=vb.modelVisCube();
-		put(vb, -1, False);
+		put(vb, -1, false);
 		break;
 	      case FTMachine::CORRECTED:
 		vb.visCube()=vb.correctedVisCube();
-		put(vb, -1, False);
+		put(vb, -1, false);
 		break;
 	      case FTMachine::PSF:
 		vb.visCube()=Complex(1.0,0.0);
-		makingPSF = True;
-		put(vb, -1, True);
+		makingPSF = true;
+		put(vb, -1, true);
 		break;
 	      case FTMachine::OBSERVED:
 	      default:
-		put(vb, -1, False);
+		put(vb, -1, false);
 		break;
 	      }
 	  }
       }
     finalizeToSky();
     // Normalize by dividing out weights, etc.
-    getImage(weight, True);
+    getImage(weight, true);
   }
   //
   //-------------------------------------------------------------------------
@@ -2111,9 +2114,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT", "setPAIncrement"));
     paChangeDetector.setTolerance(paIncrement);
-    rotateAperture_p = True;
+    rotateAperture_p = true;
     if (paIncrement.getValue("rad") < 0)
-      rotateAperture_p = False;
+      rotateAperture_p = false;
     log_l << LogIO::NORMAL <<"Setting PA increment to " 
 	  << paIncrement.getValue("deg") << " deg" << endl;
     cfCache_p->setPAChangeDetector(paChangeDetector);
@@ -2121,7 +2124,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-------------------------------------------------------------------------
   //  
-  Bool AWProjectFT::verifyShapes(IPosition pbShape, IPosition skyShape)
+  bool AWProjectFT::verifyShapes(IPosition pbShape, IPosition skyShape)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "verifyShapes"));
 
@@ -2131,9 +2134,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	log_l << "Sky and/or polarization shape of the avgPB and the sky model do not match."
 	      << LogIO::EXCEPTION;
-	return False;
+	return false;
       }
-    return True;
+    return true;
     
   }
   //
@@ -2141,11 +2144,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //  
   void AWProjectFT::setupVBStore(VBStore& vbs,
 				 const VisBuffer& vb, 
-				 const Matrix<Float>& imagingweight,
+				 const Matrix<float>& imagingweight,
 				 const Cube<Complex>& visData,
-				 const Matrix<Double>& uvw,
-				 const Cube<Int>& flagCube,
-				 const Vector<Double>& dphase)
+				 const Matrix<double>& uvw,
+				 const Cube<int>& flagCube,
+				 const Vector<double>& dphase)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "setupVBStore"));
 
@@ -2171,14 +2174,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //    vbs.rowFlag_p.assign(vb.flagRow());  
     vbs.rowFlag_p.reference(vb.flagRow());
     if(!usezero_p) 
-      for (Int rownr=0; rownr<vbs.nRow_p; rownr++) 
-	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) vbs.rowFlag_p(rownr)=True;
+      for (int rownr=0; rownr<vbs.nRow_p; rownr++)
+	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) vbs.rowFlag_p(rownr)=true;
 
     // Really nice way of converting a Cube<Int> to Cube<Bool>.
     // However the VBS objects should ultimately be references
     // directly to bool cubes.
     //  vbs.rowFlag.resize(rowFlags.shape());  vbs.rowFlag  = False; vbs.rowFlag(rowFlags) = True;
-    vbs.flagCube_p.resize(flagCube.shape());  vbs.flagCube_p = False; vbs.flagCube_p(flagCube!=0) = True;
+    vbs.flagCube_p.resize(flagCube.shape());  vbs.flagCube_p = false; vbs.flagCube_p(flagCube!=0) = true;
 
 
       // CFStore cfs_pt;
@@ -2192,7 +2195,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // cfs_pt.ySupport = gridder->cSupport();
       // cfs_pt.sampling.resize(2);
       // cfs_pt.sampling = gridder->cSampling();
-      // if (cfs_pt.rdata.null())
+      // if (cfs_pt.rdata == nullptr)
       // 	cfs_pt.rdata = new Array<Double>(gridder->cFunction());
       // cfs_pt.set(cfs_p);
       // visResampler_p->setConvFunc(cfs_pt);
@@ -2210,9 +2213,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Initialize the rotated CF.
     //
-    if (rotatedConvFunc_p.data.null()) 
+    if (rotatedConvFunc_p.data == nullptr)
       {
-	rotatedConvFunc_p.data=new Array<Complex>();
+	rotatedConvFunc_p.data = std::make_shared<Array<Complex>>();
 	// Copy everything else from cfs_p other than the data itself.
 	rotatedConvFunc_p.set(cfs_p);
 	(*rotatedConvFunc_p.data).assign(*cfs_p.data);
@@ -2243,14 +2246,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   void AWProjectFT::nget(VisBuffer& vb,
 			  // These offsets should be appropriate for the VB
-			  Array<Float>& l_off, Array<Float>& m_off,
+			  Array<float>& l_off, Array<float>& m_off,
 			  Cube<Complex>& Mout,
 			  Cube<Complex>& dMout1,
 			  Cube<Complex>& dMout2,
-			  Int Conj, Int doGrad)
+			  int Conj, int doGrad)
   {
     LogIO log_l(LogOrigin("AWProjectFT", "nget"));
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     nRow=vb.nRow();
     startRow=0;
     endRow=nRow-1;
@@ -2258,21 +2261,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Mout = dMout1 = dMout2 = Complex(0,0);
 
     findConvFunction(*image, vb);
-    Int NAnt=0;
+    int NAnt=0;
     Nant_p     = vb.msColumns().antenna().nrow();
     if (doPointing)   
-      NAnt = findPointingOffsets(vb,l_offsets,m_offsets,False);
+      NAnt = findPointingOffsets(vb,l_offsets,m_offsets,false);
 
     l_offsets=l_off;
     m_offsets=m_off;
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<endRow;i++) 
+    for (int i=startRow;i<endRow;i++)
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2282,9 +2285,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // This is the convention for dphase
     dphase*=-1.0;
 
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
-    flags(vb.flagCube())=True;
+    flags(vb.flagCube())=true;
     
     //Check if ms has changed then cache new spw and chan selection
     if(vb.newMS())
@@ -2302,11 +2305,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
-    rowFlags(vb.flagRow())=True;
+    rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<endRow; rownr++) 
+      for (int rownr=startRow; rownr<endRow; rownr++)
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     
     IPosition s,gradS;
@@ -2334,13 +2337,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     if(isTiled) 
       {
 	log_l << "The sky model is tiled" << LogIO::NORMAL << LogIO::POST;
-	Double invLambdaC=vb.frequency()(0)/C::c;
-	Vector<Double> uvLambda(2);
-	Vector<Int> centerLoc2D(2);
+	double invLambdaC=vb.frequency()(0)/C::c;
+	Vector<double> uvLambda(2);
+	Vector<int> centerLoc2D(2);
 	centerLoc2D=0;
 	
 	// Loop over all rows
-	for (Int rownr=startRow; rownr<endRow; rownr++) 
+	for (int rownr=startRow; rownr<endRow; rownr++)
 	  {
 	    
 	    // Calculate uvw for this row at the center frequency
@@ -2353,24 +2356,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      {
 		
 		// Get the tile
-		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, True);
+		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, true);
 		gridder->setOffset(IPosition(2, offsetLoc(0), offsetLoc(1)));
-		Int aNx=dataPtr->shape()(0);
-		Int aNy=dataPtr->shape()(1);
+		int aNx=dataPtr->shape()(0);
+		int aNy=dataPtr->shape()(1);
 		
 		// Now use FORTRAN to do the gridding. Remember to 
 		// ensure that the shape and offsets of the tile are 
 		// accounted for.
 		
-		Vector<Double> actualOffset(3);
-		for (Int i=0;i<2;i++) 
-		  actualOffset(i)=uvOffset(i)-Double(offsetLoc(i));
+		Vector<double> actualOffset(3);
+		for (int i=0;i<2;i++)
+		  actualOffset(i)=uvOffset(i)-double(offsetLoc(i));
 		
 		actualOffset(2)=uvOffset(2);
 		IPosition s(vb.modelVisCube().shape());
 		
-		Int ScanNo=0, tmpPAI;
-		Double area=1.0;
+		int ScanNo=0, tmpPAI;
+		double area=1.0;
 		tmpPAI = 1;
 		runFortranGetGrad(uvw,dphase,visdata,s,
 				  gradVisAzData,gradVisElData,
@@ -2383,8 +2386,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     else 
       {
 	IPosition s(vb.modelVisCube().shape());
-	Int ScanNo=0, tmpPAI, trow=-1;
-	Double area=1.0;
+	int ScanNo=0, tmpPAI, trow=-1;
+	double area=1.0;
 	tmpPAI = 1;
 	runFortranGetGrad(uvw,dphase,visdata/*vb.modelVisCube()*/,s,
 			  gradVisAzData, gradVisElData,
@@ -2397,14 +2400,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void AWProjectFT::get(VisBuffer& vb,       
 			 VisBuffer& gradVBAz,
 			 VisBuffer& gradVBEl,
-			 Cube<Float>& pointingOffsets,
-			 Int row,  // default row=-1 
+			 Cube<float>& pointingOffsets,
+			 int row,  // default row=-1
 			 Type whichVBColumn, // default whichVBColumn = FTMachine::MODEL
 			 Type whichGradVBColumn,// default whichGradVBColumn = FTMachine::MODEL
-			 Int Conj, Int doGrad) // default Conj=0, doGrad=1
+			 int Conj, int doGrad) // default Conj=0, doGrad=1
   {
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -2433,18 +2436,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     findConvFunction(*image, vb);
 
     Nant_p     = vb.msColumns().antenna().nrow();
-    Int NAnt=0;
+    int NAnt=0;
     if (doPointing)   
-      NAnt = findPointingOffsets(vb,pointingOffsets,l_offsets,m_offsets,False);
+      NAnt = findPointingOffsets(vb,pointingOffsets,l_offsets,m_offsets,false);
 
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //NEGATING to correct for an image inversion problem
-    for (Int i=startRow;i<endRow;i++) 
+    for (int i=startRow;i<endRow;i++)
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2455,9 +2458,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     dphase*=-1.0;
     
     
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
-    flags(vb.flagCube())=True;
+    flags(vb.flagCube())=true;
     //    
     //Check if ms has changed then cache new spw and chan selection
     //
@@ -2475,16 +2478,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
-    rowFlags(vb.flagRow())=True;
+    rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<endRow; rownr++) 
+      for (int rownr=startRow; rownr<endRow; rownr++)
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
 	
-    for (Int rownr=startRow; rownr<endRow; rownr++) 
+    for (int rownr=startRow; rownr<endRow; rownr++)
       if (vb.antenna1()(rownr) != vb.antenna2()(rownr)) 
-	rowFlags(rownr) = (vb.flagRow()(rownr)==True);
+	rowFlags(rownr) = (vb.flagRow()(rownr)==true);
     
     IPosition s,gradS;
     Cube<Complex> visdata,gradVisAzData,gradVisElData;
@@ -2523,13 +2526,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     if(isTiled) 
       {
-	Double invLambdaC=vb.frequency()(0)/C::c;
-	Vector<Double> uvLambda(2);
-	Vector<Int> centerLoc2D(2);
+	double invLambdaC=vb.frequency()(0)/C::c;
+	Vector<double> uvLambda(2);
+	Vector<int> centerLoc2D(2);
 	centerLoc2D=0;
 	
 	// Loop over all rows
-	for (Int rownr=startRow; rownr<endRow; rownr++) 
+	for (int rownr=startRow; rownr<endRow; rownr++)
 	  {
 	    
 	    // Calculate uvw for this row at the center frequency
@@ -2542,24 +2545,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	      {
 		
 		// Get the tile
-		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, True);
+		Array<Complex>* dataPtr=getDataPointer(centerLoc2D, true);
 		gridder->setOffset(IPosition(2, offsetLoc(0), offsetLoc(1)));
-		Int aNx=dataPtr->shape()(0);
-		Int aNy=dataPtr->shape()(1);
+		int aNx=dataPtr->shape()(0);
+		int aNy=dataPtr->shape()(1);
 		
 		// Now use FORTRAN to do the gridding. Remember to 
 		// ensure that the shape and offsets of the tile are 
 		// accounted for.
 		
-		Vector<Double> actualOffset(3);
-		for (Int i=0;i<2;i++) 
-		  actualOffset(i)=uvOffset(i)-Double(offsetLoc(i));
+		Vector<double> actualOffset(3);
+		for (int i=0;i<2;i++)
+		  actualOffset(i)=uvOffset(i)-double(offsetLoc(i));
 		
 		actualOffset(2)=uvOffset(2);
 		IPosition s(vb.modelVisCube().shape());
 		
-		Int ScanNo=0, tmpPAI;
-		Double area=1.0;
+		int ScanNo=0, tmpPAI;
+		double area=1.0;
 		tmpPAI = 1;
 		runFortranGetGrad(uvw,dphase,visdata,s,
 				  gradVisAzData,gradVisElData,
@@ -2573,8 +2576,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       {
 	
 	IPosition s(vb.modelVisCube().shape());
-	Int ScanNo=0, tmpPAI;
-	Double area=1.0;
+	int ScanNo=0, tmpPAI;
+	double area=1.0;
 
 	tmpPAI = 1;
 
@@ -2592,19 +2595,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //---------------------------------------------------------------
   //
   void AWProjectFT::get(VisBuffer& vb, Cube<Complex>& modelVis, 
-			 Array<Complex>& griddedVis, Vector<Double>& scale,
-			 Int row)
+			 Array<Complex>& griddedVis, Vector<double>& scale,
+			 int row)
   {
 
     (void)scale; //Suppress the warning
 
-    Int nX=griddedVis.shape()(0);
-    Int nY=griddedVis.shape()(1);
-    Vector<Double> offset(2);
-    offset(0)=Double(nX)/2.0;
-    offset(1)=Double(nY)/2.0;
+    int nX=griddedVis.shape()(0);
+    int nY=griddedVis.shape()(1);
+    Vector<double> offset(2);
+    offset(0)=double(nX)/2.0;
+    offset(1)=double(nY)/2.0;
     // If row is -1 then we pass through all rows
-    Int startRow, endRow, nRow;
+    int startRow, endRow, nRow;
     if (row==-1) 
       {
 	nRow=vb.nRow();
@@ -2620,25 +2623,25 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	modelVis.xyPlane(row)=Complex(0.0,0.0);
       }
     
-    Int NAnt=0;
+    int NAnt=0;
     
     if (doPointing) 
-      NAnt = findPointingOffsets(vb,l_offsets, m_offsets,True);
+      NAnt = findPointingOffsets(vb,l_offsets, m_offsets,true);
     
     
     //  
     // Get the uvws in a form that Fortran can use
     //
-    Matrix<Double> uvw(3, vb.uvw().nelements());
+    Matrix<double> uvw(3, vb.uvw().nelements());
     uvw=0.0;
-    Vector<Double> dphase(vb.uvw().nelements());
+    Vector<double> dphase(vb.uvw().nelements());
     dphase=0.0;
     //
     //NEGATING to correct for an image inversion problem
     //
-    for (Int i=startRow;i<endRow;i++) 
+    for (int i=startRow;i<endRow;i++)
       {
-	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+	for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
 	uvw(2,i)=vb.uvw()(i)(2);
       }
     
@@ -2648,9 +2651,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // This is the convention for dphase
     dphase*=-1.0;
     
-    Cube<Int> flags(vb.flagCube().shape());
+    Cube<int> flags(vb.flagCube().shape());
     flags=0;
-    flags(vb.flagCube())=True;
+    flags(vb.flagCube())=true;
     
     //Check if ms has changed then cache new spw and chan selection
     if(vb.newMS())
@@ -2665,20 +2668,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	chanMap=multiChanMap_p[vb.spectralWindow()];
       }
     
-    Vector<Int> rowFlags(vb.nRow());
+    Vector<int> rowFlags(vb.nRow());
     rowFlags=0;
-    rowFlags(vb.flagRow())=True;
+    rowFlags(vb.flagRow())=true;
     if(!usezero_p) 
-      for (Int rownr=startRow; rownr<endRow; rownr++) 
+      for (int rownr=startRow; rownr<endRow; rownr++)
 	if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     
     visResampler_p->setParams(uvScale,uvOffset,dphase);
     visResampler_p->setMaps(chanMap, polMap);
 
     IPosition s(modelVis.shape());
-    Int Conj=0,doGrad=0,ScanNo=0;
-    Double area=1.0;
-    Int tmpPAI=1;
+    int Conj=0,doGrad=0,ScanNo=0;
+    double area=1.0;
+    int tmpPAI=1;
     runFortranGet(uvw,dphase,vb.modelVisCube(),s,Conj,flags,rowFlags,row,
 		  offset,&griddedVis,nx,ny,npol,nchan,vb,NAnt,ScanNo,sigma,
 		  l_offsets,m_offsets,area,doGrad,tmpPAI);
@@ -2694,7 +2697,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //----------------------------------------------------------------------
   //
-  void AWProjectFT::initVisBuffer(VisBuffer& vb, Type whichVBColumn, Int row)
+  void AWProjectFT::initVisBuffer(VisBuffer& vb, Type whichVBColumn, int row)
   {
     if (whichVBColumn == FTMachine::MODEL)
       vb.modelVisCube().xyPlane(row)=Complex(0.0,0.0);
@@ -2702,7 +2705,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       vb.visCube().xyPlane(row)=Complex(0.0,0.0);
   }
 
-  void AWProjectFT::ComputeResiduals(VisBuffer&vb, Bool useCorrected)
+  void AWProjectFT::ComputeResiduals(VisBuffer&vb, bool useCorrected)
   {
     VBStore vbs;
 

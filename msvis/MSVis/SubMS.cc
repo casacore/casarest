@@ -30,6 +30,8 @@
 //#define COPYTIMER
 
 #include <msvis/MSVis/SubMS.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #if defined(casacore)
 #include <casacore/ms/MSSel/MSSelection.h>
 #else
@@ -101,14 +103,14 @@ namespace casacore {
 //typedef ROVisibilityIterator ROVisIter;
 //typedef VisibilityIterator VisIter;
   
-  SubMS::SubMS(String& theMS, Table::TableOption option) :
+  SubMS::SubMS(std::string& theMS, Table::TableOption option) :
     ms_p(MeasurementSet(theMS, option)),
     mssel_p(ms_p),
     msc_p(NULL),
     mscIn_p(NULL),
     keepShape_p(true),
     //    sameShape_p(True),
-    antennaSel_p(False),
+    antennaSel_p(false),
     timeBin_p(-1.0),
     scanString_p(""),
     uvrangeString_p(""),
@@ -126,7 +128,7 @@ namespace casacore {
     mscIn_p(NULL),
     keepShape_p(true),
     //sameShape_p(True),
-    antennaSel_p(False),
+    antennaSel_p(false),
     timeBin_p(-1.0),
     scanString_p(""),
     uvrangeString_p(""),
@@ -157,12 +159,12 @@ namespace casacore {
   }
   
   // This is the version used by split.
-  Bool SubMS::selectSpw(const String& spwstr, const Vector<Int>& steps)
+  bool SubMS::selectSpw(const std::string& spwstr, const Vector<int>& steps)
   {
     LogIO os(LogOrigin("SubMS", "selectSpw()"));
 
     MSSelection mssel;
-    String myspwstr(spwstr == "" ? "*" : spwstr);
+    std::string myspwstr(spwstr == "" ? "*" : spwstr);
 
     mssel.setSpwExpr(myspwstr);
 
@@ -172,7 +174,7 @@ namespace casacore {
       widths_p[0] = 1;
     }
     else{
-      for(uInt k = 0; k < widths_p.nelements(); ++k){
+      for(unsigned int k = 0; k < widths_p.nelements(); ++k){
         if(widths_p[k] == 0){
           os << LogIO::WARN
              << "0 cannot be used for channel width...using 1 instead."
@@ -185,7 +187,7 @@ namespace casacore {
     // Each row should have spw, start, stop, step
     // A single width is a default, but multiple widths should be used
     // literally.
-    Matrix<Int> chansel = mssel.getChanList(&ms_p, 1);
+    Matrix<int> chansel = mssel.getChanList(&ms_p, 1);
 
     if(chansel.nrow() > 0) {         // Use myspwstr if it selected anything...
       spw_p       = chansel.column(0);
@@ -204,15 +206,15 @@ namespace casacore {
 
       // Copy the default width to all spws.
       if(widths_p.nelements() < spw_p.nelements()){
-        widths_p.resize(spw_p.nelements(), True);
-        for(uInt k = 1; k < spw_p.nelements(); ++k)
+        widths_p.resize(spw_p.nelements(), true);
+        for(unsigned int k = 1; k < spw_p.nelements(); ++k)
           widths_p[k] = widths_p[0];
       }
 
       // SubMS uses a different meaning for nchan_p from MSSelection.  For
       // SubMS it is the # of output channels for each output spw.  For
       // MSSelection it is end input chan for each output spw.
-      for(uInt k = 0; k < nchan_p.nelements(); ++k){
+      for(unsigned int k = 0; k < nchan_p.nelements(); ++k){
 	if(chanStep_p[k] == 0)	// CAS-2224, triggered by spw='0:2'
 	  chanStep_p[k] = 1;	// (as opposed to '0:2~2').
 	
@@ -233,22 +235,22 @@ namespace casacore {
     }
     else{                            // select everything and rely on widths.
       ROMSSpWindowColumns mySpwTab(ms_p.spectralWindow());
-      uInt nspw = mySpwTab.nrow();
+      unsigned int nspw = mySpwTab.nrow();
       
       spw_p.resize(nspw);
       indgen(spw_p);
       
       chanStart_p.resize(nspw);
       chanStep_p.resize(nspw);
-      for(uInt k = 0; k < nspw; ++k){
+      for(unsigned int k = 0; k < nspw; ++k){
         chanStart_p[k] = 0;
         chanStep_p[k]  = 1;
       }
 
       if(widths_p.nelements() != spw_p.nelements()){
         if(widths_p.nelements() == 1){
-          widths_p.resize(spw_p.nelements(), True);
-          for(uInt k = 1; k < spw_p.nelements(); ++k)
+          widths_p.resize(spw_p.nelements(), true);
+          for(unsigned int k = 1; k < spw_p.nelements(); ++k)
             widths_p[k] = widths_p[0];
 	}
         else{
@@ -260,7 +262,7 @@ namespace casacore {
       }
 
       nchan_p = mySpwTab.numChan().getColumn();
-      for(uInt k = 0; k < nspw; ++k){
+      for(unsigned int k = 0; k < nspw; ++k){
         if((nchan_p[k] + 1) % (chanStep_p[k] * widths_p[k]) != 0)
           os << LogIO::WARN
              << "The number of selected channels, " << nchan_p[k]
@@ -277,38 +279,38 @@ namespace casacore {
     
     // Check for and filter out selected spws that aren't included in
     // DATA_DESCRIPTION.  (See CAS-1673 for an example.)
-    ScalarColumn<Int> spws_in_dd(ms_p.dataDescription(), 
+    ScalarColumn<int> spws_in_dd(ms_p.dataDescription(),
 	     MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
-    std::set<Int> uniqSpwsInDD;
-    uInt nspwsInDD = spws_in_dd.nrow();
-    for(uInt ddrow = 0; ddrow < nspwsInDD; ++ddrow)
+    std::set<int> uniqSpwsInDD;
+    unsigned int nspwsInDD = spws_in_dd.nrow();
+    for(unsigned int ddrow = 0; ddrow < nspwsInDD; ++ddrow)
       uniqSpwsInDD.insert(spws_in_dd(ddrow));
-    std::set<Int>::iterator ddend = uniqSpwsInDD.end();
-    std::set<Int> badSelSpwSlots;
-    uInt nSelSpw = spw_p.nelements();
-    for(uInt k = 0; k < nSelSpw; ++k){
+    std::set<int>::iterator ddend = uniqSpwsInDD.end();
+    std::set<int> badSelSpwSlots;
+    unsigned int nSelSpw = spw_p.nelements();
+    for(unsigned int k = 0; k < nSelSpw; ++k){
       if(uniqSpwsInDD.find(spw_p[k]) == ddend){
         badSelSpwSlots.insert(k);
       }
     }
-    uInt nbadSelSpwSlots = badSelSpwSlots.size();
+    unsigned int nbadSelSpwSlots = badSelSpwSlots.size();
     if(nbadSelSpwSlots > 0){
       os << LogIO::WARN << "Selected input spw(s)\n";
-      for(std::set<Int>::iterator bbit = badSelSpwSlots.begin();
+      for(std::set<int>::iterator bbit = badSelSpwSlots.begin();
           bbit != badSelSpwSlots.end(); ++bbit)
         os << spw_p[*bbit] << " ";
       os << "\nwere not found in DATA_DESCRIPTION and are being excluded."
          << LogIO::POST;
 
-      uInt ngoodSelSpwSlots = nSelSpw - nbadSelSpwSlots;
-      Vector<Int> spwc(ngoodSelSpwSlots);
-      Vector<Int> chanStartc(ngoodSelSpwSlots);
-      Vector<Int> nchanc(ngoodSelSpwSlots);
-      Vector<Int> chanStepc(ngoodSelSpwSlots);
-      std::set<Int>::iterator bsend = badSelSpwSlots.end();
+      unsigned int ngoodSelSpwSlots = nSelSpw - nbadSelSpwSlots;
+      Vector<int> spwc(ngoodSelSpwSlots);
+      Vector<int> chanStartc(ngoodSelSpwSlots);
+      Vector<int> nchanc(ngoodSelSpwSlots);
+      Vector<int> chanStepc(ngoodSelSpwSlots);
+      std::set<int>::iterator bsend = badSelSpwSlots.end();
       
-      uInt j = 0;
-      for(uInt k = 0; k < nSelSpw; ++k){
+      unsigned int j = 0;
+      for(unsigned int k = 0; k < nSelSpw; ++k){
         if(badSelSpwSlots.find(k) == bsend){
           spwc[j]       = spw_p[k];
           chanStartc[j] = chanStart_p[k];
@@ -332,8 +334,8 @@ namespace casacore {
   }
   
   // This older version is used elsewhere.
-  void SubMS::selectSpw(Vector<Int> spw, Vector<Int> nchan, Vector<Int> start, 
-			Vector<Int> step)
+  void SubMS::selectSpw(Vector<int> spw, Vector<int> nchan, Vector<int> start,
+			Vector<int> step)
   {
     spw_p.resize();
     spw_p = spw;
@@ -346,20 +348,20 @@ namespace casacore {
       //no may be we have to redo the chan selection
       
       if (nchan.nelements() != spw_p.nelements()){
-	nchan.resize(spw_p.nelements(), True);
-	for(uInt k = 1; k < spw_p.nelements(); ++k){
+	nchan.resize(spw_p.nelements(), true);
+	for(unsigned int k = 1; k < spw_p.nelements(); ++k){
 	  nchan[k] = nchan[0];
 	}
       }
       if (start.nelements() != spw_p.nelements()){
-	start.resize(spw_p.nelements(), True);
-	for(uInt k = 1; k < spw_p.nelements(); ++k){
+	start.resize(spw_p.nelements(), true);
+	for(unsigned int k = 1; k < spw_p.nelements(); ++k){
 	  start[k] = start[0];
 	}
       }
       if (step.nelements() != spw_p.nelements()){
-	step.resize(spw_p.nelements(), True);
-	for(uInt k = 1; k < spw_p.nelements(); ++k){
+	step.resize(spw_p.nelements(), true);
+	for(unsigned int k = 1; k < spw_p.nelements(); ++k){
 	  step[k] = step[0];
 	}
       }
@@ -375,7 +377,7 @@ namespace casacore {
     if(nchan_p[0]<=0 || (nchan_p.nelements() != spw_p.nelements())){
       nchan_p.resize(spw_p.nelements());
       ROMSSpWindowColumns mySpwTab(ms_p.spectralWindow());
-      for (uInt k =0; k < spw_p.nelements(); ++k){
+      for (unsigned int k =0; k < spw_p.nelements(); ++k){
 	if(nchan[0]<=0)
 	  nchan_p[k]=mySpwTab.numChan()(spw_p[k]);
 	else
@@ -399,11 +401,11 @@ namespace casacore {
   }
 
   // selectSpw must be called first because this uses spwRelabel_p!
-  Bool SubMS::selectCorrelations(const String& corrstr)
+  bool SubMS::selectCorrelations(const std::string& corrstr)
   {
     LogIO os(LogOrigin("SubMS", "selectCorrelations()"));
     MSSelection mssel;
-    const Bool areSelecting = corrstr != "" && corrstr != "*";
+    const bool areSelecting = corrstr != "" && corrstr != "*";
 
     if(areSelecting)
       mssel.setPolnExpr(corrstr);
@@ -412,20 +414,20 @@ namespace casacore {
     return getCorrMaps(mssel, ms_p, inPolOutCorrToInCorrMap_p, areSelecting);
   }
 
-Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
-			Vector<Vector<Int> >& outToIn, const Bool areSelecting)
+bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
+			Vector<Vector<int> >& outToIn, const bool areSelecting)
 {
-  Bool cando = true;
+  bool cando = true;
 
-  uInt npol = ms.polarization().nrow();  // The total number of polids
+  unsigned int npol = ms.polarization().nrow();  // The total number of polids
     
   // Nominally empty selection for all polids
   outToIn.resize(npol);
-  outToIn.set(Vector<Int>());
+  outToIn.set(Vector<int>());
     
   if(areSelecting){
     // Get the corr indices as an ordered map
-    std::map<Int, Vector<Vector<Int> > > corrmap(mssel.getCorrMap(&ms));
+    std::map<int, Vector<Vector<int> > > corrmap(mssel.getCorrMap(&ms));
 
     // Iterate over the ordered map to fill the vector maps
     for(const auto& cm : corrmap) {
@@ -433,14 +435,14 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     }
   }
   else{	// Make outToIn an identity map.
-    ScalarColumn<Int> numCorr(ms.polarization(), 
+    ScalarColumn<int> numCorr(ms.polarization(),
 				MSPolarization::columnName(MSPolarization::NUM_CORR));
     
-    for(uInt polid = 0; polid < npol; ++polid){
-      uInt ncorr = numCorr(polid);
+    for(unsigned int polid = 0; polid < npol; ++polid){
+      unsigned int ncorr = numCorr(polid);
       
       outToIn[polid].resize(ncorr);
-      for(uInt cid = 0; cid < ncorr; ++cid)
+      for(unsigned int cid = 0; cid < ncorr; ++cid)
 	outToIn[polid][cid] = cid;
     }
   }
@@ -448,16 +450,16 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 }
 
   // This is the one used by split.
-  Bool SubMS::setmsselect(const String& spw, const String& field,
-                          const String& baseline, const String& scan,
-                          const String& uvrange, const String& taql,
-                          const Vector<Int>& step, const String& subarray,
-                          const String& correlation)
+  bool SubMS::setmsselect(const std::string& spw, const std::string& field,
+                          const std::string& baseline, const std::string& scan,
+                          const std::string& uvrange, const std::string& taql,
+                          const Vector<int>& step, const std::string& subarray,
+                          const std::string& correlation)
   {
     LogIO os(LogOrigin("SubMS", "setmsselect()"));
-    Bool  ok;
+    bool  ok;
     
-    String myspwstr(spw == "" ? "*" : spw);
+    std::string myspwstr(spw == "" ? "*" : spw);
     Record selrec = ms_p.msseltoindex(myspwstr, field);
 
     ok = selectSource(selrec.asArrayInt("field"));
@@ -474,8 +476,8 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     }
     
     if(baseline != ""){
-      Vector<Int> antid(0);
-      Vector<String> antstr(1,baseline);
+      Vector<int> antid(0);
+      Vector<std::string> antstr(1,baseline);
       selectAntenna(antid, antstr);
     }
     scanString_p    = scan;
@@ -494,22 +496,22 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }
 
   // This is the older version, used elsewhere.
-  void SubMS::setmsselect(const String& spw, const String& field, 
-                          const String& baseline, 
-                          const String& scan, const String& uvrange, 
-                          const String& taql, const Vector<Int>& nchan, 
-                          const Vector<Int>& start, const Vector<Int>& step,
-                          const String& subarray)
+  void SubMS::setmsselect(const std::string& spw, const std::string& field,
+                          const std::string& baseline,
+                          const std::string& scan, const std::string& uvrange,
+                          const std::string& taql, const Vector<int>& nchan,
+                          const Vector<int>& start, const Vector<int>& step,
+                          const std::string& subarray)
   {
-    Vector<Int> inchan(1, -1);
-    Vector<Int> istart(1, 0);
-    Vector<Int> istep(1, 1);
+    Vector<int> inchan(1, -1);
+    Vector<int> istart(1, 0);
+    Vector<int> istep(1, 1);
     Record      selrec = ms_p.msseltoindex(spw, field);
-    Vector<Int> spwids = selrec.asArrayInt("spw");
+    Vector<int> spwids = selrec.asArrayInt("spw");
 
     selectSource(selrec.asArrayInt("field"));
     if(spwids.nelements() < 1)
-      spwids=Vector<Int>(1, -1);
+      spwids=Vector<int>(1, -1);
 
     //use nchan if defined else use caret-column syntax of  msselection 
     if((nchan.nelements()>0) && nchan[0] > 0){
@@ -518,7 +520,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 	istep[0]=step[0];
       }
       if(step.nelements() != nchan.nelements()){
-	istep.resize(nchan.nelements(), True);
+	istep.resize(nchan.nelements(), true);
 	istep.set(istep[0]);
       }
       else{
@@ -528,7 +530,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 	istart[0]=start[0];
       }
       if(start.nelements() != nchan.nelements()){
-	istart.resize(nchan.nelements(), True);
+	istart.resize(nchan.nelements(), true);
 	istart.set(istart[0]);
       }
       else{
@@ -536,16 +538,16 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
       }
     }
     else{
-      Matrix<Int> chansel=selrec.asArrayInt("channel");
+      Matrix<int> chansel=selrec.asArrayInt("channel");
       if(chansel.nelements() != 0){
         inchan.resize(chansel.nrow());
         istep.resize(chansel.nrow());
         istart.resize(chansel.nrow());
         // if the vector step is used ..for averaging ..let's use it
-        Bool stepused=False;
+        bool stepused=false;
         if( (step.nelements() >= 1) && (max(step) > 1))
-          stepused=True;
-        for (uInt k =0 ; k < chansel.nrow(); ++k){
+          stepused=true;
+        for (unsigned int k =0 ; k < chansel.nrow(); ++k){
           if(stepused){
             if(step.nelements() == 1)
               istep[k] = step[0];
@@ -569,8 +571,8 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     selectSpw(spwids, inchan, istart, istep);
     
     if(baseline != ""){
-      Vector<Int> antid(0);
-      Vector<String> antstr(1,baseline);
+      Vector<int> antid(0);
+      Vector<std::string> antstr(1,baseline);
       selectAntenna(antid, antstr);
     }
     scanString_p    = scan;
@@ -582,13 +584,13 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }  
 
   
-  Bool SubMS::selectSource(const Vector<Int>& fieldid)
+  bool SubMS::selectSource(const Vector<int>& fieldid)
   {
     LogIO os(LogOrigin("SubMS", "selectSource()"));
-    Bool cando = true;
+    bool cando = true;
 
     if(fieldid.nelements() < 1){
-      fieldid_p = Vector<Int>(1, -1);
+      fieldid_p = Vector<int>(1, -1);
     }
     else if(fieldid.nelements() > ms_p.field().nrow()){
       os << LogIO::SEVERE
@@ -596,7 +598,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
          << LogIO::POST;
       cando = false;
     }
-    else if(max(fieldid) >= static_cast<Int>(ms_p.field().nrow())){
+    else if(max(fieldid) >= static_cast<int>(ms_p.field().nrow())){
       // Arriving here is very unlikely since if fieldid came from MSSelection
       // bad fields were presumably already quietly dropped.
       os << LogIO::SEVERE
@@ -616,13 +618,13 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }
   
   
-  void SubMS::selectAntenna(Vector<Int>& antennaids, Vector<String>& antennaSel){
+  void SubMS::selectAntenna(Vector<int>& antennaids, Vector<std::string>& antennaSel){
     if((antennaids.nelements()==1) && (antennaids[0]=-1) && antennaSel[0]==""){
-      antennaSel_p=False;
+      antennaSel_p=false;
       return;
     }
     
-    antennaSel_p=True;
+    antennaSel_p=true;
     if((antennaids.nelements()==1) && (antennaids[0]=-1))
       antennaId_p.resize();
     else
@@ -630,7 +632,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     antennaSelStr_p=antennaSel; 
   }
   
-  void SubMS::selectArray(const String& subarray)
+  void SubMS::selectArray(const std::string& subarray)
   {
     arrayExpr_p = subarray;
     if(arrayExpr_p == ""){      // Zap any old ones.
@@ -641,25 +643,25 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 
   }
   
-  void SubMS::selectTime(Double timeBin, String timerng)
+  void SubMS::selectTime(double timeBin, std::string timerng)
   {  
     timeBin_p   = timeBin;
     timeRange_p = timerng;
   }
   
   
-  Bool SubMS::makeSubMS(String& msname, String& colname,
-                        const Vector<Int>& tileShape, const String& combine)
+  bool SubMS::makeSubMS(std::string& msname, std::string& colname,
+                        const Vector<int>& tileShape, const std::string& combine)
   {
     LogIO os(LogOrigin("SubMS", "makeSubMS()"));
     try{
-      if((spw_p.nelements()>0) && (max(spw_p) >= Int(ms_p.spectralWindow().nrow()))){
+      if((spw_p.nelements()>0) && (max(spw_p) >= int(ms_p.spectralWindow().nrow()))){
         os << LogIO::SEVERE 
            << "SpectralWindow selection contains elements that do not exist in "
            << "this MS"
            << LogIO::POST;
         ms_p=MeasurementSet();
-        return False;   
+        return false;
       }
       
       // Watch out!  This throws an AipsError if ms_p doesn't have the
@@ -672,7 +674,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
            << "and timerange may be invalid." 
            << LogIO::POST;
         ms_p=MeasurementSet();
-        return False;
+        return false;
       }
       mscIn_p=new ROMSColumns(mssel_p);
       // Note again the parseColumnNames() a few lines back that stops setupMS()
@@ -702,7 +704,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
         // If a non-DATA column, i.e. CORRECTED_DATA, is being written to DATA,
         // datacolname must be set to DATA because the tile management in
         // setupMS() will look for "TiledDATA", not "TiledCorrectedData".
-        String datacolname = MS::columnName(MS::DATA);
+        std::string datacolname = MS::columnName(MS::DATA);
         // But if DATA is not present in the input MS, using it would cause a
         // segfault.
         if(!td.isColumn(datacolname))
@@ -712,14 +714,14 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 
         const ColumnDesc& cdesc = td[datacolname];
 
-        String dataManType = cdesc.dataManagerType();
-        String dataManGroup = cdesc.dataManagerGroup();
+        std::string dataManType = cdesc.dataManagerType();
+        std::string dataManGroup = cdesc.dataManagerGroup();
 
-        Bool tiled = (dataManType.contains("Tiled"));
+        bool tiled = ((dataManType.find("Tiled") != std::string::npos));
 
         if (tiled) {
             ROTiledStManAccessor tsm(mssel_p, dataManGroup);
-            uInt nHyper = tsm.nhypercubes();
+            unsigned int nHyper = tsm.nhypercubes();
 
             // Test clause
             if(1){
@@ -734,11 +736,11 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     
 
             // Find smallest tile shape
-            Int highestProduct=-INT_MAX;
-            Int highestId=0;
-            for (uInt id=0; id < nHyper; id++) {
+            int highestProduct=-INT_MAX;
+            int highestId=0;
+            for (unsigned int id=0; id < nHyper; id++) {
               IPosition tshp(tsm.getTileShape(id));
-              Int product = tshp.product();
+              int product = tshp.product();
 
               os << LogIO::DEBUG2
                  << "\thypercube " << id << ":\n"
@@ -754,7 +756,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
                 highestId = id;
               }
             }
-	    Vector<Int> dataTileShape = tsm.getTileShape(highestId).asVector();
+	    Vector<int> dataTileShape = tsm.getTileShape(highestId).asVector();
 
 	    outpointer = setupMS(msname, nchan_p[0], ncorr_p[0],  
 				 colNamesTok, dataTileShape);
@@ -778,7 +780,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
         delete outpointer;
         os << LogIO::WARN << msname << " left unfinished." << LogIO::POST;
         ms_p=MeasurementSet();
-        return False;
+        return false;
       }
       
       //  msOut_p.relinquishAutoLocks (True);
@@ -787,7 +789,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
       ms_p=MeasurementSet();
       
       delete outpointer;
-      return True;
+      return true;
     }
     catch(AipsError x){
       ms_p=MeasurementSet();
@@ -799,18 +801,18 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     }
   }
   
-  MeasurementSet* SubMS::makeScratchSubMS(const String& colname,
-                                          const Bool forceInMemory)
+  MeasurementSet* SubMS::makeScratchSubMS(const std::string& colname,
+                                          const bool forceInMemory)
   {
     return makeScratchSubMS(parseColumnNames(colname, ms_p), forceInMemory);
   }
   
   MeasurementSet* SubMS::makeScratchSubMS(const Vector<MS::PredefinedColumns>& whichDataCols,
-                                          const Bool forceInMemory)
+                                          const bool forceInMemory)
   {
     LogIO os(LogOrigin("SubMS", "makeScratchSubMS()"));
     
-    if(max(fieldid_p) >= Int(ms_p.field().nrow())){
+    if(max(fieldid_p) >= int(ms_p.field().nrow())){
       os << LogIO::SEVERE 
          << "Field selection contains elements that do not exist in "
          << "this MS"
@@ -818,7 +820,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
       ms_p=MeasurementSet();
       return 0;  
     }
-    if(max(spw_p) >= Int(ms_p.spectralWindow().nrow())){
+    if(max(spw_p) >= int(ms_p.spectralWindow().nrow())){
       os << LogIO::SEVERE 
          << "SpectralWindow selection contains elements that do not exist in "
          << "this MS"
@@ -836,8 +838,8 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
       return 0;
     }
     mscIn_p=new ROMSColumns(mssel_p);
-    Double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
-    String msname=AppInfo::workFileName(uInt(sizeInMB), "TempSubMS");
+    double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
+    std::string msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempSubMS");
     
     MeasurementSet* outpointer=setupMS(msname, nchan_p[0], ncorr_p[0],  
                                        mscIn_p->observation().telescopeName()(0),
@@ -845,7 +847,7 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     
     outpointer->markForDelete();
     //Hmmmmmm....memory...... 
-    if(sizeInMB <  (Double)(HostInfo::memoryTotal())/(2048.0) 
+    if(sizeInMB <  (double)(HostInfo::memoryTotal())/(2048.0)
        || forceInMemory){
       MeasurementSet* a = outpointer;
       outpointer= new MeasurementSet(a->copyToMemoryTable("TmpMemoryMS"));
@@ -868,11 +870,11 @@ Bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }
 
   
-Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
+bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 {
 
   LogIO os(LogOrigin("SubMS", "fillAllTables()"));
-  Bool success = true;
+  bool success = true;
     
   // Should take care of Measures frames for all the time type columns below.
   // It should be safe to avoid the empty table check (with false) since this
@@ -889,7 +891,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
   Timer timer;
   timer.mark();
   if(!fillDDTables())
-    return False;
+    return false;
   os << LogIO::DEBUG1
      << "fillDDTables took " << timer.real() << "s."
      << LogIO::POST;
@@ -947,7 +949,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 }
   
   
-  Bool SubMS::makeSelection(){
+  bool SubMS::makeSelection(){
     
     LogIO os(LogOrigin("SubMS", "makeSelection()"));
     
@@ -956,7 +958,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     {
       // Matrix<Int> noselection;
       // VisSet vs(ms_p, noselection);
-      Block<Int> sort;
+      Block<int> sort;
       ROVisibilityIterator(ms_p, sort);
     }
     
@@ -999,29 +1001,29 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     {      
       const MSDataDescription ddtable = elms->dataDescription();
-      ScalarColumn<Int> polId(ddtable, 
+      ScalarColumn<int> polId(ddtable,
                                 MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
       const MSPolarization poltable = elms->polarization();
-      ArrayColumn<Int> pols(poltable, 
+      ArrayColumn<int> pols(poltable,
                               MSPolarization::columnName(MSPolarization::CORR_TYPE));
       
-      ScalarColumn<Int> spwId(ddtable, 
+      ScalarColumn<int> spwId(ddtable,
                                 MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
 
-      uInt nddids = polId.nrow();
-      uInt nSpws = spw_p.nelements();
+      unsigned int nddids = polId.nrow();
+      unsigned int nSpws = spw_p.nelements();
 
-      Vector<uInt> npols_per_spw;  // # of pol setups per spw, !#pols.
-      Int highestSpw = max(spw_p);
+      Vector<unsigned int> npols_per_spw;  // # of pol setups per spw, !#pols.
+      int highestSpw = max(spw_p);
       if(highestSpw < 0)
         highestSpw = 0;
       spw2ddid_p.resize(highestSpw + 1);
       npols_per_spw.resize(highestSpw + 1);
       spw2ddid_p.set(0);                 // This is a row #, so must be >= 0.
       npols_per_spw.set(0);
-      for(uInt j = 0; j < nddids; ++j){
-        Int spw = spwId(j);
-        for(uInt k = 0; k < nSpws; ++k){
+      for(unsigned int j = 0; j < nddids; ++j){
+        int spw = spwId(j);
+        for(unsigned int k = 0; k < nSpws; ++k){
           if(spw == spw_p[k]){
             ++npols_per_spw[spw];
             spw2ddid_p[spw] = j;
@@ -1029,8 +1031,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
         }
       }
 
-      Bool ddidprob = false;
-      for(uInt k = 0; k < nSpws; ++k){
+      bool ddidprob = false;
+      for(unsigned int k = 0; k < nSpws; ++k){
         if(npols_per_spw[spw_p[k]] != 1){
           ddidprob = true;
           os << LogIO::SEVERE
@@ -1046,13 +1048,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
           return false;
       }
 
-      Vector<Int> ddids;
+      Vector<int> ddids;
       ddids.resize(nSpws);
 
       inNumCorr_p.resize(nSpws);
       ncorr_p.resize(nSpws);
-      for(uInt k = 0; k < nSpws; ++k){
-	Int ddid = spw2ddid_p[spw_p[k]];
+      for(unsigned int k = 0; k < nSpws; ++k){
+	int ddid = spw2ddid_p[spw_p[k]];
 	
         inNumCorr_p[k] = pols(polId(ddid)).nelements();
 	ncorr_p[k] = inPolOutCorrToInCorrMap_p[polId(ddid)].nelements();
@@ -1076,7 +1078,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     }
     //mssel_p.rename(ms_p.tableName()+"/SELECTED_TABLE", Table::Scratch);
     if(mssel_p.nrow() == 0)
-      return False;
+      return false;
 
     if(mssel_p.nrow() < ms_p.nrow()){
       os << LogIO::NORMAL
@@ -1084,23 +1086,23 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
          << " considered due to the selection criteria." 
          << LogIO::POST;
     }
-    return True;
+    return true;
   }
 
-  MeasurementSet* SubMS::setupMS(const String& MSFileName, const Int nchan,
-                                 const Int nCorr, const String& telescop,
+  MeasurementSet* SubMS::setupMS(const std::string& MSFileName, const int nchan,
+                                 const int nCorr, const std::string& telescop,
                                  const Vector<MS::PredefinedColumns>& colNames,
-                                 const Int obstype)
+                                 const int obstype)
   {
     //Choose an appropriate tileshape
     IPosition dataShape(2, nCorr, nchan);
     IPosition tileShape = MSTileLayout::tileShape(dataShape, obstype, telescop);
     return setupMS(MSFileName, nchan, nCorr, colNames, tileShape.asVector());
   }
-  MeasurementSet* SubMS::setupMS(const String& MSFileName, const Int nchan,
-                                 const Int nCorr, 
+  MeasurementSet* SubMS::setupMS(const std::string& MSFileName, const int nchan,
+                                 const int nCorr,
                                  const Vector<MS::PredefinedColumns>& colNamesTok,
-                                 const Vector<Int>& tshape)
+                                 const Vector<int>& tshape)
   {
     if(tshape.nelements() != 3)
       throw(AipsError("TileShape has to have 3 elements ") );
@@ -1128,18 +1130,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     // Make the MS table
     TableDesc td = MS::requiredTableDesc();
     
-    Vector<String> tiledDataNames;
+    Vector<std::string> tiledDataNames;
 
     // Even though we know the data is going to be the same shape throughout I'll
     // still create a column that has a variable shape as this will permit MS's
     // with other shapes to be appended.
-    uInt ncols = colNamesTok.nelements();
-    const Bool mustWriteOnlyToData = mustConvertToData(ncols, colNamesTok);
+    unsigned int ncols = colNamesTok.nelements();
+    const bool mustWriteOnlyToData = mustConvertToData(ncols, colNamesTok);
     
     if (mustWriteOnlyToData)
       {
         MS::addColumnToDesc(td, MS::DATA, 2);
-        String hcolName=String("Tiled")+String("DATA");
+        std::string hcolName=std::string("Tiled")+std::string("DATA");
         td.defineHypercolumn(hcolName, 3,
                              stringToVector("DATA"));
         tiledDataNames.resize(1);
@@ -1147,7 +1149,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
     else{
       tiledDataNames.resize(ncols);
-      for(uInt i = 0; i < ncols; ++i){
+      for(unsigned int i = 0; i < ncols; ++i){
         // Unfortunately MS::PredefinedColumns aren't ordered so that I can just check if
         // colNamesTok[i] is in the "data range".
         if(colNamesTok[i] == MS::DATA ||
@@ -1160,7 +1162,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
           throw(AipsError(MS::columnName(colNamesTok[i]) +
                           " is not a recognized data column "));
 
-        String hcolName = String("Tiled") + MS::columnName(colNamesTok[i]);
+        std::string hcolName = std::string("Tiled") + MS::columnName(colNamesTok[i]);
         td.defineHypercolumn(hcolName, 3,
                              stringToVector(MS::columnName(colNamesTok[i])));
         tiledDataNames[i] = hcolName;
@@ -1189,10 +1191,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     SetupNewTable newtab(MSFileName, td, Table::New);
     
-    uInt cache_val=32768;
+    unsigned int cache_val=32768;
     // Set the default Storage Manager to be the Incr one
     IncrementalStMan incrStMan ("ISMData",cache_val);
-    newtab.bindAll(incrStMan, True);
+    newtab.bindAll(incrStMan, true);
     //Override the binding for specific columns
     
     IncrementalStMan incrStMan0("Array_ID",cache_val);
@@ -1259,7 +1261,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       newtab.bindColumn(MS::columnName(MS::DATA), tiledStMan1Data);
     }
     else{
-      for(uInt i = 0; i < ncols; ++i){
+      for(unsigned int i = 0; i < ncols; ++i){
         TiledShapeStMan tiledStMan1Data(tiledDataNames[i], tileShape);
         
         newtab.bindColumn(MS::columnName(colNamesTok[i]), tiledStMan1Data);
@@ -1293,7 +1295,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     { // Set the TableInfo
       TableInfo& info(ms->tableInfo());
       info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-      info.setSubType(String("UVFITS"));
+      info.setSubType(std::string("UVFITS"));
       info.readmeAddLine
         ("This is a measurement set Table holding astronomical observations");
     }
@@ -1301,7 +1303,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
   }
   
   
-  Bool SubMS::fillDDTables(){
+  bool SubMS::fillDDTables(){
     
     LogIO os(LogOrigin("SubMS", "fillDDTables()"));
     
@@ -1311,7 +1313,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     //DD table
     const MSDataDescription ddtable= mssel_p.dataDescription();
-    ScalarColumn<Int> polId(ddtable, 
+    ScalarColumn<int> polId(ddtable,
 			      MSDataDescription::columnName(MSDataDescription::POLARIZATION_ID));
     
     //Fill in matching spw to datadesc in old ms 
@@ -1323,53 +1325,53 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     
     const MSPolarization poltable= mssel_p.polarization();
-    ScalarColumn<Int> numCorr (poltable, 
+    ScalarColumn<int> numCorr (poltable,
 				 MSPolarization::columnName(MSPolarization::NUM_CORR));
-    ArrayColumn<Int> corrType(poltable, 
+    ArrayColumn<int> corrType(poltable,
 				MSPolarization::columnName(MSPolarization::CORR_TYPE));
-    ArrayColumn<Int> corrProd(poltable, MSPolarization::columnName(MSPolarization::CORR_PRODUCT));
-    ScalarColumn<Bool> polFlagRow(poltable, MSPolarization::columnName(MSPolarization::FLAG_ROW));
+    ArrayColumn<int> corrProd(poltable, MSPolarization::columnName(MSPolarization::CORR_PRODUCT));
+    ScalarColumn<bool> polFlagRow(poltable, MSPolarization::columnName(MSPolarization::FLAG_ROW));
     
     //SPECTRAL_WINDOW table
     const MSSpectralWindow spwtable(mssel_p.spectralWindow());
     spwRelabel_p.resize(mscIn_p->spectralWindow().nrow());
     spwRelabel_p.set(-1);
     
-    ArrayColumn<Double> chanFreq(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::CHAN_FREQ));
-    ArrayColumn<Double> chanWidth(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::CHAN_WIDTH));
-    ArrayColumn<Double> effBW(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::EFFECTIVE_BW));
-    ScalarColumn<Bool> spwFlagRow(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FLAG_ROW));
-    ScalarColumn<Int> freqGroup(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FREQ_GROUP));
-    ScalarColumn<String> freqGroupName(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FREQ_GROUP_NAME));
-    ScalarColumn<Int> ifConvChain(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::IF_CONV_CHAIN));
-    ScalarColumn<Int> measFreqRef(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::MEAS_FREQ_REF));
-    ScalarColumn<String> spwName(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NAME));
-    ScalarColumn<Int> netSideband(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NET_SIDEBAND)); 
-    ScalarColumn<Int> numChan(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NUM_CHAN));
-    ScalarColumn<Double> refFreq(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::REF_FREQUENCY));
-    ArrayColumn<Double> spwResol(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::RESOLUTION));
-    ScalarColumn<Double> totBW(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::TOTAL_BANDWIDTH));
+    ArrayColumn<double> chanFreq(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::CHAN_FREQ));
+    ArrayColumn<double> chanWidth(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::CHAN_WIDTH));
+    ArrayColumn<double> effBW(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::EFFECTIVE_BW));
+    ScalarColumn<bool> spwFlagRow(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FLAG_ROW));
+    ScalarColumn<int> freqGroup(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FREQ_GROUP));
+    ScalarColumn<std::string> freqGroupName(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::FREQ_GROUP_NAME));
+    ScalarColumn<int> ifConvChain(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::IF_CONV_CHAIN));
+    ScalarColumn<int> measFreqRef(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::MEAS_FREQ_REF));
+    ScalarColumn<std::string> spwName(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NAME));
+    ScalarColumn<int> netSideband(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NET_SIDEBAND));
+    ScalarColumn<int> numChan(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::NUM_CHAN));
+    ScalarColumn<double> refFreq(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::REF_FREQUENCY));
+    ArrayColumn<double> spwResol(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::RESOLUTION));
+    ScalarColumn<double> totBW(spwtable, MSSpectralWindow::columnName(MSSpectralWindow::TOTAL_BANDWIDTH));
     inNumChan_p.resize(spw_p.nelements()); 
     
     polID_p = polId.getColumn();
-    Bool dum;
-    Sort sort( polID_p.getStorage(dum),sizeof(Int) );
-    sort.sortKey((uInt)0,TpInt);
-    Vector<uInt> index,uniq;
+    bool dum;
+    Sort sort( polID_p.getStorage(dum),sizeof(int) );
+    sort.sortKey((unsigned int)0,TpInt);
+    Vector<unsigned int> index,uniq;
     sort.sort(index,polID_p.nelements());
-    uInt nPol = sort.unique(uniq,index);
-    Vector<Int> selectedPolId(nPol); 	// Map from output polID to input polID.
-    for(uInt k = 0; k < nPol; ++k)
+    unsigned int nPol = sort.unique(uniq,index);
+    Vector<int> selectedPolId(nPol); 	// Map from output polID to input polID.
+    for(unsigned int k = 0; k < nPol; ++k)
       selectedPolId[k] = polID_p[index[uniq[k]]];
     
     // Make map from input to output spws.
-    Sort sortSpws(spw_p.getStorage(dum), sizeof(Int));
-    sortSpws.sortKey((uInt)0, TpInt);
-    Vector<uInt> spwsortindex, spwuniqinds;
+    Sort sortSpws(spw_p.getStorage(dum), sizeof(int));
+    sortSpws.sortKey((unsigned int)0, TpInt);
+    Vector<unsigned int> spwsortindex, spwuniqinds;
     sortSpws.sort(spwsortindex, spw_p.nelements());
-    uInt nuniqSpws = sortSpws.unique(spwuniqinds, spwsortindex);
+    unsigned int nuniqSpws = sortSpws.unique(spwuniqinds, spwsortindex);
     spw_uniq_p.resize(nuniqSpws);
-    for(uInt k = 0; k < nuniqSpws; ++k){
+    for(unsigned int k = 0; k < nuniqSpws; ++k){
       spw_uniq_p[k] = spw_p[spwuniqinds[k]];
       spwRelabel_p[spw_uniq_p[k]] = k;
     }
@@ -1381,11 +1383,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
          << LogIO::POST;
     }
 
-    Vector<Int> newPolId(nuniqSpws);
-    for(uInt k = 0; k < nuniqSpws; ++k){
-      Bool found = false;
+    Vector<int> newPolId(nuniqSpws);
+    for(unsigned int k = 0; k < nuniqSpws; ++k){
+      bool found = false;
       
-      for(uInt j = 0; j < nPol; ++j){ 
+      for(unsigned int j = 0; j < nPol; ++j){
 	if(selectedPolId[j] == polID_p[spw2ddid_p[spw_uniq_p[k]]]){
 	  newPolId[k] = j;
 	  found = true;
@@ -1400,10 +1402,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
     }
     corrSlice_p.resize(nPol);
-    for(uInt outpid = 0; outpid < nPol; ++outpid){
-      uInt inpid = selectedPolId[outpid];
-      uInt ncorr = inPolOutCorrToInCorrMap_p[inpid].nelements();
-      const Vector<Int> inCT(corrType(inpid));
+    for(unsigned int outpid = 0; outpid < nPol; ++outpid){
+      unsigned int inpid = selectedPolId[outpid];
+      unsigned int ncorr = inPolOutCorrToInCorrMap_p[inpid].nelements();
+      const Vector<int> inCT(corrType(inpid));
       
       // ncorr will be 0 if none of the selected spws have this pid. 
       if(ncorr > 0 && ncorr < inCT.nelements()){
@@ -1433,40 +1435,40 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       msPol.numCorr().put(outpid, ncorr);
       msPol.flagRow().put(outpid, polFlagRow(inpid));
 
-      Vector<Int> outCT;
-      const Matrix<Int> inCP(corrProd(inpid));
-      Matrix<Int> outCP;
+      Vector<int> outCT;
+      const Matrix<int> inCP(corrProd(inpid));
+      Matrix<int> outCP;
       outCT.resize(ncorr);
       outCP.resize(2, ncorr);
-      for(uInt k = 0; k < ncorr; ++k){
-	Int inCorrInd = inPolOutCorrToInCorrMap_p[inpid][k];
+      for(unsigned int k = 0; k < ncorr; ++k){
+	int inCorrInd = inPolOutCorrToInCorrMap_p[inpid][k];
 	
 	outCT[k] = inCT[inCorrInd];
-	for(uInt feedind = 0; feedind < 2; ++feedind)
+	for(unsigned int feedind = 0; feedind < 2; ++feedind)
 	  outCP(feedind, k) = inCP(feedind, inCorrInd);
       }
       msPol.corrType().put(outpid, outCT);
       msPol.corrProduct().put(outpid, outCP);
     }
 
-    for(uInt k = 0; k < spw_p.nelements(); ++k)
+    for(unsigned int k = 0; k < spw_p.nelements(); ++k)
       inNumChan_p[k] = numChan(spw_p[k]);
     
-    Vector<Vector<Int> > spwinds_of_uniq_spws(nuniqSpws);
+    Vector<Vector<int> > spwinds_of_uniq_spws(nuniqSpws);
 
     totnchan_p.resize(nuniqSpws);
-    for(uInt k = 0; k < nuniqSpws; ++k){
-      Int maxchan = 0;
-      uInt j = 0;
+    for(unsigned int k = 0; k < nuniqSpws; ++k){
+      int maxchan = 0;
+      unsigned int j = 0;
 
       msOut_p.spectralWindow().addRow();
       msOut_p.dataDescription().addRow();
 
       totnchan_p[k] = 0;
       spwinds_of_uniq_spws[k].resize();
-      for(uInt spwind = 0; spwind < spw_p.nelements(); ++spwind){
+      for(unsigned int spwind = 0; spwind < spw_p.nelements(); ++spwind){
         if(spw_p[spwind] == spw_uniq_p[k]){
-          Int highchan = nchan_p[spwind] * chanStep_p[spwind]
+          int highchan = nchan_p[spwind] * chanStep_p[spwind]
             + chanStart_p[spwind];
 
           if(highchan > maxchan)
@@ -1488,38 +1490,38 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
         os << LogIO::SEVERE
            << " Channel settings wrong; exceeding number of channels in spw "
            << spw_uniq_p[k] << LogIO::POST;
-        return False;
+        return false;
       }
     }
 
     // min_k is an index for getting an spw index via spw_uniq_p[min_k].
     // k is an index for getting an spw index via spw_p[k].
-    for(uInt min_k = 0; min_k < nuniqSpws; ++min_k){
-      uInt k = spwinds_of_uniq_spws[min_k][0];
+    for(unsigned int min_k = 0; min_k < nuniqSpws; ++min_k){
+      unsigned int k = spwinds_of_uniq_spws[min_k][0];
 
       if(spwinds_of_uniq_spws[min_k].nelements() > 1 ||
          nchan_p[k] != numChan(spw_p[k])){
-	Int nOutChan = totnchan_p[min_k];
-        Vector<Double> chanFreqOut(nOutChan);
-        Vector<Double> chanFreqIn = chanFreq(spw_uniq_p[min_k]);
-        Vector<Double> chanWidthOut(nOutChan);
-        Vector<Double> chanWidthIn = chanWidth(spw_uniq_p[min_k]);
-        Vector<Double> spwResolOut(nOutChan);
-        Vector<Double> spwResolIn = spwResol(spw_uniq_p[min_k]);
-        Vector<Double> effBWOut(nOutChan);
-        Vector<Double> effBWIn = effBW(spw_uniq_p[min_k]);
-        Int outChan = 0;
+	int nOutChan = totnchan_p[min_k];
+        Vector<double> chanFreqOut(nOutChan);
+        Vector<double> chanFreqIn = chanFreq(spw_uniq_p[min_k]);
+        Vector<double> chanWidthOut(nOutChan);
+        Vector<double> chanWidthIn = chanWidth(spw_uniq_p[min_k]);
+        Vector<double> spwResolOut(nOutChan);
+        Vector<double> spwResolIn = spwResol(spw_uniq_p[min_k]);
+        Vector<double> effBWOut(nOutChan);
+        Vector<double> effBWIn = effBW(spw_uniq_p[min_k]);
+        int outChan = 0;
 
         keepShape_p = false;
 
         effBWOut.set(0.0);
-        for(uInt rangeNum = 0;
+        for(unsigned int rangeNum = 0;
             rangeNum < spwinds_of_uniq_spws[min_k].nelements(); ++rangeNum){
           k = spwinds_of_uniq_spws[min_k][rangeNum];
 
-          for(Int j = 0; j < nchan_p[k]; ++j){
-            Int inpChan = chanStart_p[k] + j * chanStep_p[k];
-            Int span = widths_p[k] * chanStep_p[k];
+          for(int j = 0; j < nchan_p[k]; ++j){
+            int inpChan = chanStart_p[k] + j * chanStep_p[k];
+            int span = widths_p[k] * chanStep_p[k];
 
             if(span > 1){
               chanFreqOut[outChan] = (chanFreqIn[inpChan] +
@@ -1527,7 +1529,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
               spwResolOut[outChan] = spwResolIn[inpChan] * span;
               chanWidthOut[outChan] = chanWidthIn[inpChan] * widths_p[k];
 
-              for(Int avgChan = inpChan; avgChan < inpChan + span;
+              for(int avgChan = inpChan; avgChan < inpChan + span;
                   avgChan += chanStep_p[k])
                 effBWOut[outChan] += effBWIn[avgChan];
             }
@@ -1542,7 +1544,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
         }
         --outChan;
         
-        Double totalBW = chanFreqOut[outChan] - chanFreqOut[0] +
+        double totalBW = chanFreqOut[outChan] - chanFreqOut[0] +
           0.5 * (spwResolOut[outChan] + spwResolOut[0]);
 
         msSpW.chanFreq().put(min_k, chanFreqOut);
@@ -1571,7 +1573,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       msSpW.name().put(min_k, spwName(spw_p[k]));
       msSpW.netSideband().put(min_k, netSideband(spw_p[k])); 
       
-      msDD.flagRow().put(min_k, False);
+      msDD.flagRow().put(min_k, false);
       msDD.polarizationId().put(min_k, newPolId[min_k]);
       msDD.spectralWindowId().put(min_k, min_k);
     }
@@ -1579,29 +1581,29 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
   }
   
   
-  Bool SubMS::fillFieldTable() 
+  bool SubMS::fillFieldTable()
   {  
     LogIO os(LogOrigin("SubMS", "fillFieldTable()"));
     MSFieldColumns& msField(msc_p->field());
     
     //MSField fieldtable= mssel_p.field();
     // optionalCols[0] = "EPHEMERIS_ID";
-    uInt nAddedCols = addOptionalColumns(mssel_p.field(), msOut_p.field(),
+    unsigned int nAddedCols = addOptionalColumns(mssel_p.field(), msOut_p.field(),
                                          true);
 
     const ROMSFieldColumns& fieldIn = mscIn_p->field(); 
-    ScalarColumn<String> code(fieldIn.code());
-    ArrayColumn<Double>  delayDir(fieldIn.delayDir());
-    ScalarColumn<Bool>   flagRow(fieldIn.flagRow());
-    ScalarColumn<String> name(fieldIn.name());
-    ScalarColumn<Int>    numPoly(fieldIn.numPoly());
-    ArrayColumn<Double>  phaseDir(fieldIn.phaseDir());
-    ArrayColumn<Double>  refDir(fieldIn.referenceDir());
-    ScalarColumn<Int>    sourceId(fieldIn.sourceId());
-    ScalarColumn<Double> time(fieldIn.time());
+    ScalarColumn<std::string> code(fieldIn.code());
+    ArrayColumn<double>  delayDir(fieldIn.delayDir());
+    ScalarColumn<bool>   flagRow(fieldIn.flagRow());
+    ScalarColumn<std::string> name(fieldIn.name());
+    ScalarColumn<int>    numPoly(fieldIn.numPoly());
+    ArrayColumn<double>  phaseDir(fieldIn.phaseDir());
+    ArrayColumn<double>  refDir(fieldIn.referenceDir());
+    ScalarColumn<int>    sourceId(fieldIn.sourceId());
+    ScalarColumn<double> time(fieldIn.time());
     
-    String refstr;
-    String nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
+    std::string refstr;
+    std::string nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
 
     // Need to correctly define the direction measures.
     // DelayDir
@@ -1614,13 +1616,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       delayDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColDelayDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       delayDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
-      Vector<uInt> refCodeV;
+      Vector<unsigned int> refCodeV;
       delayDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
       msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes",refCodeV);      
-      Int refid=msField.delayDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+      int refid=msField.delayDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
       if(refid>=0){ // erase the redundant Ref keyword
 	msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").removeField(RecordFieldId(refid));
       }
@@ -1634,13 +1636,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       phaseDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColPhaseDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
-      Vector<uInt> refCodeV;
+      Vector<unsigned int> refCodeV;
       phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
       msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes",refCodeV);      
-      Int refid=msField.phaseDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+      int refid=msField.phaseDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
       if(refid>=0){
 	msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").removeField(RecordFieldId(refid));
       }
@@ -1654,13 +1656,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       refDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColRefDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       refDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
-      Vector<uInt> refCodeV;
+      Vector<unsigned int> refCodeV;
       refDir.keywordSet().asRecord("MEASINFO").get("TabRefCodes", refCodeV);
       msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefCodes",refCodeV);
-      Int refid=msField.referenceDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
+      int refid=msField.referenceDir().keywordSet().asRecord("MEASINFO").fieldNumber("Ref");
       if(refid>=0){
 	msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").removeField(RecordFieldId(refid));
       }
@@ -1680,7 +1682,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     try{
       msOut_p.field().addRow(fieldid_p.nelements());
-      for(uInt k = 0; k < fieldid_p.nelements(); ++k){
+      for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
         fieldRelabel_p[fieldid_p[k]] = k;
       
         msField.code().put(k, code(fieldid_p[k]));
@@ -1692,7 +1694,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
         msField.referenceDir().put(k, refDir(fieldid_p[k]));
         msField.time().put(k, time(fieldid_p[k]));
 
-        Int inSrcID = sourceId(fieldid_p[k]);
+        int inSrcID = sourceId(fieldid_p[k]);
         if(inSrcID < 0)
           msField.sourceId().put(k, -1);
         else
@@ -1701,30 +1703,30 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       if(nAddedCols > 0){
 
-        ScalarColumn<Int> eID(fieldIn.ephemerisId());
+        ScalarColumn<int> eID(fieldIn.ephemerisId());
 	if(!eID.isNull()){
-	  for(uInt k = 0; k < fieldid_p.nelements(); ++k)
+	  for(unsigned int k = 0; k < fieldid_p.nelements(); ++k)
 	    msField.ephemerisId().put(k, eID(fieldid_p[k]));
 	}
 
 	if(!nameVarRefColDelayDir.empty()){ // need to copy the reference column
-	  ScalarColumn<Int>  dM(mssel_p.field(), nameVarRefColDelayDir);
-	  ScalarColumn<Int> cdMDirRef(msOut_p.field(), nameVarRefColDelayDir);
-	  for(uInt k = 0; k < fieldid_p.nelements(); ++k){
+	  ScalarColumn<int>  dM(mssel_p.field(), nameVarRefColDelayDir);
+	  ScalarColumn<int> cdMDirRef(msOut_p.field(), nameVarRefColDelayDir);
+	  for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
 	    cdMDirRef.put(k, dM(fieldid_p[k]));
 	  }
 	}
 	if(!nameVarRefColPhaseDir.empty()){ // need to copy the reference column
-	  ScalarColumn<Int>  dM(mssel_p.field(), nameVarRefColPhaseDir);
-	  ScalarColumn<Int> cdMDirRef(msOut_p.field(), nameVarRefColPhaseDir);
-	  for(uInt k = 0; k < fieldid_p.nelements(); ++k){
+	  ScalarColumn<int>  dM(mssel_p.field(), nameVarRefColPhaseDir);
+	  ScalarColumn<int> cdMDirRef(msOut_p.field(), nameVarRefColPhaseDir);
+	  for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
 	    cdMDirRef.put(k, dM(fieldid_p[k]));
 	  }
 	}
 	if(!nameVarRefColRefDir.empty()){ // need to copy the reference column
-	  ScalarColumn<Int>  dM(mssel_p.field(), nameVarRefColRefDir);
-	  ScalarColumn<Int> cdMDirRef(msOut_p.field(), nameVarRefColRefDir);
-	  for(uInt k = 0; k < fieldid_p.nelements(); ++k){
+	  ScalarColumn<int>  dM(mssel_p.field(), nameVarRefColRefDir);
+	  ScalarColumn<int> cdMDirRef(msOut_p.field(), nameVarRefColRefDir);
+	  for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
 	    cdMDirRef.put(k, dM(fieldid_p[k]));
 	  }
 	}
@@ -1740,7 +1742,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       throw(AipsError("Unknown exception caught and released in fillFieldTable()"));
     }
     
-    return True;    
+    return true;
   }
 
   // Sets up sourceRelabel_p for mapping input SourceIDs (if any) to output
@@ -1754,9 +1756,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     if(Table::isReadable(mssel_p.sourceTableName())){
       // Note that mscIn_p->field().sourceId() has ALL of the sourceIDs in
       // the input MS, not just the selected ones.
-      const Vector<Int>& inSrcIDs = mscIn_p->field().sourceId().getColumn();
+      const Vector<int>& inSrcIDs = mscIn_p->field().sourceId().getColumn();
 
-      Int highestInpSrc = max(inSrcIDs);
+      int highestInpSrc = max(inSrcIDs);
     
       if(highestInpSrc < 0)                   // Ensure space for -1.
         highestInpSrc = 0;
@@ -1765,9 +1767,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       // Enable sourceIDs that are actually referred to by selected fields, and
       // remap them using j.
-      uInt j = 0;
-      for(uInt k = 0; k < fieldid_p.nelements(); ++k){
-        Int fldInSrcID = inSrcIDs[fieldid_p[k]];
+      unsigned int j = 0;
+      for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
+        int fldInSrcID = inSrcIDs[fieldid_p[k]];
         
         if(fldInSrcID > -1){
           if(sourceRelabel_p[fldInSrcID] == -1){ // Multiple fields can use the same
@@ -1796,7 +1798,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
                             const Vector<MS::PredefinedColumns>& colNames)
   {
     LogIO os(LogOrigin("SubMS", "verifyColumns()"));
-    for(uInt i=0;i<colNames.nelements();i++)
+    for(unsigned int i=0;i<colNames.nelements();i++)
       if (!ms_p.tableDesc().isColumn(MS::columnName(colNames[i])))
 	{
 	  ostringstream ostr;
@@ -1806,27 +1808,27 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
   }
 
-  Int SubMS::regridSpw(String& regridMessage,
-		       const String& outframe,
-		       const String& regridQuant,
-		       const Double regridVeloRestfrq,
-		       const String& regridInterpMeth,
-		       const Double regridCenter, 
-		       const Double regridBandwidth, 
-		       const Double regridChanWidth,
-		       const Bool doHanningSmooth,
-		       const Int phaseCenterFieldId,
+  int SubMS::regridSpw(std::string& regridMessage,
+		       const std::string& outframe,
+		       const std::string& regridQuant,
+		       const double regridVeloRestfrq,
+		       const std::string& regridInterpMeth,
+		       const double regridCenter,
+		       const double regridBandwidth,
+		       const double regridChanWidth,
+		       const bool doHanningSmooth,
+		       const int phaseCenterFieldId,
 		       MDirection phaseCenter,
-		       const Bool centerIsStart,
-		       const Bool startIsEnd,
-		       const Int nchan,
-		       const Int width,
-		       const Int start
+		       const bool centerIsStart,
+		       const bool startIsEnd,
+		       const int nchan,
+		       const int width,
+		       const int start
 		  ){
     
     LogIO os(LogOrigin("SubMS", "regridSpw()"));
 
-    Int rval = -1; // return values: -1 = MS not modified, 1 = MS modified and OK, 
+    int rval = -1; // return values: -1 = MS not modified, 1 = MS modified and OK,
                    // 0 = MS modified but not OK 
 
     // get the original table description of the MS 
@@ -1839,22 +1841,22 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     // Set up a little database to keep track of which pairs (FieldId, SPWId) have already
     // been dealt with and what parameters were used
 
-    vector<Int> oldSpwId;
-    vector<Int> oldFieldId;
-    vector<Int> newDataDescId;
-    vector<Bool> regrid;
-    vector<Bool> transform;
+    vector<int> oldSpwId;
+    vector<int> oldFieldId;
+    vector<int> newDataDescId;
+    vector<bool> regrid;
+    vector<bool> transform;
     vector<MDirection> theFieldDirV;
     vector<MPosition> mObsPosV;
     vector<MFrequency::Types> fromFrameTypeV; // original ref frame of the SPW
     vector<MFrequency::Ref> outFrameV; // new ref frame
-    vector< Vector<Double> > xold; // the frequencies of the original SPW in the old ref frame
-    vector< Vector<Double> > xout; // the frequencies of the new SPW in the new ref frame
-    vector< Vector<Double> > xin;  // the frequencies of the old SPW in the new ref frame
-    vector< Int > method; // interpolation method cast to Int
+    vector< Vector<double> > xold; // the frequencies of the original SPW in the old ref frame
+    vector< Vector<double> > xout; // the frequencies of the new SPW in the new ref frame
+    vector< Vector<double> > xin;  // the frequencies of the old SPW in the new ref frame
+    vector< int > method; // interpolation method cast to Int
     
 
-    Bool msModified = False;
+    bool msModified = false;
 
     // Loop 1: Verify the input parameters, no modification of the MS
     if(!setRegridParameters(oldSpwId,
@@ -1880,7 +1882,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			    regridChanWidth,
 			    phaseCenterFieldId,
 			    phaseCenter,
-			    False, // <-----
+			    false, // <-----
 			    os,
 			    regridMessage,
 			    centerIsStart,
@@ -1917,7 +1919,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			    regridChanWidth,
 			    phaseCenterFieldId,
 			    phaseCenter,
-			    True, // <-----
+			    true, // <-----
 			    os,
 			    regridMessage,
 			    centerIsStart,
@@ -1943,10 +1945,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     // now we need to modify the main table ...
 
-    Bool needRegridding = False;
-    for(uInt i=0; i<regrid.size(); i++){
+    bool needRegridding = false;
+    for(unsigned int i=0; i<regrid.size(); i++){
       if(regrid[i]){
-	needRegridding = True;
+	needRegridding = true;
       }
     }
 
@@ -1958,11 +1960,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       // and create new empty columns with the original names to hold the regridded values
 
       ROMSMainColumns mCols(ms_p);
-      Int nCorr = mCols.data().shape(0)(0); // the first dimension of DATA
+      int nCorr = mCols.data().shape(0)(0); // the first dimension of DATA
       IPosition dataShape(2, nCorr, xout[0].size());
-      Int obstype = 0; // default
+      int obstype = 0; // default
       ROMSObservationColumns obsCols(ms_p.observation());
-      String telescop = obsCols.telescopeName()(mCols.observationId()(0));
+      std::string telescop = obsCols.telescopeName()(mCols.observationId()(0));
       IPosition tileShape = MSTileLayout::tileShape(dataShape, obstype, telescop);
 
       createPartnerColumn(origMSTD, "CORRECTED_DATA", "oldCORRECTED_DATA", 3, tileShape);
@@ -1987,20 +1989,20 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     ArrayColumn<Complex>* oldCORRECTED_DATAColP  = 0;
     ArrayColumn<Complex>  DATACol =  mainCols.data();
     ArrayColumn<Complex>* oldDATAColP = 0;
-    ArrayColumn<Float> FLOAT_DATACol =  mainCols.floatData();
-    ArrayColumn<Float>* oldFLOAT_DATAColP = 0;
+    ArrayColumn<float> FLOAT_DATACol =  mainCols.floatData();
+    ArrayColumn<float>* oldFLOAT_DATAColP = 0;
     ArrayColumn<Complex> LAG_DATACol =  mainCols.lagData();
     ArrayColumn<Complex>* oldLAG_DATAColP = 0;
     ArrayColumn<Complex> MODEL_DATACol =  mainCols.modelData();
     ArrayColumn<Complex>* oldMODEL_DATAColP = 0;
-    ArrayColumn<Float> SIGMA_SPECTRUMCol =  mainCols.sigmaSpectrum();
-    ArrayColumn<Float>* oldSIGMA_SPECTRUMColP = 0;
-    ArrayColumn<Float> WEIGHT_SPECTRUMCol =  mainCols.weightSpectrum();
-    ArrayColumn<Float>* oldWEIGHT_SPECTRUMColP = 0;
-    ArrayColumn<Bool> FLAGCol =  mainCols.flag();
-    ArrayColumn<Bool>* oldFLAGColP = 0;
-    ArrayColumn<Bool> FLAG_CATEGORYCol =  mainCols.flagCategory();
-    ArrayColumn<Bool>* oldFLAG_CATEGORYColP = 0;
+    ArrayColumn<float> SIGMA_SPECTRUMCol =  mainCols.sigmaSpectrum();
+    ArrayColumn<float>* oldSIGMA_SPECTRUMColP = 0;
+    ArrayColumn<float> WEIGHT_SPECTRUMCol =  mainCols.weightSpectrum();
+    ArrayColumn<float>* oldWEIGHT_SPECTRUMColP = 0;
+    ArrayColumn<bool> FLAGCol =  mainCols.flag();
+    ArrayColumn<bool>* oldFLAGColP = 0;
+    ArrayColumn<bool> FLAG_CATEGORYCol =  mainCols.flagCategory();
+    ArrayColumn<bool>* oldFLAG_CATEGORYColP = 0;
 
     if(needRegridding){
 
@@ -2029,7 +2031,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	oldDATAColP = new ArrayColumn<Complex>(ms_p, "oldDATA");
       }
       if(!FLOAT_DATACol.isNull()){
-	oldFLOAT_DATAColP = new ArrayColumn<Float>(ms_p, "oldFLOAT_DATA");
+	oldFLOAT_DATAColP = new ArrayColumn<float>(ms_p, "oldFLOAT_DATA");
       }
       if(!LAG_DATACol.isNull()){
 	oldLAG_DATAColP = new ArrayColumn<Complex>(ms_p, "oldLAG_DATA");
@@ -2038,73 +2040,73 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	oldMODEL_DATAColP = new ArrayColumn<Complex>(ms_p, "oldMODEL_DATA");
       }
       if(!SIGMA_SPECTRUMCol.isNull()){
-	oldSIGMA_SPECTRUMColP = new ArrayColumn<Float>(ms_p, "oldSIGMA_SPECTRUM");
+	oldSIGMA_SPECTRUMColP = new ArrayColumn<float>(ms_p, "oldSIGMA_SPECTRUM");
       }
       if(!WEIGHT_SPECTRUMCol.isNull()){
-	oldWEIGHT_SPECTRUMColP = new ArrayColumn<Float>(ms_p, "oldWEIGHT_SPECTRUM");
+	oldWEIGHT_SPECTRUMColP = new ArrayColumn<float>(ms_p, "oldWEIGHT_SPECTRUM");
       }
       if(!FLAGCol.isNull()){
-	oldFLAGColP = new ArrayColumn<Bool>(ms_p, "oldFLAG"); 
+	oldFLAGColP = new ArrayColumn<bool>(ms_p, "oldFLAG");
       }
       if(!FLAG_CATEGORYCol.isNull()){
-	oldFLAG_CATEGORYColP = new ArrayColumn<Bool>(ms_p, "oldFLAG_CATEGORY");
+	oldFLAG_CATEGORYColP = new ArrayColumn<bool>(ms_p, "oldFLAG_CATEGORY");
       }
     } // end if needRegridding
 
     // administrational columns needed from the main table
-    ScalarColumn<Int> fieldIdCol = mainCols.fieldId();
-    ScalarColumn<Int> DDIdCol = mainCols.dataDescId();
+    ScalarColumn<int> fieldIdCol = mainCols.fieldId();
+    ScalarColumn<int> DDIdCol = mainCols.dataDescId();
     ScalarMeasColumn<MEpoch> mainTimeMeasCol = mainCols.timeMeas();
    
     // columns needed from subtables
     MSDataDescription ddtable=ms_p.dataDescription();
     MSDataDescColumns DDCols(ddtable);
-    ScalarColumn<Int> SPWIdCol = DDCols.spectralWindowId(); 
+    ScalarColumn<int> SPWIdCol = DDCols.spectralWindowId();
 
     // Loop 3: Apply to MAIN table rows
     
     //    cout << "Modifying main table ..." << endl;
 
-    uInt nMainTabRows = ms_p.nrow();
+    unsigned int nMainTabRows = ms_p.nrow();
 
     // create time-sorted index for main table access
-    Vector<uInt> sortedI(nMainTabRows);
+    Vector<unsigned int> sortedI(nMainTabRows);
     {
-      Vector<Double> mainTimesV = mainCols.time().getColumn();
-      GenSortIndirect<Double>::sort(sortedI,mainTimesV);
+      Vector<double> mainTimesV = mainCols.time().getColumn();
+      GenSortIndirect<double>::sort(sortedI,mainTimesV);
     }
 
     // prepare progress meter
-    Float progress = 0.4;
-    Float progressStep = 0.4;
+    float progress = 0.4;
+    float progressStep = 0.4;
     if(ms_p.nrow()>1000000){
       progress = 0.2;
       progressStep = 0.2;
     }
 
     // prepare some regridding prerequisites
-    FFTServer<Float, Complex> fFFTServer; // for fftshift, if needed
+    FFTServer<float, Complex> fFFTServer; // for fftshift, if needed
  
     // start loop over main table
-    for(uInt mainTabRowI=0; mainTabRowI<nMainTabRows; mainTabRowI++){
+    for(unsigned int mainTabRowI=0; mainTabRowI<nMainTabRows; mainTabRowI++){
       
-      uInt mainTabRow = sortedI(mainTabRowI); // i.e. mainTabRow is sorted in time
+      unsigned int mainTabRow = sortedI(mainTabRowI); // i.e. mainTabRow is sorted in time
 
       //if(mainTabRow!=mainTabRowI){
       //  cout << "processing row " << mainTabRow << ", index " << mainTabRowI << endl;
       //}
 
       // For each MAIN table row, the FIELD_ID cell and the DATA_DESC_ID cell are read 
-      Int theFieldId = fieldIdCol(sortedI(mainTabRow));
-      Int theDataDescId = DDIdCol(sortedI(mainTabRow));
+      int theFieldId = fieldIdCol(sortedI(mainTabRow));
+      int theDataDescId = DDIdCol(sortedI(mainTabRow));
       // and the SPW_ID extracted from the corresponding row in the DATA_DESCRIPTION table.
-      Int theSPWId = SPWIdCol(theDataDescId);
+      int theSPWId = SPWIdCol(theDataDescId);
 
       MEpoch theObsTime = mainTimeMeasCol(mainTabRow);
       
       //  The pair (theFieldId, theSPWId) is looked up in the "done table". 
-      Int iDone = -1;
-      for (uInt i=0; i<oldSpwId.size(); i++){
+      int iDone = -1;
+      for (unsigned int i=0; i<oldSpwId.size(); i++){
 	if(oldSpwId[i]==theSPWId && (oldFieldId[i]==theFieldId || phaseCenterFieldId>=-1)){
 	  // if common phase center is given, treat all fields the same
 	  iDone = i;
@@ -2129,42 +2131,42 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       // channel-number-dependent arrays need to be regridded.
       if(regrid[iDone]){
 
-	Bool doExtrapolate = False;
+	bool doExtrapolate = false;
 
 	// regrid the complex columns
 	Array<Complex> yout;
-	Array<Bool> youtFlags;
-	Bool youtFlagsWritten(False);
+	Array<bool> youtFlags;
+	bool youtFlagsWritten(false);
 	Array<Complex> yin;
-	Array<Bool> yinFlags((*oldFLAGColP)(mainTabRow));
-	Array<Bool> yinFlagsUnsmoothed;
+	Array<bool> yinFlags((*oldFLAGColP)(mainTabRow));
+	Array<bool> yinFlagsUnsmoothed;
 	Array<Complex> yinIntermediate;
-	Array<Bool> yinFlagsIntermediate;
+	Array<bool> yinFlagsIntermediate;
 	if(doHanningSmooth){
 	  yinFlagsUnsmoothed.assign(yinFlags);
 	}
 
-	Vector<Double> xindd(xold[iDone].size());
-	Double theShift = 0.;
+	Vector<double> xindd(xold[iDone].size());
+	double theShift = 0.;
 
 	if(transform[iDone]){
 
 	  // create frequency machine for this time stamp
 	  MFrequency::Ref fromFrame = MFrequency::Ref(fromFrameTypeV[iDone], MeasFrame(theFieldDirV[iDone], mObsPosV[iDone], theObsTime));
-	  Unit unit(String("Hz"));
+	  Unit unit(std::string("Hz"));
 	  MFrequency::Convert freqTrans2(unit, fromFrame, outFrameV[iDone]);
 	
-	  if(method[iDone]==(Int)useFFTShift || method[iDone]==(Int)useLinIntThenFFTShift){
-	    uInt centerChan = xold[iDone].size()/2;
+	  if(method[iDone]==(int)useFFTShift || method[iDone]==(int)useLinIntThenFFTShift){
+	    unsigned int centerChan = xold[iDone].size()/2;
 	    theShift = freqTrans2(xold[iDone][centerChan]).get(unit).getValue() - xin[iDone][centerChan];
 	    //cout << "the shift " << theShift << endl;
-	    for(uInt i=0; i<xin[iDone].size(); i++){ // cannot use assign due to different data type
+	    for(unsigned int i=0; i<xin[iDone].size(); i++){ // cannot use assign due to different data type
 	      xindd[i] = xin[iDone][i];
 	    }
 	  }
 	  else{
 	    // transform from this timestamp to the one of the output SPW
-	    for(uInt i=0; i<xindd.size(); i++){
+	    for(unsigned int i=0; i<xindd.size(); i++){
 	      xindd[i] = freqTrans2(xold[iDone][i]).get(unit).getValue();
 	    }
 	    // 	  if(mainTabRow==0){ // debug output
@@ -2178,31 +2180,31 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	}
 	else{ // no additional transformation of input grid
-	  for(uInt i=0; i<xin[iDone].size(); i++){ // cannot use assign due to different data type
+	  for(unsigned int i=0; i<xin[iDone].size(); i++){ // cannot use assign due to different data type
 	    xindd[i] = xin[iDone][i];
 	  }
 	}
 
 
-	Double relShift = 0.;
-	InterpolateArray1D<Double,Complex>::InterpolationMethod  methodC = InterpolateArray1D<Double,Complex>::linear; // the default
-	InterpolateArray1D<Double,Float>::InterpolationMethod  methodF = InterpolateArray1D<Double,Float>::linear;
+	double relShift = 0.;
+	InterpolateArray1D<double,Complex>::InterpolationMethod  methodC = InterpolateArray1D<double,Complex>::linear; // the default
+	InterpolateArray1D<double,float>::InterpolationMethod  methodF = InterpolateArray1D<double,float>::linear;
 
 	if(fabs(theShift)>0. && 
-	   (method[iDone]==(Int)useFFTShift || method[iDone]==(Int)useLinIntThenFFTShift)
+	   (method[iDone]==(int)useFFTShift || method[iDone]==(int)useLinIntThenFFTShift)
 	   ){
-	  Int endChan = xout[iDone].size()-1;
+	  int endChan = xout[iDone].size()-1;
 	  if(endChan<=0){
 	    os << LogIO::SEVERE << "Internal error: Cannot regrid a single-channel SPW using FFTshift" << LogIO::POST;
 	    return 0;
 	  }
-	  Double chanWidth = xout[iDone][1] - xout[iDone][0];
+	  double chanWidth = xout[iDone][1] - xout[iDone][0];
 	  relShift = -theShift/(xout[iDone][endChan] - xout[iDone][0] + chanWidth);
 	  //cout << "the relshift " << relShift << endl;
 	}
 	else{
-	  methodC = (InterpolateArray1D<Double,Complex>::InterpolationMethod) method[iDone];
-	  methodF = (InterpolateArray1D<Double,Float>::InterpolationMethod) method[iDone];
+	  methodC = (InterpolateArray1D<double,Complex>::InterpolationMethod) method[iDone];
+	  methodF = (InterpolateArray1D<double,float>::InterpolationMethod) method[iDone];
 	}
 
 	if(!CORRECTED_DATACol.isNull()){
@@ -2219,46 +2221,46 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 				     yinFlags, // the output flags
 				     yinUnsmoothed, // the input
 				     yinFlagsUnsmoothed, // the input flags
-				     False);  // for flagging: good is not true
+				     false);  // for flagging: good is not true
 	  }
 	  
-	  if(method[iDone]==(Int)useLinIntThenFFTShift){
+	  if(method[iDone]==(int)useLinIntThenFFTShift){
 	    // first interpolate to equidistant grid at initial timestamp
-	    InterpolateArray1D<Double,Complex>::interpolate(yinIntermediate, // the new visibilities
+	    InterpolateArray1D<double,Complex>::interpolate(yinIntermediate, // the new visibilities
 							    yinFlagsIntermediate, // the new flags
 							    xout[iDone], // the new channel centers (for the output SPW timestamp)
 							    xindd, // the old channel centers 
 							    yin, // the old visibilities 
 							    yinFlags,// the old flags
 							    methodC, // the interpol method
-							    False, // for flagging: good is not true
+							    false, // for flagging: good is not true
 							    doExtrapolate // do not extrapolate
 							    );	    
 	    // shift from this timestamp to the output SPW timestamp
 	    fFFTServer.fftshift(yout, youtFlags, yinIntermediate, yinFlagsIntermediate, 
 				1, // axis 1 of the array is the polarisation axis 
 				relShift, 
-				False, // for flagging: good is not true 
-				False);
+				false, // for flagging: good is not true
+				false);
 
 	  }
-	  else if(method[iDone]==(Int)useFFTShift){
+	  else if(method[iDone]==(int)useFFTShift){
 	    // shift from this timestamp to the output SPW timestamp
 	    fFFTServer.fftshift(yout, youtFlags, yin, yinFlags, 
 				1, // axis 1 of the array is the polarisation axis 
 				relShift, 
-				False, // for flagging: good is not true 
-				False);
+				false, // for flagging: good is not true
+				false);
 	  }
 	  else{
-	    InterpolateArray1D<Double,Complex>::interpolate(yout, // the new visibilities
+	    InterpolateArray1D<double,Complex>::interpolate(yout, // the new visibilities
 							    youtFlags, // the new flags
 							    xout[iDone], // the new channel centers
 							    xindd, // the old channel centers
 							    yin, // the old visibilities 
 							    yinFlags,// the old flags
 							    methodC, // the interpol method
-							    False, // for flagging: good is not true
+							    false, // for flagging: good is not true
 							    doExtrapolate // do not extrapolate
 							    );
 	  }
@@ -2266,7 +2268,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  CORRECTED_DATACol.put(mainTabRow, yout);
 	  if(!youtFlagsWritten){ 
 	    FLAGCol.put(mainTabRow, youtFlags);
-	    youtFlagsWritten = True;
+	    youtFlagsWritten = true;
 	  }
 	}
 	if(!DATACol.isNull()){
@@ -2275,31 +2277,31 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    Array<Complex> yinUnsmoothed;
 	    yinUnsmoothed.assign(yin);
 
-	    Smooth<Complex>::hanning(yin, yinFlags, yinUnsmoothed, yinFlagsUnsmoothed, False);  
+	    Smooth<Complex>::hanning(yin, yinFlags, yinUnsmoothed, yinFlagsUnsmoothed, false);
 	  }
 
-	  if(method[iDone]==(Int)useLinIntThenFFTShift){
-	    InterpolateArray1D<Double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone], 
+	  if(method[iDone]==(int)useLinIntThenFFTShift){
+	    InterpolateArray1D<double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);	    
+							    methodC, false, doExtrapolate);
 	    fFFTServer.fftshift(yout, youtFlags, yinIntermediate, yinFlagsIntermediate, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 
 	  }
-	  else if(method[iDone]==(Int)useFFTShift){
+	  else if(method[iDone]==(int)useFFTShift){
 	    fFFTServer.fftshift(yout, youtFlags, yin, yinFlags, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 	  }
 	  else{
-	    InterpolateArray1D<Double,Complex>::interpolate(yout, youtFlags, xout[iDone], 
+	    InterpolateArray1D<double,Complex>::interpolate(yout, youtFlags, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);
+							    methodC, false, doExtrapolate);
 	  }
 
 	  DATACol.put(mainTabRow, yout);
 	  if(!youtFlagsWritten){ 
 	    FLAGCol.put(mainTabRow, youtFlags);
-	    youtFlagsWritten = True;
+	    youtFlagsWritten = true;
 	  }	  
 	}
 	if(!LAG_DATACol.isNull()){
@@ -2308,24 +2310,24 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    Array<Complex> yinUnsmoothed;
 	    yinUnsmoothed.assign(yin);
 
-	    Smooth<Complex>::hanning(yin, yinFlags, yinUnsmoothed, yinFlagsUnsmoothed, False);  
+	    Smooth<Complex>::hanning(yin, yinFlags, yinUnsmoothed, yinFlagsUnsmoothed, false);
 	  }
-	  if(method[iDone]==(Int)useLinIntThenFFTShift){
-	    InterpolateArray1D<Double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone], 
+	  if(method[iDone]==(int)useLinIntThenFFTShift){
+	    InterpolateArray1D<double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);	    
+							    methodC, false, doExtrapolate);
 	    fFFTServer.fftshift(yout, youtFlags, yinIntermediate, yinFlagsIntermediate, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 
 	  }
-	  else if(method[iDone]==(Int)useFFTShift){
+	  else if(method[iDone]==(int)useFFTShift){
 	    fFFTServer.fftshift(yout, youtFlags, yin, yinFlags, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 	  }
 	  else{
-	    InterpolateArray1D<Double,Complex>::interpolate(yout, youtFlags, xout[iDone], 
+	    InterpolateArray1D<double,Complex>::interpolate(yout, youtFlags, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);
+							    methodC, false, doExtrapolate);
 	  }
 
 	  LAG_DATACol.put(mainTabRow, yout);
@@ -2333,79 +2335,79 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	if(!MODEL_DATACol.isNull()){
 	  yin.assign((*oldMODEL_DATAColP)(mainTabRow));
 
-	  if(method[iDone]==(Int)useLinIntThenFFTShift){
-	    InterpolateArray1D<Double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone], 
+	  if(method[iDone]==(int)useLinIntThenFFTShift){
+	    InterpolateArray1D<double,Complex>::interpolate(yinIntermediate, yinFlagsIntermediate, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);	    
+							    methodC, false, doExtrapolate);
 	    fFFTServer.fftshift(yout, youtFlags, yinIntermediate, yinFlagsIntermediate, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 
 	  }
-	  else if(method[iDone]==(Int)useFFTShift){
+	  else if(method[iDone]==(int)useFFTShift){
 	    fFFTServer.fftshift(yout, youtFlags, yin, yinFlags, 
-				1, relShift, False, False);
+				1, relShift, false, false);
 	  }
 	  else{
-	    InterpolateArray1D<Double,Complex>::interpolate(yout, youtFlags, xout[iDone], 
+	    InterpolateArray1D<double,Complex>::interpolate(yout, youtFlags, xout[iDone],
 							    xindd, yin, yinFlags,
-							    methodC, False, doExtrapolate);
+							    methodC, false, doExtrapolate);
 	  }
 
 	  MODEL_DATACol.put(mainTabRow, yout);
 	  if(!youtFlagsWritten){ 
 	    FLAGCol.put(mainTabRow, youtFlags);
-	    youtFlagsWritten = True;
+	    youtFlagsWritten = true;
 	  }
 	}
 	
 	// regrid the Float columns
-	Array<Float> yinf;
-	Array<Float> youtf;
-	Array<Float> fYinIntermediate;
+	Array<float> yinf;
+	Array<float> youtf;
+	Array<float> fYinIntermediate;
 	if(!FLOAT_DATACol.isNull()){
 	  yinf.assign((*oldFLOAT_DATAColP)(mainTabRow));
 	  if(doHanningSmooth){
-	    Array<Float> yinfUnsmoothed;
+	    Array<float> yinfUnsmoothed;
 	    yinfUnsmoothed.assign(yinf);
 
-	    Smooth<Float>::hanning(yinf, yinFlags, yinfUnsmoothed, yinFlagsUnsmoothed, False);  
+	    Smooth<float>::hanning(yinf, yinFlags, yinfUnsmoothed, yinFlagsUnsmoothed, false);
 	  }
 
-	  if(method[iDone]==(Int)useLinIntThenFFTShift){
-	    InterpolateArray1D<Double,Float>::interpolate(fYinIntermediate, yinFlagsIntermediate, xout[iDone], 
+	  if(method[iDone]==(int)useLinIntThenFFTShift){
+	    InterpolateArray1D<double,float>::interpolate(fYinIntermediate, yinFlagsIntermediate, xout[iDone],
 							  xindd, yinf, yinFlags,
-							  methodF, False, doExtrapolate);	    
+							  methodF, false, doExtrapolate);
 	    fFFTServer.fftshift(youtf, youtFlags, fYinIntermediate, yinFlagsIntermediate, 
-				1, relShift, False);
+				1, relShift, false);
 
 	  }
-	  else if(method[iDone]==(Int)useFFTShift){
+	  else if(method[iDone]==(int)useFFTShift){
 	    fFFTServer.fftshift(youtf, youtFlags, yinf, yinFlags, 
-				1, relShift, False);
+				1, relShift, false);
 	  }
 	  else{
-	    InterpolateArray1D<Double, Float>::interpolate(youtf, youtFlags, xout[iDone], xindd, 
-							   yinf, yinFlags, methodF, False, doExtrapolate);
+	    InterpolateArray1D<double, float>::interpolate(youtf, youtFlags, xout[iDone], xindd,
+							   yinf, yinFlags, methodF, false, doExtrapolate);
 	  }
 
 	  FLOAT_DATACol.put(mainTabRow, youtf);
 	  if(!youtFlagsWritten){ 
 	    FLAGCol.put(mainTabRow, youtFlags);
-	    youtFlagsWritten = True;
+	    youtFlagsWritten = true;
 	  }
 	}
 
 	if(!SIGMA_SPECTRUMCol.isNull()){
 	  yinf.assign((*oldSIGMA_SPECTRUMColP)(mainTabRow));
-	  InterpolateArray1D<Double, Float>::interpolate(youtf, youtFlags, xout[iDone], xindd, 
-							 yinf, yinFlags, methodF, False, doExtrapolate);
+	  InterpolateArray1D<double, float>::interpolate(youtf, youtFlags, xout[iDone], xindd,
+							 yinf, yinFlags, methodF, false, doExtrapolate);
 	  SIGMA_SPECTRUMCol.put(mainTabRow, youtf);
 	}
 	if(!WEIGHT_SPECTRUMCol.isNull() && oldWEIGHT_SPECTRUMColP->isDefined(mainTabRow)){ // required column, but can be empty
 	  yinf.assign((*oldWEIGHT_SPECTRUMColP)(mainTabRow));
-	  InterpolateArray1D<Double, Float>::interpolate(youtf, youtFlags, xout[iDone],
+	  InterpolateArray1D<double, float>::interpolate(youtf, youtFlags, xout[iDone],
                                                          xindd, yinf, yinFlags,
-                                                         methodF, False, doExtrapolate);
+                                                         methodF, false, doExtrapolate);
 	  WEIGHT_SPECTRUMCol.put(mainTabRow, youtf);
 	}
 	
@@ -2413,29 +2415,29 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	// note: FLAG_CATEGORY is a required column, but it can be undefined (empty)
 	
 	if(FLAG_CATEGORYCol.isDefined(mainTabRow)){
-	  Array<Bool> flagCat((*oldFLAG_CATEGORYColP)(mainTabRow));  
+	  Array<bool> flagCat((*oldFLAG_CATEGORYColP)(mainTabRow));
 	  IPosition flagCatShape = (*oldFLAG_CATEGORYColP).shape(mainTabRow);
-	  Int nCorrelations = flagCatShape(0); // get the dimension of the first axis
-	  Int nChannels = flagCatShape(1); // get the dimension of the second axis
-	  Int nCat = flagCatShape(2); // the dimension of the third axis ==
+	  int nCorrelations = flagCatShape(0); // get the dimension of the first axis
+	  int nChannels = flagCatShape(1); // get the dimension of the second axis
+	  int nCat = flagCatShape(2); // the dimension of the third axis ==
                                       // number of categories
-	  Int nOutChannels = xout[iDone].size();
+	  int nOutChannels = xout[iDone].size();
 	  
-	  Vector<Float> dummyYin(nChannels);
-	  Vector<Float> dummyYout(nOutChannels);
-	  Array<Bool> flagCatOut(IPosition(3, nCorrelations, nOutChannels, nCat)); 
+	  Vector<float> dummyYin(nChannels);
+	  Vector<float> dummyYout(nOutChannels);
+	  Array<bool> flagCatOut(IPosition(3, nCorrelations, nOutChannels, nCat));
 	  
-	  for(Int i=0; i<nCat; i++){
+	  for(int i=0; i<nCat; i++){
 	    IPosition start(0,0,i), length (nCorrelations,nChannels,i), stride (1,1,0);
 	    Slicer slicer (start, length, stride, Slicer::endIsLast);
 	    yinFlags.assign(flagCat(slicer));
-	    InterpolateArray1D<Double, Float>::interpolate(dummyYout, youtFlags,
+	    InterpolateArray1D<double, float>::interpolate(dummyYout, youtFlags,
                                                            xout[iDone], xindd, 
 							   dummyYin, yinFlags,
-                                                           methodF, False, False);
+                                                           methodF, false, false);
 	    // write the slice to the array flagCatOut
-	    for(Int j=0; j<nCorrelations; j++){
-	      for(Int k=0; k<nOutChannels; k++){
+	    for(int j=0; j<nCorrelations; j++){
+	      for(int k=0; k<nOutChannels; k++){
 		flagCatOut(IPosition(3, j, k, i)) = youtFlags(IPosition(2,j,k));
 	      }
 	    }
@@ -2445,7 +2447,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  
 	}
 	
-	msModified = True;
+	msModified = true;
 	
       } // end if regridding necessary
 
@@ -2498,9 +2500,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       //
       if (!CORRECTED_DATACol.isNull() && !MODEL_DATACol.isNull()){
 	MSSpWindowColumns msSpW(ms_p.spectralWindow());
-	Int nSpw=ms_p.spectralWindow().nrow();
+	int nSpw=ms_p.spectralWindow().nrow();
 	if(nSpw==0) nSpw=1;
-	Matrix<Int> selection(2,nSpw);
+	Matrix<int> selection(2,nSpw);
 	selection.row(0)=0; //start
 	selection.row(1)=msSpW.numChan().getColumn();
 	ArrayColumn<Complex> mcd(ms_p,MS::columnName(MS::MODEL_DATA));
@@ -2515,22 +2517,22 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
   }
 
 
-  Bool SubMS::createPartnerColumn(TableDesc& modMSTD,
-				  const String& oldName, 
-				  const String& newName,
-				  const Int& hypercolumnDim,
+  bool SubMS::createPartnerColumn(TableDesc& modMSTD,
+				  const std::string& oldName,
+				  const std::string& newName,
+				  const int& hypercolumnDim,
 				  const IPosition& tileShape
 				  ){
-    Bool rval = False;
+    bool rval = false;
     if(modMSTD.isColumn(oldName)){
       // get the old column desc
       ColumnDesc myColDesc(modMSTD.columnDesc(oldName));
       // move the column away
       ms_p.renameColumn(newName, oldName);
       // rename the hypercolumn
-      String hcName(myColDesc.dataManagerGroup());
-      String oldHcName = hcName;
-      String newHcName = hcName + "B";
+      std::string hcName(myColDesc.dataManagerGroup());
+      std::string oldHcName = hcName;
+      std::string newHcName = hcName + "B";
       if(!oldHcName.empty() && ms_p.actualTableDesc().isHypercolumn(oldHcName)){
 	ms_p.renameHypercolumn(newHcName, oldHcName);
       }
@@ -2542,27 +2544,27 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       ms_p.addColumn(myColDesc, *tiledStMan);
       modMSTD.defineHypercolumn(oldHcName, hypercolumnDim, stringToVector(oldName));
 
-      rval = True;
+      rval = true;
     }
     return rval;
   }
 
 
-  Bool SubMS::regridChanBounds(Vector<Double>& newChanLoBound, 
-			       Vector<Double>& newChanHiBound,
-			       const Double regridCenterC,
-			       const Double regridBandwidth, 
-			       const Double regridChanWidthC, 
-			       const Double regridVeloRestfrq, 
-			       const String regridQuant,
-			       const Vector<Double>& transNewXinC, 
-			       const Vector<Double>& transCHAN_WIDTHC,
-			       String& message,
-			       const Bool centerIsStartC,
-			       const Bool startIsEndC,
-			       const Int nchanC,
-			       const Int width,
-			       const Int startC
+  bool SubMS::regridChanBounds(Vector<double>& newChanLoBound,
+			       Vector<double>& newChanHiBound,
+			       const double regridCenterC,
+			       const double regridBandwidth,
+			       const double regridChanWidthC,
+			       const double regridVeloRestfrq,
+			       const std::string regridQuant,
+			       const Vector<double>& transNewXinC,
+			       const Vector<double>& transCHAN_WIDTHC,
+			       std::string& message,
+			       const bool centerIsStartC,
+			       const bool startIsEndC,
+			       const int nchanC,
+			       const int width,
+			       const int startC
 			       ){
     ostringstream oss;
 
@@ -2572,38 +2574,38 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 //     cout << " regridQuant " << regridQuant << " centerIsStartC " <<  centerIsStartC << " startIsEndC " << startIsEndC << endl;
     
 
-    Vector<Double> transNewXin(transNewXinC);
-    Vector<Double> transCHAN_WIDTH(transCHAN_WIDTHC);
-    Bool centerIsStart = centerIsStartC;
-    Bool startIsEnd = startIsEndC;
-    Double regridChanWidth = regridChanWidthC;
-    Double regridCenter = regridCenterC;
-    Int nchan = nchanC;
-    Int start = startC;
+    Vector<double> transNewXin(transNewXinC);
+    Vector<double> transCHAN_WIDTH(transCHAN_WIDTHC);
+    bool centerIsStart = centerIsStartC;
+    bool startIsEnd = startIsEndC;
+    double regridChanWidth = regridChanWidthC;
+    double regridCenter = regridCenterC;
+    int nchan = nchanC;
+    int start = startC;
 
-    Int oldNUM_CHAN = transNewXin.size();
+    int oldNUM_CHAN = transNewXin.size();
 
 
     // detect spectral windows defined with descending frequency
-    Bool isDescending=False;
-    for(uInt i=1; i<transNewXin.size(); i++){
+    bool isDescending=false;
+    for(unsigned int i=1; i<transNewXin.size(); i++){
       if(transNewXin(i)<transNewXin(i-1)){
-	isDescending = True;
+	isDescending = true;
       }
       else if(isDescending){ // i.e. descending was detected but now we encounter ascending
 	oss << "Channel frequencies are neither in ascending nor in descending order. Cannot process.";
 	message = oss.str();
-	return False;  
+	return false;
       }	
     }
 
     if(isDescending){ // need to reverse the order for processing and later reverse the result
       //cout << "SPW has descending order ..." << endl;
-      uInt n = transNewXin.size();
-      Vector<Double> tempF, tempW;
+      unsigned int n = transNewXin.size();
+      Vector<double> tempF, tempW;
       tempF.assign(transNewXin);
       tempW.assign(transCHAN_WIDTH);
-      for(uInt i=0; i<n; i++){
+      for(unsigned int i=0; i<n; i++){
 	transNewXin(i) = tempF(n-1-i);
 	transCHAN_WIDTH(i) = tempW(n-1-i);
 	//cout << "i f w " << i << " " << transNewXin(i) << " " << transCHAN_WIDTH(i) << endl;
@@ -2623,23 +2625,23 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     if(regridQuant=="chan"){ ////////////////////////
       // channel numbers ...
-      Int regridCenterChan = -1;
-      Int regridBandwidthChan = -1;
-      Int regridChanWidthChan = -1;
+      int regridCenterChan = -1;
+      int regridBandwidthChan = -1;
+      int regridChanWidthChan = -1;
 
       if(regridCenter<-1E30){ // not set
 	// find channel center closest to center of bandwidth
-	lDouble BWCenterF = (transNewXin[0]+transNewXin[oldNUM_CHAN-1])/2.;
-	for(Int i=0; i<oldNUM_CHAN; i++){
+	long double BWCenterF = (transNewXin[0]+transNewXin[oldNUM_CHAN-1])/2.;
+	for(int i=0; i<oldNUM_CHAN; i++){
 	  if(transNewXin[i] >= BWCenterF){
 	    regridCenterChan = i;
 	    break;
 	  }
 	}
-	centerIsStart = False;
+	centerIsStart = false;
       }
-      else if(0. <= regridCenter && regridCenter < Double(oldNUM_CHAN)){ // valid input
-	regridCenterChan = (Int) floor(regridCenter);  
+      else if(0. <= regridCenter && regridCenter < double(oldNUM_CHAN)){ // valid input
+	regridCenterChan = (int) floor(regridCenter);
       }
       else { // invalid
 	if(centerIsStart){
@@ -2651,7 +2653,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	oss << regridCenter << " outside valid range which is "
 	    << 0 << " - " << oldNUM_CHAN-1 <<".";
 	message = oss.str();
-	return False;  
+	return false;
       }  
       
       if(regridBandwidth<=0.|| nchan>0){ // not set or nchan set
@@ -2663,7 +2665,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
       }
       else{
-	regridBandwidthChan = (Int) floor(regridBandwidth);
+	regridBandwidthChan = (int) floor(regridBandwidth);
       }
 
       if(centerIsStart){
@@ -2673,7 +2675,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else{
 	  regridCenterChan = regridCenterChan + regridBandwidthChan/2;
 	}
-	centerIsStart = False;
+	centerIsStart = false;
       }
 
       if(regridCenterChan-regridBandwidthChan/2 < 0) { // center too close to lower edge
@@ -2688,12 +2690,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       if(regridChanWidth < 1.){
 	regridChanWidthChan = 1;
       }
-      else if(regridChanWidth > Double(regridBandwidthChan)){
+      else if(regridChanWidth > double(regridBandwidthChan)){
 	regridChanWidthChan = regridBandwidthChan; // i.e. SPW = a single channel
 	oss << " *** Requested output channel width too large. Adjusted to maximum possible value." << endl;
       }
       else { // valid input
-	regridChanWidthChan = (Int) floor(regridChanWidth);
+	regridChanWidthChan = (int) floor(regridChanWidth);
 	if(nchan>0){
 	  regridBandwidthChan = nchan * regridChanWidthChan;
 	}
@@ -2705,10 +2707,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       } 
       
       // calculate newChanLoBound and newChanHiBound from regridCenterChan, regridBandwidthChan, and regridChanWidthChan
-      Int bwLowerEndChan = regridCenterChan - regridBandwidthChan/2;
-      Int bwUpperEndChan = bwLowerEndChan + regridBandwidthChan - 1;
-      Int numNewChanDown = 0;
-      Int numNewChanUp = 0;
+      int bwLowerEndChan = regridCenterChan - regridBandwidthChan/2;
+      int bwUpperEndChan = bwLowerEndChan + regridBandwidthChan - 1;
+      int numNewChanDown = 0;
+      int numNewChanUp = 0;
       
       if(regridChanWidthChan == regridBandwidthChan){ // only one new channel
 	newChanLoBound.resize(1);
@@ -2722,16 +2724,16 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	// not contiguous!
 
         // the numbers of the Channels from which the lower bounds will be taken for the new channels 
-	vector<Int> loNCBup;
+	vector<int> loNCBup;
 	// starting from the central channel going up
-	vector<Int> hiNCBup; // the numbers of the Channels from which the high
+	vector<int> hiNCBup; // the numbers of the Channels from which the high
                              // bounds will be taken for the new channels
 	// starting from the central channel going up
-	vector<Int> loNCBdown; // the numbers of the Channels from which the
+	vector<int> loNCBdown; // the numbers of the Channels from which the
                                // lower bounds will be taken for the new
                                // channels
 	// starting from the central channel going down
-	vector<Int> hiNCBdown; // the numbers of the Channels from which the
+	vector<int> hiNCBdown; // the numbers of the Channels from which the
                                // high bounds will be taken for the new
                                // channels
 	// starting from the central channel going down
@@ -2739,16 +2741,16 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//    the new center channel if the bandwidth is an odd multiple of the
         //    new channel width 
 	//    otherwise the center channel is the lower edge of the new center channel
-	Int startChan;
-	lDouble tnumChan = regridBandwidthChan/regridChanWidthChan;
-	if((Int)tnumChan % 2 != 0 ){
+	int startChan;
+	long double tnumChan = regridBandwidthChan/regridChanWidthChan;
+	if((int)tnumChan % 2 != 0 ){
           // odd multiple 
 	  startChan = regridCenterChan-regridChanWidthChan/2;
 	}
 	else{
 	  startChan = regridCenterChan;
 	}
-	for(Int i=startChan; i<=bwUpperEndChan; i+=regridChanWidthChan){ // upper half
+	for(int i=startChan; i<=bwUpperEndChan; i+=regridChanWidthChan){ // upper half
 	  loNCBup.push_back(i);
 	  if(i+regridChanWidthChan-1<=bwUpperEndChan){
             // can go one more normal step up
@@ -2763,7 +2765,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
 
         // lower half
-	for(Int i=startChan - 1; i>=bwLowerEndChan; i-=regridChanWidthChan){ 
+	for(int i=startChan - 1; i>=bwLowerEndChan; i-=regridChanWidthChan){
 	  hiNCBdown.push_back(i);
 	  if(i-regridChanWidthChan+1>=bwLowerEndChan){
             // can go one more normal step down
@@ -2785,14 +2787,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	newChanLoBound.resize(numNewChanDown+numNewChanUp);
 	newChanHiBound.resize(numNewChanDown+numNewChanUp);
-	for(Int i=0; i<numNewChanDown; i++){
-	  Int k = numNewChanDown-i-1; // need to assign in reverse
+	for(int i=0; i<numNewChanDown; i++){
+	  int k = numNewChanDown-i-1; // need to assign in reverse
 	  newChanLoBound[i] = transNewXin[loNCBdown[k]] -
             transCHAN_WIDTH[loNCBdown[k]]/2.; 
 	  newChanHiBound[i] = transNewXin[hiNCBdown[k]] +
             transCHAN_WIDTH[hiNCBdown[k]]/2.;
 	}
-	for(Int i=0; i<numNewChanUp; i++){
+	for(int i=0; i<numNewChanUp; i++){
 	  newChanLoBound[i+numNewChanDown] = transNewXin[loNCBup[i]] -
             transCHAN_WIDTH[loNCBup[i]]/2.;
 	  newChanHiBound[i+numNewChanDown] = transNewXin[hiNCBup[i]] +
@@ -2807,17 +2809,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  << " Total width of SPW = " <<  regridBandwidthChan << " original channels == " 
 	  << numNewChanDown + numNewChanUp << " new channels" << endl;
 
-      uInt nc = newChanLoBound.size();
+      unsigned int nc = newChanLoBound.size();
       oss << " Total width of SPW (in output frame) = " << newChanHiBound[nc-1] - newChanLoBound[0] 
 	  << " Hz" << endl;
       oss << " Lower edge = " << newChanLoBound[0] << " Hz,"
 	  << " upper edge = " << newChanHiBound[nc-1] << " Hz" << endl;
 
       if(isDescending){ 
-	Vector<Double> tempL, tempU;
+	Vector<double> tempL, tempU;
 	tempL.assign(newChanLoBound);
 	tempU.assign(newChanHiBound);
-	for(uInt i=0; i<nc; i++){
+	for(unsigned int i=0; i<nc; i++){
 	  newChanLoBound(i) = tempL(nc-1-i);
 	  newChanHiBound(i) = tempU(nc-1-i);
 	}
@@ -2825,13 +2827,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       message = oss.str();
 
-      return True;
+      return true;
     }
     else { // we operate on real numbers /////////////////
       // first transform them to frequencies
-      lDouble regridCenterF = -1.; // initialize as "not set"
-      lDouble regridBandwidthF = -1.;
-      lDouble regridChanWidthF = -1.;
+      long double regridCenterF = -1.; // initialize as "not set"
+      long double regridBandwidthF = -1.;
+      long double regridChanWidthF = -1.;
 
       if(regridQuant=="vrad"){ ///////////////
 	// radio velocity ...
@@ -2839,18 +2841,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	if(regridVeloRestfrq<-1E30){ // means "not set"
 	  oss << "Parameter \"restfreq\" needs to be set if regrid_quantity==vrad. Cannot proceed with regridSpw ..."; 
 	  message = oss.str();
-	  return False;
+	  return false;
 	}
 	else if(regridVeloRestfrq < 0. || regridVeloRestfrq > 1E30){
 	  oss << "Parameter \"restfreq\" value " << regridVeloRestfrq << " is invalid.";
 	  message = oss.str();
-	  return False;
+	  return false;
 	}	  
-	lDouble regridCenterVel; 
+	long double regridCenterVel;
 	if(regridCenter>-C::c){
           // (we deal with invalid values later)
 	  if(centerIsStart){
-	    Double tcWidth;
+	    double tcWidth;
 	    if(regridChanWidth > 0.){
 	      tcWidth = regridChanWidth;
 	    }
@@ -2873,11 +2875,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else{ // center was not specified
 	  regridCenterF = (transNewXin[0]+transNewXin[oldNUM_CHAN-1])/2.;
 	  regridCenterVel = vrad(regridCenterF,regridVeloRestfrq);
-	  centerIsStart = False;
+	  centerIsStart = false;
 	}
 	if(nchan>0){
 	  if(regridChanWidth > 0.){
-	    lDouble chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth/2.,
+	    long double chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth/2.,
 						   regridVeloRestfrq);
 	    regridChanWidthF = 2.* (chanUpperEdgeF - regridCenterF); 
 	  }
@@ -2893,7 +2895,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    else{
 	      regridCenterF = regridCenterF + regridBandwidthF/2.;
 	    }
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
 	}
 	else if(regridBandwidth > 0.){
@@ -2906,14 +2908,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      regridCenterVel = regridCenter - regridBandwidth/2.;
 	    }
 	    regridCenterF = freq_from_vrad(regridCenterVel,regridVeloRestfrq);
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
-	  lDouble bwUpperEndF = freq_from_vrad(regridCenterVel - regridBandwidth/2.,
+	  long double bwUpperEndF = freq_from_vrad(regridCenterVel - regridBandwidth/2.,
                                               regridVeloRestfrq);
 	  regridBandwidthF = 2.* (bwUpperEndF - regridCenterF); 
 	}
 	if(regridChanWidth > 0. && regridChanWidthF<0.){
-	  lDouble chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth/2.,
+	  long double chanUpperEdgeF = freq_from_vrad(regridCenterVel - regridChanWidth/2.,
 						  regridVeloRestfrq);
 	  regridChanWidthF = 2.* (chanUpperEdgeF - freq_from_vrad(regridCenterVel, regridVeloRestfrq));
 	}
@@ -2924,18 +2926,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	if(regridVeloRestfrq < -1E30){ // means "not set"
 	  oss << "Parameter \"restfreq\" needs to be set if regrid_quantity==vopt. Cannot proceed with regridSpw ...";
 	  message = oss.str();
-	  return False;
+	  return false;
 	}
 	else if(regridVeloRestfrq <= 0. || regridVeloRestfrq > 1E30){
 	  oss << "Parameter \"restfreq\" value " << regridVeloRestfrq
               << " is invalid."; 
 	  message = oss.str();
-	  return False;
+	  return false;
 	}
-	lDouble regridCenterVel; 
+	long double regridCenterVel;
 	if(regridCenter > -C::c){
 	  if(centerIsStart){
-	    Double tcWidth;
+	    double tcWidth;
 	    if(regridChanWidth > 0.){
 	      tcWidth = regridChanWidth;
 	    }
@@ -2957,11 +2959,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else{ // center was not specified
 	  regridCenterF = (transNewXin[0]-transCHAN_WIDTH[0]+transNewXin[oldNUM_CHAN-1]+transCHAN_WIDTH[oldNUM_CHAN-1])/2.;
 	  regridCenterVel = vopt(regridCenterF,regridVeloRestfrq);
-	  centerIsStart = False;
+	  centerIsStart = false;
 	}
 	if(nchan>0){
-	  lDouble cw;
-	  lDouble divbytwo = 0.5;
+	  long double cw;
+	  long double divbytwo = 0.5;
 	  if(centerIsStart){
 	    divbytwo = 1.;
 	  }
@@ -2969,30 +2971,30 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    cw = regridChanWidth;
 	  }
 	  else{ // determine channel width from first channel
-	    lDouble upEdge = vopt(transNewXin[0]-transCHAN_WIDTH[0],regridVeloRestfrq);
-	    lDouble loEdge = vopt(transNewXin[0]+transCHAN_WIDTH[0],regridVeloRestfrq);
+	    long double upEdge = vopt(transNewXin[0]-transCHAN_WIDTH[0],regridVeloRestfrq);
+	    long double loEdge = vopt(transNewXin[0]+transCHAN_WIDTH[0],regridVeloRestfrq);
 	    cw = abs(upEdge-loEdge); 
 	  }
-	  lDouble bwUpperEndF = 0.;
+	  long double bwUpperEndF = 0.;
 	  if(centerIsStart && !startIsEnd){ // start is end in velocity
-	    bwUpperEndF = freq_from_vopt(regridCenterVel - (lDouble)nchan*cw*divbytwo,
+	    bwUpperEndF = freq_from_vopt(regridCenterVel - (long double)nchan*cw*divbytwo,
 					 regridVeloRestfrq);
 	  }
 	  else{
-	    bwUpperEndF = freq_from_vopt(regridCenterVel + (lDouble)nchan*cw*divbytwo,
+	    bwUpperEndF = freq_from_vopt(regridCenterVel + (long double)nchan*cw*divbytwo,
 					 regridVeloRestfrq);
 	  }
 	  regridBandwidthF = abs(bwUpperEndF-regridCenterF)/divbytwo; 
 	  // can convert start to center
 	  if(centerIsStart){
 	    if(startIsEnd){
-	      regridCenterVel = regridCenterVel + (lDouble)nchan*cw/2.;
+	      regridCenterVel = regridCenterVel + (long double)nchan*cw/2.;
 	    }
 	    else{
-	      regridCenterVel = regridCenterVel - (lDouble)nchan*cw/2.;
+	      regridCenterVel = regridCenterVel - (long double)nchan*cw/2.;
 	    }
 	    regridCenterF = freq_from_vopt(regridCenterVel,regridVeloRestfrq);
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
 	  nchan=0; // indicate that nchan should not be used in the following
 	}
@@ -3006,14 +3008,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      regridCenterVel = regridCenter - regridBandwidth/2.;
 	    }
 	    regridCenterF = freq_from_vopt(regridCenterVel,regridVeloRestfrq);
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
-	  lDouble bwUpperEndF =  freq_from_vopt(regridCenterVel - regridBandwidth/2.,
+	  long double bwUpperEndF =  freq_from_vopt(regridCenterVel - regridBandwidth/2.,
                                                regridVeloRestfrq);
 	  regridBandwidthF = 2.* (bwUpperEndF- regridCenterF); 
 	}
 	if(regridChanWidth > 0. && regridChanWidthF<0.){
-	  lDouble chanUpperEdgeF = freq_from_vopt(regridCenterVel - regridChanWidth/2.,
+	  long double chanUpperEdgeF = freq_from_vopt(regridCenterVel - regridChanWidth/2.,
                                                  regridVeloRestfrq);
 	  regridChanWidthF = 2.* (chanUpperEdgeF - freq_from_vopt(regridCenterVel,regridVeloRestfrq)); 
 	}
@@ -3023,12 +3025,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  regridChanWidth = width*transCHAN_WIDTH[0];
 	}
 	if(start>=0){
-	  Int firstChan = start;
-	  if(start >= (Int)transNewXin.size()){
+	  int firstChan = start;
+	  if(start >= (int)transNewXin.size()){
 	    oss << " *** Parameter start exceeds total number of channels which is "
 		<< transNewXin.size() << ". Set to 0." << endl;
 	    firstChan = 0;
-	    startIsEnd = False;
+	    startIsEnd = false;
 	  }
 	  if(startIsEnd){
 	    regridCenter = transNewXin[firstChan]+transCHAN_WIDTH[firstChan]/2.;
@@ -3036,11 +3038,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  else{
 	    regridCenter = transNewXin[firstChan]-transCHAN_WIDTH[firstChan]/2.;
 	  }
-	  centerIsStart = True;
+	  centerIsStart = true;
 	}
 	else{
 	  if(centerIsStart){ // start is the center of the first channel
-	    Double tcWidth;
+	    double tcWidth;
 	    if(regridChanWidth > 0.){ 
 	      tcWidth = regridChanWidth;
 	    }
@@ -3061,10 +3063,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
       else if(regridQuant=="wave"){ ///////////////////////
 	// wavelength ...
-	lDouble regridCenterWav; 
+	long double regridCenterWav;
 	if(regridCenter > 0.){
 	  if(centerIsStart){
-	    Double tcWidth;
+	    double tcWidth;
 	    if(regridChanWidth > 0.){
 	      tcWidth = regridChanWidth;
 	    }
@@ -3085,11 +3087,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else{ // center was not specified
 	  regridCenterF = (transNewXin[0] + transNewXin[oldNUM_CHAN-1])/2.;
 	  regridCenterWav = lambda(regridCenterF);
-	  centerIsStart = False;
+	  centerIsStart = false;
 	}
 	if(nchan>0){
-	  lDouble cw;
-	  lDouble divbytwo = 0.5;
+	  long double cw;
+	  long double divbytwo = 0.5;
 	  if(centerIsStart){
 	    divbytwo = 1.;
 	  }
@@ -3097,28 +3099,28 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    cw = regridChanWidth;
 	  }
 	  else{ // determine channel width from first channel
-	    lDouble upEdge = lambda(transNewXin[0]-transCHAN_WIDTH[0]);
-	    lDouble loEdge = lambda(transNewXin[0]+transCHAN_WIDTH[0]);
+	    long double upEdge = lambda(transNewXin[0]-transCHAN_WIDTH[0]);
+	    long double loEdge = lambda(transNewXin[0]+transCHAN_WIDTH[0]);
 	    cw = abs(upEdge-loEdge); 
 	  }
-	  lDouble bwUpperEndF = 0.;
+	  long double bwUpperEndF = 0.;
 	  if(centerIsStart && !startIsEnd){
-	    bwUpperEndF = freq_from_lambda(regridCenterWav - (lDouble)nchan*cw*divbytwo);	    
+	    bwUpperEndF = freq_from_lambda(regridCenterWav - (long double)nchan*cw*divbytwo);
 	  }
 	  else{
-	    bwUpperEndF = freq_from_lambda(regridCenterWav + (lDouble)nchan*cw*divbytwo);
+	    bwUpperEndF = freq_from_lambda(regridCenterWav + (long double)nchan*cw*divbytwo);
 	  }
 	  regridBandwidthF = (bwUpperEndF-regridCenterF)/divbytwo; 
 	  // can convert start to center
 	  if(centerIsStart){
 	    if(startIsEnd){
-	      regridCenterWav = regridCenterWav + (lDouble)nchan*cw/2.;
+	      regridCenterWav = regridCenterWav + (long double)nchan*cw/2.;
 	    }
 	    else{
-	      regridCenterWav = regridCenterWav - (lDouble)nchan*cw/2.;
+	      regridCenterWav = regridCenterWav - (long double)nchan*cw/2.;
 	    }
 	    regridCenterF = freq_from_lambda(regridCenterWav);
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
 	  nchan=0; // indicate that nchan should not be used in the following
 	}
@@ -3132,36 +3134,36 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      regridCenterWav = regridCenter - regridBandwidth/2.;
 	    }
 	    regridCenterF = freq_from_lambda(regridCenterWav);
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
-	  lDouble bwUpperEndF =  lambda(regridCenterWav - regridBandwidth/2.);
+	  long double bwUpperEndF =  lambda(regridCenterWav - regridBandwidth/2.);
 	  regridBandwidthF = 2.* (bwUpperEndF - regridCenterF); 
 	}
 	if(regridChanWidth>0. && regridChanWidth/2.< regridCenterWav){
-	  lDouble chanUpperEdgeF =  lambda(regridCenterWav - regridChanWidth/2.);
+	  long double chanUpperEdgeF =  lambda(regridCenterWav - regridChanWidth/2.);
 	  regridChanWidthF = 2.* (chanUpperEdgeF - regridCenterF); 
 	}
       }
       else{
 	oss << "Invalid value " << regridQuant << " for parameter \"mode\".";
 	message = oss.str();
-	return False;
+	return false;
       }
       // (transformation of regrid parameters to frequencies completed)
       
       // then determine the actually possible parameters
-      lDouble theRegridCenterF;
-      lDouble theRegridBWF;
-      lDouble theCentralChanWidthF;
+      long double theRegridCenterF;
+      long double theRegridBWF;
+      long double theCentralChanWidthF;
       
       // for vrad and vopt also need to keep this adjusted value
-      lDouble theChanWidthX = -1.;
+      long double theChanWidthX = -1.;
 
       if(regridCenterF < 0.){ //  means "not set"
 	// keep regrid center as it is in the data
 	theRegridCenterF = (transNewXin[0] - transCHAN_WIDTH[0]/2. 
 			    + transNewXin[oldNUM_CHAN-1]+transCHAN_WIDTH[oldNUM_CHAN-1]/2.)/2.;
-	centerIsStart = False;
+	centerIsStart = false;
       }
       else { // regridCenterF was set
 	// keep center in limits
@@ -3173,7 +3175,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  oss << "*** Reset to maximum possible value " <<  theRegridCenterF  << " Hz";
 	}
 	else if( theRegridCenterF < (transNewXin[0]-transCHAN_WIDTH[0]/2.)  ){ 
-	  Double diff = (transNewXin[0]-transCHAN_WIDTH[0]/2.) - theRegridCenterF;
+	  double diff = (transNewXin[0]-transCHAN_WIDTH[0]/2.) - theRegridCenterF;
 	  // cope with numerical accuracy problems
 	  if(diff>1.){
 	    oss << "*** Requested center of SPW " << theRegridCenterF << " Hz is smaller than minimum possible value";
@@ -3211,7 +3213,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  if(regridCenterF <= 0.|| regridCenter <-C::c ){ // center was not set by user but calculated
 	    // need to update
 	    theRegridCenterF = transNewXin[0] - transCHAN_WIDTH[0]/2. + theRegridBWF/2.;
-	    centerIsStart = False;
+	    centerIsStart = false;
 	  }
 	  else if(nchan<0){ // center but not nchan was set by user
 	    // verify that the bandwidth is correct
@@ -3233,8 +3235,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      }
 	    }
 	    else{ // center is center
-	      theRegridBWF = 2. * min((Double)(theRegridCenterF - transNewXin[0] - transCHAN_WIDTH[0]), 
-				      (Double)(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1] 
+	      theRegridBWF = 2. * min((double)(theRegridCenterF - transNewXin[0] - transCHAN_WIDTH[0]),
+				      (double)(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]
 					       - theRegridCenterF));
 	    }
 	  }
@@ -3247,7 +3249,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  else{
 	    theRegridCenterF = theRegridCenterF + theRegridBWF/2.;
 	  }
-	  centerIsStart = False;
+	  centerIsStart = false;
 	}
       }
       else { // regridBandwidthF was set
@@ -3263,17 +3265,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  else{
 	    theRegridCenterF = theRegridCenterF + theRegridBWF/2.;
 	  }
-	  centerIsStart = False;
+	  centerIsStart = false;
 	}
 	{
-	  Double rangeTol = 1.; // Hz
+	  double rangeTol = 1.; // Hz
 	  if((regridQuant=="vopt" || regridQuant=="wave")){ // i.e. if the center is the center w.r.t. wavelength
 	    rangeTol = transCHAN_WIDTH[0];
 	  }
 	  if((theRegridCenterF + theRegridBWF / 2.) -  (transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]/2.) > rangeTol ){
 	    oss << " *** Input spectral window exceeds upper end of original window. Adjusting to max. possible value." << endl;	  
-	    theRegridBWF = min((Double)fabs(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]/2. - theRegridCenterF),
-			       (Double)fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0]/2.)) * 2.;
+	    theRegridBWF = min((double)fabs(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]/2. - theRegridCenterF),
+			       (double)fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0]/2.)) * 2.;
 	    if(theRegridBWF<transCHAN_WIDTH[0]){
 	      theRegridCenterF = (transNewXin[0]+transCHAN_WIDTH[oldNUM_CHAN-1]+transCHAN_WIDTH[oldNUM_CHAN-1]/2.-transCHAN_WIDTH[0]/2.)/2.;
 	      theRegridBWF = transCHAN_WIDTH[oldNUM_CHAN-1]-transNewXin[0]
@@ -3282,8 +3284,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	  if((theRegridCenterF - theRegridBWF/2.) - (transNewXin[0] - transCHAN_WIDTH[0]/2.) < -rangeTol ){
 	    oss << " *** Input spectral window exceeds lower end of original window. Adjusting to max. possible value." << endl;
-	    theRegridBWF = min((Double)fabs(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]/2. - theRegridCenterF),
-			       (Double)fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0]/2.)) * 2.;
+	    theRegridBWF = min((double)fabs(transNewXin[oldNUM_CHAN-1] + transCHAN_WIDTH[oldNUM_CHAN-1]/2. - theRegridCenterF),
+			       (double)fabs(theRegridCenterF - transNewXin[0] + transCHAN_WIDTH[0]/2.)) * 2.;
 	    if(theRegridBWF<transCHAN_WIDTH[0]){
 	      theRegridCenterF = (transNewXin[0]+transCHAN_WIDTH[oldNUM_CHAN-1]+transCHAN_WIDTH[oldNUM_CHAN-1]/2.-transCHAN_WIDTH[0]/2.)/2.;
 	      theRegridBWF = transCHAN_WIDTH[oldNUM_CHAN-1]-transNewXin[0]
@@ -3312,9 +3314,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
 	else if(theCentralChanWidthF<transCHAN_WIDTH[0]){ // check if too small
 	  // determine smallest channel width
-	  lDouble smallestChanWidth = 1E30;
-	  Int ii = 0;
-	  for(Int i=0; i<oldNUM_CHAN; i++){
+	  long double smallestChanWidth = 1E30;
+	  int ii = 0;
+	  for(int i=0; i<oldNUM_CHAN; i++){
 	    if(transCHAN_WIDTH[i] < smallestChanWidth){ 
 	      smallestChanWidth = transCHAN_WIDTH[i];
 	      ii = i;
@@ -3332,7 +3334,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 				    - vopt(transNewXin[ii]+transCHAN_WIDTH[ii]/2.,regridVeloRestfrq)) * 2. << " m/s";
 	    }
 	    message = oss.str();
-	    return False;  
+	    return false;
 	  }
 	  else { // input channel width was OK, memorize
 	    theChanWidthX = regridChanWidth;
@@ -3375,35 +3377,35 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
        
       // now calculate newChanLoBound, and newChanHiBound from
       // theRegridCenterF, theRegridBWF, theCentralChanWidthF
-      vector<lDouble> loFBup; // the lower bounds for the new channels 
+      vector<long double> loFBup; // the lower bounds for the new channels
                              // starting from the central channel going up
-      vector<lDouble> hiFBup; // the lower bounds for the new channels 
+      vector<long double> hiFBup; // the lower bounds for the new channels
 	                     // starting from the central channel going up
-      vector<lDouble> loFBdown; // the lower bounds for the new channels
+      vector<long double> loFBdown; // the lower bounds for the new channels
                                // starting from the central channel going down
-      vector<lDouble> hiFBdown; // the lower bounds for the new channels
+      vector<long double> hiFBdown; // the lower bounds for the new channels
                                // starting from the central channel going down
       
-      lDouble edgeTolerance = theCentralChanWidthF*0.01; // needed to avoid numerical accuracy problems
+      long double edgeTolerance = theCentralChanWidthF*0.01; // needed to avoid numerical accuracy problems
 
       if(regridQuant=="vrad"){
 	// regridding in radio velocity ...
 	
 	// create freq boundaries equidistant and contiguous in radio velocity
-	lDouble upperEndF = theRegridCenterF + theRegridBWF/2.;
-	lDouble lowerEndF = theRegridCenterF - theRegridBWF/2.;
-	lDouble upperEndV = vrad(upperEndF,regridVeloRestfrq);
-	lDouble lowerEndV = vrad(lowerEndF,regridVeloRestfrq);
-	lDouble velLo;
-	lDouble velHi;
+	long double upperEndF = theRegridCenterF + theRegridBWF/2.;
+	long double lowerEndF = theRegridCenterF - theRegridBWF/2.;
+	long double upperEndV = vrad(upperEndF,regridVeloRestfrq);
+	long double lowerEndV = vrad(lowerEndF,regridVeloRestfrq);
+	long double velLo;
+	long double velHi;
 
 
 	//    Want to keep the center of the center channel at the center of
 	//    the new center channel if the bandwidth is an odd multiple of the
         //    new channel width,
 	//    otherwise the center channel is the lower edge of the new center channel
-	lDouble tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
-	if((Int)tnumChan % 2 != 0 ){
+	long double tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
+	if((int)tnumChan % 2 != 0 ){
           // odd multiple 
 	  loFBup.push_back(theRegridCenterF-theCentralChanWidthF/2.);
 	  hiFBup.push_back(theRegridCenterF+theCentralChanWidthF/2.);
@@ -3430,7 +3432,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	velHi = velLo - theChanWidthX; // vrad goes down as freq goes up!
 	while(upperEndV - theChanWidthX/10. < velHi){ // (preventing accuracy problems)
 	  // calc frequency of the upper end (in freq) of the next channel
-	  lDouble freqHi = freq_from_vrad(velHi,regridVeloRestfrq);
+	  long double freqHi = freq_from_vrad(velHi,regridVeloRestfrq);
 	  if(freqHi<=upperEndF+edgeTolerance){ // end of bandwidth not yet reached
 	    loFBup.push_back(hiFBup.back());
 	    hiFBup.push_back(freqHi);
@@ -3456,7 +3458,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	velLo = velHi + theChanWidthX; // vrad goes up as freq goes down!
 	while(velLo < lowerEndV + theChanWidthX/10.){ // (preventing accuracy problems)  
 	  // calc frequency of the lower end (in freq) of the next channel
-	  lDouble freqLo = freq_from_vrad(velLo,regridVeloRestfrq);
+	  long double freqLo = freq_from_vrad(velLo,regridVeloRestfrq);
 	  if(freqLo>=lowerEndF-edgeTolerance){ // end of bandwidth not yet reached
 	    hiFBdown.push_back(loFBdown.back());
 	    loFBdown.push_back(freqLo);
@@ -3479,12 +3481,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	// regridding in optical velocity ...
 	
 	// create freq boundaries equidistant and contiguous in optical velocity
-	lDouble upperEndF = theRegridCenterF + theRegridBWF/2.;
-	lDouble lowerEndF = theRegridCenterF - theRegridBWF/2.;
-	lDouble upperEndV = vopt(upperEndF,regridVeloRestfrq);
-	lDouble lowerEndV = vopt(lowerEndF,regridVeloRestfrq);
-	lDouble velLo;
-	lDouble velHi;
+	long double upperEndF = theRegridCenterF + theRegridBWF/2.;
+	long double lowerEndF = theRegridCenterF - theRegridBWF/2.;
+	long double upperEndV = vopt(upperEndF,regridVeloRestfrq);
+	long double lowerEndV = vopt(lowerEndF,regridVeloRestfrq);
+	long double velLo;
+	long double velHi;
 
 	//    Want to keep the center of the center channel at the center of
 	//    the new center channel if the bandwidth is an odd multiple of the
@@ -3493,8 +3495,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//    channel
 
 	// enlarged edge tolerance since channels non-equidistant in freq
-	lDouble tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF); 
-	if((Int)tnumChan % 2 != 0 ){
+	long double tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
+	if((int)tnumChan % 2 != 0 ){
           // odd multiple 
 	  loFBup.push_back(theRegridCenterF-theCentralChanWidthF/2.);
 	  hiFBup.push_back(theRegridCenterF+theCentralChanWidthF/2.);
@@ -3520,7 +3522,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	velHi = velLo - theChanWidthX; // vopt goes down as freq goes up!
 	while(upperEndV - velHi < theChanWidthX/10.){ // (preventing accuracy problems)
 	  // calc frequency of the upper end (in freq) of the next channel
-	  lDouble freqHi = freq_from_vopt(velHi,regridVeloRestfrq);
+	  long double freqHi = freq_from_vopt(velHi,regridVeloRestfrq);
 	  if(freqHi<=upperEndF+edgeTolerance){ // end of bandwidth not yet reached
 	    loFBup.push_back(hiFBup.back());
 	    hiFBup.push_back(freqHi);
@@ -3546,7 +3548,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	velLo = velHi + theChanWidthX; // vopt goes up as freq goes down!
 	while(velLo - lowerEndV < theChanWidthX/10.){ // (preventing accuracy problems)  
 	  // calc frequency of the lower end (in freq) of the next channel
-	  lDouble freqLo = freq_from_vopt(velLo,regridVeloRestfrq);
+	  long double freqLo = freq_from_vopt(velLo,regridVeloRestfrq);
 	  if(freqLo>=lowerEndF-edgeTolerance){ // end of bandwidth not yet reached
 	    hiFBdown.push_back(loFBdown.back());
 	    loFBdown.push_back(freqLo);
@@ -3569,18 +3571,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	// regridding in frequency  ...
 	
 	// create freq boundaries equidistant and contiguous in frequency
-	lDouble upperEndF = theRegridCenterF + theRegridBWF/2.;
-	lDouble lowerEndF = theRegridCenterF - theRegridBWF/2.;
+	long double upperEndF = theRegridCenterF + theRegridBWF/2.;
+	long double lowerEndF = theRegridCenterF - theRegridBWF/2.;
 
 	//    Want to keep the center of the center channel at the center of
 	//    the new center channel if the bandwidth is an odd multiple of the
         //    new channel width, 
 	//    otherwise the center channel is the lower edge of the new center channel
-	lDouble tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
+	long double tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
 
 	//cout << "theRegridBWF " << theRegridBWF << " upperEndF " << upperEndF << " lowerEndF " << lowerEndF << " tnumChan " << tnumChan << endl;
 
-	if((Int) tnumChan % 2 != 0){
+	if((int) tnumChan % 2 != 0){
           // odd multiple 
 	  loFBup.push_back(theRegridCenterF-theCentralChanWidthF/2.);
 	  hiFBup.push_back(theRegridCenterF+theCentralChanWidthF/2.);
@@ -3596,7 +3598,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	while(hiFBup.back()< upperEndF+edgeTolerance){
 	  // calc frequency of the upper end of the next channel
-	  lDouble freqHi = hiFBup.back() + theCentralChanWidthF;
+	  long double freqHi = hiFBup.back() + theCentralChanWidthF;
 	  if(freqHi<=upperEndF+edgeTolerance){ // end of bandwidth not yet reached
 	    loFBup.push_back(hiFBup.back());
 	    hiFBup.push_back(freqHi);
@@ -3608,7 +3610,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	while(loFBdown.back() > lowerEndF-edgeTolerance){
 	  // calc frequency of the lower end of the next channel
-	  lDouble freqLo = loFBdown.back() - theCentralChanWidthF;
+	  long double freqLo = loFBdown.back() - theCentralChanWidthF;
 	  if(freqLo>=lowerEndF-edgeTolerance){ // end of bandwidth not yet reached
 	    hiFBdown.push_back(loFBdown.back());
 	    loFBdown.push_back(freqLo);
@@ -3622,20 +3624,20 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	// regridding in wavelength  ...
 	
 	// create freq boundaries equidistant and contiguous in wavelength
-	lDouble upperEndF = theRegridCenterF + theRegridBWF/2.;
-	lDouble lowerEndF = theRegridCenterF - theRegridBWF/2.;
-	lDouble upperEndL = lambda(upperEndF);
-	lDouble lowerEndL = lambda(lowerEndF);
-	lDouble lambdaLo;
-	lDouble lambdaHi;
+	long double upperEndF = theRegridCenterF + theRegridBWF/2.;
+	long double lowerEndF = theRegridCenterF - theRegridBWF/2.;
+	long double upperEndL = lambda(upperEndF);
+	long double lowerEndL = lambda(lowerEndF);
+	long double lambdaLo;
+	long double lambdaHi;
 
 	//    Want to keep the center of the center channel at the center of
 	//    the new center channel if the bandwidth is an odd multiple of the
 	//    new channel width, 
 	//    otherwise the center channel is the lower edge of the new center
 	//    channel
-	lDouble tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
-	if((Int)tnumChan % 2 != 0){
+	long double tnumChan = floor((theRegridBWF+edgeTolerance)/theCentralChanWidthF);
+	if((int)tnumChan % 2 != 0){
           // odd multiple 
 	  loFBup.push_back(theRegridCenterF-theCentralChanWidthF/2.);
 	  hiFBup.push_back(theRegridCenterF+theCentralChanWidthF/2.);
@@ -3660,7 +3662,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	lambdaHi = lambdaLo - theChanWidthX; // lambda goes down as freq goes up!
 	while(upperEndL - lambdaHi < theChanWidthX/10.){ // (preventing accuracy problems)
 	  // calc frequency of the upper end (in freq) of the next channel
-	  lDouble freqHi = freq_from_lambda(lambdaHi);
+	  long double freqHi = freq_from_lambda(lambdaHi);
 	  if(freqHi<=upperEndF+edgeTolerance){ // end of bandwidth not yet reached
 	    loFBup.push_back(hiFBup.back());
 	    hiFBup.push_back(freqHi);
@@ -3687,7 +3689,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	lambdaLo = lambdaHi + theChanWidthX; // lambda goes up as freq goes down!
 	while(lambdaLo - lowerEndL < theChanWidthX/10.){  // (preventing accuracy problems) 
 	  // calc frequency of the lower end (in freq) of the next channel
-	  lDouble freqLo = freq_from_lambda(lambdaLo);
+	  long double freqLo = freq_from_lambda(lambdaLo);
 	  if(freqLo>=lowerEndF-edgeTolerance){ // end of bandwidth not yet reached
 	    hiFBdown.push_back(loFBdown.back());
 	    loFBdown.push_back(freqLo);
@@ -3710,27 +3712,27 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       else{ // should not get here
 	oss << "Invalid value " << regridQuant << " for parameter \"mode\".";
 	message = oss.str();
-	return False;
+	return false;
       }
 
-      Int numNewChanDown = loFBdown.size();
-      Int numNewChanUp = loFBup.size();
+      int numNewChanDown = loFBdown.size();
+      int numNewChanUp = loFBup.size();
 
       // central channel contained in both vectors
       newChanLoBound.resize(numNewChanDown+numNewChanUp - 1);
 
       newChanHiBound.resize(numNewChanDown+numNewChanUp - 1);
-      for(Int i=0; i<numNewChanDown; i++){ 
-	Int k = numNewChanDown-i-1; // need to assign in reverse
+      for(int i=0; i<numNewChanDown; i++){
+	int k = numNewChanDown-i-1; // need to assign in reverse
 	newChanLoBound[i] = loFBdown[k];
 	newChanHiBound[i] = hiFBdown[k];
       }
-      for(Int i=1; i<numNewChanUp; i++){ // start at 1 to omit the central channel here
+      for(int i=1; i<numNewChanUp; i++){ // start at 1 to omit the central channel here
 	newChanLoBound[i+numNewChanDown-1] = loFBup[i];
 	newChanHiBound[i+numNewChanDown-1] = hiFBup[i];
       }
       
-      uInt nc = newChanLoBound.size();
+      unsigned int nc = newChanLoBound.size();
       oss << " Number of channels = " << nc << endl;
       oss << " Total width of SPW (in output frame) = " << newChanHiBound[nc-1] - newChanLoBound[0] 
 	  << " Hz" << endl;
@@ -3738,10 +3740,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  << " upper edge = " << newChanHiBound[nc-1] << " Hz" << endl;
 
       if(isDescending){ // original SPW was in reverse order; need to restore that
-	Vector<Double> tempL, tempU;
+	Vector<double> tempL, tempU;
 	tempL.assign(newChanLoBound);
 	tempU.assign(newChanHiBound);
-	for(uInt i=0; i<nc; i++){
+	for(unsigned int i=0; i<nc; i++){
 	  newChanLoBound(i) = tempL(nc-1-i);
 	  newChanHiBound(i) = tempU(nc-1-i);
 	}
@@ -3749,43 +3751,43 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       message = oss.str();
 
-      return True;
+      return true;
       
     } // end if (regridQuant== ...
 
   }
 
-  Bool SubMS::convertGridPars(LogIO& os,
-			      const String& mode, 
+  bool SubMS::convertGridPars(LogIO& os,
+			      const std::string& mode,
 			      const int nchan, 
-			      const String& start, 
-			      const String& width,
-			      const String& interp, 
-			      const String& restfreq, 
-			      const String& outframe,
-			      const String& veltype,
-			      String& t_mode,
-			      String& t_outframe,
-			      String& t_regridQuantity,
-			      Double& t_restfreq,
-			      String& t_regridInterpMeth,
-			      Double& t_cstart, 
-			      Double& t_bandwidth,
-			      Double& t_cwidth,
-			      Bool& t_centerIsStart, 
-			      Bool& t_startIsEnd,			      
-			      Int& t_nchan,
-			      Int& t_width,
-			      Int& t_start
+			      const std::string& start,
+			      const std::string& width,
+			      const std::string& interp,
+			      const std::string& restfreq,
+			      const std::string& outframe,
+			      const std::string& veltype,
+			      std::string& t_mode,
+			      std::string& t_outframe,
+			      std::string& t_regridQuantity,
+			      double& t_restfreq,
+			      std::string& t_regridInterpMeth,
+			      double& t_cstart,
+			      double& t_bandwidth,
+			      double& t_cwidth,
+			      bool& t_centerIsStart,
+			      bool& t_startIsEnd,
+			      int& t_nchan,
+			      int& t_width,
+			      int& t_start
 			      ){
-    Bool rstat(False);
+    bool rstat(false);
     
     try {
       
       os << LogOrigin("SubMS", "convertGridPars");
       
       casacore::QuantumHolder qh;
-      String error;
+      std::string error;
 
       t_mode = mode;
       t_restfreq = 0.; 
@@ -3795,7 +3797,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
 	else{
 	  os << LogIO::SEVERE  << "restfreq: " << error << LogIO::POST; 	  
-	  return False;
+	  return false;
 	}
       }
       
@@ -3806,7 +3808,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       t_nchan = -1; 
       t_width = 0;
       t_start = -1;
-      t_startIsEnd = False; // False means that start specifies the lower end in frequency (default)
+      t_startIsEnd = false; // False means that start specifies the lower end in frequency (default)
       // True means that start specifies the upper end in frequency
 
       if(!start.empty() && !(start=="[]")){ // start was set
@@ -3814,7 +3816,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  t_start = atoi(start.c_str());
 	}
 	if(t_mode == "channel_b"){
-	  t_cstart = Double(atoi(start.c_str()));
+	  t_cstart = double(atoi(start.c_str()));
 	}
 	else if(t_mode == "frequency"){
 	  if(qh.fromString(error, start)){
@@ -3822,7 +3824,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	  else{
 	    os << LogIO::SEVERE  << "start: " << error << LogIO::POST; 	  
-	    return False;
+	    return false;
 	  }	
 	}
 	else if(t_mode == "velocity"){
@@ -3831,59 +3833,59 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	  else{
 	    os << LogIO::SEVERE << "start: " << error << LogIO::POST; 	  
-	    return False;
+	    return false;
 	  }	
 	}
       }
       if(!width.empty() && !(width=="[]")){ // channel width was set
 	if(t_mode == "channel"){
-	  Int w = atoi(width.c_str());
+	  int w = atoi(width.c_str());
 	  t_width = abs(w);
 	  if(w<0){
-	    t_startIsEnd = True;
+	    t_startIsEnd = true;
 	  }
 	}
 	else if(t_mode == "channel_b"){
-	  Double w = atoi(width.c_str());
+	  double w = atoi(width.c_str());
 	  t_cwidth = abs(w);
 	  if(w<0){
-	    t_startIsEnd = True;
+	    t_startIsEnd = true;
 	  }	
 	}
 	else if(t_mode == "frequency"){
 	  if(qh.fromString(error, width)){
-	    Double w = qh.asQuantity().getValue("Hz");
+	    double w = qh.asQuantity().getValue("Hz");
 	    t_cwidth = abs(w);
 	    if(w<0){
-	      t_startIsEnd = True;
+	      t_startIsEnd = true;
 	    }	
 	  }
 	  else{
 	    os << LogIO::SEVERE << "width: " << error << LogIO::POST; 	  
-	    return False;
+	    return false;
 	  }	
 	}
 	else if(t_mode == "velocity"){
 	  if(qh.fromString(error, width)){
-	    Double w = qh.asQuantity().getValue("m/s");
+	    double w = qh.asQuantity().getValue("m/s");
 	    t_cwidth = abs(w);
 	    if(w>=0){
-	      t_startIsEnd = True; 
+	      t_startIsEnd = true;
 	    }		
 	  }
 	  else{
 	    os << LogIO::SEVERE << "width: " << error << LogIO::POST; 	  
-	    return False;	    
+	    return false;
 	  }
 	}
       }
       if(nchan > 0){ // number of output channels was set
 	if(t_mode == "channel_b"){
 	  if(t_cwidth>0){
-	    t_bandwidth = Double(nchan*t_cwidth);
+	    t_bandwidth = double(nchan*t_cwidth);
 	  }
 	  else{
-	    t_bandwidth = Double(nchan);	  
+	    t_bandwidth = double(nchan);
 	  }
 	}
 	else{
@@ -3903,7 +3905,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       else if(t_mode == "velocity"){
 	if(t_restfreq == 0.){
 	  os << LogIO::SEVERE << "Need to set restfreq in velocity mode." << LogIO::POST; 
-	  return False;
+	  return false;
 	}	
 	t_regridQuantity = "vrad";
 	if(veltype == "optical"){
@@ -3916,61 +3918,61 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }   
       else{
 	os << LogIO::WARN << "Invalid mode " << t_mode << LogIO::POST;
-	return False;
+	return false;
       }
       
       t_outframe=outframe;
       t_regridInterpMeth=interp;
-      t_centerIsStart = True;
+      t_centerIsStart = true;
             
       // end prepare regridding parameters
       
-      rstat = True;
+      rstat = true;
 
     } catch (AipsError x) {
       os << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-      rstat = False;
+      rstat = false;
     }
     return rstat;
   }
 
 
-  Bool SubMS::calcChanFreqs(LogIO& os,
-			    Vector<Double>& newCHAN_FREQ, 
-			    Vector<Double>& newCHAN_WIDTH,
-			    const Vector<Double>& oldCHAN_FREQ, 
-			    const Vector<Double>& oldCHAN_WIDTH,
+  bool SubMS::calcChanFreqs(LogIO& os,
+			    Vector<double>& newCHAN_FREQ,
+			    Vector<double>& newCHAN_WIDTH,
+			    const Vector<double>& oldCHAN_FREQ,
+			    const Vector<double>& oldCHAN_WIDTH,
 			    const MDirection  phaseCenter,
 			    const MFrequency::Types theOldRefFrame,
 			    const MEpoch theObsTime,
 			    const MPosition mObsPos,
-			    const String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const String& start, 
-			    const String& width,
-			    const String& restfreq, 
-			    const String& outframe,
-			    const String& veltype,
-			    Bool verbose
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
+			    bool verbose
 			    ){
 
-    Vector<Double> newChanLoBound; 
-    Vector<Double> newChanHiBound;
-    String t_phasec;
+    Vector<double> newChanLoBound;
+    Vector<double> newChanHiBound;
+    std::string t_phasec;
 
-    String t_mode;
-    String t_outframe;
-    String t_regridQuantity;
-    Double t_restfreq;
-    String t_regridInterpMeth;
-    Double t_cstart;
-    Double t_bandwidth;
-    Double t_cwidth;
-    Bool t_centerIsStart;
-    Bool t_startIsEnd;
-    Int t_nchan;
-    Int t_width;
-    Int t_start;
+    std::string t_mode;
+    std::string t_outframe;
+    std::string t_regridQuantity;
+    double t_restfreq;
+    std::string t_regridInterpMeth;
+    double t_cstart;
+    double t_bandwidth;
+    double t_cwidth;
+    bool t_centerIsStart;
+    bool t_startIsEnd;
+    int t_nchan;
+    int t_width;
+    int t_start;
 
     if(!convertGridPars(os,
 			mode, 
@@ -3998,48 +4000,48 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			)
        ){
       // an error occured
-      return False;
+      return false;
     }
 
     // reference frame transformation
-    Bool needTransform = True;
+    bool needTransform = true;
     MFrequency::Types theFrame;
     if(outframe==""){ // no ref frame given 
       // keep the reference frame as is
       theFrame = theOldRefFrame;
-      needTransform = False;
+      needTransform = false;
     }
     else if(!MFrequency::getType(theFrame, outframe)){
       os << LogIO::SEVERE
 	 << "Parameter \"outframe\" value " << outframe << " is invalid." 
 	 << LogIO::POST;
-      return False;
+      return false;
     }
     else if (theFrame == theOldRefFrame){
-      needTransform = False;
+      needTransform = false;
     }
 
-    uInt oldNUM_CHAN = oldCHAN_FREQ.size();
+    unsigned int oldNUM_CHAN = oldCHAN_FREQ.size();
     if(oldNUM_CHAN == 0){
       newCHAN_FREQ.resize(0);
       newCHAN_WIDTH.resize(0);
-      return True;
+      return true;
     }
 
     if(oldNUM_CHAN != oldCHAN_WIDTH.size()){
       os << LogIO::SEVERE
 	 << "Internal error: inconsistent dimensions of input channel freq and width arrays." 
 	 << LogIO::POST;
-      return False;
+      return false;
     }      
 
-    Vector<Double> absOldCHAN_WIDTH;
+    Vector<double> absOldCHAN_WIDTH;
     absOldCHAN_WIDTH.assign(oldCHAN_WIDTH);
     {
-      Bool negativeWidths = False;
-      for(uInt i=0; i<oldCHAN_WIDTH.size(); i++){
+      bool negativeWidths = false;
+      for(unsigned int i=0; i<oldCHAN_WIDTH.size(); i++){
 	if(oldCHAN_WIDTH(i) < 0.){
-	  negativeWidths = True;
+	  negativeWidths = true;
 	  absOldCHAN_WIDTH(i) = -oldCHAN_WIDTH(i);
 	}
       }
@@ -4050,18 +4052,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
     }
 
-    Vector<Double> transNewXin;
-    Vector<Double> transCHAN_WIDTH(oldNUM_CHAN);
+    Vector<double> transNewXin;
+    Vector<double> transCHAN_WIDTH(oldNUM_CHAN);
 
     if(needTransform){
       transNewXin.resize(oldNUM_CHAN);
       // set up conversion
-      Unit unit(String("Hz"));
+      Unit unit(std::string("Hz"));
       MFrequency::Ref fromFrame = MFrequency::Ref(theOldRefFrame, MeasFrame(phaseCenter, mObsPos, theObsTime));
       MFrequency::Ref toFrame = MFrequency::Ref(theFrame, MeasFrame(phaseCenter, mObsPos, theObsTime));
       MFrequency::Convert freqTrans(unit, fromFrame, toFrame);
       
-      for(uInt i=0; i<oldNUM_CHAN; i++){
+      for(unsigned int i=0; i<oldNUM_CHAN; i++){
 	transNewXin[i] = freqTrans(oldCHAN_FREQ[i]).get(unit).getValue();
 	transCHAN_WIDTH[i] = freqTrans(oldCHAN_FREQ[i] +
 				       absOldCHAN_WIDTH[i]/2.).get(unit).getValue()
@@ -4077,7 +4079,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     // calculate new grid
 
-    String message;
+    std::string message;
 
     if(!regridChanBounds(newChanLoBound, 
 			 newChanHiBound,
@@ -4097,7 +4099,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			 )
        ){ // there was an error
       os << LogIO::WARN << message << LogIO::POST;
-      return False;
+      return false;
     }
     
     if(verbose){
@@ -4105,57 +4107,57 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     }
 
     // we have a useful set of channel boundaries
-    uInt newNUM_CHAN = newChanLoBound.size();
+    unsigned int newNUM_CHAN = newChanLoBound.size();
     
     // complete the calculation of the new channel centers and widths
     // from newNUM_CHAN, newChanLoBound, and newChanHiBound 
     newCHAN_FREQ.resize(newNUM_CHAN);
     newCHAN_WIDTH.resize(newNUM_CHAN);
-    for(uInt i=0; i<newNUM_CHAN; i++){
+    for(unsigned int i=0; i<newNUM_CHAN; i++){
       newCHAN_FREQ[i] = (newChanLoBound[i]+newChanHiBound[i])/2.;
       newCHAN_WIDTH[i] = newChanHiBound[i]-newChanLoBound[i];
       //cout << "new lo hi freq width " << newChanLoBound[i] << " " << newChanHiBound[i] << " " << newCHAN_FREQ[i] << " " << newCHAN_WIDTH[i] << endl;
     }
     
-    return True;
+    return true;
 
   }
   
 
-  Bool SubMS::setRegridParameters(vector<Int>& oldSpwId,
-				  vector<Int>& oldFieldId,
-				  vector<Int>& newDataDescId,
-				  vector<Bool>& regrid,
-				  vector<Bool>& transform,
+  bool SubMS::setRegridParameters(vector<int>& oldSpwId,
+				  vector<int>& oldFieldId,
+				  vector<int>& newDataDescId,
+				  vector<bool>& regrid,
+				  vector<bool>& transform,
 				  vector<MDirection>& theFieldDirV,
 				  vector<MPosition>& mObsPosV,
 				  vector<MFrequency::Types>& fromFrameTypeV,
 				  vector<MFrequency::Ref>& outFrameV,
-				  vector< Vector<Double> >& xold, 
-				  vector< Vector<Double> >& xout, 
-				  vector< Vector<Double> >& xin, 
-				  vector<Int>& method,
-				  Bool& msModified,
-				  const String& outframe,
-				  const String& regridQuant,
-				  const Double regridVeloRestfrq,
-				  const String& regridInterpMeth,
-				  const Double regridCenter, 
-				  const Double regridBandwidth, 
-				  const Double regridChanWidth,
-				  const Int regridPhaseCenterFieldId,
+				  vector< Vector<double> >& xold,
+				  vector< Vector<double> >& xout,
+				  vector< Vector<double> >& xin,
+				  vector<int>& method,
+				  bool& msModified,
+				  const std::string& outframe,
+				  const std::string& regridQuant,
+				  const double regridVeloRestfrq,
+				  const std::string& regridInterpMeth,
+				  const double regridCenter,
+				  const double regridBandwidth,
+				  const double regridChanWidth,
+				  const int regridPhaseCenterFieldId,
 				  const MDirection regridPhaseCenter,
-				  const Bool writeTables,
+				  const bool writeTables,
 				  LogIO& os,
-				  String& regridMessage,
-				  const Bool centerIsStart,
-				  const Bool startIsEnd,
-				  const Int nchan,
-				  const Int width,
-				  const Int start
+				  std::string& regridMessage,
+				  const bool centerIsStart,
+				  const bool startIsEnd,
+				  const int nchan,
+				  const int width,
+				  const int start
 				  )
   {
-    Bool rval = True;
+    bool rval = true;
 
     // reset the "done" table.
     newDataDescId.resize(0);
@@ -4175,20 +4177,20 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     
     // Determine the highest data_desc_id from the DATA_DESCRIPTION table
     MSDataDescription ddtable = ms_p.dataDescription();
-    Int origNumDataDescs = ddtable.nrow();
-    Int nextDataDescId = origNumDataDescs - 1;
-    Int numNewDataDesc = 0;
+    int origNumDataDescs = ddtable.nrow();
+    int nextDataDescId = origNumDataDescs - 1;
+    int numNewDataDesc = 0;
 
     // Determine the highest spw_id in the SPW table
     MSSpectralWindow spwtable = ms_p.spectralWindow();
-    Int origNumSPWs = spwtable.nrow();
-    Int nextSPWId = origNumSPWs - 1;
-    Int numNewSPWIds = 0;
+    int origNumSPWs = spwtable.nrow();
+    int nextSPWId = origNumSPWs - 1;
+    int numNewSPWIds = 0;
 
     // Determine the highest row number in the SOURCE table
-    Int origNumSourceRows = 0;
-    Int nextSourceRow = -1;
-    Int numNewSourceRows = 0;
+    int origNumSourceRows = 0;
+    int nextSourceRow = -1;
+    int numNewSourceRows = 0;
     MSSource* p_sourcetable = NULL;
     MSSourceColumns* p_sourceCol = NULL;
     if(Table::isReadable(ms_p.sourceTableName())){
@@ -4203,47 +4205,47 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     }
 
     MSMainColumns mainCols(ms_p);
-    ScalarColumn<Int> fieldIdCol = mainCols.fieldId();
-    ScalarColumn<Int> DDIdCol = mainCols.dataDescId();
+    ScalarColumn<int> fieldIdCol = mainCols.fieldId();
+    ScalarColumn<int> DDIdCol = mainCols.dataDescId();
     ScalarMeasColumn<MEpoch> mainTimeMeasCol = mainCols.timeMeas();
     // other administrational tables
 
     MSDataDescColumns DDCols(ddtable);
-    ScalarColumn<Int> SPWIdCol = DDCols.spectralWindowId(); 
+    ScalarColumn<int> SPWIdCol = DDCols.spectralWindowId();
 
     MSSpWindowColumns SPWCols(spwtable);
-    ScalarColumn<Int> numChanCol = SPWCols.numChan(); 
-    ArrayColumn<Double> chanFreqCol = SPWCols.chanFreq(); 
+    ScalarColumn<int> numChanCol = SPWCols.numChan();
+    ArrayColumn<double> chanFreqCol = SPWCols.chanFreq();
     ArrayMeasColumn<MFrequency> chanFreqMeasCol = SPWCols.chanFreqMeas();
-    ScalarColumn<Int> measFreqRefCol = SPWCols.measFreqRef();
-    ArrayColumn<Double> chanWidthCol = SPWCols.chanWidth(); 
-    ArrayColumn<Double> effectiveBWCol = SPWCols.effectiveBW();   
-    ScalarColumn<Double> refFrequencyCol = SPWCols.refFrequency(); 
+    ScalarColumn<int> measFreqRefCol = SPWCols.measFreqRef();
+    ArrayColumn<double> chanWidthCol = SPWCols.chanWidth();
+    ArrayColumn<double> effectiveBWCol = SPWCols.effectiveBW();
+    ScalarColumn<double> refFrequencyCol = SPWCols.refFrequency();
     ScalarMeasColumn<MFrequency> refFrequencyMeasCol = SPWCols.refFrequencyMeas(); 
-    ArrayColumn<Double> resolutionCol = SPWCols.resolution(); 
-    ScalarColumn<Double> totalBandwidthCol = SPWCols.totalBandwidth();
+    ArrayColumn<double> resolutionCol = SPWCols.resolution();
+    ScalarColumn<double> totalBandwidthCol = SPWCols.totalBandwidth();
 
     MSField fieldtable = ms_p.field();
     MSFieldColumns FIELDCols(fieldtable);
     //ArrayMeasColumn<MDirection> referenceDirMeasCol = FIELDCols.referenceDirMeasCol(); 
     //ScalarMeasColumn<MEpoch>& timeMeasCol = FIELDCols.timeMeas();
-    ScalarColumn<Int> FIELDsourceIdCol = FIELDCols.sourceId(); 
+    ScalarColumn<int> FIELDsourceIdCol = FIELDCols.sourceId();
 
     // calculate mean antenna position for TOPO transformation
     MSAntenna anttable = ms_p.antenna();
     ROMSAntennaColumns ANTCols(anttable);
     ScalarMeasColumn<MPosition> ANTPositionMeasCol = ANTCols.positionMeas(); 
-    ScalarColumn<Bool> ANTflagRowCol = ANTCols.flagRow();
-    Int nAnt = 0;
-    Vector<Double> pos(3); pos=0;
-    for (uInt i=0; i<anttable.nrow(); i++) {
+    ScalarColumn<bool> ANTflagRowCol = ANTCols.flagRow();
+    int nAnt = 0;
+    Vector<double> pos(3); pos=0;
+    for (unsigned int i=0; i<anttable.nrow(); i++) {
       if(!ANTflagRowCol(i)){
 	pos+=ANTPositionMeasCol(i).getValue().get();
 	nAnt++;
       }
     }
     if(nAnt>0){
-      pos /= Double(nAnt);
+      pos /= double(nAnt);
     }
     else {
       os << LogIO::WARN << "No unflagged antennas in this MS. Cannot proceed with regridSpw ..." 
@@ -4257,7 +4259,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     // but use a tabulated version if available (as in clean)
     {
       MPosition Xpos;
-      String Xobservatory;
+      std::string Xobservatory;
       ROMSObservationColumns XObsCols(ms_p.observation());
       if (ms_p.observation().nrow() > 0) {
 	Xobservatory = XObsCols.telescopeName()(mainCols.observationId()(0));
@@ -4287,23 +4289,23 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     }
     
     // create time-sorted index for main table access
-    uInt nMainTabRows = ms_p.nrow();
-    Vector<uInt> sortedI(nMainTabRows);
+    unsigned int nMainTabRows = ms_p.nrow();
+    Vector<unsigned int> sortedI(nMainTabRows);
     {
-      Vector<Double> mainTimesV = mainCols.time().getColumn();
-      GenSortIndirect<Double>::sort(sortedI,mainTimesV);
+      Vector<double> mainTimesV = mainCols.time().getColumn();
+      GenSortIndirect<double>::sort(sortedI,mainTimesV);
     }
     
-    for(uInt mainTabRowI=0; mainTabRowI<nMainTabRows; mainTabRowI++){
+    for(unsigned int mainTabRowI=0; mainTabRowI<nMainTabRows; mainTabRowI++){
     
-      uInt mainTabRow = sortedI(mainTabRowI); // i.e. mainTabRow is sorted in Time
+      unsigned int mainTabRow = sortedI(mainTabRowI); // i.e. mainTabRow is sorted in Time
 
       // For each MAIN table row, the FIELD_ID cell and the DATA_DESC_ID cell are read 
-      Int theFieldId = fieldIdCol(mainTabRow);
-      Int theDataDescId = DDIdCol(mainTabRow);
+      int theFieldId = fieldIdCol(mainTabRow);
+      int theDataDescId = DDIdCol(mainTabRow);
       // and the SPW_ID extracted from the corresponding row in the
       // DATA_DESCRIPTION table.
-      Int theSPWId = -2;
+      int theSPWId = -2;
       if (theDataDescId < origNumDataDescs){
 	theSPWId = SPWIdCol(theDataDescId);
       }
@@ -4313,20 +4315,20 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	   << " reference to non-existing DATA_DESCRIPTION table entry "
            << theDataDescId
 	   << LogIO::POST;
-	rval = False;
+	rval = false;
 	return rval;
       }
 
       // variables saying what has to be done for this row
-      Bool needTransform = False;
-      Bool doRegrid = False;
-      Int equivalentSpwFieldPair = -1;
+      bool needTransform = false;
+      bool doRegrid = false;
+      int equivalentSpwFieldPair = -1;
 
-      String message;
+      std::string message;
 
       //  The pair (theFieldId, theSPWId) is looked up in the "done table". 
-      Int iDone = -1;
-      for (uInt i=0; i<oldSpwId.size(); i++){
+      int iDone = -1;
+      for (unsigned int i=0; i<oldSpwId.size(); i++){
 	if(oldSpwId[i]==theSPWId && (oldFieldId[i]==theFieldId || regridPhaseCenterFieldId>=-1)){ 
 	  // if common phase center is given, treat all fields the same
 	  iDone = i;
@@ -4340,7 +4342,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//   The information necessary for the transformation is extracted:  
 	//   1) center frequency of each channel (taken from the CHAN_FREQ cell
 	//      corresponding to theSPWId in the SPW table)
-	Vector<Double> newXin;
+	Vector<double> newXin;
 	newXin.assign(chanFreqCol(theSPWId));
 	//      -> store in  xin (further below)
 	//   2) reference frame for these frequencies (taken from the
@@ -4364,14 +4366,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else if(regridPhaseCenterFieldId==-1){ // use the given direction
 	  theFieldDir = regridPhaseCenter;
 	}
-	else if((uInt)regridPhaseCenterFieldId < fieldtable.nrow()){ // use this valid field ID
+	else if((unsigned int)regridPhaseCenterFieldId < fieldtable.nrow()){ // use this valid field ID
 	  theFieldDir = FIELDCols.phaseDirMeasCol()(regridPhaseCenterFieldId)(IPosition(1,0));
 	}
 	else{
 	  os << LogIO::SEVERE << "Field to be used as phase center, id " 
 	     << regridPhaseCenterFieldId 
 	     << ", does not exist." << LogIO::POST;
-	  return False;
+	  return false;
 	}
 	//	cout << "theFieldId = " << theFieldId << ", theObsTime = " << theObsTime
 	//	     << ", theFieldDir = " << theFieldDir.getAngle() << endl;
@@ -4384,33 +4386,33 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	// Determine if a reference frame transformation is necessary
 	// Bool 	getType (MFrequency::Types &tp, const String &in)
-	needTransform = True;
+	needTransform = true;
 	MFrequency::Types theFrame;
 	if(outframe==""){ // no ref frame given 
 	  // keep the reference frame as is
 	  theFrame = theOldRefFrame;
-	  needTransform = False;
+	  needTransform = false;
 	}
 	else if(!MFrequency::getType(theFrame, outframe)){
 	  os << LogIO::SEVERE
              << "Parameter \"outframe\" value " << outframe << " is invalid." 
 	     << LogIO::POST;
-	  return False;
+	  return false;
 	}
 	else if (theFrame == theOldRefFrame){
-	  needTransform = False;
+	  needTransform = false;
 	}
 
 	// Perform the pure frequency transformation (no regridding yet)
-	Vector<Double> transNewXin;
+	Vector<double> transNewXin;
 	// also take care of the other parameters of the spectral window
-	Int oldNUM_CHAN = numChanCol(theSPWId); 
-	Vector<Double> oldCHAN_WIDTH = chanWidthCol(theSPWId);
+	int oldNUM_CHAN = numChanCol(theSPWId);
+	Vector<double> oldCHAN_WIDTH = chanWidthCol(theSPWId);
 	{
-	  Bool negativeWidths = False;
-	  for(uInt i=0; i<oldCHAN_WIDTH.nelements(); i++){
+	  bool negativeWidths = false;
+	  for(unsigned int i=0; i<oldCHAN_WIDTH.nelements(); i++){
 	    if(oldCHAN_WIDTH(i) < 0.){
-	      negativeWidths = True;
+	      negativeWidths = true;
 	      oldCHAN_WIDTH(i) = -oldCHAN_WIDTH(i);
 	    }
 	  }
@@ -4421,21 +4423,21 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	}
 	MFrequency oldREF_FREQUENCY = refFrequencyMeasCol(theSPWId);
-	Double oldTOTAL_BANDWIDTH = totalBandwidthCol(theSPWId);
-	Vector<Double> oldEFFECTIVE_BW = effectiveBWCol(theSPWId);   
-	Vector<Double> oldRESOLUTION = resolutionCol(theSPWId);
+	double oldTOTAL_BANDWIDTH = totalBandwidthCol(theSPWId);
+	Vector<double> oldEFFECTIVE_BW = effectiveBWCol(theSPWId);
+	Vector<double> oldRESOLUTION = resolutionCol(theSPWId);
 
 	// storage for values with pure freq trafo applied
-	Vector<Double> transCHAN_WIDTH(oldNUM_CHAN);
+	Vector<double> transCHAN_WIDTH(oldNUM_CHAN);
 	MFrequency transREF_FREQUENCY;
-	Double transTOTAL_BANDWIDTH;
-	Vector<Double> transRESOLUTION(oldNUM_CHAN);;
+	double transTOTAL_BANDWIDTH;
+	Vector<double> transRESOLUTION(oldNUM_CHAN);;
 
 	if(needTransform){
 
 	  transNewXin.resize(oldNUM_CHAN);
 	  // set up conversion
-	  Unit unit(String("Hz"));
+	  Unit unit(std::string("Hz"));
 	  MFrequency::Ref fromFrame = MFrequency::Ref(theOldRefFrame, MeasFrame(theFieldDir, mObsPos, theObsTime));
 	  MFrequency::Ref toFrame = MFrequency::Ref(theFrame, MeasFrame(theFieldDir, mObsPos, theObsTime));
 	  MFrequency::Convert freqTrans(unit, fromFrame, toFrame);
@@ -4443,7 +4445,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  // also create the reference for storage in the "Done" table
 	  outFrame = MFrequency::Ref(theFrame, MeasFrame(theFieldDir, mObsPos, theObsTime));
 
-	  for(Int i=0; i<oldNUM_CHAN; i++){
+	  for(int i=0; i<oldNUM_CHAN; i++){
 	    transNewXin[i] = freqTrans(newXin[i]).get(unit).getValue();
 	    transCHAN_WIDTH[i] = freqTrans(newXin[i] +
 					   oldCHAN_WIDTH[i]/2.).get(unit).getValue()
@@ -4472,22 +4474,22 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	// storage for values with complete freq trafo + regridding applied
 	// (set to default values for the case of no regridding)
-	Vector<Double> newXout;
+	Vector<double> newXout;
 	newXout.assign(transNewXin);
-	Int newNUM_CHAN = oldNUM_CHAN;
-	Vector<Double> newCHAN_WIDTH;
+	int newNUM_CHAN = oldNUM_CHAN;
+	Vector<double> newCHAN_WIDTH;
 	newCHAN_WIDTH.assign(transCHAN_WIDTH);
 	MFrequency newREF_FREQUENCY = transREF_FREQUENCY;
-	Vector<Double> newRESOLUTION;
+	Vector<double> newRESOLUTION;
 	newRESOLUTION.assign(transRESOLUTION);
-	Double newTOTAL_BANDWIDTH = transTOTAL_BANDWIDTH;
-	Vector<Double> newEFFECTIVE_BW;
+	double newTOTAL_BANDWIDTH = transTOTAL_BANDWIDTH;
+	Vector<double> newEFFECTIVE_BW;
 	newEFFECTIVE_BW.assign(oldEFFECTIVE_BW);
-	Int theMethod;
+	int theMethod;
 
 	// check if theSPWId was already handled
-	Int iDone2 = -1;
-	for (uInt i=0; i<oldSpwId.size(); i++){
+	int iDone2 = -1;
+	for (unsigned int i=0; i<oldSpwId.size(); i++){
 	  if(oldSpwId[i]==theSPWId){
 	    iDone2 = i;
 	    break;
@@ -4516,7 +4518,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  // the same time, determine if the transformation is non-linear. If
 	  // so set trafoNonlin (further below).)
 	  
-	  String methodName;
+	  std::string methodName;
 	  
 	  if(regridQuant=="" ||
 	     (regridCenter<-1E30 &&  regridBandwidth <= 0. && regridChanWidth <= 1. 
@@ -4524,7 +4526,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	     ){
 	    // No regridding will take place.
 	    // Set the interpol methods to some dummy value
-	    theMethod = (Int) InterpolateArray1D<Double,Complex>::linear;
+	    theMethod = (int) InterpolateArray1D<double,Complex>::linear;
 	    methodName = "linear";
 	    message = " output frame = " + MFrequency::showType(theFrame) + " (pure transformation of the channel definition)";
 	    // cout <<  regridQuant << " " << regridCenter << " " << regridBandwidth << " " << regridChanWidth << endl;
@@ -4532,39 +4534,39 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  else { // a regrid quantity was chosen
 	    // determine interpolation method (this is common for all possible
 	    // values of regridQuant)
-	    String meth=regridInterpMeth;
-	    meth.downcase();
-	    if(meth.contains("nearest")){
-	      theMethod = (Int) InterpolateArray1D<Double,Complex>::nearestNeighbour;
+	    std::string meth=regridInterpMeth;
+	    casacore::ToLowerCaseInPlace(meth);
+	    if((meth.find("nearest") != std::string::npos)){
+	      theMethod = (int) InterpolateArray1D<double,Complex>::nearestNeighbour;
 	      methodName = "nearestNeighbour";
 	    }
-	    else if(meth.contains("splin")){
-	      theMethod = (Int) InterpolateArray1D<Double,Complex>::spline;
+	    else if((meth.find("splin") != std::string::npos)){
+	      theMethod = (int) InterpolateArray1D<double,Complex>::spline;
 	      methodName = "spline";
 	    }	    
-	    else if(meth.contains("cub")){
-	      theMethod = (Int) InterpolateArray1D<Double,Complex>::cubic;
+	    else if((meth.find("cub") != std::string::npos)){
+	      theMethod = (int) InterpolateArray1D<double,Complex>::cubic;
 	      methodName = "cubic spline";
 	    }
-	    else if(meth.contains("fft")){
+	    else if((meth.find("fft") != std::string::npos)){
 	      // check if input grid is equidistant in frequency
-	      Bool isEquidistant = True;
-	      Double sep = fabs(transCHAN_WIDTH(0));
-	      for(uInt i=1; i<transCHAN_WIDTH.size(); i++){
+	      bool isEquidistant = true;
+	      double sep = fabs(transCHAN_WIDTH(0));
+	      for(unsigned int i=1; i<transCHAN_WIDTH.size(); i++){
 		if((fabs(transCHAN_WIDTH(i)-transCHAN_WIDTH(i-1))>0.1)
 		   || fabs(fabs(transNewXin(i)-transNewXin(i-1))-sep)>0.1 ){
-		  isEquidistant = False;
+		  isEquidistant = false;
 		  break;
 		}
 		sep = fabs(transNewXin(i)-transNewXin(i-1));
 	      }
 
 	      if(isEquidistant){
-		theMethod = (Int) useFFTShift;
+		theMethod = (int) useFFTShift;
 		methodName = "fftshift";
 	      }
 	      else{
-		theMethod = (Int) useLinIntThenFFTShift;
+		theMethod = (int) useLinIntThenFFTShift;
 		methodName = "fftshift (preceeded by a linear transform to make grid equidistant)";
 	      }
 	      // for this method to work, the output grid needs to be equidistant in frequency
@@ -4575,22 +4577,22 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		   << "Parameter \"interpolation\" value \"" << meth << "\" requires an output grid equidistant in frequency."
 		   << endl << "Cannot proceed." 
 		   << LogIO::POST;
-		return False;
+		return false;
 	      }
 	    }
 	    else {
-	      if(!meth.contains("linear") && meth!=""){
+	      if(!(meth.find("linear") != std::string::npos) && meth!=""){
 		os << LogIO::WARN
                    << "Parameter \"interpolation\" value \"" << meth << "\" is invalid." 
 		   << LogIO::POST;
-		return False;
+		return false;
 	      }
-	      theMethod = (Int) InterpolateArray1D<Double,Complex>::linear;
+	      theMethod = (int) InterpolateArray1D<double,Complex>::linear;
 	      methodName = "linear";
 	    }
 	    
-	    Vector<Double> newChanLoBound; 
-	    Vector<Double> newChanHiBound;
+	    Vector<double> newChanLoBound;
+	    Vector<double> newChanHiBound;
 	    
 	    if(!regridChanBounds(newChanLoBound, 
 				 newChanHiBound,
@@ -4617,9 +4619,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    // we have a useful set of channel boundaries
 	    newNUM_CHAN = newChanLoBound.size();
 	    
-	    if(theMethod==(Int) useFFTShift
+	    if(theMethod==(int) useFFTShift
 	       && newNUM_CHAN != oldNUM_CHAN){ // need to precede by lin. interpol. after all
-	      theMethod = (Int) useLinIntThenFFTShift;
+	      theMethod = (int) useLinIntThenFFTShift;
 	    }
 
 	    message = "input frame = " + MFrequency::showType(theOldRefFrame) 
@@ -4632,7 +4634,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    newCHAN_WIDTH.resize(newNUM_CHAN);
 	    newRESOLUTION.resize(newNUM_CHAN);
  	    newEFFECTIVE_BW.resize(newNUM_CHAN);
-	    for(Int i=0; i<newNUM_CHAN; i++){
+	    for(int i=0; i<newNUM_CHAN; i++){
 	      newXout[i] = (newChanLoBound[i]+newChanHiBound[i])/2.;
 	      newCHAN_WIDTH[i] = newChanHiBound[i]-newChanLoBound[i];
 	      newRESOLUTION[i] = newCHAN_WIDTH[i]; // to be revisited
@@ -4661,7 +4663,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 // 	    }
 
 	    if(!allEQ(newXout, transNewXin)){ // grids are different
-	      doRegrid = True;
+	      doRegrid = true;
 	    }
 	    
 	  } // end if (regridQuant=="" ... 
@@ -4675,7 +4677,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      os << LogIO::WARN
                  << "Unable to add new row to SPECTRAL_WINDOW table. Cannot proceed with regridSpw ..." 
 		 << LogIO::POST;
-	      return False; 
+	      return false;
 	    }
 	    
 	    numNewSPWIds++;
@@ -4704,12 +4706,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    numChanCol.put(nextSPWId, newNUM_CHAN);
 	    chanWidthCol.put(nextSPWId,  newCHAN_WIDTH);
 	    refFrequencyCol.put(nextSPWId, newREF_FREQUENCY.getValue());
-	    measFreqRefCol.put(nextSPWId, (Int)theFrame);
+	    measFreqRefCol.put(nextSPWId, (int)theFrame);
 	    totalBandwidthCol.put(nextSPWId, newTOTAL_BANDWIDTH);
 	    effectiveBWCol.put(nextSPWId, newEFFECTIVE_BW);
 	    resolutionCol.put(nextSPWId, newRESOLUTION);
 	    
-	    msModified = True;
+	    msModified = true;
 	    //   Create a new row in the DATA_DESCRIPTION table and enter
 	    //   nextSPWId in the SPW_ID column, copy the polarization id and
 	    //   the flag_row content from the old DATA_DESCRIPTION row.
@@ -4717,7 +4719,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      os << LogIO::WARN
                  << "Unable to add new row to DATA_DESCRIPTION table.  Cannot proceed with regridSpw ..." 
 		 << LogIO::POST;
-	      return False; 
+	      return false;
 	    }
 	    numNewDataDesc++;
 	    nextDataDescId++;
@@ -4750,16 +4752,16 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      os << LogIO::WARN
                  << "Unable to add new row to SOURCE table. Cannot proceed with regridSpw ..." 
 		 << LogIO::POST;
-	      return False; 
+	      return false;
 	    }
 	    numNewSourceRows++;
 	    nextSourceRow++;
 	    // find the row in the SOURCE table which has
 	    // SOURCE_ID==theSOURCEId and SPW_ID==theSPWId
-	    Int theSOURCEId = FIELDsourceIdCol(theFieldId);
-	    ScalarColumn<Int> SOURCEsourceIdCol = p_sourceCol->sourceId();
-	    ScalarColumn<Int> SOURCESPWIdCol = p_sourceCol->spectralWindowId();
-	    Int foundRow = -1;
+	    int theSOURCEId = FIELDsourceIdCol(theFieldId);
+	    ScalarColumn<int> SOURCEsourceIdCol = p_sourceCol->sourceId();
+	    ScalarColumn<int> SOURCESPWIdCol = p_sourceCol->spectralWindowId();
+	    int foundRow = -1;
 	    for(int i=0; i<nextSourceRow; i++){
 	      if(SOURCEsourceIdCol(i) == theSOURCEId && (SOURCESPWIdCol(i)==theSPWId || SOURCESPWIdCol(i)==-1)){
 		foundRow = i;
@@ -4772,7 +4774,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		 <<" even though the FIELD and the DATA_DESCRIPTION table entries for main table row " 
 		 << mainTabRow << " refer to it." 
 		 << LogIO::POST;
-	      return False;
+	      return false;
 	    }
 	    else { // found matching row
 	      p_sourcetable->addRow();
@@ -4815,17 +4817,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     if(writeTables && msModified){
       // delete the original rows in DD, SPW, and SOURCE if necessary
       if(numNewDataDesc>0){
-	for(Int i=0; i<origNumDataDescs; i++){
+	for(int i=0; i<origNumDataDescs; i++){
 	  ddtable.removeRow(0);
 	}
       }
       if(numNewSPWIds>0){
-	for(Int i=0; i<origNumSPWs; i++){
+	for(int i=0; i<origNumSPWs; i++){
 	  spwtable.removeRow(0);
 	}
       }
       if(numNewSourceRows>0){
-	for(Int i=0; i<origNumSourceRows; i++){
+	for(int i=0; i<origNumSourceRows; i++){
 	  p_sourcetable->removeRow(0);
 	}
       }
@@ -4851,11 +4853,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     return rval;
   }
 
-  Bool SubMS::combineSpws(const Vector<Int>& spwids,
-			  const Bool noModify,
-			  Vector<Double>& newCHAN_FREQ,
-			  Vector<Double>& newCHAN_WIDTH,
-			  Bool verbose){
+  bool SubMS::combineSpws(const Vector<int>& spwids,
+			  const bool noModify,
+			  Vector<double>& newCHAN_FREQ,
+			  Vector<double>& newCHAN_WIDTH,
+			  bool verbose){
     
     LogIO os(LogOrigin("SubMS", "combineSpws()"));
       
@@ -4863,39 +4865,39 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     if(spwids.nelements()==0){
       os << LogIO::WARN << "No SPWs selected for combination ..." <<  LogIO::POST;
-      return True;
+      return true;
     }
 
-    String tempNewName = ms_p.tableName()+".spwCombined"; // temporary name for the MS to store the result
+    std::string tempNewName = ms_p.tableName()+".spwCombined"; // temporary name for the MS to store the result
 
-    Bool allScratchColsPresent = False;
+    bool allScratchColsPresent = false;
 
     { // begin scope for MS related objects
 
       // find all existing spws, 
       MSSpectralWindow spwtable = ms_p.spectralWindow();
-      Int origNumSPWs = spwtable.nrow();
-      Int newSPWId = origNumSPWs;
+      int origNumSPWs = spwtable.nrow();
+      int newSPWId = origNumSPWs;
 
-      vector<Int> spwsToCombine;
-      Vector<Bool> includeIt(origNumSPWs, False);
+      vector<int> spwsToCombine;
+      Vector<bool> includeIt(origNumSPWs, false);
 
       if(spwids(0) == -1){
-	for(Int i=0; i<origNumSPWs; i++){
+	for(int i=0; i<origNumSPWs; i++){
 	  spwsToCombine.push_back(i);
-	  includeIt(i) = True;
+	  includeIt(i) = true;
 	}
       }
       else {
-	for(uInt i=0; i<spwids.nelements(); i++){
+	for(unsigned int i=0; i<spwids.nelements(); i++){
 	  if(spwids(i)<origNumSPWs && spwids(i)>=0){
 	    spwsToCombine.push_back(spwids(i));
-	    includeIt(spwids(i)) = True;
+	    includeIt(spwids(i)) = true;
 	  }
 	  else{
 	    os << LogIO::SEVERE << "Invalid SPW ID selected for combination " << spwids(i) 
 	       << "valid range is 0 - " << origNumSPWs-1 << ")" << LogIO::POST;
-	    return False;
+	    return false;
 	  }
 	}
       }
@@ -4904,70 +4906,70 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  os << LogIO::NORMAL << "Less than two SPWs selected. No combination necessary."
 	     << LogIO::POST;
 	}
-	return True;
+	return true;
       }
       
       // sort the spwids
       std::sort(spwsToCombine.begin(), spwsToCombine.end());
 
-      uInt nSpwsToCombine = spwsToCombine.size();
+      unsigned int nSpwsToCombine = spwsToCombine.size();
 
       // prepare access to the SPW table
       ROMSSpWindowColumns SPWColrs(spwtable);
-      ScalarColumn<Int> numChanColr = SPWColrs.numChan(); 
-      ArrayColumn<Double> chanFreqColr = SPWColrs.chanFreq(); 
-      ArrayColumn<Double> chanWidthColr = SPWColrs.chanWidth(); 
+      ScalarColumn<int> numChanColr = SPWColrs.numChan();
+      ArrayColumn<double> chanFreqColr = SPWColrs.chanFreq();
+      ArrayColumn<double> chanWidthColr = SPWColrs.chanWidth();
       //    ArrayMeasColumn<MFrequency> chanFreqMeasColr = SPWColrs.chanFreqMeas();
-      ScalarColumn<Int> measFreqRefColr = SPWColrs.measFreqRef();
-      ArrayColumn<Double> effectiveBWColr = SPWColrs.effectiveBW();   
-      ScalarColumn<Double> refFrequencyColr = SPWColrs.refFrequency(); 
+      ScalarColumn<int> measFreqRefColr = SPWColrs.measFreqRef();
+      ArrayColumn<double> effectiveBWColr = SPWColrs.effectiveBW();
+      ScalarColumn<double> refFrequencyColr = SPWColrs.refFrequency();
       //    ScalarMeasColumn<MFrequency> refFrequencyMeasColr = SPWColrs.refFrequencyMeas(); 
-      ArrayColumn<Double> resolutionColr = SPWColrs.resolution(); 
-      ScalarColumn<Double> totalBandwidthColr = SPWColrs.totalBandwidth();
+      ArrayColumn<double> resolutionColr = SPWColrs.resolution();
+      ScalarColumn<double> totalBandwidthColr = SPWColrs.totalBandwidth();
 
       // create a list of the spw ids sorted by first (lowest) channel frequency
-      vector<Int> spwsSorted(nSpwsToCombine);
-      Vector<Bool> isDescending(origNumSPWs, False);
-      Bool negChanWidthWarned = False;
+      vector<int> spwsSorted(nSpwsToCombine);
+      Vector<bool> isDescending(origNumSPWs, false);
+      bool negChanWidthWarned = false;
       {
-	Double* firstFreq = new Double[nSpwsToCombine];
-	uInt count = 0;
-	for(uInt i=0; (Int)i<origNumSPWs; i++){
+	double* firstFreq = new double[nSpwsToCombine];
+	unsigned int count = 0;
+	for(unsigned int i=0; (int)i<origNumSPWs; i++){
 	  if(includeIt(i)){
-	    Vector<Double> CHAN_FREQ(chanFreqColr(i));
+	    Vector<double> CHAN_FREQ(chanFreqColr(i));
 	    // if frequencies are ascending, take the first channel, otherwise the last
-	    uInt nCh = CHAN_FREQ.nelements();
+	    unsigned int nCh = CHAN_FREQ.nelements();
 	    if(CHAN_FREQ(0)<=CHAN_FREQ(nCh-1)){
 	      firstFreq[count] = CHAN_FREQ(0);
 	    }
 	    else{
 	      firstFreq[count] = CHAN_FREQ(nCh-1);
-	      isDescending(i) = True;
+	      isDescending(i) = true;
 	    }	   
 	    count++;
 	  }
 	}
 	Sort sort;
 	sort.sortKey (firstFreq, TpDouble); // define sort key
-	Vector<uInt> inx(nSpwsToCombine);
+	Vector<unsigned int> inx(nSpwsToCombine);
 	sort.sort(inx, nSpwsToCombine);
-	for (uInt i=0; i<nSpwsToCombine; i++) {
+	for (unsigned int i=0; i<nSpwsToCombine; i++) {
 	  spwsSorted[i] = spwsToCombine[inx(i)];
 	}
 	delete[] firstFreq;
       }
 
-      Int id0 = spwsSorted[0];
+      int id0 = spwsSorted[0];
 
-      uInt newNUM_CHAN = numChanColr(id0);
+      unsigned int newNUM_CHAN = numChanColr(id0);
       newCHAN_FREQ.assign(chanFreqColr(id0));
       newCHAN_WIDTH.assign(chanWidthColr(id0));
-      Bool newIsDescending = isDescending(id0);
+      bool newIsDescending = isDescending(id0);
       {
-	Bool negativeWidths = False;
-	for(uInt i=0; i<newNUM_CHAN; i++){
+	bool negativeWidths = false;
+	for(unsigned int i=0; i<newNUM_CHAN; i++){
 	  if(newCHAN_WIDTH(i) < 0.){
-	    negativeWidths = True;
+	    negativeWidths = true;
 	    newCHAN_WIDTH(i) = -newCHAN_WIDTH(i);
 	  }
 	}
@@ -4975,38 +4977,38 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  os << LogIO::NORMAL
 	     << " *** Encountered negative channel widths in SPECTRAL_WINDOW table."
 	     << LogIO::POST;
-	  negChanWidthWarned = True;
+	  negChanWidthWarned = true;
 	}
       }
 
       if(newIsDescending){ // need to reverse the order for processing 
-	Vector<Double> tempF, tempW;
+	Vector<double> tempF, tempW;
 	tempF.assign(newCHAN_FREQ);
 	tempW.assign(newCHAN_WIDTH);
-	for(uInt i=0; i<newNUM_CHAN; i++){
+	for(unsigned int i=0; i<newNUM_CHAN; i++){
 	  newCHAN_FREQ(i) = tempF(newNUM_CHAN-1-i);
 	  newCHAN_WIDTH(i) = tempW(newNUM_CHAN-1-i);
 	}
       }
 
-      Vector<Double> newEFFECTIVE_BW(effectiveBWColr(id0));
-      Double newREF_FREQUENCY(refFrequencyColr(id0));
+      Vector<double> newEFFECTIVE_BW(effectiveBWColr(id0));
+      double newREF_FREQUENCY(refFrequencyColr(id0));
       //MFrequency newREF_FREQUENCY = refFrequencyMeasColr(id0);
-      Int newMEAS_FREQ_REF = measFreqRefColr(id0);
-      Vector<Double> newRESOLUTION(resolutionColr(id0));
-      Double newTOTAL_BANDWIDTH = totalBandwidthColr(id0);
+      int newMEAS_FREQ_REF = measFreqRefColr(id0);
+      Vector<double> newRESOLUTION(resolutionColr(id0));
+      double newTOTAL_BANDWIDTH = totalBandwidthColr(id0);
 
-      vector<Int> averageN; // for each new channel store the number of old channels to average over
-      vector<vector<Int> > averageWhichSPW; // for each new channel store the
+      vector<int> averageN; // for each new channel store the number of old channels to average over
+      vector<vector<int> > averageWhichSPW; // for each new channel store the
       // (old) SPWs to average over  
-      vector<vector<Int> > averageWhichChan; // for each new channel store the
+      vector<vector<int> > averageWhichChan; // for each new channel store the
       // channel numbers to av. over
-      vector<vector<Double> > averageChanFrac; // for each new channel store the
+      vector<vector<double> > averageChanFrac; // for each new channel store the
       // channel fraction for each old channel
       // initialise the averaging vectors
-      for(uInt i=0; i<newNUM_CHAN; i++){
+      for(unsigned int i=0; i<newNUM_CHAN; i++){
 	averageN.push_back(1);
-	vector<Int> tv; // just a temporary auxiliary vector
+	vector<int> tv; // just a temporary auxiliary vector
 	tv.push_back(id0);
 	averageWhichSPW.push_back(tv);
 	if(newIsDescending){
@@ -5016,7 +5018,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  tv[0] = i;
 	}
 	averageWhichChan.push_back(tv);
-	vector<Double> tvd; // another one
+	vector<double> tvd; // another one
 	tvd.push_back(1.);
 	averageChanFrac.push_back(tvd);
       }
@@ -5034,18 +5036,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
 
       // loop over remaining given spws
-      for(uInt i=1; i<nSpwsToCombine; i++){
-	Int idi = spwsSorted[i];
+      for(unsigned int i=1; i<nSpwsToCombine; i++){
+	int idi = spwsSorted[i];
       
-	uInt newNUM_CHANi = numChanColr(idi);
-	Vector<Double> newCHAN_FREQi(chanFreqColr(idi));
-	Vector<Double> newCHAN_WIDTHi(chanWidthColr(idi));
-	Bool newIsDescendingI = isDescending(idi);
+	unsigned int newNUM_CHANi = numChanColr(idi);
+	Vector<double> newCHAN_FREQi(chanFreqColr(idi));
+	Vector<double> newCHAN_WIDTHi(chanWidthColr(idi));
+	bool newIsDescendingI = isDescending(idi);
 	{
-	  Bool negativeWidths = False;
-	  for(uInt ii=0; ii<newNUM_CHANi; ii++){
+	  bool negativeWidths = false;
+	  for(unsigned int ii=0; ii<newNUM_CHANi; ii++){
 	    if(newCHAN_WIDTHi(ii) < 0.){
-	      negativeWidths = True;
+	      negativeWidths = true;
 	      newCHAN_WIDTHi(ii) = -newCHAN_WIDTHi(ii);
 	    }
 	  }
@@ -5053,24 +5055,24 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    os << LogIO::NORMAL
 	       << " *** Encountered negative channel widths in SPECTRAL_WINDOW table."
 	       << LogIO::POST;
-	    negChanWidthWarned = True;
+	    negChanWidthWarned = true;
 	  }
 	}
 	if(newIsDescendingI){ // need to reverse the order for processing 
-	  Vector<Double> tempF, tempW;
+	  Vector<double> tempF, tempW;
 	  tempF.assign(newCHAN_FREQi);
 	  tempW.assign(newCHAN_WIDTHi);
-	  for(uInt ii=0; ii<newNUM_CHANi; ii++){
+	  for(unsigned int ii=0; ii<newNUM_CHANi; ii++){
 	    newCHAN_FREQi(ii) = tempF(newNUM_CHANi-1-ii);
 	    newCHAN_WIDTHi(ii) = tempW(newNUM_CHANi-1-ii);
 	  }
 	}
 
-	Vector<Double> newEFFECTIVE_BWi(effectiveBWColr(idi));
+	Vector<double> newEFFECTIVE_BWi(effectiveBWColr(idi));
 	//Double newREF_FREQUENCYi(refFrequencyColr(idi));
 	//MFrequency newREF_FREQUENCYi = refFrequencyMeasColr(idi);
-	Int newMEAS_FREQ_REFi = measFreqRefColr(idi);
-	Vector<Double> newRESOLUTIONi(resolutionColr(idi));
+	int newMEAS_FREQ_REFi = measFreqRefColr(idi);
+	Vector<double> newRESOLUTIONi(resolutionColr(idi));
 	//Double newTOTAL_BANDWIDTHi = totalBandwidthColr(idi);
 
 	if(verbose){
@@ -5083,21 +5085,21 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  os << LogIO::NORMAL << oss.str() << LogIO::POST;
 	}
 
-	vector<Double> mergedChanFreq;
-	vector<Double> mergedChanWidth;
-	vector<Double> mergedEffBW;
-	vector<Double> mergedRes;
-	vector<Int> mergedAverageN;
-	vector<vector<Int> > mergedAverageWhichSPW;
-	vector<vector<Int> > mergedAverageWhichChan;
-	vector<vector<Double> > mergedAverageChanFrac;
+	vector<double> mergedChanFreq;
+	vector<double> mergedChanWidth;
+	vector<double> mergedEffBW;
+	vector<double> mergedRes;
+	vector<int> mergedAverageN;
+	vector<vector<int> > mergedAverageWhichSPW;
+	vector<vector<int> > mergedAverageWhichChan;
+	vector<vector<double> > mergedAverageChanFrac;
 
 	// check for compatibility
 	if(newMEAS_FREQ_REFi != newMEAS_FREQ_REF){
 	  os << LogIO::WARN
 	     << "SPW " << idi << " cannot be combined with SPW " << id0 << ". Non-matching ref. frame."
 	     << LogIO::POST;
-	  return False; 
+	  return false;
 	}
 
 	// append or prepend spw to new spw
@@ -5105,7 +5107,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	if(newCHAN_FREQ(newNUM_CHAN-1) + newCHAN_WIDTH(newNUM_CHAN-1)/2. 
 	   < newCHAN_FREQi(0) - newCHAN_WIDTHi(0)/2.) {
 	  // no overlap, and need to append
-	  for(uInt j=0; j<newNUM_CHAN; j++){
+	  for(unsigned int j=0; j<newNUM_CHAN; j++){
 	    mergedChanFreq.push_back(newCHAN_FREQ(j));
 	    mergedChanWidth.push_back(newCHAN_WIDTH(j));
 	    mergedEffBW.push_back(newEFFECTIVE_BW(j));
@@ -5115,13 +5117,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    mergedAverageWhichChan.push_back(averageWhichChan[j]);
 	    mergedAverageChanFrac.push_back(averageChanFrac[j]);
 	  }
-	  vector<Int> tv;
+	  vector<int> tv;
 	  tv.push_back(idi); // origin is spw idi
-	  vector<Int> tv2;
+	  vector<int> tv2;
 	  tv2.push_back(0);
-	  vector<Double> tvd;
+	  vector<double> tvd;
 	  tvd.push_back(1.); // fraction is 1.
-	  for(uInt j=0; j<newNUM_CHANi; j++){
+	  for(unsigned int j=0; j<newNUM_CHANi; j++){
 	    mergedChanFreq.push_back(newCHAN_FREQi(j));
 	    mergedChanWidth.push_back(newCHAN_WIDTHi(j));
 	    mergedEffBW.push_back(newEFFECTIVE_BWi(j));
@@ -5141,13 +5143,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	else if( newCHAN_FREQ(0) - newCHAN_WIDTH(0)/2. 
 		 > newCHAN_FREQi(newNUM_CHANi-1) + newCHAN_WIDTHi(newNUM_CHANi-1)/2.){ 
 	  // no overlap, need to prepend
-	  vector<Int> tv;
+	  vector<int> tv;
 	  tv.push_back(idi); // origin is spw idi
-	  vector<Int> tv2;
+	  vector<int> tv2;
 	  tv2.push_back(0);
-	  vector<Double> tvd;
+	  vector<double> tvd;
 	  tvd.push_back(1.); // fraction is 1.
-	  for(uInt j=0; j<newNUM_CHANi; j++){
+	  for(unsigned int j=0; j<newNUM_CHANi; j++){
 	    mergedChanFreq.push_back(newCHAN_FREQi(j));
 	    mergedChanWidth.push_back(newCHAN_WIDTHi(j));
 	    mergedEffBW.push_back(newEFFECTIVE_BWi(j));
@@ -5163,7 +5165,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    mergedAverageWhichChan.push_back(tv2); // channel number is j
 	    mergedAverageChanFrac.push_back(tvd);
 	  }
-	  for(uInt j=0; j<newNUM_CHAN; j++){
+	  for(unsigned int j=0; j<newNUM_CHAN; j++){
 	    mergedChanFreq.push_back(newCHAN_FREQ(j));
 	    mergedChanWidth.push_back(newCHAN_WIDTH(j));
 	    mergedEffBW.push_back(newEFFECTIVE_BW(j));
@@ -5175,25 +5177,25 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  }
 	}
 	else{ // there is overlap
-	  Int id0StartChan = 0;
+	  int id0StartChan = 0;
 	  if(newCHAN_FREQi(0) - newCHAN_WIDTHi(0)/2. < 
 	     newCHAN_FREQ(newNUM_CHAN-1) - newCHAN_WIDTH(newNUM_CHAN-1)/2.){
 	    // spw idi starts before spw id0
 
 	    // some utilities for the averaging info
-	    vector<Int> tv; // temporary vector
+	    vector<int> tv; // temporary vector
 	    tv.push_back(idi); // origin is spw idi
-	    vector<Int> tv2;
+	    vector<int> tv2;
 	    tv2.push_back(0);
-	    vector<Double> tvd;
+	    vector<double> tvd;
 	    tvd.push_back(1.); // fraction is 1.
 
 	    // find the first overlapping channel and prepend non-overlapping channels
-	    Double ubound0 = newCHAN_FREQ(0) + newCHAN_WIDTH(0)/2.;
-	    Double lbound0 = newCHAN_FREQ(0) - newCHAN_WIDTH(0)/2.;
-	    Double uboundk = 0.;
-	    Double lboundk = 0.;	      
-	    uInt k;
+	    double ubound0 = newCHAN_FREQ(0) + newCHAN_WIDTH(0)/2.;
+	    double lbound0 = newCHAN_FREQ(0) - newCHAN_WIDTH(0)/2.;
+	    double uboundk = 0.;
+	    double lboundk = 0.;
+	    unsigned int k;
 	    for(k=0; k<newNUM_CHANi; k++){
 	      uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/2.;
 	      lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/2.;	      
@@ -5217,8 +5219,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    }
 	    // k's the one
 	    if(lbound0 < uboundk && lboundk < lbound0){ // actual overlap, need to merge channel k with channel 0
-	      Double newWidth = ubound0 - lboundk;
-	      Double newCenter = lboundk + newWidth/2.;
+	      double newWidth = ubound0 - lboundk;
+	      double newCenter = lboundk + newWidth/2.;
 	      mergedChanFreq.push_back(newCenter);
 	      mergedChanWidth.push_back(newWidth);
 	      mergedEffBW.push_back(newWidth); 
@@ -5237,18 +5239,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    }
 	  }
 	  // now move along SPW id0 and merge until end of id0 is reached, then just copy
-	  for(uInt j=id0StartChan; j<newNUM_CHAN; j++){
+	  for(unsigned int j=id0StartChan; j<newNUM_CHAN; j++){
 	    mergedChanFreq.push_back(newCHAN_FREQ(j));
 	    mergedChanWidth.push_back(newCHAN_WIDTH(j));
 	    mergedEffBW.push_back(newEFFECTIVE_BW(j));
 	    mergedRes.push_back(newRESOLUTION(j));
-	    for(uInt k=0; k<newNUM_CHANi; k++){
-	      Double overlap_frac = 0.;
+	    for(unsigned int k=0; k<newNUM_CHANi; k++){
+	      double overlap_frac = 0.;
 	      // does channel j in spw id0 overlap with channel k in spw idi?
-	      Double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/2.;
-	      Double uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/2.;
-	      Double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/2.;
-	      Double lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/2.;
+	      double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/2.;
+	      double uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/2.;
+	      double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/2.;
+	      double lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/2.;
 	      // determine fraction 
 	      if(lboundj <= lboundk && uboundk <= uboundj){ // chan k is completely covered by chan j
 		overlap_frac = 1.;
@@ -5286,12 +5288,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  if(newCHAN_FREQ(newNUM_CHAN-1) + newCHAN_WIDTH(newNUM_CHAN-1)/2.
 	     < newCHAN_FREQi(newNUM_CHANi-1) + newCHAN_WIDTHi(newNUM_CHANi-1)/2.){// spw idi still continues!
 	    // find the last overlapping channel
-	    Int j = newNUM_CHAN-1;
-	    Double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/2.;
-	    Double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/2.;
-	    Double uboundk = 0;
-	    Double lboundk = 0;	      
-	    Int k;
+	    int j = newNUM_CHAN-1;
+	    double uboundj = newCHAN_FREQ(j) + newCHAN_WIDTH(j)/2.;
+	    double lboundj = newCHAN_FREQ(j) - newCHAN_WIDTH(j)/2.;
+	    double uboundk = 0;
+	    double lboundk = 0;
+	    int k;
 	    for(k=newNUM_CHANi-1; k>=0; k--){
 	      uboundk = newCHAN_FREQi(k) + newCHAN_WIDTHi(k)/2.;
 	      lboundk = newCHAN_FREQi(k) - newCHAN_WIDTHi(k)/2.;	      
@@ -5301,10 +5303,10 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	    }
 	    // k's the one 
  	    if(lboundk < uboundj && uboundj < uboundk ){ // actual overlap
-	      Double overlap_frac = (uboundj - lboundk)/newCHAN_WIDTHi(k);
+	      double overlap_frac = (uboundj - lboundk)/newCHAN_WIDTHi(k);
 	      if(overlap_frac>0.5){ // merge channel k completely with channel j 
-		Double newWidth = uboundk - lboundj;
-		Double newCenter = (lboundj+uboundk)/2.;
+		double newWidth = uboundk - lboundj;
+		double newCenter = (lboundj+uboundk)/2.;
 		mergedChanFreq[j] =  newCenter;
 		mergedChanWidth[j] = newWidth;
 		mergedEffBW[j] = newWidth; 
@@ -5312,13 +5314,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		mergedAverageChanFrac[j][mergedAverageN[j]-1] = 1.; 
 	      }
 	      else{ // create separate, more narrow channel
-		Double newWidth = uboundk - uboundj;
-		Double newCenter = (uboundj+uboundk)/2.;
-		vector<Int> tv;
+		double newWidth = uboundk - uboundj;
+		double newCenter = (uboundj+uboundk)/2.;
+		vector<int> tv;
 		tv.push_back(idi); // origin is spw idi
-		vector<Int> tv2;
+		vector<int> tv2;
 		tv2.push_back(0);
-		vector<Double> tvd;
+		vector<double> tvd;
 		tvd.push_back(1.); // fraction is 1.
 		mergedChanFreq.push_back(newCenter);
 		mergedChanWidth.push_back(newWidth);
@@ -5338,13 +5340,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	      k++; // start appending remaining channels after k
  	    }
 	    // append the remaining channels
-	    vector<Int> tv;
+	    vector<int> tv;
 	    tv.push_back(idi); // origin is spw idi
-	    vector<Int> tv2;
+	    vector<int> tv2;
 	    tv2.push_back(0);
-	    vector<Double> tvd;
+	    vector<double> tvd;
 	    tvd.push_back(1.); // fraction is 1.
-	    for(uInt m=k; m<newNUM_CHANi; m++){
+	    for(unsigned int m=k; m<newNUM_CHANi; m++){
 	      mergedChanFreq.push_back(newCHAN_FREQi(m));
 	      mergedChanWidth.push_back(newCHAN_WIDTHi(m));
 	      mergedEffBW.push_back(newEFFECTIVE_BWi(m));
@@ -5365,13 +5367,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 
 	newNUM_CHAN = mergedChanFreq.size();
-	newCHAN_FREQ.assign(Vector<Double>(mergedChanFreq));
-	newCHAN_WIDTH.assign(Vector<Double>(mergedChanWidth));
-	newEFFECTIVE_BW.assign(Vector<Double>(mergedEffBW));
+	newCHAN_FREQ.assign(Vector<double>(mergedChanFreq));
+	newCHAN_WIDTH.assign(Vector<double>(mergedChanWidth));
+	newEFFECTIVE_BW.assign(Vector<double>(mergedEffBW));
 	newREF_FREQUENCY = newCHAN_FREQ(0); 
 	newTOTAL_BANDWIDTH = newCHAN_FREQ(newNUM_CHAN-1) + newCHAN_WIDTH(newNUM_CHAN-1)/2.
 	  - newCHAN_FREQ(0) + newCHAN_WIDTH(0)/2.;
-	newRESOLUTION.assign(Vector<Double>(mergedRes));
+	newRESOLUTION.assign(Vector<double>(mergedRes));
 	averageN = mergedAverageN;
 	averageWhichSPW = mergedAverageWhichSPW;
 	averageWhichChan = mergedAverageWhichChan;
@@ -5390,21 +5392,21 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 //       }	
       
       if(noModify){ // newCHAN_FREQ and newCHAN_WIDTH have been determined now
-	return True;
+	return true;
       }
 
       // now need write access
       MSSpWindowColumns SPWCols(spwtable);
-      ScalarColumn<Int> numChanCol = SPWCols.numChan(); 
-      ArrayColumn<Double> chanFreqCol = SPWCols.chanFreq(); 
-      ArrayColumn<Double> chanWidthCol = SPWCols.chanWidth(); 
+      ScalarColumn<int> numChanCol = SPWCols.numChan();
+      ArrayColumn<double> chanFreqCol = SPWCols.chanFreq();
+      ArrayColumn<double> chanWidthCol = SPWCols.chanWidth();
       //    ArrayMeasColumn<MFrequency> chanFreqMeasCol = SPWCols.chanFreqMeas();
-      ScalarColumn<Int> measFreqRefCol = SPWCols.measFreqRef();
-      ArrayColumn<Double> effectiveBWCol = SPWCols.effectiveBW();   
-      ScalarColumn<Double> refFrequencyCol = SPWCols.refFrequency(); 
+      ScalarColumn<int> measFreqRefCol = SPWCols.measFreqRef();
+      ArrayColumn<double> effectiveBWCol = SPWCols.effectiveBW();
+      ScalarColumn<double> refFrequencyCol = SPWCols.refFrequency();
       //    ScalarMeasColumn<MFrequency> refFrequencyMeasCol = SPWCols.refFrequencyMeas(); 
-      ArrayColumn<Double> resolutionCol = SPWCols.resolution(); 
-      ScalarColumn<Double> totalBandwidthCol = SPWCols.totalBandwidth();
+      ArrayColumn<double> resolutionCol = SPWCols.resolution();
+      ScalarColumn<double> totalBandwidthCol = SPWCols.totalBandwidth();
 
       if(verbose){
 	os << LogIO::NORMAL << "Combined SPW will have " << newNUM_CHAN 
@@ -5417,7 +5419,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	os << LogIO::WARN
 	   << "Unable to add new row to SPECTRAL_WINDOW table. Cannot proceed with spwCombine ..." 
 	   << LogIO::POST;
-	return False; 
+	return false;
       }
 
       TableRow SPWRow(spwtable);
@@ -5445,17 +5447,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       // other tables to correct: MAIN, FREQ_OFFSET, SYSCAL, FEED, DATA_DESCRIPTION, SOURCE
 
       // 1) SOURCE (an optional table)
-      uInt numSourceRows = 0;
+      unsigned int numSourceRows = 0;
       MSSource* p_sourcetable = NULL;
       MSSourceColumns* p_sourceCol = NULL;
       if(Table::isReadable(ms_p.sourceTableName())){
 	p_sourcetable = &(ms_p.source());
 	p_sourceCol = new MSSourceColumns(*p_sourcetable);
 	numSourceRows = p_sourcetable->nrow();
-	ScalarColumn<Int> SOURCESPWIdCol = p_sourceCol->spectralWindowId();
+	ScalarColumn<int> SOURCESPWIdCol = p_sourceCol->spectralWindowId();
 	// loop over source table rows
-	for(uInt i=0; i<numSourceRows; i++){
-	  for(uInt j=0; j<nSpwsToCombine; j++){
+	for(unsigned int i=0; i<numSourceRows; i++){
+	  for(unsigned int j=0; j<nSpwsToCombine; j++){
 	    // if spw id affected, replace by newSpwId
 	    if(SOURCESPWIdCol(i) == spwsToCombine[j]){ // source row i is affected
 	      SOURCESPWIdCol.put(i, newSPWId);
@@ -5469,19 +5471,19 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       // 2) DATA_DESCRIPTION
       MSDataDescription ddtable = ms_p.dataDescription();
-      uInt numDataDescs = ddtable.nrow();
+      unsigned int numDataDescs = ddtable.nrow();
       MSDataDescColumns DDCols(ddtable);
-      ScalarColumn<Int> SPWIdCol = DDCols.spectralWindowId();
-      ScalarColumn<Int> PolIdCol = DDCols.polarizationId();
-      vector<uInt> affDDIds;  
-      vector<Bool> DDRowsToDelete(numDataDescs, False);
-      std::map<Int, Int> tempDDIndex; // store relation between old and new DD Ids
-      std::map<Int, Int> DDtoSPWIndex; // store relation between old DD Ids and old SPW Ids 
+      ScalarColumn<int> SPWIdCol = DDCols.spectralWindowId();
+      ScalarColumn<int> PolIdCol = DDCols.polarizationId();
+      vector<unsigned int> affDDIds;
+      vector<bool> DDRowsToDelete(numDataDescs, false);
+      std::map<int, int> tempDDIndex; // store relation between old and new DD Ids
+      std::map<int, int> DDtoSPWIndex; // store relation between old DD Ids and old SPW Ids
       //  (only for affected SPW IDs)
       // loop over DD table rows
-      for(uInt i=0; i<numDataDescs; i++){
+      for(unsigned int i=0; i<numDataDescs; i++){
 	// if spw id affected, replace by newSpwId
-	for(uInt j=0; j<nSpwsToCombine; j++){
+	for(unsigned int j=0; j<nSpwsToCombine; j++){
 	  // if spw id affected, replace by newSpwId
 	  if(SPWIdCol(i) == spwsToCombine[j]){ // DD row i is affected
 	    // correct the SPW Id in the DD table
@@ -5495,11 +5497,11 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       }
       // Find redundant DD IDs
       // loop over DD table rows
-      for(uInt i=0; i<numDataDescs; i++){
-	Bool affected = False;
-	for(uInt j=0; j<affDDIds.size(); j++){
+      for(unsigned int i=0; i<numDataDescs; i++){
+	bool affected = false;
+	for(unsigned int j=0; j<affDDIds.size(); j++){
 	  if(i == affDDIds[j] && !DDRowsToDelete[i]){
-	    affected = True;
+	    affected = true;
 	    break;
 	  }
 	}
@@ -5507,14 +5509,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  continue;
 	}
 	else { // i is an affected row
-	  Int PolIDi = PolIdCol(i);
-	  Int SpwIDi = SPWIdCol(i);
+	  int PolIDi = PolIdCol(i);
+	  int SpwIDi = SPWIdCol(i);
 	  // loop over following DD table rows
-	  for(uInt j=i+1; j<numDataDescs; j++){
+	  for(unsigned int j=i+1; j<numDataDescs; j++){
 	    // if row i and row j redundant?
 	    if(PolIDi == PolIdCol(j) && SpwIDi == SPWIdCol(j)){
 	      // mark for deletion
-	      DDRowsToDelete[j] = True;
+	      DDRowsToDelete[j] = true;
 	      // fill map for DDrenumbering
 	      tempDDIndex.insert(std::make_pair(j, i));
 	    }
@@ -5522,8 +5524,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	} // end if affected 
       }
       // delete redundant DD rows
-      Int removed = 0;
-      for(uInt i=0; i<numDataDescs; i++){
+      int removed = 0;
+      for(unsigned int i=0; i<numDataDescs; i++){
 	if(DDRowsToDelete[i]){
 	  ddtable.removeRow(i-removed);
 	  removed++;
@@ -5535,12 +5537,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       // 3) FEED  
       MSFeed feedtable = ms_p.feed();
-      uInt numFeedRows = feedtable.nrow();
+      unsigned int numFeedRows = feedtable.nrow();
       MSFeedColumns feedCols(feedtable);
-      ScalarColumn<Int> feedSPWIdCol = feedCols.spectralWindowId();
+      ScalarColumn<int> feedSPWIdCol = feedCols.spectralWindowId();
  
       // loop over FEED table rows
-      for(uInt i=0; i<numFeedRows; i++){
+      for(unsigned int i=0; i<numFeedRows; i++){
 	// if spw id affected, replace by newSpwId
 	for(uint j=0; j<nSpwsToCombine; j++){
 	  // if spw id affected, replace by newSpwId
@@ -5558,14 +5560,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       if(!ms_p.sysCal().isNull()){
 	MSSysCal sysCaltable = ms_p.sysCal();
-	uInt numSysCalRows = sysCaltable.nrow();
+	unsigned int numSysCalRows = sysCaltable.nrow();
 	MSSysCalColumns sysCalCols(sysCaltable);
-	ScalarColumn<Int> sysCalSPWIdCol = sysCalCols.spectralWindowId();
+	ScalarColumn<int> sysCalSPWIdCol = sysCalCols.spectralWindowId();
       
 	// loop over SYSCAL table rows
-	for(uInt i=0; i<numSysCalRows; i++){
+	for(unsigned int i=0; i<numSysCalRows; i++){
 	  // if spw id affected, replace by newSpwId
-	  for(uInt j=0; j<nSpwsToCombine; j++){
+	  for(unsigned int j=0; j<nSpwsToCombine; j++){
 	    // if spw id affected, replace by newSpwId
 	    if(sysCalSPWIdCol(i) == spwsToCombine[j]){ // SysCal row i is affected
 	      sysCalSPWIdCol.put(i, newSPWId);
@@ -5580,14 +5582,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       if(!ms_p.freqOffset().isNull()){
 	MSFreqOffset freqOffsettable = ms_p.freqOffset();
-	uInt numFreqOffsetRows = freqOffsettable.nrow();
+	unsigned int numFreqOffsetRows = freqOffsettable.nrow();
 	MSFreqOffsetColumns freqOffsetCols(freqOffsettable);
-	ScalarColumn<Int> freqOffsetSPWIdCol = freqOffsetCols.spectralWindowId();
+	ScalarColumn<int> freqOffsetSPWIdCol = freqOffsetCols.spectralWindowId();
       
 	// loop over FREQ_OFFSET table rows
-	for(uInt i=0; i<numFreqOffsetRows; i++){
+	for(unsigned int i=0; i<numFreqOffsetRows; i++){
 	  // if spw id affected, replace by newSpwId
-	  for(uInt j=0; j<nSpwsToCombine; j++){
+	  for(unsigned int j=0; j<nSpwsToCombine; j++){
 	    // if spw id affected, replace by newSpwId
 	    if(freqOffsetSPWIdCol(i) == spwsToCombine[j]){ // FreqOffset row i is affected
 	      freqOffsetSPWIdCol.put(i, newSPWId);
@@ -5598,24 +5600,24 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
       // 6) MAIN
 
-      ms_p.flush(True); // with fsync
+      ms_p.flush(true); // with fsync
 
       Table newMain(TableCopy::makeEmptyTable( tempNewName,
 					       Record(),
 					       (Table) ms_p,
 					       Table::New,
 					       Table::AipsrcEndian,
-					       True, // replaceTSM 
-					       True // noRows
+					       true, // replaceTSM
+					       true // noRows
 					       )
 		    );
       
-      TableCopy::copySubTables(newMain, ms_p, False);
+      TableCopy::copySubTables(newMain, ms_p, false);
       
       MSMainColumns mainCols((MeasurementSet&)newMain);
       MSMainColumns oldMainCols(ms_p);
       
-      uInt nMainTabRows = ms_p.nrow();
+      unsigned int nMainTabRows = ms_p.nrow();
       
       // columns which depend on the number of frequency channels and may need to be combined:
       // DATA, FLOAT_DATA, CORRECTED_DATA, MODEL_DATA, LAG_DATA, SIGMA_SPECTRUM,
@@ -5624,34 +5626,34 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       ArrayColumn<Complex> oldCORRECTED_DATACol = oldMainCols.correctedData();
       ArrayColumn<Complex>  DATACol =  mainCols.data();
       ArrayColumn<Complex>  oldDATACol = oldMainCols.data();
-      ArrayColumn<Float> FLOAT_DATACol =  mainCols.floatData();
-      ArrayColumn<Float> oldFLOAT_DATACol = oldMainCols.floatData();
+      ArrayColumn<float> FLOAT_DATACol =  mainCols.floatData();
+      ArrayColumn<float> oldFLOAT_DATACol = oldMainCols.floatData();
       ArrayColumn<Complex> LAG_DATACol =  mainCols.lagData();
       ArrayColumn<Complex> oldLAG_DATACol = oldMainCols.lagData();
       ArrayColumn<Complex> MODEL_DATACol =  mainCols.modelData();
       ArrayColumn<Complex> oldMODEL_DATACol = oldMainCols.modelData();
-      ArrayColumn<Float> SIGMA_SPECTRUMCol =  mainCols.sigmaSpectrum();
-      ArrayColumn<Float> oldSIGMA_SPECTRUMCol = oldMainCols.sigmaSpectrum();
-      ArrayColumn<Float> WEIGHT_SPECTRUMCol =  mainCols.weightSpectrum();
-      ArrayColumn<Float> oldWEIGHT_SPECTRUMCol = oldMainCols.weightSpectrum();
-      ArrayColumn<Bool> FLAGCol =  mainCols.flag();
-      ArrayColumn<Bool> oldFLAGCol = oldMainCols.flag();
-      ArrayColumn<Bool> FLAG_CATEGORYCol =  mainCols.flagCategory();
-      ArrayColumn<Bool> oldFLAG_CATEGORYCol = oldMainCols.flagCategory();
+      ArrayColumn<float> SIGMA_SPECTRUMCol =  mainCols.sigmaSpectrum();
+      ArrayColumn<float> oldSIGMA_SPECTRUMCol = oldMainCols.sigmaSpectrum();
+      ArrayColumn<float> WEIGHT_SPECTRUMCol =  mainCols.weightSpectrum();
+      ArrayColumn<float> oldWEIGHT_SPECTRUMCol = oldMainCols.weightSpectrum();
+      ArrayColumn<bool> FLAGCol =  mainCols.flag();
+      ArrayColumn<bool> oldFLAGCol = oldMainCols.flag();
+      ArrayColumn<bool> FLAG_CATEGORYCol =  mainCols.flagCategory();
+      ArrayColumn<bool> oldFLAG_CATEGORYCol = oldMainCols.flagCategory();
       
       // columns which may be different for otherwise matching main table rows
       //  and need to be combined
-      ScalarColumn<Bool> flagRowCol = oldMainCols.flagRow();
+      ScalarColumn<bool> flagRowCol = oldMainCols.flagRow();
 
       // administrational columns needed from the main table
-      ArrayColumn<Float> SIGMACol =  oldMainCols.sigma();
-      ScalarColumn<Int> fieldCol = oldMainCols.fieldId();
-      ScalarColumn<Int> DDIdCol = oldMainCols.dataDescId();
-      ScalarColumn<Int> antenna1Col = oldMainCols.antenna1();
-      ScalarColumn<Int> antenna2Col = oldMainCols.antenna2();
-      ScalarColumn<Double> timeCol = oldMainCols.time(); 
-      ScalarColumn<Double> intervalCol = oldMainCols.interval();
-      ScalarColumn<Double> exposureCol = oldMainCols.exposure();
+      ArrayColumn<float> SIGMACol =  oldMainCols.sigma();
+      ScalarColumn<int> fieldCol = oldMainCols.fieldId();
+      ScalarColumn<int> DDIdCol = oldMainCols.dataDescId();
+      ScalarColumn<int> antenna1Col = oldMainCols.antenna1();
+      ScalarColumn<int> antenna2Col = oldMainCols.antenna2();
+      ScalarColumn<double> timeCol = oldMainCols.time();
+      ScalarColumn<double> intervalCol = oldMainCols.interval();
+      ScalarColumn<double> exposureCol = oldMainCols.exposure();
       ScalarMeasColumn<MEpoch> mainTimeMeasCol = oldMainCols.timeMeas();
 
       // arrays for composing the combined columns 
@@ -5659,26 +5661,26 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       
       Matrix<Complex> newCorrectedData; 
       Matrix<Complex> newData;
-      Matrix<Float> newFloatData;
+      Matrix<float> newFloatData;
       Matrix<Complex> newLagData;
       Matrix<Complex> newModelData;
-      Matrix<Float> newSigmaSpectrum;
-      Matrix<Float> newWeightSpectrum;
-      Matrix<Bool> newFlag;
-      Array<Bool> newFlagCategory; // has three dimensions
-      Bool newFlagRow; 
+      Matrix<float> newSigmaSpectrum;
+      Matrix<float> newWeightSpectrum;
+      Matrix<bool> newFlag;
+      Array<bool> newFlagCategory; // has three dimensions
+      bool newFlagRow;
 
       // create time-sorted index for main table access
-      Vector<uInt> sortedI(nMainTabRows);
+      Vector<unsigned int> sortedI(nMainTabRows);
       {
-	Vector<Double> mainTimesV = oldMainCols.time().getColumn();
-	GenSortIndirect<Double>::sort(sortedI,mainTimesV);
+	Vector<double> mainTimesV = oldMainCols.time().getColumn();
+	GenSortIndirect<double>::sort(sortedI,mainTimesV);
       }
 
       // find the first row affected by the spw combination
-      Int firstAffRow = 0;
-      for(uInt mRow=0; mRow<nMainTabRows; mRow++){
-	uInt sortedMRow = sortedI(mRow);
+      int firstAffRow = 0;
+      for(unsigned int mRow=0; mRow<nMainTabRows; mRow++){
+	unsigned int sortedMRow = sortedI(mRow);
 	if(DDtoSPWIndex.find(DDIdCol(sortedMRow)) != DDtoSPWIndex.end()){
 	  firstAffRow = sortedMRow;
 	  break;
@@ -5687,19 +5689,19 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       
       // get the number of correlations from the
       // dimension of the first axis of the sigma column
-      uInt nCorrelations = SIGMACol(firstAffRow).shape()(0); 
+      unsigned int nCorrelations = SIGMACol(firstAffRow).shape()(0);
       
       IPosition newShape = IPosition(2, nCorrelations, newNUM_CHAN);
       
-      Bool CORRECTED_DATAColIsOK = !CORRECTED_DATACol.isNull();
-      Bool DATAColIsOK = !DATACol.isNull();
-      Bool FLOAT_DATAColIsOK = !FLOAT_DATACol.isNull();
-      Bool LAG_DATAColIsOK = !LAG_DATACol.isNull();
-      Bool MODEL_DATAColIsOK = !MODEL_DATACol.isNull();
-      Bool SIGMA_SPECTRUMColIsOK = !SIGMA_SPECTRUMCol.isNull();
-      Bool WEIGHT_SPECTRUMColIsOK = !WEIGHT_SPECTRUMCol.isNull(); // rechecked further below
-      Bool FLAGColIsOK = !FLAGCol.isNull();
-      Bool FLAG_CATEGORYColIsOK = False; // to be set to the correct value further below
+      bool CORRECTED_DATAColIsOK = !CORRECTED_DATACol.isNull();
+      bool DATAColIsOK = !DATACol.isNull();
+      bool FLOAT_DATAColIsOK = !FLOAT_DATACol.isNull();
+      bool LAG_DATAColIsOK = !LAG_DATACol.isNull();
+      bool MODEL_DATAColIsOK = !MODEL_DATACol.isNull();
+      bool SIGMA_SPECTRUMColIsOK = !SIGMA_SPECTRUMCol.isNull();
+      bool WEIGHT_SPECTRUMColIsOK = !WEIGHT_SPECTRUMCol.isNull(); // rechecked further below
+      bool FLAGColIsOK = !FLAGCol.isNull();
+      bool FLAG_CATEGORYColIsOK = false; // to be set to the correct value further below
       
       allScratchColsPresent = CORRECTED_DATAColIsOK && MODEL_DATAColIsOK;
 
@@ -5727,17 +5729,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  newWeightSpectrum.resize(newShape);
 	}
 	else{
-	  WEIGHT_SPECTRUMColIsOK = False;
+	  WEIGHT_SPECTRUMColIsOK = false;
 	}
       }
       if(FLAGColIsOK){ // required but one never knows (there may be bugs elsewhere)
 	newFlag.resize(newShape);
       }
       IPosition flagCatShape;
-      uInt nCat  = 0;
+      unsigned int nCat  = 0;
       if(!FLAG_CATEGORYCol.isNull()){ 
 	if(oldFLAG_CATEGORYCol.isDefined(firstAffRow)){ // required column but may be empty
-	  FLAG_CATEGORYColIsOK = True;
+	  FLAG_CATEGORYColIsOK = true;
 	  flagCatShape = oldFLAG_CATEGORYCol.shape(firstAffRow);
 	  nCat = flagCatShape(2); // the dimension of the third axis ==
 	  // number of categories
@@ -5748,13 +5750,13 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       /////////////////////////////////////////
  
       // Loop over main table rows
-      uInt mainTabRowI = 0;
-      uInt mainTabRow = sortedI(mainTabRowI);
-      uInt newMainTabRow = 0;
-      uInt nIncompleteCoverage = 0; // number of rows with incomplete SPW coverage
+      unsigned int mainTabRowI = 0;
+      unsigned int mainTabRow = sortedI(mainTabRowI);
+      unsigned int newMainTabRow = 0;
+      unsigned int nIncompleteCoverage = 0; // number of rows with incomplete SPW coverage
       // prepare progress meter
-      Float progress = 0.4;
-      Float progressStep = 0.4;
+      float progress = 0.4;
+      float progressStep = 0.4;
       if(nMainTabRows>1000000){
 	progress = 0.2;
 	progressStep = 0.2;
@@ -5777,7 +5779,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//
 	// when finished, delete all rows with TIME = 0
 	
-	Double theTime = timeCol(mainTabRow);
+	double theTime = timeCol(mainTabRow);
 	
 	// row was already combined with a previous row?
 	if(theTime == 0){
@@ -5786,28 +5788,28 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  continue;
 	}
 	
-	Int theDataDescId = DDIdCol(mainTabRow);
+	int theDataDescId = DDIdCol(mainTabRow);
 	
 	// row affected by the spw combination? (uses the old DD numbering)
 	if(DDtoSPWIndex.find(theDataDescId) != DDtoSPWIndex.end()){
 	  // find matching affected rows with same time stamp, antennas and field
-	  Int theAntenna1 = antenna1Col(mainTabRow);
-	  Int theAntenna2 = antenna2Col(mainTabRow);
-	  Int theField = fieldCol(mainTabRow);
-	  Double theInterval = intervalCol(mainTabRow);
-	  Double toleratedTimeDiff = theInterval/10.;
-	  Double theExposure = exposureCol(mainTabRow);
-	  vector<Int> matchingRows;
+	  int theAntenna1 = antenna1Col(mainTabRow);
+	  int theAntenna2 = antenna2Col(mainTabRow);
+	  int theField = fieldCol(mainTabRow);
+	  double theInterval = intervalCol(mainTabRow);
+	  double toleratedTimeDiff = theInterval/10.;
+	  double theExposure = exposureCol(mainTabRow);
+	  vector<int> matchingRows;
 	  matchingRows.push_back(mainTabRow);
-	  vector<Int> matchingRowSPWIds;
+	  vector<int> matchingRowSPWIds;
 	  matchingRowSPWIds.push_back(DDtoSPWIndex.at(theDataDescId));
-          std::map<Int, Int> SPWtoRowIndex;
+          std::map<int, int> SPWtoRowIndex;
 	  SPWtoRowIndex.insert(std::make_pair(matchingRowSPWIds[0], mainTabRow));
 
 	  //	  cout << "theRow = " << mainTabRow << ", time = " << theTime << " DDID " << theDataDescId << endl;
 	  
-	  uInt nextRowI = mainTabRowI+1;
-	  uInt nextRow;
+	  unsigned int nextRowI = mainTabRowI+1;
+	  unsigned int nextRow;
 	  //	  cout << "nextRow = " << nextRow << ", time diff  = " << timeCol(nextRow) - theTime << " DDID " << DDIdCol(nextRow) << endl;
 	  while(nextRowI<nMainTabRows && 
 		(nextRow = sortedI(nextRowI))<nMainTabRows && // assignment!
@@ -5830,7 +5832,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		 << " but the two rows have different intervals: " << theInterval
 		 << " vs. " << intervalCol(nextRow)
 		 << LogIO::POST;
-	      return False;
+	      return false;
 	    }
 	    // check that the exposures are the same
 	    if(fabs(exposureCol(nextRow)-theExposure) > 1E-5){
@@ -5840,15 +5842,15 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		 << " but the two rows have different exposures: " << theExposure
 		 << " vs. " << exposureCol(nextRow)
 		 << LogIO::POST;
-	      return False;
+	      return false;
 	    }
 	    // found a matching row
-	    Int theSPWId = DDtoSPWIndex.at(DDIdCol(nextRow));
+	    int theSPWId = DDtoSPWIndex.at(DDIdCol(nextRow));
 	    if(SPWtoRowIndex.find(theSPWId) != SPWtoRowIndex.end()){ // there should be a one-to-one relation: SPW <-> matching row
 	      os << LogIO::SEVERE << "Error: for time " << MVTime(theTime/C::day).string(MVTime::DMY,7) << ", baseline (" << theAntenna1 << ","
 		 << theAntenna2 << "), field "<< theField << " found more than one row for SPW "
 		 << theSPWId << LogIO::POST;
-	      return False;
+	      return false;
 	    }
 	    else{ // this SPW not yet covered, memorize SPWId, row number, and relation
 	      matchingRowSPWIds.push_back(theSPWId);
@@ -5860,7 +5862,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  } // end while nextRowI ...
 	  
 	  // now we have a set of matching rows
-	  uInt nMatchingRows = matchingRows.size();
+	  unsigned int nMatchingRows = matchingRows.size();
 	  
 	  if(nMatchingRows < nSpwsToCombine){
 	    if(nIncompleteCoverage==0){
@@ -5904,19 +5906,19 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	  vector<Matrix<Complex> > newCorrectedDataI(nSpwsToCombine); 
 	  vector<Matrix<Complex> > newDataI(nSpwsToCombine);
-	  vector<Matrix<Float> > newFloatDataI(nSpwsToCombine);
+	  vector<Matrix<float> > newFloatDataI(nSpwsToCombine);
 	  vector<Matrix<Complex> > newLagDataI(nSpwsToCombine);
 	  vector<Matrix<Complex> > newModelDataI(nSpwsToCombine);
-	  vector<Matrix<Float> > newSigmaSpectrumI(nSpwsToCombine);
-	  vector<Matrix<Float> > newWeightSpectrumI(nSpwsToCombine);
-	  vector<Matrix<Bool> > newFlagI(nSpwsToCombine);
-	  vector<Array<Bool> > newFlagCategoryI(nSpwsToCombine); // has three dimensions
-	  vector<Bool> newFlagRowI(nSpwsToCombine);
+	  vector<Matrix<float> > newSigmaSpectrumI(nSpwsToCombine);
+	  vector<Matrix<float> > newWeightSpectrumI(nSpwsToCombine);
+	  vector<Matrix<bool> > newFlagI(nSpwsToCombine);
+	  vector<Array<bool> > newFlagCategoryI(nSpwsToCombine); // has three dimensions
+	  vector<bool> newFlagRowI(nSpwsToCombine);
 
-	  for(uInt i=0; i<nSpwsToCombine; i++){
-	    Int theRowSPWId = spwsToCombine[i];
+	  for(unsigned int i=0; i<nSpwsToCombine; i++){
+	    int theRowSPWId = spwsToCombine[i];
 	    if(SPWtoRowIndex.find(theRowSPWId) != SPWtoRowIndex.end()){ // there actually is a matching row for this SPW
-	      Int theRow = SPWtoRowIndex.at(theRowSPWId);
+	      int theRow = SPWtoRowIndex.at(theRowSPWId);
 	      if(CORRECTED_DATAColIsOK){
 		newCorrectedDataI[theRowSPWId].reference(oldCORRECTED_DATACol(theRow));
 	      }
@@ -5952,39 +5954,39 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  // averageN[], averageWhichSPW[], averageWhichChan[], averageChanFrac[]
 	  
 	  // loop over new channels
-	  for(uInt i=0; i<newNUM_CHAN; i++){
+	  for(unsigned int i=0; i<newNUM_CHAN; i++){
 	    // initialise special treatment for Bool columns
 	    if(FLAGColIsOK){
-	      for(uInt k=0; k<nCorrelations; k++){ 
-		newFlag(k,i) =  True; // overwritten with False below if there is a SPW where this channel is not flagged for this correlator
+	      for(unsigned int k=0; k<nCorrelations; k++){
+		newFlag(k,i) =  true; // overwritten with False below if there is a SPW where this channel is not flagged for this correlator
 	      }
 	    }
 	    if(FLAG_CATEGORYColIsOK){
-	      for(uInt k=0; k<nCorrelations; k++){ 
-		for(uInt m=0; m<nCat; m++){ 
-		  newFlagCategory(IPosition(3,k,i,m)) = False;
+	      for(unsigned int k=0; k<nCorrelations; k++){
+		for(unsigned int m=0; m<nCat; m++){
+		  newFlagCategory(IPosition(3,k,i,m)) = false;
 		}
 	      }
 	    }
 
-	    Bool haveCoverage = False;
-	    Vector<Double> numNominal(nCorrelations, 0.);
-	    Vector<Double> modNorm(nCorrelations, 0.); // normalization for the averaging of the contributions from the SPWs
-	    for(Int j=0; j<averageN[i]; j++){
+	    bool haveCoverage = false;
+	    Vector<double> numNominal(nCorrelations, 0.);
+	    Vector<double> modNorm(nCorrelations, 0.); // normalization for the averaging of the contributions from the SPWs
+	    for(int j=0; j<averageN[i]; j++){
 	      if(SPWtoRowIndex.find(averageWhichSPW[i][j]) != SPWtoRowIndex.end()){
-		for(uInt k=0; k<nCorrelations; k++){
+		for(unsigned int k=0; k<nCorrelations; k++){
 		  if(!newFlagI[ averageWhichSPW[i][j] ]( k, averageWhichChan[i][j] )){
-		    haveCoverage = True;
+		    haveCoverage = true;
 		    if(averageChanFrac[i][j]==1.){ // count number of channels right on this frequency
 		      numNominal(k) += 1.;
 		    }
 		    modNorm(k) += averageChanFrac[i][j];
 		    if(FLAGColIsOK){
-		      newFlag(k,i) = False; // there is valid data for this channel => don't flag in output
+		      newFlag(k,i) = false; // there is valid data for this channel => don't flag in output
 		    }
 		  }
 		}
-		for(uInt k=0; k<nCorrelations; k++){
+		for(unsigned int k=0; k<nCorrelations; k++){
 		  if(numNominal(k)>0. && numNominal(k)<averageN[i]-1){ // there are channels right on this frequency
 		    // and there are at least two more not on this frequency.
 		    // In order to make cvel's output agree with the interpolation done in clean,
@@ -6000,15 +6002,15 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	    if(haveCoverage){ // there is unflagged data for this channel
 	      // loop over SPWs
-	      for(Int j=0; j<averageN[i]; j++){
+	      for(int j=0; j<averageN[i]; j++){
 		// new channel value i 
 		//   = SUM{j=0 to averageN[i]}( channelValue(SPW = averageWhichSPW[i][j], CHANNEL = averageWhichChan[i][j]) * averageChanFrac[i][j])
 		if(SPWtoRowIndex.find(averageWhichSPW[i][j]) != SPWtoRowIndex.end()){
 
-		  Double weight = 0.;
+		  double weight = 0.;
 
 		  // loop over first dimension (number of correlations)
-		  for(uInt k=0; k<nCorrelations; k++){
+		  for(unsigned int k=0; k<nCorrelations; k++){
 		    if(!newFlagI[ averageWhichSPW[i][j] ]( k, averageWhichChan[i][j] )){ // this channel is not flagged for the given SPW and correlator
 
                       // renormalize for the case of missing SPW coverage
@@ -6048,8 +6050,8 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		
 		  // special treatment for flag cat
 		  if(FLAG_CATEGORYColIsOK){
-		    for(uInt k=0; k<nCorrelations; k++){ // logical OR of all input spws
-		      for(uInt m=0; m<nCat; m++){ 
+		    for(unsigned int k=0; k<nCorrelations; k++){ // logical OR of all input spws
+		      for(unsigned int m=0; m<nCat; m++){
 			newFlagCategory(IPosition(3,k,i,m)) = 
 			  newFlagCategory(IPosition(3,k,i,m)) || newFlagCategoryI[ averageWhichSPW[i][j] ](IPosition(3,k,averageWhichChan[i][j],m));
 		      }
@@ -6063,12 +6065,12 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	  // calculate FLAG_ROW as logical OR of all input rows
 	  newFlagRow = newFlagRowI[0];
-	  for(uInt i=1; i<nMatchingRows; i++){
+	  for(unsigned int i=1; i<nMatchingRows; i++){
 	    newFlagRow = newFlagRow || newFlagRowI[i];
 	  }
 
 	  // write data into the new main table
-	  newMain.addRow(1,False);
+	  newMain.addRow(1,false);
 
 	  //	  cout << "writing new row " << newMainTabRow << endl;
 	  
@@ -6134,7 +6136,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  //	  cout << "Wrote new row " << newMainTabRow << endl;
 	  newMainTabRow++;	  
 	  // mark other found rows to be ignored, i.e. set their time to zero
-	  for(uInt i=1; i<nMatchingRows; i++){ // don't mark the first
+	  for(unsigned int i=1; i<nMatchingRows; i++){ // don't mark the first
 	    //	    cout << "setting time to zero in row " << matchingRows[i] << endl;
 	    timeCol.put(matchingRows[i], 0);
 	  }
@@ -6161,14 +6163,14 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
       }
 
-      newMain.flush(True); 
+      newMain.flush(true);
 
     } // end scope for MS related objects
  
-    String oldName(ms_p.tableName());
+    std::string oldName(ms_p.tableName());
 
     // detach old MS
-    ms_p.flush(True);
+    ms_p.flush(true);
     ms_p = MeasurementSet();
     mssel_p = MeasurementSet();
 
@@ -6190,9 +6192,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     //
     if(allScratchColsPresent){
       MSSpWindowColumns msSpW(ms_p.spectralWindow());
-      Int nSpw=ms_p.spectralWindow().nrow();
+      int nSpw=ms_p.spectralWindow().nrow();
       if(nSpw==0) nSpw=1;
-      Matrix<Int> selection(2,nSpw);
+      Matrix<int> selection(2,nSpw);
       selection.row(0)=0; //start
       selection.row(1)=msSpW.numChan().getColumn();
       ArrayColumn<Complex> mcd(ms_p, MS::columnName(MS::MODEL_DATA));
@@ -6203,18 +6205,18 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       os << LogIO::NORMAL << "Spectral window combination complete." << LogIO::POST;
     }
 
-    return True;
+    return true;
 
   }
 
-  const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col)
+  const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(std::string col)
   {
     // Memoize both for efficiency and so that the info message at the bottom
     // isn't unnecessarily repeated.
-    static String my_colNameStr = "";
+    static std::string my_colNameStr = "";
     static Vector<MS::PredefinedColumns> my_colNameVect;
 
-    col.upcase();
+    casacore::ToUpperCaseInPlace(col);
     if(col == my_colNameStr && col != ""){
       return my_colNameVect;
     }    
@@ -6226,9 +6228,9 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
  
     LogIO os(LogOrigin("SubMS", "parseColumnNames()"));
     
-    uInt nNames;
+    unsigned int nNames;
     
-    if(col.contains("ALL")){
+    if((col.find("ALL") != std::string::npos)){
       nNames = 3;
       my_colNameVect.resize(nNames);
       my_colNameVect[0] = MS::DATA;
@@ -6245,7 +6247,7 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     if(col != "NONE"){  // "NONE" is used by ~SubMS().
       os << LogIO::NORMAL
          << "Using ";     // Don't say "Splitting"; this is used elsewhere.
-      for(uInt i = 0; i < nNames; ++i)
+      for(unsigned int i = 0; i < nNames; ++i)
         os << MS::columnName(my_colNameVect[i]) << " ";
       os << " column" << (my_colNameVect.nelements() > 1 ? "s." : ".")
          << LogIO::POST;
@@ -6260,17 +6262,17 @@ Bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 // verifyColumns() after calling this.  Unlike the other version, it knows
 // about FLOAT_DATA and LAG_DATA.  It throws an exception if a
 // _specifically_ requested column is absent.
-const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
+const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(std::string col,
                                                   const MeasurementSet& msref)
 {
   // Memoize both for efficiency and so that the info message at the bottom
   // isn't unnecessarily repeated.
-  static String my_colNameStr = "";
+  static std::string my_colNameStr = "";
   static Vector<MS::PredefinedColumns> my_colNameVect;
 
   Vector<MS::PredefinedColumns> wanted;       // Data columns to pick up if present.
   
-  col.upcase();
+  casacore::ToUpperCaseInPlace(col);
   if(col == my_colNameStr && col != ""){
     return my_colNameVect;
   }    
@@ -6283,9 +6285,9 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
   LogIO os(LogOrigin("SubMS", "parseColumnNames()"));
     
   // Are we choosy?
-  const Bool doAny = col.contains("ALL") || col.contains("ANY");
+  const bool doAny = (col.find("ALL") != std::string::npos) || (col.find("ANY") != std::string::npos);
   
-  uInt nPoss;
+  unsigned int nPoss;
   if(doAny){
     nPoss = 5;
     wanted.resize(nPoss);
@@ -6299,9 +6301,9 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
     nPoss = dataColStrToEnums(col, wanted);
   } 
 
-  uInt nFound = 0;
+  unsigned int nFound = 0;
   my_colNameVect.resize(0);
-  for(uInt i = 0; i < nPoss; ++i){
+  for(unsigned int i = 0; i < nPoss; ++i){
     if(msref.tableDesc().isColumn(MS::columnName(wanted[i]))){
       ++nFound;
       my_colNameVect.resize(nFound, true);
@@ -6319,7 +6321,7 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
   
   os << LogIO::NORMAL
      << "Using ";     // Don't say "Splitting"; this is used elsewhere.
-  for(uInt i = 0; i < nFound; ++i)
+  for(unsigned int i = 0; i < nFound; ++i)
     os << MS::columnName(my_colNameVect[i]) << " ";
   os << "column" << (nFound > 1 ? "s." : ".") << LogIO::POST;
     
@@ -6327,29 +6329,29 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
   return my_colNameVect;
 }
 
-uInt SubMS::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& colvec)
+unsigned int SubMS::dataColStrToEnums(const std::string& col, Vector<MS::PredefinedColumns>& colvec)
 {
   LogIO os(LogOrigin("SubMS", "dataColStrToEnums()"));
-  String tmpNames(col);
-  Vector<String> tokens;
-  tmpNames.upcase();
+  std::string tmpNames(col);
+  Vector<std::string> tokens;
+  casacore::ToUpperCaseInPlace(tmpNames);
     
   // split name string into individual names
   char * pch;
-  Int i = 0;
+  int i = 0;
   pch = strtok((char*)tmpNames.c_str(), " ,");
   while (pch != NULL){
-    tokens.resize(i + 1, True);
-    tokens[i] = String(pch);
+    tokens.resize(i + 1, true);
+    tokens[i] = std::string(pch);
     ++i;
     pch = strtok(NULL, " ,");
   }
 
-  uInt nNames = tokens.nelements();
+  unsigned int nNames = tokens.nelements();
 
-  uInt nFound = 0;
-  for(uInt i = 0; i < nNames; ++i){
-    colvec.resize(nFound + 1, True);
+  unsigned int nFound = 0;
+  for(unsigned int i = 0; i < nNames; ++i){
+    colvec.resize(nFound + 1, true);
     colvec[nFound] = MS::UNDEFINED_COLUMN;
 	    
     if (tokens[i] == "OBSERVED" || 
@@ -6392,11 +6394,11 @@ uInt SubMS::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& 
 }
 
 
-Bool SubMS::fillAccessoryMainCols(){
+bool SubMS::fillAccessoryMainCols(){
   LogIO os(LogOrigin("SubMS", "fillAccessoryMainCols()"));
-  uInt nrows = mssel_p.nrow();
+  unsigned int nrows = mssel_p.nrow();
 
-  msOut_p.addRow(nrows, True);
+  msOut_p.addRow(nrows, true);
   
   //#ifdef COPYTIMER
   Timer timer;
@@ -6410,10 +6412,10 @@ Bool SubMS::fillAccessoryMainCols(){
        << LogIO::POST;
   }
   else{
-    Vector<Int> ant1(mscIn_p->antenna1().getColumn());
-    Vector<Int> ant2(mscIn_p->antenna2().getColumn());
+    Vector<int> ant1(mscIn_p->antenna1().getColumn());
+    Vector<int> ant2(mscIn_p->antenna2().getColumn());
     
-    for(uInt k = 0; k < nrows; ++k){
+    for(unsigned int k = 0; k < nrows; ++k){
       ant1[k] = antNewIndex_p[ant1[k]];
       ant2[k] = antNewIndex_p[ant2[k]];
     }
@@ -6487,13 +6489,13 @@ Bool SubMS::fillAccessoryMainCols(){
      << "relabelIDs took " << timer.real() << "s."
      << LogIO::POST;
 
-  return True;
+  return true;
 }
 
-  Bool SubMS::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
+  bool SubMS::fillMainTable(const Vector<MS::PredefinedColumns>& colNames)
   {  
     LogIO os(LogOrigin("SubMS", "fillMainTable()"));
-    Bool success = true;
+    bool success = true;
     Timer timer;
 
     fillAccessoryMainCols();
@@ -6502,9 +6504,9 @@ Bool SubMS::fillAccessoryMainCols(){
     if(keepShape_p){
       ArrayColumn<Complex> data;
       Vector<MS::PredefinedColumns> complexCols;
-      const Bool doFloat = sepFloat(colNames, complexCols);
-      const uInt nDataCols = complexCols.nelements();
-      const Bool writeToDataCol = mustConvertToData(nDataCols, complexCols);
+      const bool doFloat = sepFloat(colNames, complexCols);
+      const unsigned int nDataCols = complexCols.nelements();
+      const bool writeToDataCol = mustConvertToData(nDataCols, complexCols);
 
       // timer.mark();
       // msc_p->weight().putColumn(mscIn_p->weight());
@@ -6524,7 +6526,7 @@ Bool SubMS::fillAccessoryMainCols(){
       //    << LogIO::POST;
 
       os << LogIO::DEBUG1;
-      Bool didFC = false;
+      bool didFC = false;
       timer.mark();      
       if(!mscIn_p->flagCategory().isNull() &&
          mscIn_p->flagCategory().isDefined(0)){
@@ -6558,7 +6560,7 @@ Bool SubMS::fillAccessoryMainCols(){
     return success;
   }
   
-  Bool SubMS::getDataColumn(ArrayColumn<Complex>& data,
+  bool SubMS::getDataColumn(ArrayColumn<Complex>& data,
                             const MS::PredefinedColumns colName)
   {
     if(colName == MS::DATA)
@@ -6569,10 +6571,10 @@ Bool SubMS::fillAccessoryMainCols(){
       data.reference(mscIn_p->lagData());
     else                                // The honored-by-time-if-nothing-else
       data.reference(mscIn_p->correctedData()); // default.
-    return True;
+    return true;
   }
 
-  Bool SubMS::getDataColumn(ArrayColumn<Float>& data,
+  bool SubMS::getDataColumn(ArrayColumn<float>& data,
                             const MS::PredefinedColumns colName)
   {
     LogIO os(LogOrigin("SubMS", "getDataColumn()"));
@@ -6584,12 +6586,12 @@ Bool SubMS::fillAccessoryMainCols(){
 	 << LogIO::POST;
     
     data.reference(mscIn_p->floatData());
-    return True;
+    return true;
   }
 
-  Bool SubMS::putDataColumn(MSColumns& msc, ArrayColumn<Complex>& data, 
+  bool SubMS::putDataColumn(MSColumns& msc, ArrayColumn<Complex>& data,
                             const MS::PredefinedColumns colName,
-                            const Bool writeToDataCol)
+                            const bool writeToDataCol)
   {
     if(writeToDataCol || colName == MS::DATA) 
       msc.data().putColumn(data);
@@ -6606,11 +6608,11 @@ Bool SubMS::fillAccessoryMainCols(){
     return true;
   }
 
-Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
-                              const Bool writeToDataCol)
+bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
+                              const bool writeToDataCol)
   {
 
-    Block<Int> columns;
+    Block<int> columns;
     // include scan and state iteration, for more optimal iteration
     columns.resize(6);
     columns[0]=MS::ARRAY_ID;
@@ -6624,26 +6626,26 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
     Timer timer;
     timer.mark();
 
-    Vector<Int> inscan, outscan;
+    Vector<int> inscan, outscan;
 #endif
 
     ROVisIter viIn(mssel_p,columns,0.0);
     VisIter viOut(msOut_p,columns,0.0);
     viIn.setRowBlocking(1000);
     viOut.setRowBlocking(1000);
-    Int iChunk(0), iChunklet(0);
+    int iChunk(0), iChunklet(0);
     Cube<Complex> data;
-    Cube<Bool> flag;
+    Cube<bool> flag;
 
-    Matrix<Float> wtmat;
+    Matrix<float> wtmat;
     viIn.originChunks();                                // Makes me feel better.
-    const Bool doWtSp(viIn.existsWeightSpectrum());
-    Cube<Float> wtsp;
+    const bool doWtSp(viIn.existsWeightSpectrum());
+    Cube<float> wtsp;
 
-    uInt ninrows = mssel_p.nrow();
+    unsigned int ninrows = mssel_p.nrow();
     ProgressMeter meter(0.0, ninrows * 1.0, "split", "rows copied", "", "",
-                        True, 1);
-    uInt inrowsdone = 0;  // only for the meter.
+                        true, 1);
+    unsigned int inrowsdone = 0;  // only for the meter.
 
     for (iChunk=0,viOut.originChunks(),viIn.originChunks();
 	 viOut.moreChunks(),viIn.moreChunks();
@@ -6679,7 +6681,7 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
           viOut.setWeightSpectrum(wtsp);
         }
 
-        for(Int colnum = colNames.nelements(); colnum--;){
+        for(int colnum = colNames.nelements(); colnum--;){
           if(writeToDataCol || colNames[colnum] == MS::DATA) {
             // write DATA, MODEL_DATA, or CORRECTED_DATA to DATA
             switch (colNames[colnum]) {
@@ -6715,7 +6717,7 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
         }
 
 #ifdef COPYTIMER	
-	Double t=timer.real();
+	double t=timer.real();
 	cout << "Chunk: " << iChunk << " " << iChunklet 
 	     << " scn: " << viIn.scan(inscan)(0) << "/" << viOut.scan(outscan)(0) 
              << "   "
@@ -6734,9 +6736,9 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
     return true;
   }
 
-  Bool SubMS::putDataColumn(MSColumns& msc, ArrayColumn<Float>& data, 
+  bool SubMS::putDataColumn(MSColumns& msc, ArrayColumn<float>& data,
                             const MS::PredefinedColumns colName,
-                            const Bool writeToDataCol)
+                            const bool writeToDataCol)
   {
     LogIO os(LogOrigin("SubMS", "putDataColumn()"));
 
@@ -6763,10 +6765,10 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
   //
   // Can only be used when incol and outcol have the same # of rows!
   //
-  void SubMS::remapColumn(const ScalarColumn<Int>& incol,
-                          ScalarColumn<Int>& outcol)
+  void SubMS::remapColumn(const ScalarColumn<int>& incol,
+                          ScalarColumn<int>& outcol)
   {
-    uInt nrows = incol.nrow();
+    unsigned int nrows = incol.nrow();
     
     if(nrows != outcol.nrow()){
       ostringstream ostr;
@@ -6776,14 +6778,14 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
       throw(AipsError(ostr.str()));
     }
     
-    std::map<Int, Int> mapper;
+    std::map<int, int> mapper;
     
     make_map(incol, mapper);
     if(mapper.size() == 1){
       outcol.fillColumn(0);        // Just a little optimization.
     }
     else{
-      for(uInt k = 0; k < nrows; ++k)
+      for(unsigned int k = 0; k < nrows; ++k)
 	outcol.put(k, mapper[incol(k)]);
     }
   }
@@ -6793,10 +6795,10 @@ Bool SubMS::copyDataFlagsWtSp(const Vector<MS::PredefinedColumns>& colNames,
 // etc.)
 void SubMS::relabelIDs()
 {
-  const ScalarColumn<Int> inDDID(mscIn_p->dataDescId());
-  const ScalarColumn<Int> fieldId(mscIn_p->fieldId());
+  const ScalarColumn<int> inDDID(mscIn_p->dataDescId());
+  const ScalarColumn<int> fieldId(mscIn_p->fieldId());
   
-  for(Int k = inDDID.nrow(); k--;){
+  for(int k = inDDID.nrow(); k--;){
     msc_p->dataDescId().put(k, spwRelabel_p[oldDDSpwMatch_p[inDDID(k)]]);
     msc_p->fieldId().put(k, fieldRelabel_p[fieldId(k)]);
   }
@@ -6807,13 +6809,13 @@ void SubMS::relabelIDs()
   remapColumn(mscIn_p->observationId(), msc_p->observationId());
 }
 
-Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
+bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
 {    
   LogIO os(LogOrigin("SubMS", "fillAverMainTable()"));
     
   // fill time and timecentroid and antennas
   if(fillAntIndexer(mscIn_p, antIndexer_p) < 1)
-    return False;
+    return false;
 
   //things to be taken care in doTimeAver()...
   // flagRow		ScanNumber	uvw		weight		
@@ -6824,47 +6826,47 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
                               : doTimeAver(colNames);
 }
   
-  Bool SubMS::copyAntenna(){
+  bool SubMS::copyAntenna(){
     const MSAntenna& oldAnt = mssel_p.antenna();
     MSAntenna& newAnt = msOut_p.antenna();
     const ROMSAntennaColumns incols(oldAnt);
     MSAntennaColumns         outcols(newAnt);
-    Bool 		     retval = False;
+    bool 		     retval = false;
     
     outcols.setOffsetRef(MPosition::castType(incols.offsetMeas().getMeasRef().getType()));
     outcols.setPositionRef(MPosition::castType(incols.positionMeas().getMeasRef().getType()));
 
     if(!antennaSel_p){
       TableCopy::copyRows(newAnt, oldAnt);
-      retval = True;
+      retval = true;
     }
     else{
       //Now we try to re-index the antenna list;
-      Vector<Int> ant1 = mscIn_p->antenna1().getColumn();
-      Int nAnt1=GenSort<Int>::sort(ant1,Sort::Ascending, Sort::NoDuplicates);
-      ant1.resize(nAnt1, True);
-      Vector<Int> ant2 = mscIn_p->antenna2().getColumn();
-      Int nAnt2=GenSort<Int>::sort(ant2,Sort::Ascending, Sort::NoDuplicates);
-      ant2.resize(nAnt2, True);
-      ant1.resize(nAnt2+nAnt1, True);
+      Vector<int> ant1 = mscIn_p->antenna1().getColumn();
+      int nAnt1=GenSort<int>::sort(ant1,Sort::Ascending, Sort::NoDuplicates);
+      ant1.resize(nAnt1, true);
+      Vector<int> ant2 = mscIn_p->antenna2().getColumn();
+      int nAnt2=GenSort<int>::sort(ant2,Sort::Ascending, Sort::NoDuplicates);
+      ant2.resize(nAnt2, true);
+      ant1.resize(nAnt2+nAnt1, true);
       ant1(Slice(nAnt1,nAnt2))=ant2;
-      nAnt1 = GenSort<Int>::sort(ant1,Sort::Ascending, Sort::NoDuplicates);
-      ant1.resize(nAnt1, True);
+      nAnt1 = GenSort<int>::sort(ant1,Sort::Ascending, Sort::NoDuplicates);
+      ant1.resize(nAnt1, true);
       antNewIndex_p.resize(oldAnt.nrow());
       antNewIndex_p.set(-1); //So if you see -1 in the main, feed, or pointing
 			     //tables, fix it
-      for (Int k=0; k < nAnt1; ++k){
+      for (int k=0; k < nAnt1; ++k){
 	antNewIndex_p[ant1[k]]=k;
 	TableCopy::copyRows(newAnt, oldAnt, k, ant1[k], 1, false);
       }
       newAnt.flush();
-      retval = True;
+      retval = true;
     }
     return retval;    
   }
 
 
-  Bool SubMS::copyFeed()
+  bool SubMS::copyFeed()
   {
     const MSFeed& oldFeed = mssel_p.feed();
 
@@ -6887,13 +6889,13 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
         indgen(antNewIndex_p);
       }
       
-      const Vector<Int>& antIds = incols.antennaId().getColumn();
-      const Vector<Int>& spwIds = incols.spectralWindowId().getColumn();
+      const Vector<int>& antIds = incols.antennaId().getColumn();
+      const Vector<int>& spwIds = incols.spectralWindowId().getColumn();
 
       // Copy selected rows.
-      uInt totNFeeds = antIds.nelements();
-      uInt totalSelFeeds = 0;
-      for (uInt k = 0; k < totNFeeds; ++k){
+      unsigned int totNFeeds = antIds.nelements();
+      unsigned int totalSelFeeds = 0;
+      for (unsigned int k = 0; k < totNFeeds; ++k){
         // antenna must be selected, and spwId must be -1 (any) or selected.
 	if(antNewIndex_p[antIds[k]] > -1 &&
            (spwIds[k] < 0 || spwRelabel_p[spwIds[k]] > -1)){
@@ -6905,10 +6907,10 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
       newFeed.flush();
 
       // Remap antenna and spw #s.
-      ScalarColumn<Int>& antCol = outcols.antennaId();
-      ScalarColumn<Int>& spwCol = outcols.spectralWindowId();
+      ScalarColumn<int>& antCol = outcols.antennaId();
+      ScalarColumn<int>& spwCol = outcols.spectralWindowId();
 
-      for(uInt k = 0; k < totalSelFeeds; ++k){
+      for(unsigned int k = 0; k < totalSelFeeds; ++k){
 	antCol.put(k, antNewIndex_p[antCol(k)]);
         if(spwCol(k) > -1)
           spwCol.put(k, spwRelabel_p[spwCol(k)]);
@@ -6920,10 +6922,10 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
       os << LogIO::SEVERE << "No feeds were selected." << LogIO::POST;
       return false;
     }
-    return True;
+    return true;
   }
   
-  Bool SubMS::copyFlag_Cmd(){
+  bool SubMS::copyFlag_Cmd(){
     // Like POINTING, FLAG_CMD is supposed to exist but is allowed not to.
     if(Table::isReadable(mssel_p.flagCmdTableName())){
       // An attempt to select from FLAG_CMD by timerange.  Fails because the
@@ -6948,7 +6950,7 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
         LogIO os(LogOrigin("SubMS", "copyFlag_Cmd()"));
 
         // Add optional columns if present in oldFlag_Cmd.
-        uInt nAddedCols = addOptionalColumns(oldFlag_Cmd, newFlag_Cmd, true);
+        unsigned int nAddedCols = addOptionalColumns(oldFlag_Cmd, newFlag_Cmd, true);
         os << LogIO::DEBUG1 << "FLAG_CMD has " << nAddedCols
            << " optional columns." << LogIO::POST;
 	
@@ -6990,10 +6992,10 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
 	//   newFlag_Cmd.flush();
       }
     }
-    return True;
+    return true;
   }
   
-  Bool SubMS::copyHistory(){
+  bool SubMS::copyHistory(){
     const MSHistory& oldHistory = mssel_p.history();
 
     // Could be declared as Table&
@@ -7002,7 +7004,7 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
     LogIO os(LogOrigin("SubMS", "copyHistory()"));
 
     // Add optional columns if present in oldHistory.
-    uInt nAddedCols = addOptionalColumns(oldHistory, newHistory, true);
+    unsigned int nAddedCols = addOptionalColumns(oldHistory, newHistory, true);
     os << LogIO::DEBUG1 << "HISTORY has " << nAddedCols
        << " optional columns." << LogIO::POST;
 	
@@ -7011,10 +7013,10 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
     newHCs.setEpochRef(MEpoch::castType(oldHCs.timeMeas().getMeasRef().getType()));
 	
     TableCopy::copyRows(newHistory, oldHistory);
-    return True;
+    return true;
   }
   
-  Bool SubMS::copySource(){
+  bool SubMS::copySource(){
     //Source is an optional table, so it may not exist
     if(Table::isReadable(mssel_p.sourceTableName())){
       LogIO os(LogOrigin("SubMS", "copySource()"));
@@ -7023,7 +7025,7 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
       MSSource& newSource = msOut_p.source();
       
       // Add optional columns if present in oldSource.
-      uInt nAddedCols = addOptionalColumns(oldSource, newSource, true);
+      unsigned int nAddedCols = addOptionalColumns(oldSource, newSource, true);
       os << LogIO::DEBUG1 << "SOURCE has " << nAddedCols
          << " optional columns." << LogIO::POST;
       
@@ -7038,22 +7040,22 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
       outcols.setFrequencyRef(MFrequency::castType(incols.restFrequencyMeas().getMeasRef().getType()));
       outcols.setRadialVelocityRef(MRadialVelocity::castType(incols.sysvelMeas().getMeasRef().getType()));
 
-      const ScalarColumn<Int>& inSId   = incols.sourceId();
-      ScalarColumn<Int>& 	 outSId  = outcols.sourceId();
-      const ScalarColumn<Int>& inSPW   = incols.spectralWindowId();
-      ScalarColumn<Int>& 	 outSPW  = outcols.spectralWindowId();
+      const ScalarColumn<int>& inSId   = incols.sourceId();
+      ScalarColumn<int>& 	 outSId  = outcols.sourceId();
+      const ScalarColumn<int>& inSPW   = incols.spectralWindowId();
+      ScalarColumn<int>& 	 outSPW  = outcols.spectralWindowId();
 
       // 2009-06-09: It is hard to say whether to remap pulsarID when the
       // PULSAR table is not described in the MS v2.0 def'n.
 //       const ScalarColumn<Int>& inPId   = incols.pulsarId();
 //       ScalarColumn<Int>& 	 outPId  = outcols.pulsarId();
 
-      uInt outrn = 0; 		   	   		// row number in output.
-      uInt nInputRows = inSId.nrow();
-      Int maxSId = sourceRelabel_p.nelements();  // inSidVal is Int.
-      for(uInt inrn = 0; inrn < nInputRows; ++inrn){
-	Int inSidVal = inSId(inrn);
-	Int inSPWVal = inSPW(inrn);  // -1 means the source is valid for any SPW.
+      unsigned int outrn = 0; 		   	   		// row number in output.
+      unsigned int nInputRows = inSId.nrow();
+      int maxSId = sourceRelabel_p.nelements();  // inSidVal is Int.
+      for(unsigned int inrn = 0; inrn < nInputRows; ++inrn){
+	int inSidVal = inSId(inrn);
+	int inSPWVal = inSPW(inrn);  // -1 means the source is valid for any SPW.
 	
 	if(inSidVal > -1 && inSidVal < maxSId &&
            sourceRelabel_p[inSidVal] > -1
@@ -7067,13 +7069,13 @@ Bool SubMS::fillAverMainTable(const Vector<MS::PredefinedColumns>& colNames)
 	}
       }
 
-      return True;
+      return true;
     }
   
-    return False;
+    return false;
   }
   
-Bool SubMS::copyGenericSubtables(){
+bool SubMS::copyGenericSubtables(){
   LogIO os(LogOrigin("SubMS", "copyGenericSubtables()"));
 
   // Already handled subtables will be removed from this, so a modifiable copy
@@ -7086,7 +7088,7 @@ Bool SubMS::copyGenericSubtables(){
   // created by MS::createDefaultSubtables().  Don't try to write over them - a
   // locking error will result.
   const TableRecord& outkws = msOut_p.keywordSet();
-  for(uInt i = 0; i < outkws.nfields(); ++i){
+  for(unsigned int i = 0; i < outkws.nfields(); ++i){
     // os << LogIO::DEBUG1
     //    << "outkws.name(" << i << "): " << outkws.name(i)
     //    << LogIO::POST;
@@ -7106,10 +7108,10 @@ Bool SubMS::copyGenericSubtables(){
   // recursively? 
   const TableDesc& inDesc = mssel_p.tableDesc();
   const TableDesc& outDesc = msOut_p.tableDesc();
-  for(uInt i = 0; i < outDesc.ncolumn(); ++i){
+  for(unsigned int i = 0; i < outDesc.ncolumn(); ++i){
     // Only writable cols can have keywords (and thus subtables) defined.
     if(msOut_p.isColumnWritable(i)){
-      const String& name = outDesc[i].name();
+      const std::string& name = outDesc[i].name();
 
       if(inDesc.isColumn(name)){
 	TableColumn outCol(msOut_p, name);
@@ -7126,7 +7128,7 @@ Bool SubMS::copyGenericSubtables(){
   return true;
 }
 
-  Bool SubMS::copyObservation()
+  bool SubMS::copyObservation()
   {  
     const MSObservation& oldObs = mssel_p.observation();
     MSObservation& newObs = msOut_p.observation();
@@ -7137,10 +7139,10 @@ Bool SubMS::copyGenericSubtables(){
     TableCopy::copyRows(newObs, oldObs);
     //W TableCopy::deepCopy(newObs, oldObs, false);
     
-    return True;
+    return true;
   }
   
-  Bool SubMS::copyProcessor()
+  bool SubMS::copyProcessor()
   {  
     const MSProcessor& oldProc = mssel_p.processor();
     MSProcessor& newProc = msOut_p.processor();
@@ -7148,10 +7150,10 @@ Bool SubMS::copyGenericSubtables(){
     TableCopy::copyRows(newProc, oldProc);
     //W TableCopy::deepCopy(newProc, oldProc, false);
     
-    return True;
+    return true;
   }
 
-Bool SubMS::copyState()
+bool SubMS::copyState()
 {  
   // STATE is allowed to not exist, even though it is not optional in the MS
   // def'n.  For one thing, split dropped it for quite a while.
@@ -7168,25 +7170,25 @@ Bool SubMS::copyState()
       if(stateRemapper_p.size() < 1)
 	make_map(mscIn_p->stateId(), stateRemapper_p);
 
-      uInt nStates = stateRemapper_p.size();
+      unsigned int nStates = stateRemapper_p.size();
       
       // stateRemapper_p goes from input to output, as is wanted in most
       // places.  Here we need a map going the other way, so make one.
-      Vector<Int> outStateToInState(nStates);
-      std::map<Int, Int>::iterator mit;
+      Vector<int> outStateToInState(nStates);
+      std::map<int, int>::iterator mit;
       
       for(mit = stateRemapper_p.begin(); mit != stateRemapper_p.end(); ++mit)
 	outStateToInState[(*mit).second] = (*mit).first;
       
-      for(uInt outrn = 0; outrn < nStates; ++outrn)
+      for(unsigned int outrn = 0; outrn < nStates; ++outrn)
 	TableCopy::copyRows(newState, oldState, outrn,
 			    outStateToInState[outrn], 1);
     }
   }
-  return True;
+  return true;
 }
   
-  Bool SubMS::copyPointing(){
+  bool SubMS::copyPointing(){
     //Pointing is allowed to not exist
     if(Table::isReadable(mssel_p.pointingTableName())){
       // An attempt to select from POINTING by timerange.  Fails because the
@@ -7212,7 +7214,7 @@ Bool SubMS::copyState()
         LogIO os(LogOrigin("SubMS", "copyPointing()"));
 
         // Add optional columns if present in oldPoint.
-        uInt nAddedCols = addOptionalColumns(oldPoint, newPoint, true);
+        unsigned int nAddedCols = addOptionalColumns(oldPoint, newPoint, true);
         os << LogIO::DEBUG1 << "POINTING has " << nAddedCols
            << " optional columns." << LogIO::POST;
 	
@@ -7235,22 +7237,22 @@ Bool SubMS::copyState()
           TableCopy::copyRows(newPoint, oldPoint);
         }
         else{
-          const ScalarColumn<Int>& antIds  = oldPCs.antennaId();
-          const ScalarColumn<Double>& time = oldPCs.time();
-          ScalarColumn<Int>& 	     outants = newPCs.antennaId();
+          const ScalarColumn<int>& antIds  = oldPCs.antennaId();
+          const ScalarColumn<double>& time = oldPCs.time();
+          ScalarColumn<int>& 	     outants = newPCs.antennaId();
 
-	  uInt nTRanges = selTimeRanges_p.ncolumn();
+	  unsigned int nTRanges = selTimeRanges_p.ncolumn();
 
-	  uInt outRow = 0;
-          for (uInt inRow = 0; inRow < antIds.nrow(); ++inRow){
-            Int newAntInd = antIds(inRow);
+	  unsigned int outRow = 0;
+          for (unsigned int inRow = 0; inRow < antIds.nrow(); ++inRow){
+            int newAntInd = antIds(inRow);
 	    if(antennaSel_p)
 	      newAntInd = antNewIndex_p[newAntInd];
-	    Double t = time(inRow);
+	    double t = time(inRow);
 	    
             if(newAntInd > -1){
-	      Bool matchT = false;
-	      for(uInt tr = 0; tr < nTRanges; ++tr){
+	      bool matchT = false;
+	      for(unsigned int tr = 0; tr < nTRanges; ++tr){
 		if(t >= selTimeRanges_p(0, tr) && t <= selTimeRanges_p(1, tr)){
 		  matchT = true;
 		  break;
@@ -7270,10 +7272,10 @@ Bool SubMS::copyState()
         //DW	oldPoint.deepCopy(msOut_p.pointingTableName(), Table::NewNoReplace);
       }
     }
-    return True;
+    return true;
   }
   
-  Bool SubMS::copyWeather(){
+  bool SubMS::copyWeather(){
     // Weather is allowed to not exist.
     if(Table::isReadable(mssel_p.weatherTableName())){
       const MSWeather& oldWeath = mssel_p.weather();
@@ -7294,7 +7296,7 @@ Bool SubMS::copyState()
 
 	LogIO os(LogOrigin("SubMS", "copyWeather()"));
 
-	uInt nAddedCols = addOptionalColumns(oldWeath, newWeath, true);
+	unsigned int nAddedCols = addOptionalColumns(oldWeath, newWeath, true);
 	os << LogIO::DEBUG1 << "WEATHER has " << nAddedCols
 	   << " optional columns." << LogIO::POST;
 	
@@ -7306,13 +7308,13 @@ Bool SubMS::copyState()
 	  TableCopy::copyRows(newWeath, oldWeath);
 	}
 	else{
-	  const ScalarColumn<Int>& antIds  = oldWCs.antennaId();
-	  ScalarColumn<Int>& 	     outants = newWCs.antennaId();
+	  const ScalarColumn<int>& antIds  = oldWCs.antennaId();
+	  ScalarColumn<int>& 	     outants = newWCs.antennaId();
 
-	  uInt selRow = 0;
-	  for(uInt k = 0; k < antIds.nrow(); ++k){	    
+	  unsigned int selRow = 0;
+	  for(unsigned int k = 0; k < antIds.nrow(); ++k){
             if(antIds(k) > -1){         // Weather station is on antenna?
-              Int newAntInd = antNewIndex_p[antIds(k)]; // remap ant num
+              int newAntInd = antNewIndex_p[antIds(k)]; // remap ant num
               
               if(newAntInd > -1){                       // Ant selected?
                 TableCopy::copyRows(newWeath, oldWeath, selRow, k, 1);
@@ -7329,10 +7331,10 @@ Bool SubMS::copyState()
 	}
       }
     }
-    return True;
+    return true;
   }
 
-Bool SubMS::copySyscal()
+bool SubMS::copySyscal()
 {
   // SYSCAL is allowed to not exist.
   if(Table::isReadable(mssel_p.sysCalTableName())){
@@ -7354,7 +7356,7 @@ Bool SubMS::copySyscal()
 
       LogIO os(LogOrigin("SubMS", "copySysCal()"));
 
-      uInt nAddedCols = addOptionalColumns(oldSysc, newSysc, true);
+      unsigned int nAddedCols = addOptionalColumns(oldSysc, newSysc, true);
       os << LogIO::DEBUG1 << "SYSCAL has " << nAddedCols
          << " optional columns." << LogIO::POST;
 	
@@ -7371,13 +7373,13 @@ Bool SubMS::copySyscal()
           indgen(antNewIndex_p);
         }
       
-        const Vector<Int>& antIds = incols.antennaId().getColumn();
-        const Vector<Int>& spwIds = incols.spectralWindowId().getColumn();
+        const Vector<int>& antIds = incols.antennaId().getColumn();
+        const Vector<int>& spwIds = incols.spectralWindowId().getColumn();
 
         // Copy selected rows.
-        uInt totNSyscals = antIds.nelements();
-        uInt totalSelSyscals = 0;
-        for(uInt k = 0; k < totNSyscals; ++k){
+        unsigned int totNSyscals = antIds.nelements();
+        unsigned int totalSelSyscals = 0;
+        for(unsigned int k = 0; k < totNSyscals; ++k){
           // antenna must be selected, and spwId must be -1 (any) or selected.
           if(antNewIndex_p[antIds[k]] > -1 &&
              (spwIds[k] < 0 || spwRelabel_p[spwIds[k]] > -1)){
@@ -7389,10 +7391,10 @@ Bool SubMS::copySyscal()
         newSysc.flush();
 
         // Remap antenna and spw #s.
-        ScalarColumn<Int>& antCol = outcols.antennaId();
-        ScalarColumn<Int>& spwCol = outcols.spectralWindowId();
+        ScalarColumn<int>& antCol = outcols.antennaId();
+        ScalarColumn<int>& spwCol = outcols.spectralWindowId();
 
-        for(uInt k = 0; k < totalSelSyscals; ++k){
+        for(unsigned int k = 0; k < totalSelSyscals; ++k){
           antCol.put(k, antNewIndex_p[antCol(k)]);
           if(spwCol(k) > -1)
             spwCol.put(k, spwRelabel_p[spwCol(k)]);
@@ -7400,7 +7402,7 @@ Bool SubMS::copySyscal()
       }
     }
   }
-  return True;
+  return true;
 }
 
 // writeDiffSpwShape() was the VisIter-using channel averager, which sounds
@@ -7652,13 +7654,13 @@ Bool SubMS::copySyscal()
   //   return True;
   // }
 
-Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
+bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
 {
   LogIO os(LogOrigin("SubMS", "doChannelMods()"));
 
   Vector<MS::PredefinedColumns> cmplxColLabels;
-  const Bool doFloat = sepFloat(datacols, cmplxColLabels);
-  const uInt nCmplx = cmplxColLabels.nelements();
+  const bool doFloat = sepFloat(datacols, cmplxColLabels);
+  const unsigned int nCmplx = cmplxColLabels.nelements();
   if(doFloat && nCmplx > 0)           // 2010-12-14
     os << LogIO::WARN
        << "Using VisIter to average both FLOAT_DATA and another DATA column is extremely experimental."
@@ -7666,14 +7668,14 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
 
   //ArrayColumn<Complex> outCmplxCols[nCmplx];
   //outDataColMap(outCmplxCols, nCmplx, cmplxColLabels);
-  const Bool writeToData = mustConvertToData(nCmplx, cmplxColLabels);
+  const bool writeToData = mustConvertToData(nCmplx, cmplxColLabels);
   
-  Vector<Int> spwindex(max(spw_p) + 1);
+  Vector<int> spwindex(max(spw_p) + 1);
   spwindex.set(-1);
-  for(uInt k = 0; k < spw_p.nelements(); ++k)
+  for(unsigned int k = 0; k < spw_p.nelements(); ++k)
     spwindex[spw_p[k]] = k;
 
-  Block<Int> columns;
+  Block<int> columns;
   // include scan and state iteration, for more optimal iteration
   columns.resize(6);
   columns[0]=MS::ARRAY_ID;
@@ -7687,7 +7689,7 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
   Timer timer;
   timer.mark();
 
-  Vector<Int> inscan, outscan;
+  Vector<int> inscan, outscan;
 #endif  
 
   ROVisIterator viIn(mssel_p, columns, 0.0);
@@ -7700,7 +7702,7 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
   //cerr << "Finished slurping." << endl;
 
   // Translate chanSlices_p into the form vb.channelAve() wants.
-  Vector<Matrix<Int> > chanAveBounds;
+  Vector<Matrix<int> > chanAveBounds;
   viIn.slicesToMatrices(chanAveBounds, chanSlices_p, widths_p);
 
   // // If we don't want to skip every (width - 1) out of width channels,
@@ -7726,12 +7728,12 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
   
   viIn.originChunks();                                // Makes me feel better.
 
-  const Bool doSpWeight = viIn.existsWeightSpectrum();
-  uInt rowsdone = 0;
+  const bool doSpWeight = viIn.existsWeightSpectrum();
+  unsigned int rowsdone = 0;
   ProgressMeter meter(0.0, mssel_p.nrow() * 1.0, "split", "rows averaged", "", "",
-		      True, 1);
+		      true, 1);
   Cube<Complex> vis;
-  Cube<Float> floatvis;
+  Cube<float> floatvis;
   VisBuffer vb(viIn);
 
   for(viOut.originChunks(), viIn.originChunks();
@@ -7739,13 +7741,13 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
       viOut.nextChunk(), viIn.nextChunk()){
     for(viIn.origin(),viOut.origin(); viIn.more(),viOut.more();
         ++viIn, ++viOut){
-      uInt rowsnow = vb.nRow();
+      unsigned int rowsnow = vb.nRow();
 
       if(rowsnow > 0){
         //RefRows rr(rowsdone, rowsdone + rowsnow - 1);
 
         // Preload the things that need to be channel averaged.
-        for(uInt colind = 0; colind < nCmplx; ++colind){
+        for(unsigned int colind = 0; colind < nCmplx; ++colind){
           if(cmplxColLabels[colind] == MS::DATA)
             vb.visCube();
           else if(cmplxColLabels[colind] == MS::MODEL_DATA)
@@ -7778,7 +7780,7 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
         // else  we aren't doing anything, it seems.
 
         // Write the output.
-        for(uInt colind = 0; colind < nCmplx; ++colind){
+        for(unsigned int colind = 0; colind < nCmplx; ++colind){
           if(cmplxColLabels[colind] == MS::DATA)
             viOut.setVis(vb.visCube(), VisibilityIterator::Observed);
           else if(cmplxColLabels[colind] == MS::MODEL_DATA)
@@ -7810,22 +7812,22 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
   //ROTiledStManAccessor tacc(mssel_p, cdesc.dataManagerGroup());
   //tacc.showCacheStatistics(cerr);  // A 99.x% hit rate is good.  0% is bad.
 
-  return True;
+  return true;
 }
 
 // Sets mapper to the distinct values of mscol, in increasing order.
 // A static method that is used by SubMS, but doesn't necessarily have to go
 // with it.  It may belong in something more MSColumnsish.
-void SubMS::make_map(const Vector<Int>& mscol, Vector<Int>& mapper)
+void SubMS::make_map(const Vector<int>& mscol, Vector<int>& mapper)
 {
-  std::set<Int> valSet;
+  std::set<int> valSet;
   
-  for(Int i = mscol.nelements(); i--;)  // Strange, but slightly more
+  for(int i = mscol.nelements(); i--;)  // Strange, but slightly more
     valSet.insert(mscol[i]);            // efficient than going forward.
   mapper.resize(valSet.size());
 
-  uInt remaval = 0;
-  for(std::set<Int>::const_iterator vs_iter = valSet.begin();
+  unsigned int remaval = 0;
+  for(std::set<int>::const_iterator vs_iter = valSet.begin();
       vs_iter != valSet.end(); ++vs_iter){
     mapper[remaval] = *vs_iter;
     ++remaval;
@@ -7836,41 +7838,41 @@ void SubMS::make_map(const Vector<Int>& mscol, Vector<Int>& mapper)
 // order, to 0, 1, 2, ..., mapper.size() - 1.
 // A static method that is used by SubMS, but doesn't necessarily have to go
 // with it.  It may belong in something more MSColumnsish.
-void SubMS::make_map(const ScalarColumn<Int>& mscol,
-		     std::map<Int, Int>& mapper)
+void SubMS::make_map(const ScalarColumn<int>& mscol,
+		     std::map<int, int>& mapper)
 {
-  std::set<Int> valSet;
+  std::set<int> valSet;
   
-  for(Int i = mscol.nrow(); i--;)  // Strange, but slightly more
+  for(int i = mscol.nrow(); i--;)  // Strange, but slightly more
     valSet.insert(mscol(i));       // efficient than going forward.
 
-  uInt remaval = 0;
-  for(std::set<Int>::const_iterator vs_iter = valSet.begin();
+  unsigned int remaval = 0;
+  for(std::set<int>::const_iterator vs_iter = valSet.begin();
       vs_iter != valSet.end(); ++vs_iter){
     mapper[*vs_iter] = remaval;
     ++remaval;
   }
 }
 
-void SubMS::remap(Vector<Int>& col, const Vector<Int>& mapper)
+void SubMS::remap(Vector<int>& col, const Vector<int>& mapper)
 {
-  for(Int row = col.nelements(); row--;)
+  for(int row = col.nelements(); row--;)
     col[row] = mapper[col[row]];
 }
 
-void SubMS::remap(Vector<Int>& col, const std::map<Int, Int>& mapper)
+void SubMS::remap(Vector<int>& col, const std::map<int, int>& mapper)
 {
-  for(Int row = col.nelements(); row--;)
+  for(int row = col.nelements(); row--;)
     col[row] = mapper.find(col[row])->second;
 }
 
 // Returns rv s.t. mapper[rv] == ov, assuming that mapper[i + 1] >= mapper[i]
 // for 0 <= i < mapper.nelements() - 1.
 // i can be supplied as the first guess.
-uInt SubMS::remapped(const Int ov, const Vector<Int>& mapper, uInt i=0)
+unsigned int SubMS::remapped(const int ov, const Vector<int>& mapper, unsigned int i=0)
 {
-  uInt nvals = mapper.nelements();
-  uInt nvalsm1 = nvals - 1;
+  unsigned int nvals = mapper.nelements();
+  unsigned int nvalsm1 = nvals - 1;
 
   if(i >= nvals)	// Second guess the guess.
     i = nvals >> 1;
@@ -7880,9 +7882,9 @@ uInt SubMS::remapped(const Int ov, const Vector<Int>& mapper, uInt i=0)
   if(mapper[i] == ov)
     return i;
   
-  uInt inc = 1;
-  uInt lb = i;
-  uInt ub;
+  unsigned int inc = 1;
+  unsigned int lb = i;
+  unsigned int ub;
   if(ov > mapper[lb]){	// Hunt up.
     if(lb == nvalsm1)
       return lb;
@@ -7923,21 +7925,21 @@ uInt SubMS::remapped(const Int ov, const Vector<Int>& mapper, uInt i=0)
   return i;  
 }
 
-uInt SubMS::fillAntIndexer(const ROMSColumns *msc, Vector<Int>& antIndexer)
+unsigned int SubMS::fillAntIndexer(const ROMSColumns *msc, Vector<int>& antIndexer)
 {
-  const Vector<Int>& ant1 = msc->antenna1().getColumn();
-  const Vector<Int>& ant2 = msc->antenna2().getColumn();
+  const Vector<int>& ant1 = msc->antenna1().getColumn();
+  const Vector<int>& ant2 = msc->antenna2().getColumn();
 
-  std::set<Int> ants;
-  for(Int i = ant1.nelements(); i--;){   // Strange, but slightly more
+  std::set<int> ants;
+  for(int i = ant1.nelements(); i--;){   // Strange, but slightly more
     ants.insert(ant1[i]);	         // efficient than going forward.
     ants.insert(ant2[i]);
   }
-  uInt nant = ants.size();
+  unsigned int nant = ants.size();
   
-  Vector<Int> selAnt(nant);
-  Int remaval = 0;
-  for(std::set<Int>::const_iterator ant_iter = ants.begin();
+  Vector<int> selAnt(nant);
+  int remaval = 0;
+  for(std::set<int>::const_iterator ant_iter = ants.begin();
       ant_iter != ants.end(); ++ant_iter){
     selAnt[remaval] = *ant_iter;
     ++remaval;
@@ -7945,8 +7947,8 @@ uInt SubMS::fillAntIndexer(const ROMSColumns *msc, Vector<Int>& antIndexer)
     
   antIndexer.resize(max(selAnt) + 1);
   antIndexer = -1;
-  for(uInt j = 0; j < nant; ++j)
-    antIndexer[selAnt[j]] = static_cast<Int>(j);
+  for(unsigned int j = 0; j < nant; ++j)
+    antIndexer[selAnt[j]] = static_cast<int>(j);
   return nant;
 }
 
@@ -7967,7 +7969,7 @@ const ArrayColumn<Complex>& SubMS::right_column(const ROMSColumns *msclala,
 
 ArrayColumn<Complex>& SubMS::right_column(MSColumns *msclala,
 					  const MS::PredefinedColumns col,
-					  const Bool writeToDataCol)
+					  const bool writeToDataCol)
 {
   if(writeToDataCol || col == MS::DATA)
     return msclala->data();
@@ -7981,17 +7983,17 @@ ArrayColumn<Complex>& SubMS::right_column(MSColumns *msclala,
     return msclala->correctedData();  // default.
 }
 
-Bool SubMS::sepFloat(const Vector<MS::PredefinedColumns>& anyDataCols,
+bool SubMS::sepFloat(const Vector<MS::PredefinedColumns>& anyDataCols,
                      Vector<MS::PredefinedColumns>& complexDataCols)
 {
   // Determine whether FLOAT_DATA is in anyDataCols[], and fill
   // complexDataCols[] with the Complex members of anyDataCols[].
-  Bool doFloat = false;
-  uInt ntok = anyDataCols.nelements();
+  bool doFloat = false;
+  unsigned int ntok = anyDataCols.nelements();
 
   complexDataCols.resize(ntok);
-  uInt j = 0;
-  for(uInt i = 0; i < ntok; ++i){
+  unsigned int j = 0;
+  for(unsigned int i = 0; i < ntok; ++i){
     if(anyDataCols[i] != MS::FLOAT_DATA){
       complexDataCols[j] = anyDataCols[i];
       ++j;
@@ -8004,7 +8006,7 @@ Bool SubMS::sepFloat(const Vector<MS::PredefinedColumns>& anyDataCols,
   return doFloat;
 }
 
-Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
+bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 {
   LogIO os(LogOrigin("SubMS", "doTimeAver()"));
 
@@ -8012,15 +8014,15 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
   //maybe that should be revisited with VisibilityIterator.
   if(chanStep_p[0] > 1){
     throw(AipsError("Simultaneous time and channel averaging is not handled."));
-    return False;
+    return false;
   }
 
   if(stateRemapper_p.size() < 1)
     make_map(mscIn_p->stateId(), stateRemapper_p);
 
   Vector<MS::PredefinedColumns> cmplxColLabels;
-  const Bool doFloat = sepFloat(dataColNames, cmplxColLabels);
-  const uInt nCmplx = cmplxColLabels.nelements();
+  const bool doFloat = sepFloat(dataColNames, cmplxColLabels);
+  const unsigned int nCmplx = cmplxColLabels.nelements();
   if(doFloat && cmplxColLabels.nelements() > 0)           // 2010-12-14
     os << LogIO::WARN
        << "Using VisibilityIterator to average both FLOAT_DATA and another DATA column is extremely experimental."
@@ -8038,12 +8040,12 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
   // controls how the chunks are split) to do the work.
 
   // Already separated by the chunking.
-  //const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
+  //const Bool watch_array(!(combine_p.find("arr") != std::string::npos)); // Pirate talk for "array".
 
-  const Bool watch_scan(!combine_p.contains("scan"));
-  const Bool watch_state(!combine_p.contains("state"));
-  const Bool watch_obs(!combine_p.contains("obs"));
-  uInt n_cols_to_watch = 4;     // At least.
+  const bool watch_scan(!(combine_p.find("scan") != std::string::npos));
+  const bool watch_state(!(combine_p.find("state") != std::string::npos));
+  const bool watch_obs(!(combine_p.find("obs") != std::string::npos));
+  unsigned int n_cols_to_watch = 4;     // At least.
 
   if(watch_scan)
     ++n_cols_to_watch;
@@ -8052,8 +8054,8 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
   if(watch_obs)
     ++n_cols_to_watch;
 
-  Block<Int> sort(n_cols_to_watch);
-  uInt colnum = 1;
+  Block<int> sort(n_cols_to_watch);
+  unsigned int colnum = 1;
 
   sort[0] = MS::ARRAY_ID;
   if(watch_scan){
@@ -8083,24 +8085,24 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
   //cerr << "Finished slurping." << endl;
 
   // Apply selection
-  for(uInt spwind = 0; spwind < spw_p.nelements(); ++spwind)
+  for(unsigned int spwind = 0; spwind < spw_p.nelements(); ++spwind)
     vi.selectChannel(1, chanStart_p[spwind], nchan_p[spwind],
                      chanStep_p[spwind], spw_p[spwind]);
   //vi.selectChannel(chanSlices_p);     // ROVisIterator
   //vi.selectCorrelation(corrSlices_p);
 
-  const Bool doSpWeight = vi.existsWeightSpectrum();
+  const bool doSpWeight = vi.existsWeightSpectrum();
 
-  Vector<Int> spwindex(max(spw_p) + 1);
+  Vector<int> spwindex(max(spw_p) + 1);
   spwindex.set(-1);
-  for(uInt k = 0; k < spw_p.nelements(); ++k)
+  for(unsigned int k = 0; k < spw_p.nelements(); ++k)
     spwindex[spw_p[k]] = k;
     
-  std::map<Int, Int> procMapper;
+  std::map<int, int> procMapper;
   make_map(mscIn_p->processorId(), procMapper); // Chunkize?
 
   // Vector<Int> inObs;            // mscIn_p->observationId()
-  std::map<Int, Int> obsMapper;
+  std::map<int, int> obsMapper;
   make_map(mscIn_p->observationId(), obsMapper); // Chunkize?
 
   //os << LogIO::NORMAL2 << "outNrow = " << msOut_p.nrow() << LogIO::POST;
@@ -8118,12 +8120,12 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
   //     ddidmap[i] = spwRelabel_p[oldspwid];
   // }
 
-  uInt rowsdone = 0;    // Output rows, used for the RefRows.
+  unsigned int rowsdone = 0;    // Output rows, used for the RefRows.
 
-  uInt ninrows = mssel_p.nrow();
+  unsigned int ninrows = mssel_p.nrow();
   ProgressMeter meter(0.0, ninrows * 1.0, "split", "rows averaged", "", "",
-		      True, 1);
-  uInt inrowsdone = 0;  // only for the meter.
+		      true, 1);
+  unsigned int inrowsdone = 0;  // only for the meter.
 
   VisChunkAverager vca(dataColNames, doSpWeight);
 
@@ -8136,7 +8138,7 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
 
     // Fill and time average vi's current chunk.
     VisBuffer& avb(vca.average(vi));
-    uInt rowsnow = avb.nRow();
+    unsigned int rowsnow = avb.nRow();
 
     if(rowsnow > 0){
       RefRows rowstoadd(rowsdone, rowsdone + rowsnow - 1);
@@ -8158,12 +8160,12 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
       msc_p->antenna1().putColumnCells(rowstoadd, avb.antenna1());
       msc_p->antenna2().putColumnCells(rowstoadd, avb.antenna2());
 
-      Vector<Int> arrID(rowsnow);
+      Vector<int> arrID(rowsnow);
       arrID.set(avb.arrayId());                              // Don't remap!
       msc_p->arrayId().putColumnCells(rowstoadd, arrID);
 
       // outCmplxCols determines whether the input column is output to DATA or not.
-      for(uInt datacol = 0; datacol < nCmplx; ++datacol){
+      for(unsigned int datacol = 0; datacol < nCmplx; ++datacol){
         if(dataColNames[datacol] == MS::DATA)
           outCmplxCols[datacol].putColumnCells(rowstoadd, avb.visCube());
         else if(dataColNames[datacol] == MS::MODEL_DATA)
@@ -8175,7 +8177,7 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
         msc_p->floatData().putColumnCells(rowstoadd, avb.floatDataCube());
 
       // remap() with a constant value.
-      Vector<Int> ddID(rowsnow);
+      Vector<int> ddID(rowsnow);
       ddID.set(spwRelabel_p[oldDDSpwMatch_p[avb.dataDescriptionId()]]);
       msc_p->dataDescId().putColumnCells(rowstoadd, ddID);
 
@@ -8183,7 +8185,7 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
       msc_p->feed1().putColumnCells(rowstoadd, avb.feed1());
       msc_p->feed2().putColumnCells(rowstoadd, avb.feed2());
 
-      Vector<Int> fieldID(rowsnow);
+      Vector<int> fieldID(rowsnow);
       fieldID.set(fieldRelabel_p[avb.fieldId()]);
       msc_p->fieldId().putColumnCells(rowstoadd, fieldID);
 
@@ -8227,11 +8229,11 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames)
        << LogIO::POST;
     return false;
   }
-  return True;
+  return true;
 }
 
 // This should become the default soon (with a name change).
-Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNames)
+bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNames)
 {
   LogIO os(LogOrigin("SubMS", "doTimeAverVisIterator()"));
 
@@ -8239,15 +8241,15 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   //maybe that should be revisited with VisibilityIterator.
   if(chanStep_p[0] > 1){
     throw(AipsError("Simultaneous time and channel averaging is not handled."));
-    return False;
+    return false;
   }
 
   if(stateRemapper_p.size() < 1)
     make_map(mscIn_p->stateId(), stateRemapper_p);
 
   Vector<MS::PredefinedColumns> cmplxColLabels;
-  const Bool doFloat = sepFloat(dataColNames, cmplxColLabels);
-  const uInt nCmplx = cmplxColLabels.nelements();
+  const bool doFloat = sepFloat(dataColNames, cmplxColLabels);
+  const unsigned int nCmplx = cmplxColLabels.nelements();
   if(doFloat && nCmplx > 0)                             // 2010-12-14
     os << LogIO::WARN
        << "Using VisIterator to average both FLOAT_DATA and another DATA column is extremely experimental."
@@ -8265,12 +8267,12 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   // to do the work.
 
   // Already separated by the chunking.
-  //const Bool watch_array(!combine_p.contains("arr")); // Pirate talk for "array".
+  //const Bool watch_array(!(combine_p.find("arr") != std::string::npos)); // Pirate talk for "array".
 
-  const Bool watch_scan(!combine_p.contains("scan"));
-  const Bool watch_state(!combine_p.contains("state"));
-  const Bool watch_obs(!combine_p.contains("obs"));
-  uInt n_cols_to_watch = 4;     // At least.
+  const bool watch_scan(!(combine_p.find("scan") != std::string::npos));
+  const bool watch_state(!(combine_p.find("state") != std::string::npos));
+  const bool watch_obs(!(combine_p.find("obs") != std::string::npos));
+  unsigned int n_cols_to_watch = 4;     // At least.
 
   if(watch_scan)
     ++n_cols_to_watch;
@@ -8279,8 +8281,8 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   if(watch_obs)
     ++n_cols_to_watch;
 
-  Block<Int> sort(n_cols_to_watch);
-  uInt colnum = 1;
+  Block<int> sort(n_cols_to_watch);
+  unsigned int colnum = 1;
 
   sort[0] = MS::ARRAY_ID;
   if(watch_scan){
@@ -8311,18 +8313,18 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   vi.selectChannel(chanSlices_p);     // ROVisIterator
   vi.selectCorrelation(corrSlices_p);
 
-  const Bool doSpWeight = vi.existsWeightSpectrum();
+  const bool doSpWeight = vi.existsWeightSpectrum();
 
-  Vector<Int> spwindex(max(spw_p) + 1);
+  Vector<int> spwindex(max(spw_p) + 1);
   spwindex.set(-1);
-  for(uInt k = 0; k < spw_p.nelements(); ++k)
+  for(unsigned int k = 0; k < spw_p.nelements(); ++k)
     spwindex[spw_p[k]] = k;
     
-  std::map<Int, Int> procMapper;
+  std::map<int, int> procMapper;
   make_map(mscIn_p->processorId(), procMapper); // Chunkize?
 
   // Vector<Int> inObs;            // mscIn_p->observationId()
-  std::map<Int, Int> obsMapper;
+  std::map<int, int> obsMapper;
   make_map(mscIn_p->observationId(), obsMapper); // Chunkize?
 
   //os << LogIO::NORMAL2 << "outNrow = " << msOut_p.nrow() << LogIO::POST;
@@ -8340,12 +8342,12 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   //     ddidmap[i] = spwRelabel_p[oldspwid];
   // }
 
-  uInt rowsdone = 0;    // Output rows, used for the RefRows.
+  unsigned int rowsdone = 0;    // Output rows, used for the RefRows.
 
-  uInt ninrows = mssel_p.nrow();
+  unsigned int ninrows = mssel_p.nrow();
   ProgressMeter meter(0.0, ninrows * 1.0, "split", "rows averaged", "", "",
-		      True, 1);
-  uInt inrowsdone = 0;  // only for the meter.
+		      true, 1);
+  unsigned int inrowsdone = 0;  // only for the meter.
 
   VisChunkAverager vca(dataColNames, doSpWeight);
 
@@ -8358,7 +8360,7 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
 
     // Fill and time average vi's current chunk.
     VisBuffer& avb(vca.average(vi));
-    uInt rowsnow = avb.nRow();
+    unsigned int rowsnow = avb.nRow();
 
     if(rowsnow > 0){
       RefRows rowstoadd(rowsdone, rowsdone + rowsnow - 1);
@@ -8380,12 +8382,12 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
       msc_p->antenna1().putColumnCells(rowstoadd, avb.antenna1());
       msc_p->antenna2().putColumnCells(rowstoadd, avb.antenna2());
 
-      Vector<Int> arrID(rowsnow);
+      Vector<int> arrID(rowsnow);
       arrID.set(avb.arrayId());                              // Don't remap!
       msc_p->arrayId().putColumnCells(rowstoadd, arrID);
 
       // outCmplxCols determines whether the input column is output to DATA or not.
-      for(uInt datacol = 0; datacol < nCmplx; ++datacol){
+      for(unsigned int datacol = 0; datacol < nCmplx; ++datacol){
         if(dataColNames[datacol] == MS::DATA)
           outCmplxCols[datacol].putColumnCells(rowstoadd, avb.visCube());
         else if(dataColNames[datacol] == MS::MODEL_DATA)
@@ -8397,7 +8399,7 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
         msc_p->floatData().putColumnCells(rowstoadd, avb.floatDataCube());
 
       // remap() with a constant value.
-      Vector<Int> ddID(rowsnow);
+      Vector<int> ddID(rowsnow);
       ddID.set(spwRelabel_p[oldDDSpwMatch_p[avb.dataDescriptionId()]]);
       msc_p->dataDescId().putColumnCells(rowstoadd, ddID);
 
@@ -8405,7 +8407,7 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
       msc_p->feed1().putColumnCells(rowstoadd, avb.feed1());
       msc_p->feed2().putColumnCells(rowstoadd, avb.feed2());
 
-      Vector<Int> fieldID(rowsnow);
+      Vector<int> fieldID(rowsnow);
       fieldID.set(fieldRelabel_p[avb.fieldId()]);
       msc_p->fieldId().putColumnCells(rowstoadd, fieldID);
 
@@ -8444,10 +8446,10 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
        << LogIO::POST;
     return false;
   }
-  return True;
+  return true;
 }
 
-void SubMS::getDataColMap(ArrayColumn<Complex>* mapper, uInt ntok,
+void SubMS::getDataColMap(ArrayColumn<Complex>* mapper, unsigned int ntok,
                           const Vector<MS::PredefinedColumns>& colEnums)
 {
   // Set up a map from dataColumn indices to ArrayColumns in the output.
@@ -8459,7 +8461,7 @@ void SubMS::getDataColMap(ArrayColumn<Complex>* mapper, uInt ntok,
     mapper[0].reference(msc_p->data());
   }
   else{
-    for(uInt i = 0; i < ntok; ++i){
+    for(unsigned int i = 0; i < ntok; ++i){
       if(colEnums[i] == MS::CORRECTED_DATA)
         mapper[i].reference(msc_p->correctedData());
       else if(colEnums[i] == MS::MODEL_DATA)
@@ -8472,19 +8474,19 @@ void SubMS::getDataColMap(ArrayColumn<Complex>* mapper, uInt ntok,
   }
 }
 
-inline Bool SubMS::areDataShapesConstant()
+inline bool SubMS::areDataShapesConstant()
 {
   return allSame(inNumChan_p) && allSame(nchan_p) && allSame(inNumCorr_p) && allSame(ncorr_p);
 }
 
-  Bool isAllColumns(const Vector<MS::PredefinedColumns>& colNames)
+  bool isAllColumns(const Vector<MS::PredefinedColumns>& colNames)
   {
-    Bool dCol=False, mCol=False, cCol=False;
-    for(uInt i=0;i<colNames.nelements();i++)
+    bool dCol=false, mCol=false, cCol=false;
+    for(unsigned int i=0;i<colNames.nelements();i++)
       {
-	if (colNames[i] == MS::DATA)                dCol=True;
-	else if (colNames[i] == MS::MODEL_DATA)     mCol=True;
-	else if (colNames[i] == MS::CORRECTED_DATA) cCol=True;
+	if (colNames[i] == MS::DATA)                dCol=true;
+	else if (colNames[i] == MS::MODEL_DATA)     mCol=true;
+	else if (colNames[i] == MS::CORRECTED_DATA) cCol=true;
         // else turn off all?
       }
     return (dCol && mCol && cCol);

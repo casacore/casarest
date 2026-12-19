@@ -27,6 +27,7 @@
 //# $Id$
 //
 #include <synthesis/MeasurementComponents/Utils.h>
+#include <string>
 #include <synthesis/MeasurementComponents/ALMAAperture.h>
 #include <synthesis/MeasurementComponents/SynthesisError.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
@@ -40,7 +41,7 @@
 namespace casacore{
 
   AntennaResponses* ALMAAperture::aR_p = 0;
-  Bool ALMAAperture::orderMattersInCFKey = False;
+  bool ALMAAperture::orderMattersInCFKey = false;
 
   ALMAAperture::ALMAAperture(): 
     //    ATerm(),
@@ -50,7 +51,7 @@ namespace casacore{
     respImage_p()
   {
 
-    haveCannedResponses_p = True;
+    haveCannedResponses_p = true;
     
     if(!aR_p){
       aR_p = new AntennaResponses();
@@ -60,7 +61,7 @@ namespace casacore{
 
       cout << "Initialising antenna responses ..." << endl;
 
-      String antRespPath;
+      std::string antRespPath;
       if(!MeasTable::AntennaResponsesPath(antRespPath, "ALMA")) {
 	// unknown observatory
 	logIO() << LogOrigin("ALMAAperture", "ctor")
@@ -68,11 +69,11 @@ namespace casacore{
 		<< "We don't have any precalculated antenna responses for ALMA."
 		<< endl << "Will try to generate them using ray tracing instead."
 		<< LogIO::POST;
-	haveCannedResponses_p = False;
+	haveCannedResponses_p = false;
       }
       else if(!aR_p->init(antRespPath)){
 	// init failed
-	String mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
+	std::string mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
 	SynthesisError err(mesg);
 	throw(err);
       }
@@ -86,7 +87,7 @@ namespace casacore{
   }
   
   ALMAAperture::~ALMAAperture(){ 
-    for(uInt i=0;i<respImage_p.nelements();i++){
+    for(unsigned int i=0;i<respImage_p.nelements();i++){
       if(respImage_p(i)){
 	delete respImage_p(i);
       } 
@@ -106,14 +107,14 @@ namespace casacore{
     return *this;
   }
 
-  Int ALMAAperture::getVisParams(const VisBuffer& vb, const CoordinateSystem& skyCoord)
+  int ALMAAperture::getVisParams(const VisBuffer& vb, const CoordinateSystem& skyCoord)
   {
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
-    for(uInt nt=0;nt<telescopeNames.nelements();nt++){
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    for(unsigned int nt=0;nt<telescopeNames.nelements();nt++){
       if ((telescopeNames(nt) != "ALMA") && 
 	  (telescopeNames(nt) != "ACA") && 
 	  (telescopeNames(nt) != "OSF")){
-	String mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
+	std::string mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
 	mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	SynthesisError err(mesg);
 	throw(err);
@@ -121,11 +122,11 @@ namespace casacore{
     }
 
     MVFrequency FreqQ(vb.msColumns().spectralWindow().refFrequencyQuant()(0));
-    Double Freq = FreqQ.getValue();
+    double Freq = FreqQ.getValue();
 
-    Int bandID = -1;
+    int bandID = -1;
     if(haveCannedResponses_p){
-      String bandName;
+      std::string bandName;
       if(aR_p->getBandName(bandName, "ALMA", FreqQ)){
 	bandID = atoi(bandName.substr(bandName.find("and")+3).c_str()); // band names start with "band" 
       }
@@ -145,14 +146,14 @@ namespace casacore{
 			                                           // upon return: FTed convolution pair of AIFs given by the cfKey  
 			                                           // rotated by the PA and regridded to the image
 			      const VisBuffer& vb, // for the parallactic angle
-			      const Bool doSquint,
-			      const Int& cfKey,
-			      const Bool raytrace)
+			      const bool doSquint,
+			      const int& cfKey,
+			      const bool raytrace)
   {
 
     if(getVisParams(vb)==-1 || raytrace){ // need to use ray tracing, cfKey is ignored
       ALMACalcIlluminationConvFunc almaPB;
-      Long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
+      long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
       almaPB.setMaximumCacheSize(cachesize);
       almaPB.applyPB(outImage, vb, doSquint);
     }
@@ -162,11 +163,11 @@ namespace casacore{
       
       //   identify the right response image based on antenna, freq band, polarizations
       Vector<ALMAAntennaType> aTypes = antennaTypesFromCFKey(cfKey);
-      uInt nAntTypes = aTypes.nelements();
-      Int spwId = vb.spectralWindow();
+      unsigned int nAntTypes = aTypes.nelements();
+      int spwId = vb.spectralWindow();
 
-      Vector<String> respImageName(nAntTypes);
-      Vector<uInt> respImageChannel(nAntTypes);
+      Vector<std::string> respImageName(nAntTypes);
+      Vector<unsigned int> respImageChannel(nAntTypes);
       Vector<MFrequency> respImageNomFreq(nAntTypes);
       Vector<AntennaResponses::FuncTypes> respImageFType(nAntTypes);
       Vector<MVAngle> respImageRotOffset(nAntTypes);
@@ -176,7 +177,7 @@ namespace casacore{
       MEpoch obsTime = vb.msColumns().observation().timeRangeMeas()(vb.observationId()(0))(IPosition(1,0)); // start time
       MDirection obsDir = vb.msColumns().field().phaseDirMeas(vb.fieldId()); 
 
-      for(uInt i=0; i<nAntTypes; i++){
+      for(unsigned int i=0; i<nAntTypes; i++){
 	cout << "Looking for ant type \"" << antTypeStrFromType(aTypes(i)) << "\", freq " 
 	     << refFreq.get(Unit("Hz")).getValue() << " Hz" << endl;
 	if(!aR_p->getImageName(respImageName(i),
@@ -202,13 +203,13 @@ namespace casacore{
       }
 
       // load all necessary images (max. two)
-      for(uInt i=0; i<nAntTypes; i++){
+      for(unsigned int i=0; i<nAntTypes; i++){
 	if(respImageFType(i)!=AntennaResponses::EFP){
-	  throw(SynthesisError(String("Can only process antenna responses of type EFP.")));
+	  throw(SynthesisError(std::string("Can only process antenna responses of type EFP.")));
 	}
       }
       respImage_p.resize(nAntTypes);
-      for(uInt i=0; i<nAntTypes; i++){
+      for(unsigned int i=0; i<nAntTypes; i++){
 	cout << "Loading " << respImageName(i) << endl;
    	
 	try{
@@ -218,25 +219,25 @@ namespace casacore{
 	  ostringstream oss;
 	  oss << "Error reading antenna response image from path \""
 	      << respImageName(i) << "\": " << x.what();
-	  respImage_p.resize(i,True);
+	  respImage_p.resize(i,true);
 	  throw(SynthesisError(oss.str()));
 	} 
       }
       cout << "Loaded " << nAntTypes << " images." << endl;
 
       // check if there are spectral and stokes axes in the output image
-      Int pIndex = outImage.coordinates().findCoordinate(Coordinate::STOKES);
+      int pIndex = outImage.coordinates().findCoordinate(Coordinate::STOKES);
       if(pIndex==-1){
 	  ostringstream oss;
 	  oss << "Error: input image does not contain the necessary polarisation axis.";
 	  throw(SynthesisError(oss.str()));
       }	
-      Int pSIndex = outImage.coordinates().findCoordinate(Coordinate::SPECTRAL);
+      int pSIndex = outImage.coordinates().findCoordinate(Coordinate::SPECTRAL);
 
       // identify polarisations in the response image and fill into respByPol(i)
-      Int rIndex = respImage_p(0)->coordinates().findCoordinate(Coordinate::STOKES);
-      Int rAxis = respImage_p(0)->coordinates().pixelAxes(rIndex)(0);
-      Vector<Int> rStokes = respImage_p(0)->coordinates().stokesCoordinate(rIndex).stokes();
+      int rIndex = respImage_p(0)->coordinates().findCoordinate(Coordinate::STOKES);
+      int rAxis = respImage_p(0)->coordinates().pixelAxes(rIndex)(0);
+      Vector<int> rStokes = respImage_p(0)->coordinates().stokesCoordinate(rIndex).stokes();
       IPosition rShape = respImage_p(0)->shape();
       if( (nAntTypes>1) && rShape != respImage_p(1)->shape()){
 	ostringstream oss;
@@ -247,12 +248,12 @@ namespace casacore{
 	throw(SynthesisError(oss.str()));
       }	
 	  
-      const uInt rNDim = rShape.size();
+      const unsigned int rNDim = rShape.size();
 
       IPosition rSkyShape(rNDim,1);
       rSkyShape(0) = rShape(0);
       rSkyShape(1) = rShape(1);
-      uInt nRPol = rStokes.nelements();
+      unsigned int nRPol = rStokes.nelements();
       if(!(nRPol==4 && 
 	   rStokes(0)==Stokes::XX && rStokes(1)==Stokes::XY && rStokes(2)==Stokes::YX && rStokes(3)==Stokes::YY)){
 	  ostringstream oss;
@@ -262,11 +263,11 @@ namespace casacore{
 	      << "Order should be XX, XY, YX, YY.";
 	  throw(SynthesisError(oss.str()));
       }	
-      for(uInt i=0;i<nAntTypes; i++){ 
+      for(unsigned int i=0;i<nAntTypes; i++){
 	respByPol(i).resize(nRPol); 
       }
-      for(uInt i=0; i<nAntTypes; i++){
-	for(uInt iPol=0; iPol<nRPol; iPol++){
+      for(unsigned int i=0; i<nAntTypes; i++){
+	for(unsigned int iPol=0; iPol<nRPol; iPol++){
 	  IPosition start(rNDim,0);
 	  start(rAxis) = iPol;
 	  respImage_p(i)->getSlice(respByPol(i)(iPol), start, rSkyShape); 
@@ -274,12 +275,12 @@ namespace casacore{
       }
 
       // identify polarizations in the input image, put them into polToDoIndex()
-      Vector<Int> inStokes;
+      Vector<int> inStokes;
       inStokes = outImage.coordinates().stokesCoordinate(pIndex).stokes();
-      uInt nPol = inStokes.nelements();
-      Vector<uInt> polToDoIndex(nPol);
-      for(uInt i=0; i<nPol; i++){
-	uInt ival=-1;
+      unsigned int nPol = inStokes.nelements();
+      Vector<unsigned int> polToDoIndex(nPol);
+      for(unsigned int i=0; i<nPol; i++){
+	unsigned int ival=-1;
 	switch(inStokes(i)){
 	case Stokes::XX:
 	  ival = 0;
@@ -309,35 +310,35 @@ namespace casacore{
       CoordinateSystem dCoord = respImage_p(0)->coordinates(); // assume both response images have same coordsys
 
       CoordinateSystem dCoordFinal(dCoord);
-      uInt rNDimFinal = rNDim;
+      unsigned int rNDimFinal = rNDim;
       IPosition dShapeFinal = respImage_p(0)->shape();
       dShapeFinal(rAxis) = nPol; // set the number of stokes pixels to that of the output image
 
       // check if we need to add a degenerate spectral axis to the response image
-      Int rSIndex = dCoord.findCoordinate(Coordinate::SPECTRAL);
+      int rSIndex = dCoord.findCoordinate(Coordinate::SPECTRAL);
       if(rSIndex==-1 && pSIndex!=-1){// no spectral coordinate in resp. image but input has one
 	SpectralCoordinate sC;
 	dCoordFinal.addCoordinate(sC);
 	rSIndex = dCoordFinal.findCoordinate(Coordinate::SPECTRAL);
-	dShapeFinal.resize(4,True);
+	dShapeFinal.resize(4,true);
 	dShapeFinal(3)=1;
 	rNDimFinal +=1;
       }
 
       TempImage<Complex> nearFinal(dShapeFinal, dCoordFinal);
 
-      for(uInt iPol=0; iPol<nPol; iPol++){
+      for(unsigned int iPol=0; iPol<nPol; iPol++){
 
 	Array<Complex> pB( respByPol(0)(polToDoIndex(iPol)).shape() );
 	Array<Complex> fact1( pB.shape() );
 	Array<Complex> fact2( pB.shape() );
 
 	// rotate the two factor arrays into the right PA
-	Double dAngleRad = getPA(vb);
+	double dAngleRad = getPA(vb);
 	cout << "PA = " << dAngleRad << " rad" << endl;
 
-	Int fact1Index, fact2Index;
-	Double pA1, pA2;
+	int fact1Index, fact2Index;
+	double pA1, pA2;
 
 	// apply the rotation offset from the response table
 	pA1 = dAngleRad + respImageRotOffset(0).radian();
@@ -365,7 +366,7 @@ namespace casacore{
 	  // rotate factor 1
 	  SynthesisUtils::rotateComplexArray(os, respByPol(0)(fact1Index), dCoord, fact1, 
 					     pA1, "LINEAR", 
-					     False); // don't modify dCoord
+					     false); // don't modify dCoord
 	  // if necessary rotate factor 2 
 	  if((nAntTypes-1)==0 &&  fact2Index==fact1Index){ // also implies that pA1==PA2
 	    fact2.assign(fact1);
@@ -373,7 +374,7 @@ namespace casacore{
 	  else{
 	    SynthesisUtils::rotateComplexArray(os, respByPol(nAntTypes-1)(fact2Index), dCoord, fact2, 
 					       pA2, "LINEAR", 
-					       False); // don't modify dCoord
+					       false); // don't modify dCoord
 	  }
 	}
 	else{ // rotate PB later
@@ -400,7 +401,7 @@ namespace casacore{
 	  Array<Complex> pBrot( pB.shape() );
 	  SynthesisUtils::rotateComplexArray(os, pB, dCoord, pBrot, 
 					     pA1, "LINEAR", 
-					     False); // don't modify dCoord
+					     false); // don't modify dCoord
 	  nearFinal.putSlice(pBrot, pos);  
 
 	}
@@ -418,40 +419,40 @@ namespace casacore{
       Array<Complex> nearFinalArray = nearFinal.get();
 
       CoordinateSystem outCS(outImage.coordinates());
-      Vector<Int> pixAxes=outCS.pixelAxes(outCS.findCoordinate(Coordinate::DIRECTION));
+      Vector<int> pixAxes=outCS.pixelAxes(outCS.findCoordinate(Coordinate::DIRECTION));
       IPosition whichOutPixelAxes(pixAxes);
 
       // get the world coordinates of the center of outImage
-      Vector<Double> wCenterOut(2);
-      Vector<Double> pCenterOut(2);
+      Vector<double> wCenterOut(2);
+      Vector<double> pCenterOut(2);
       pCenterOut(0) = outImage.shape()(whichOutPixelAxes(0))/2.-0.5;
       pCenterOut(1) = outImage.shape()(whichOutPixelAxes(1))/2.-0.5;
-      Vector<String> wAU = outCS.directionCoordinate(0).worldAxisUnits();
+      Vector<std::string> wAU = outCS.directionCoordinate(0).worldAxisUnits();
       outCS.directionCoordinate(0).toWorld(wCenterOut, pCenterOut);
       //cout << "pixel center " << pCenterOut << " world center " << wCenterOut << " " << wAU(0) << endl;
 
-      uInt dirCoordIndex = dCoordFinal.findCoordinate(Coordinate::DIRECTION);
+      unsigned int dirCoordIndex = dCoordFinal.findCoordinate(Coordinate::DIRECTION);
       DirectionCoordinate dCoordFinalDir = dCoordFinal.directionCoordinate(0);
 
       // Scale response image with frequency
       Unit uHz("Hz");
-      Double refFreqHz = MFrequency::Convert(refFreq, MFrequency::TOPO)().get(uHz).getValue();
-      Double nomFreqHz = MFrequency::Convert(respImageNomFreq(0), MFrequency::TOPO)().get(uHz).getValue();
+      double refFreqHz = MFrequency::Convert(refFreq, MFrequency::TOPO)().get(uHz).getValue();
+      double nomFreqHz = MFrequency::Convert(respImageNomFreq(0), MFrequency::TOPO)().get(uHz).getValue();
       if(refFreqHz<=0.){
 	 throw(SynthesisError("Reference frequency in input image is <=0."));
       }
-      Double fScale = nomFreqHz/refFreqHz;
-      Vector<Double> newIncr = dCoordFinalDir.increment();
+      double fScale = nomFreqHz/refFreqHz;
+      Vector<double> newIncr = dCoordFinalDir.increment();
       cout << "Image increment before freq scaling " << newIncr << ", after scaling " << newIncr * fScale << endl;
       dCoordFinalDir.setIncrement(newIncr * fScale);
 
       // and set the reference Value of inImage to the world center of the outImage
-      Vector<String> wAUI = dCoordFinalDir.worldAxisUnits();
+      Vector<std::string> wAUI = dCoordFinalDir.worldAxisUnits();
       if(!(wAU(0)==wAUI(0))){
 	Unit uIn(wAU(0));
 	Unit uOut(wAUI(0));
-	Quantum<Double> q0(wCenterOut(0), uIn);
-	Quantum<Double> q1(wCenterOut(1), uIn);
+	Quantum<double> q0(wCenterOut(0), uIn);
+	Quantum<double> q1(wCenterOut(1), uIn);
 	wCenterOut(0) = q0.getValue(uOut);
 	wCenterOut(1) = q1.getValue(uOut);
       }
@@ -466,21 +467,21 @@ namespace casacore{
       //PagedImage<Float> im2(nearFinalArray.shape(),dCoordFinal, "inImageImag.im");
       //im2.copyData(LatticeExpr<Float>(imag(ArrayLattice<Complex>(nearFinalArray))));  
 
-      TempImage<Float> inImage(nearFinalArray.shape(),dCoordFinal);
+      TempImage<float> inImage(nearFinalArray.shape(),dCoordFinal);
 
-      TempImage<Float> tOutImage(outImage.shape(), outCS);
+      TempImage<float> tOutImage(outImage.shape(), outCS);
       Array<Complex> outArray(outImage.shape(), Complex(0.,0.));
 
-      ImageRegrid<Float> iR;
+      ImageRegrid<float> iR;
       //iR.showDebugInfo(1);
 
-      inImage.copyData(LatticeExpr<Float>(real(ArrayLattice<Complex>(nearFinalArray))));
+      inImage.copyData(LatticeExpr<float>(real(ArrayLattice<Complex>(nearFinalArray))));
       tOutImage.set(0.0);
       
       iR.regrid(tOutImage, Interpolate2D::LINEAR, whichOutPixelAxes, inImage); 
       setReal(outArray,tOutImage.get());
       
-      inImage.copyData(LatticeExpr<Float>(imag(ArrayLattice<Complex>(nearFinalArray))));
+      inImage.copyData(LatticeExpr<float>(imag(ArrayLattice<Complex>(nearFinalArray))));
       tOutImage.set(0.0);
       
       iR.regrid(tOutImage, Interpolate2D::LINEAR, whichOutPixelAxes, inImage);
@@ -489,7 +490,7 @@ namespace casacore{
       outImage.put(outArray);
 
       // tidy up
-      for(uInt i=0; i<nAntTypes; i++){
+      for(unsigned int i=0; i<nAntTypes; i++){
 	delete respImage_p(i);
       }
       respImage_p.resize(0);	  
@@ -497,31 +498,31 @@ namespace casacore{
     }  
   }
 
-  void ALMAAperture::applySky(ImageInterface<Float>& outImage,
+  void ALMAAperture::applySky(ImageInterface<float>& outImage,
 			      const VisBuffer& vb, 
-			      const Bool doSquint,
-			      const Int& cfKey,
-			      const Bool raytrace)
+			      const bool doSquint,
+			      const int& cfKey,
+			      const bool raytrace)
   {
     if(getVisParams(vb)==-1 || raytrace){ // need to use ray tracing
       ALMACalcIlluminationConvFunc almaPB;
-      Long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
+      long cachesize=(HostInfo::memoryTotal(true)/8)*1024;
       almaPB.setMaximumCacheSize(cachesize);
       almaPB.applyPB(outImage, vb, doSquint);
     }
     else{ // use canned antenna responses
       TempImage<Complex> tI(outImage.shape(), outImage.coordinates());
       tI.set(Complex(0.,0.));
-      applySky(tI, vb, doSquint, cfKey, False);
+      applySky(tI, vb, doSquint, cfKey, false);
       outImage.put(real(abs(tI.get())));
     }
   }
 
-  Int ALMAAperture::makePBPolnCoords(const VisBuffer&vb,
-				     const Int& convSize,
-				     const Int& convSampling,
+  int ALMAAperture::makePBPolnCoords(const VisBuffer&vb,
+				     const int& convSize,
+				     const int& convSampling,
 				     const CoordinateSystem& skyCoord,
-				     const Int& skyNx, const Int& skyNy,
+				     const int& skyNx, const int& skyNy,
 				     CoordinateSystem& feedCoord)
   {
     feedCoord = skyCoord;
@@ -530,17 +531,17 @@ namespace casacore{
     // the ideal illumination pattern. We want this on a fine grid in
     // the UV plane
     //
-    Int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=skyCoord.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate dc=skyCoord.directionCoordinate(directionIndex);
-    Vector<Double> sampling;
+    Vector<double> sampling;
     sampling = dc.increment();
-    sampling*=Double(convSampling);
-    sampling*=Double(skyNx)/Double(convSize);
+    sampling*=double(convSampling);
+    sampling*=double(skyNx)/double(convSize);
     dc.setIncrement(sampling);
     
     
-    Vector<Double> unitVec(2);
+    Vector<double> unitVec(2);
     unitVec=convSize/2;
     dc.setReferencePixel(unitVec);
     
@@ -550,22 +551,22 @@ namespace casacore{
     //
     // Make an image with linear polarization axis.
     //
-    Int NPol=0,M,N=0;
+    int NPol=0,M,N=0;
     M=polMap_p.nelements();
-    for(Int i=0;i<M;i++){
+    for(int i=0;i<M;i++){
       if (polMap_p(i) > -1) NPol++;
     }
-    Vector<Int> poln(NPol);
+    Vector<int> poln(NPol);
     
-    Int index;
-    Vector<Int> inStokes;
+    int index;
+    Vector<int> inStokes;
     index = feedCoord.findCoordinate(Coordinate::STOKES);
     inStokes = feedCoord.stokesCoordinate(index).stokes();
     N = 0;
     try{
-      for(Int i=0;i<M;i++) if (polMap_p(i) > -1) {poln(N) = vb.corrType()(i);N++;}
+      for(int i=0;i<M;i++) if (polMap_p(i) > -1) {poln(N) = vb.corrType()(i);N++;}
       StokesCoordinate polnCoord(poln);
-      Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
+      int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);
       feedCoord.replaceCoordinate(polnCoord,StokesIndex);
     }
     catch(AipsError& x){
@@ -577,25 +578,25 @@ namespace casacore{
   }
 
 
-  Vector<Int> ALMAAperture::vbRow2CFKeyMap(const VisBuffer& vb, Int& nUnique) 
+  Vector<int> ALMAAperture::vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique)
   {
     // return index to outputImages for each row in vb
-    Vector<Int> map; 
+    Vector<int> map;
     map.resize(vb.nRow()); 
 
     //cout << "vb rows: " << vb.nRow() << endl;
 
     if(haveCannedResponses_p){
       // distinguish different antenna types
-      if(antTypeMap_p.nelements()!=(uInt)vb.numberAnt()){
+      if(antTypeMap_p.nelements()!=(unsigned int)vb.numberAnt()){
 	antTypeMap_p.assign(antTypeMap(vb));
 	cout << "initialising antTypeMap to " << antTypeMap_p << endl;
       }
 
-      SimpleOrderedMap<Int, Int > cFKeysEncountered(-1); 
-      Int cfKeyCount = 0;
-      for(uInt i=0; i<(uInt)vb.nRow(); i++){
-	Int cfKey = cFKeyFromAntennaTypes(antTypeMap_p(vb.antenna1()(i)),
+      SimpleOrderedMap<int, int > cFKeysEncountered(-1);
+      int cfKeyCount = 0;
+      for(unsigned int i=0; i<(unsigned int)vb.nRow(); i++){
+	int cfKey = cFKeyFromAntennaTypes(antTypeMap_p(vb.antenna1()(i)),
 					  antTypeMap_p(vb.antenna2()(i)));
 	map(i) = cfKey;
 	if(cFKeysEncountered(cfKey)<0){ // new cFKey
@@ -614,7 +615,7 @@ namespace casacore{
   
   Vector<ALMAAntennaType> ALMAAperture::antTypeMap(const VisBuffer& vb){
     Vector<ALMAAntennaType> map(vb.numberAnt(),ALMA_INVALID);
-    for(uInt i=0; i<map.nelements(); i++){
+    for(unsigned int i=0; i<map.nelements(); i++){
       map(i) = antTypeFromName(vb.msColumns().antenna().name()(i));
       cout << vb.msColumns().antenna().name()(i) << " " << map(i) << endl;
       if(map(i)==ALMA_INVALID){
@@ -628,9 +629,9 @@ namespace casacore{
     return map;
   }
 
-  ALMAAntennaType ALMAAperture::antTypeFromName(const String& name){
+  ALMAAntennaType ALMAAperture::antTypeFromName(const std::string& name){
     ALMAAntennaType rval = ALMA_INVALID;
-    String typeN = name.substr(0,2);
+    std::string typeN = name.substr(0,2);
     if(typeN=="DV") rval=ALMA_DV;
     else if(typeN=="DA") rval=ALMA_DA;
     else if(typeN=="PM") rval=ALMA_PM;
@@ -638,8 +639,8 @@ namespace casacore{
     return rval;
   }
 
-  String ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
-    String tS;
+  std::string ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
+    std::string tS;
     switch(aType){
     case ALMA_DV:
       tS = "DV";
@@ -662,18 +663,18 @@ namespace casacore{
   }
 
 
-  Int ALMAAperture::cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2){
+  int ALMAAperture::cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2){
     if(orderMattersInCFKey){
-      return (Int)aT2+1 + 10000*((Int)aT1+1); 
+      return (int)aT2+1 + 10000*((int)aT1+1);
     }
     else{
-      return min((Int)aT1+1, (Int)aT2+1) + 10000*max((Int)aT1+1, (Int)aT2+1); // assume order doesn't matter
+      return min((int)aT1+1, (int)aT2+1) + 10000*max((int)aT1+1, (int)aT2+1); // assume order doesn't matter
     }
   }
 
-  Vector<ALMAAntennaType> ALMAAperture::antennaTypesFromCFKey(const Int& cFKey){
-    Int t1 = (Int) floor(cFKey/10000.);
-    Int t2 = cFKey - 10000*t1 - 1;
+  Vector<ALMAAntennaType> ALMAAperture::antennaTypesFromCFKey(const int& cFKey){
+    int t1 = (int) floor(cFKey/10000.);
+    int t2 = cFKey - 10000*t1 - 1;
     t1--;
     Vector<ALMAAntennaType> rval(1);
     if(t1==t2){
@@ -695,18 +696,18 @@ namespace casacore{
 
   Vector<ALMAAntennaType> ALMAAperture::antTypeList(const VisBuffer& vb){
     Vector<ALMAAntennaType> aTypeMap = antTypeMap(vb);
-    Vector<Bool> encountered(ALMA_numAntTypes, False);
-    uInt typeCount = 0;
-    for(uInt i=0; i<aTypeMap.nelements(); i++){
-      uInt index = (uInt)aTypeMap(i);
+    Vector<bool> encountered(ALMA_numAntTypes, false);
+    unsigned int typeCount = 0;
+    for(unsigned int i=0; i<aTypeMap.nelements(); i++){
+      unsigned int index = (unsigned int)aTypeMap(i);
       if(!encountered(index)){
-	encountered(index) = True;
+	encountered(index) = true;
 	typeCount++;
       }
     }
     Vector<ALMAAntennaType> aTypeList(typeCount);
-    uInt index = 0;
-    for(uInt i=0; i<ALMA_numAntTypes; i++){
+    unsigned int index = 0;
+    for(unsigned int i=0; i<ALMA_numAntTypes; i++){
       if(encountered(i)){
 	aTypeList(index) = (ALMAAntennaType)i;
 	index++;

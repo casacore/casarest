@@ -29,6 +29,7 @@
 
 #define USETABLES 1
 #include <synthesis/MeasurementComponents/VLACalcIlluminationConvFunc.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <casacore/coordinates/Coordinates/LinearCoordinate.h>
@@ -76,14 +77,14 @@ namespace casacore{
 
   CoordinateSystem VLACalcIlluminationConvFunc::makeUVCoords(CoordinateSystem& imageCoordSys,
 							     IPosition& shape,
-							     Double refFreq)
+							     double refFreq)
   {
     CoordinateSystem FTCoords = imageCoordSys;
 
-    Int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
+    int dirIndex=FTCoords.findCoordinate(Coordinate::DIRECTION);
     DirectionCoordinate dc=imageCoordSys.directionCoordinate(dirIndex);
-    Vector<Bool> axes(2); axes=True;
-    Vector<Int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
+    Vector<bool> axes(2); axes=true;
+    Vector<int> dirShape(2); dirShape(0)=shape(0);dirShape(1)=shape(1);
     Coordinate* FTdc=dc.makeFourierCoordinate(axes,dirShape);
     // if (refFreq > 0)
     //   {
@@ -102,9 +103,9 @@ namespace casacore{
   //----------------------------------------------------------------------
   // Write PB to the pbImage
   //
-  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
-					    const VisBuffer& vb, const Vector<Float>& paList, 
-					    Int bandID, Bool doSquint)
+  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
+					    const VisBuffer& vb, const Vector<float>& paList,
+					    int bandID, bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -115,9 +116,9 @@ namespace casacore{
 
     fillPB(*(ap.aperture),pbImage);
   }
-  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Float>& pbImage,
-					    const VisBuffer& vb, Int bandID,
-					    Bool doSquint)
+  void VLACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
+					    const VisBuffer& vb, int bandID,
+					    bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -129,8 +130,8 @@ namespace casacore{
     fillPB(*(ap.aperture),pbImage);
   }
   void VLACalcIlluminationConvFunc::applyPB(ImageInterface<Complex>& pbImage, 
-					    const VisBuffer& vb, Int bandID,
-					    Bool doSquint)
+					    const VisBuffer& vb, int bandID,
+					    bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -145,11 +146,11 @@ namespace casacore{
   //--------------------------------------------------------------------------
   // Write PB^2 to the pbImage
   //
-  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Float>& pbImage,
+  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<float>& pbImage,
 					      const VisBuffer& vb, 
-					      const Vector<Float>& paList, 
-					      Int bandID,
-					      Bool doSquint)
+					      const Vector<float>& paList,
+					      int bandID,
+					      bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -158,11 +159,11 @@ namespace casacore{
     //    regridAperture(skyCS, skyShape, uvGrid, vb, paList, False, bandID);
     regridAperture(skyCS, skyShape, uvGrid, vb, paList, doSquint, bandID);
 
-    fillPB(*(ap.aperture),pbImage, True);
+    fillPB(*(ap.aperture),pbImage, true);
   }
-  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Float>& pbImage,
-					      const VisBuffer& vb, Int bandID,
-					      Bool doSquint)
+  void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<float>& pbImage,
+					      const VisBuffer& vb, int bandID,
+					      bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -171,11 +172,11 @@ namespace casacore{
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
     //    regridAperture(skyCS, skyShape, uvGrid, vb,False, bandID);
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
-    fillPB(*(ap.aperture),pbImage,True);
+    fillPB(*(ap.aperture),pbImage,true);
   }
   void VLACalcIlluminationConvFunc::applyPBSq(ImageInterface<Complex>& pbImage, 
-					      const VisBuffer& vb, Int bandID,
-					      Bool doSquint)
+					      const VisBuffer& vb, int bandID,
+					      bool doSquint)
   {
     CoordinateSystem skyCS(pbImage.coordinates());
     IPosition skyShape(pbImage.shape());
@@ -184,7 +185,7 @@ namespace casacore{
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
     //    regridAperture(skyCS, skyShape, uvGrid, vb, True, bandID);
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
-    fillPB(*(ap.aperture),pbImage, True);
+    fillPB(*(ap.aperture),pbImage, true);
   }
   //
   //--------------------------------------------------------------------------
@@ -193,14 +194,14 @@ namespace casacore{
 						   IPosition& skyShape,
 						   TempImage<Complex>& uvGrid,
 						   const VisBuffer& vb,
-						   Bool doSquint, Int bandID)
+						   bool doSquint, int bandID)
   {
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","regrid"));
     CoordinateSystem skyCoords(skyCS);
 
-    Int index;
-    Double timeValue = getCurrentTimeStamp(vb);
-    Float pa;
+    int index;
+    double timeValue = getCurrentTimeStamp(vb);
+    float pa;
     if (bandID != -1) ap.band = (BeamCalcBandCode)bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
     // {
@@ -213,15 +214,15 @@ namespace casacore{
     // Till we understand and fix the origin of 180 deg. flip in EVLA
     // data, rotate the PA by 180 deg. only for EVLA.
     //
-    String telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
+    std::string telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
     // if (telescopeName == "EVLA") 
     //   {
     // 	logIO << "Fixing PA computation for EVLA"  << LogIO::WARN;
     // 	pa += M_PI;
     //   }
     // pa=0.0;
-    Float Freq, freqLo, freqHi;
-    Vector<Double> chanFreq = vb.frequency();
+    float Freq, freqLo, freqHi;
+    Vector<double> chanFreq = vb.frequency();
 
     if (lastPA == pa)
       {
@@ -237,10 +238,10 @@ namespace casacore{
 	// ArrayColumn<Double> chanfreq = spwCol.chanFreq();
 	// ScalarColumn<Double> reffreq = spwCol.refFrequency();
 
-	Vector<Double> chanFreq = vb.frequency();
+	Vector<double> chanFreq = vb.frequency();
 	index = skyCS.findCoordinate(Coordinate::SPECTRAL);
 	SpectralCoordinate SpC = skyCS.spectralCoordinate(index);
-	Vector<Double> refVal = SpC.referenceValue();
+	Vector<double> refVal = SpC.referenceValue();
 	//	refVal(0) = freqHi;
 	refVal(0) += SpC.increment()(0)/2.0;
 	SpC.setReferenceValue(refVal);
@@ -261,8 +262,8 @@ namespace casacore{
 
 	index = uvCoords.findCoordinate(Coordinate::LINEAR);
 	LinearCoordinate lc=uvCoords.linearCoordinate(index);
-	Vector<Double> incr = lc.increment();
-	Double Lambda = C::c/freqHi;
+	Vector<double> incr = lc.increment();
+	double Lambda = C::c/freqHi;
 	
 
 	ap.nx = skyShape(0); ap.ny = skyShape(1);
@@ -328,7 +329,7 @@ namespace casacore{
 		      PolnRIndex(0)=PolnLIndex(0)=tndx(0);
 		      PolnRIndex(1)=PolnLIndex(1)=tndx(1);
 		      Complex val, Rval, Lval;
-		      Float phase;
+		      float phase;
 		      val = ap.aperture->getAt(tndx);
 		      Rval = ap.aperture->getAt(PolnRIndex);
 		      Lval = ap.aperture->getAt(PolnLIndex);
@@ -342,7 +343,7 @@ namespace casacore{
 		    }
 	  }
 
-	Vector<Int> poln(4);
+	Vector<int> poln(4);
 	poln(0) = Stokes::RR;
 	poln(1) = Stokes::RL;
 	poln(2) = Stokes::LR;
@@ -378,19 +379,19 @@ namespace casacore{
 						   IPosition& skyShape,
 						   TempImage<Complex>& uvGrid,
 						   const VisBuffer &vb,
-						   const Vector<Float>& paList,
-						   Bool doSquint, Int bandID)
+						   const Vector<float>& paList,
+						   bool doSquint, int bandID)
   {
     CoordinateSystem skyCoords(skyCS);
 
-    Float pa, Freq;
+    float pa, Freq;
     if (bandID != -1) ap.band = (BeamCalcBandCode)bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
-    Vector<Double> chanFreq = vb.frequency();
+    Vector<double> chanFreq = vb.frequency();
 
     const ROMSSpWindowColumns& spwCol = vb.msColumns().spectralWindow();
-    ArrayColumn<Double> chanfreq = spwCol.chanFreq();
-    ScalarColumn<Double> reffreq = spwCol.refFrequency();
+    ArrayColumn<double> chanfreq = spwCol.chanFreq();
+    ScalarColumn<double> reffreq = spwCol.refFrequency();
     //    Freq = sum(chanFreq)/chanFreq.nelements();
 
     Freq = max(chanfreq.getColumn());
@@ -398,10 +399,10 @@ namespace casacore{
     CoordinateSystem uvCoords = makeUVCoords(skyCoords,imsize,Freq);
     uvGrid.setCoordinateInfo(uvCoords);
 	
-    Int index = uvCoords.findCoordinate(Coordinate::LINEAR);
+    int index = uvCoords.findCoordinate(Coordinate::LINEAR);
     LinearCoordinate lc=uvCoords.linearCoordinate(index);
-    Vector<Double> incr = lc.increment();
-    Double Lambda = C::c/Freq;
+    Vector<double> incr = lc.increment();
+    double Lambda = C::c/Freq;
     ap.freq = Freq/1E9;
 	
     ap.nx = skyShape(0); ap.ny = skyShape(1);
@@ -426,7 +427,7 @@ namespace casacore{
     //
     // Accumulate apertures for a list of PA
     //
-    for(uInt ipa=0;ipa<paList.nelements();ipa++)
+    for(unsigned int ipa=0;ipa<paList.nelements();ipa++)
       {
 	pa = paList[ipa];
 
@@ -462,7 +463,7 @@ namespace casacore{
 		      PolnRIndex(0)=PolnLIndex(0)=tndx(0);
 		      PolnRIndex(1)=PolnLIndex(1)=tndx(1);
 		      Complex val, Rval, Lval;
-		      Float phase;
+		      float phase;
 		      val = ap.aperture->getAt(tndx);
 		      Rval = ap.aperture->getAt(PolnRIndex);
 		      Lval = ap.aperture->getAt(PolnLIndex);
@@ -479,7 +480,7 @@ namespace casacore{
       }
     *(ap.aperture) = tmpAperture;
     tmpAperture.resize(IPosition(1,1));//Release temp. store.
-    Vector<Int> poln(4);
+    Vector<int> poln(4);
     poln(0) = Stokes::RR;
     poln(1) = Stokes::RL;
     poln(2) = Stokes::LR;
@@ -506,13 +507,13 @@ namespace casacore{
   
   void VLACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
 					   ImageInterface<Complex>& outImg,
-					   Bool Square)
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
-    Vector<Int> inStokes,outStokes;
-    Int index,s,index1;
+    Vector<int> inStokes,outStokes;
+    int index,s,index1;
     index = inImg.coordinates().findCoordinate(Coordinate::STOKES);
     inStokes = inImg.coordinates().stokesCoordinate(index).stokes();
     index = outImg.coordinates().findCoordinate(Coordinate::STOKES);
@@ -542,15 +543,15 @@ namespace casacore{
   }
   
   void VLACalcIlluminationConvFunc::fillPB(ImageInterface<Complex>& inImg,
-					   ImageInterface<Float>& outImg,
-					   Bool Square)
+					   ImageInterface<float>& outImg,
+					   bool Square)
   {
     IPosition imsize(outImg.shape());
     IPosition ndx(outImg.shape());
     IPosition inShape(inImg.shape()),inNdx;
     
-    Vector<Int> inStokes,outStokes;
-    Int index,s;
+    Vector<int> inStokes,outStokes;
+    int index,s;
     index = inImg.coordinates().findCoordinate(Coordinate::STOKES);
     inStokes = inImg.coordinates().stokesCoordinate(index).stokes();
     index = outImg.coordinates().findCoordinate(Coordinate::STOKES);
@@ -646,7 +647,7 @@ namespace casacore{
     skyMuller(uvgrid);
   }
   
-  void VLACalcIlluminationConvFunc::loadFromImage(String& fileName)
+  void VLACalcIlluminationConvFunc::loadFromImage(std::string& fileName)
   {
     throw(AipsError("VLACalcIlluminationConvFunc::loadFromImage() not yet supported."));
   };
@@ -666,7 +667,7 @@ namespace casacore{
     //
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
 
-    Float peak;
+    float peak;
     peak=0;
     for(t(2)=0;t(2)<shape(2);t(2)++)
       for(t(1)=0;t(1)<shape(1);t(1)++)
@@ -729,7 +730,7 @@ namespace casacore{
     skyJones.put(buf);
   }
 
-  Int getVLABandID(Double& freq,String&telescopeName)
+  int getVLABandID(double& freq,std::string&telescopeName)
   {
     if (telescopeName=="VLA")
       {

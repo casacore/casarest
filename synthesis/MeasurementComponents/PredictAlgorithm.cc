@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Utilities/Assert.h>
+#include <string>
 #include <msvis/MSVis/VisSet.h>
 #include <msvis/MSVis/VisSetUtil.h>
 #include <msvis/MSVis/VisibilityIterator.h>
@@ -76,7 +77,7 @@ void PredictAlgorithm::get(){
  
   // Receiving image parameters 
   Record container_image;
-  String errorString;
+  std::string errorString;
   applicator.get(container_image);
   cImage_p= new TempImage<Complex>();
   cImage_p->fromRecord(errorString, container_image);
@@ -93,7 +94,7 @@ void PredictAlgorithm::put(){
   applicator.put(model_p);
 
   // Sending FT machine parameters
-  String errorString;
+  std::string errorString;
   Record container_ft;
   ft_p->toRecord(errorString, container_ft);
   applicator.put(container_ft);
@@ -102,7 +103,7 @@ void PredictAlgorithm::put(){
 
 };
 
-String& PredictAlgorithm::name(){
+std::string& PredictAlgorithm::name(){
 
   // Return the algorithm name
   return myName_p;
@@ -115,10 +116,10 @@ void PredictAlgorithm::task(){
   ms_p= new MeasurementSet(msName_p, TableLock(TableLock::UserNoReadLocking),
 			   Table::Update);
         
-  Block<Int> sort(0);
-  Matrix<Int> noselection;
+  Block<int> sort(0);
+  Matrix<int> noselection;
   noselection=MeasurementSet::ANTENNA1;
-  Double interval=0; 
+  double interval=0;
   ms_p->unlock(); 
 
   // Construct the VisibilityIterator
@@ -145,8 +146,8 @@ void PredictAlgorithm::task(){
   initializeGet(vi, 0, model_p, incremental_p);
 
 
-  Int chunkNo=0;
-  Int intraChunk=0;
+  int chunkNo=0;
+  int intraChunk=0;
   // Iterate through the visibility data
 
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -162,7 +163,7 @@ void PredictAlgorithm::task(){
       getModelVis(vb,model_p,incremental_p);
 	
       vi.setVis(vb.modelVisCube(),VisibilityIterator::Model);
-      ms_p->flush(True);
+      ms_p->flush(true);
       ms_p->unlock(); // this is the unlock for the lock in getModelVis
 
     }
@@ -174,19 +175,19 @@ void PredictAlgorithm::task(){
 
 };
 
-void PredictAlgorithm::initializeGet(const VisBuffer& vb, Int row, Int model,
-				     Bool incremental) {
+void PredictAlgorithm::initializeGet(const VisBuffer& vb, int row, int model,
+				     bool incremental) {
 
   // Need to add support for varying SkyJones
   ft_p->initializeToVis(*cImage_p, vb);
 }
 
-VisBuffer& PredictAlgorithm::getModelVis(VisBuffer& result, Int model,
-			    Bool incremental) {
+VisBuffer& PredictAlgorithm::getModelVis(VisBuffer& result, int model,
+			    bool incremental) {
   
   // Need to add support for varying SkyJones
 
-  Int nRow=result.nRow();
+  int nRow=result.nRow();
   result.modelVisCube(); // get the visibility so vb will have it
   VisBuffer vb(result);
 

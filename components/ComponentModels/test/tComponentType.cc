@@ -26,6 +26,7 @@
 //# $Id: tComponentType.cc 20059 2007-03-23 04:02:28Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -46,7 +47,7 @@ int main() {
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
       e = ComponentType::NUMBER_SHAPES;
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
-      String s("point");
+      std::string s("point");
       AlwaysAssert(ComponentType::shape(s) == ComponentType::POINT, 
 		   AipsError);
       s = "GAUSSIAN";
@@ -67,7 +68,7 @@ int main() {
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
       e = ComponentType::NUMBER_POLARISATIONS;
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
-      String s("stokes");
+      std::string s("stokes");
       AlwaysAssert(ComponentType::polarisation(s) == ComponentType::STOKES,
 		   AipsError);
       s = "LINEAR";
@@ -89,7 +90,7 @@ int main() {
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
       e = ComponentType::NUMBER_SPECTRAL_SHAPES;
       AlwaysAssert(ComponentType::name(e) == "Unknown", AipsError);
-      String s("constant");
+      std::string s("constant");
       AlwaysAssert(ComponentType::spectralShape(s) ==
 		   ComponentType::CONSTANT_SPECTRUM, AipsError);
       s = "SPECTRAL INDEX";
@@ -122,7 +123,7 @@ int main() {
       throw(AipsError("Should not be able to make an unknown shape"));
     }
     catch (AipsError x) {
-      if (!x.getMesg().contains("Failed AlwaysAssert ok()")) {
+      if (!(x.getMesg().find("Failed AlwaysAssert ok()") != std::string::npos)) {
 	throw;
       }
     }
@@ -132,7 +133,7 @@ int main() {
       throw(AipsError("Should not be able to make an unknown spectrum"));
     }
     catch (AipsError x) {
-      if (!x.getMesg().contains("Failed AlwaysAssert ok()")) {
+      if (!(x.getMesg().find("Failed AlwaysAssert ok()") != std::string::npos)) {
 	throw;
       }
     }

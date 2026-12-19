@@ -157,8 +157,8 @@ public:
   // convolution equation contains functions that speed things up. The
   // functions return False if the deconvolution could not be done.
   // <group>
-  Bool solve(ResidualEquation<Array<T> > & eqn);
-  Bool solve(ConvolutionEquation & eqn);
+  bool solve(ResidualEquation<Array<T> > & eqn);
+  bool solve(ConvolutionEquation & eqn);
   // </group>
 
   //# Make parent members known.

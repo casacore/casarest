@@ -29,6 +29,7 @@
 #define MSVIS_VISBUFFACCUMULATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/CalVisBuffer.h>
 
@@ -76,8 +77,8 @@ class VisBuffAccumulator
 public:
   // Construct from the number of antennas, the averaging interval and
   // the pre-normalization flag
-  VisBuffAccumulator (const Int& nAnt, const Double& interval, 
-		      const Bool& prenorm);
+  VisBuffAccumulator (const int& nAnt, const double& interval,
+		      const bool& prenorm);
 
   // Null destructor
   ~VisBuffAccumulator();
@@ -98,11 +99,11 @@ public:
   CalVisBuffer& aveCalVisBuff() { return avBuf_p; }
 
   // Global timestamp info
-  Double& timeStamp() { return globalTime_p; };
-  Double& timeStampWt() { return globalTimeWt_p; };
+  double& timeStamp() { return globalTime_p; };
+  double& timeStampWt() { return globalTimeWt_p; };
 
   // The number of VisBuffers that have been accumulated.
-  uInt nBuf() {return nBuf_p;}
+  unsigned int nBuf() {return nBuf_p;}
 
   // Return a map from row numbers in the VisBuffer returned by aveVisBuff() or
   // aveCalVisBuff() to row numbers in the input VisBuffer.  Only useful if
@@ -110,7 +111,7 @@ public:
   // needs (i.e. all the input VisBuffers had same set of antennas and the
   // metadata you want also matches).  hurl controls whether an exception will
   // be thrown if nBuf() != 1.  Unfilled rows point to -1.
-  const Vector<Int>& outToInRow(const Bool hurl=true){
+  const Vector<int>& outToInRow(const bool hurl=true){
     if(hurl && nBuf_p != 1)
       throw_err("outToInRow", "The output to input row map is unreliable");
     return outToInRow_p;
@@ -121,7 +122,7 @@ protected:
   CalVisBuffer avBuf_p;
 
   // Number of correlations and channels
-  Int nCorr_p, nChan_p;
+  int nCorr_p, nChan_p;
 
 private:
   // Prohibit null constructor, copy constructor and assignment for now
@@ -130,54 +131,54 @@ private:
   VisBuffAccumulator (const VisBuffAccumulator&);
 
   // Diagnostic printing level
-  Int& prtlev() { return prtlev_; };
+  int& prtlev() { return prtlev_; };
 
   // Initialize the next accumulation interval
-  void initialize(const Bool& copydata);
+  void initialize(const bool& copydata);
 
   // Normalize the current accumulation
   void normalize();
 
   // Hash function to return the row offset for an interferometer (ant1, ant2)
-  Int hashFunction (const Int& ant1, const Int& ant2);
+  int hashFunction (const int& ant1, const int& ant2);
 
   // Shuffle error handling elsewhere in an attempt to let the calling function
   // be efficient and inlinable.
-  void throw_err(const String& origin, const String &msg);
+  void throw_err(const std::string& origin, const std::string &msg);
 
   // Number of antennas
-  Int nAnt_p;
+  int nAnt_p;
 
   // Averaging interval
-  Double interval_p;
+  double interval_p;
 
   // Per-interval timestamp averaging
-  Double aveTime_p;
-  Double aveTimeWt_p;
+  double aveTime_p;
+  double aveTimeWt_p;
 
   // Global timestamp average
-  Double globalTime_p;
-  Double globalTimeWt_p;
+  double globalTime_p;
+  double globalTimeWt_p;
 
   // Pre-normalization flag
-  Bool prenorm_p;
+  bool prenorm_p;
 
   // Start time and row of current accumulation
-  Double tStart_p;
-  Int avrow_p;
+  double tStart_p;
+  int avrow_p;
 
   // Flag to mark the first accumulation interval
-  Bool firstInterval_p;
+  bool firstInterval_p;
   
   // Diagnostic print level
-  Int prtlev_;
+  int prtlev_;
 
   // How many VisBuffers have been accumulated.
-  uInt nBuf_p;
+  unsigned int nBuf_p;
 
   // A map from avBuf_p's row numbers to row numbers in the VisBuffer used to
   // fill avBuf_p.  Only useful if nBuf_p == 1.  Unfilled rows point to -1.
-  Vector<Int> outToInRow_p;
+  Vector<int> outToInRow_p;
 };
 
 

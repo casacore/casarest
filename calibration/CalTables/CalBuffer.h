@@ -30,6 +30,7 @@
 #define CALIBRATION_CALBUFFER_H
 
 #include <calibration/CalTables/CalIterBase.h>
+#include <string>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalMainColumns.h>
 
@@ -95,115 +96,115 @@ class CalBuffer
   virtual void append (CalTable& calTable) {};
 
   // Data field accessors
-  Vector<Double>& time();
+  Vector<double>& time();
   //  Vector<MEpoch>& timeMeas();
-  Vector<Double>& timeEP();
-  Vector<Double>& interval();
-  Vector<Int>& antenna1();
-  Vector<Int>& feed1();
-  Vector<Int>& fieldId();
-  Vector<Int>& arrayId();
-  Vector<Int>& obsId();
-  Vector<Int>& scanNo();
-  Vector<Int>& processorId();
-  Vector<Int>& stateId();
-  Vector<Int>& phaseId();
-  Vector<Int>& pulsarBin();
-  Vector<Int>& pulsarGateId();
-  Vector<Int>& freqGrp();
-  Vector<String>& freqGrpName();
-  Vector<String>& fieldName();
-  Vector<String>& fieldCode();
-  Vector<String>& sourceName();
-  Vector<String>& sourceCode();
-  Vector<Int>& calGrp();
+  Vector<double>& timeEP();
+  Vector<double>& interval();
+  Vector<int>& antenna1();
+  Vector<int>& feed1();
+  Vector<int>& fieldId();
+  Vector<int>& arrayId();
+  Vector<int>& obsId();
+  Vector<int>& scanNo();
+  Vector<int>& processorId();
+  Vector<int>& stateId();
+  Vector<int>& phaseId();
+  Vector<int>& pulsarBin();
+  Vector<int>& pulsarGateId();
+  Vector<int>& freqGrp();
+  Vector<std::string>& freqGrpName();
+  Vector<std::string>& fieldName();
+  Vector<std::string>& fieldCode();
+  Vector<std::string>& sourceName();
+  Vector<std::string>& sourceCode();
+  Vector<int>& calGrp();
   Array<Complex>& gain();
-  Array<Int>& refAnt();
-  Array<Int>& refFeed();
-  Array<Int>& refReceptor();
-  Array<Double>& refFreq();
-  Vector<Int>& measFreqRef();
-  Array<Double>& refDir();
-  Vector<Int>& measDirRef();
-  Vector<Int>& calDescId();
-  Vector<Int>& calHistoryId(); 
+  Array<int>& refAnt();
+  Array<int>& refFeed();
+  Array<int>& refReceptor();
+  Array<double>& refFreq();
+  Vector<int>& measFreqRef();
+  Array<double>& refDir();
+  Vector<int>& measDirRef();
+  Vector<int>& calDescId();
+  Vector<int>& calHistoryId();
 
  protected:
 
  private:
   // True if connected to underlying iterator
-  Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal main columns accessor
   CalMainColumns* calMainCol_p;
 
   // Buffer fields
-  Vector<Double> time_p;
+  Vector<double> time_p;
   Vector<MEpoch> timeMeas_p;
-  Vector<Double> timeEP_p;
-  Vector<Double> interval_p;
-  Vector<Int> antenna1_p;
-  Vector<Int> feed1_p;
-  Vector<Int> fieldId_p;
-  Vector<Int> arrayId_p;
-  Vector<Int> obsId_p;
-  Vector<Int> scanNo_p;
-  Vector<Int> processorId_p;
-  Vector<Int> stateId_p;
-  Vector<Int> phaseId_p;
-  Vector<Int> pulsarBin_p;
-  Vector<Int> pulsarGateId_p;
-  Vector<Int> freqGrp_p;
-  Vector<String> freqGrpName_p;
-  Vector<String> fieldName_p;
-  Vector<String> fieldCode_p;
-  Vector<String> sourceName_p;
-  Vector<String> sourceCode_p;
-  Vector<Int> calGrp_p;
+  Vector<double> timeEP_p;
+  Vector<double> interval_p;
+  Vector<int> antenna1_p;
+  Vector<int> feed1_p;
+  Vector<int> fieldId_p;
+  Vector<int> arrayId_p;
+  Vector<int> obsId_p;
+  Vector<int> scanNo_p;
+  Vector<int> processorId_p;
+  Vector<int> stateId_p;
+  Vector<int> phaseId_p;
+  Vector<int> pulsarBin_p;
+  Vector<int> pulsarGateId_p;
+  Vector<int> freqGrp_p;
+  Vector<std::string> freqGrpName_p;
+  Vector<std::string> fieldName_p;
+  Vector<std::string> fieldCode_p;
+  Vector<std::string> sourceName_p;
+  Vector<std::string> sourceCode_p;
+  Vector<int> calGrp_p;
   Array<Complex> gain_p;
-  Array<Int> refAnt_p;
-  Array<Int> refFeed_p;
-  Array<Int> refReceptor_p;
-  Array<Double> refFreq_p;
-  Vector<Int> measFreqRef_p;
-  Array<Double> refDir_p;
-  Vector<Int> measDirRef_p;
-  Vector<Int> calDescId_p;
-  Vector<Int> calHistoryId_p;
+  Array<int> refAnt_p;
+  Array<int> refFeed_p;
+  Array<int> refReceptor_p;
+  Array<double> refFreq_p;
+  Vector<int> measFreqRef_p;
+  Array<double> refDir_p;
+  Vector<int> measDirRef_p;
+  Vector<int> calDescId_p;
+  Vector<int> calHistoryId_p;
 
   // Buffer field status flags
-  Bool timeOK_p;
-  Bool timeMeasOK_p;
-  Bool timeEPOK_p;
-  Bool intervalOK_p;
-  Bool antenna1OK_p;
-  Bool feed1OK_p;
-  Bool fieldIdOK_p;
-  Bool arrayIdOK_p;
-  Bool obsIdOK_p;
-  Bool scanNoOK_p;
-  Bool processorIdOK_p;
-  Bool stateIdOK_p;
-  Bool phaseIdOK_p;
-  Bool pulsarBinOK_p;
-  Bool pulsarGateIdOK_p;
-  Bool freqGrpOK_p;
-  Bool freqGrpNameOK_p;
-  Bool fieldNameOK_p;
-  Bool fieldCodeOK_p;
-  Bool sourceNameOK_p;
-  Bool sourceCodeOK_p;
-  Bool calGrpOK_p;
-  Bool gainOK_p;
-  Bool refAntOK_p;
-  Bool refFeedOK_p;
-  Bool refReceptorOK_p;
-  Bool refFreqOK_p;
-  Bool measFreqRefOK_p;
-  Bool refDirOK_p;
-  Bool measDirRefOK_p;
-  Bool calDescIdOK_p;
-  Bool calHistoryIdOK_p;
+  bool timeOK_p;
+  bool timeMeasOK_p;
+  bool timeEPOK_p;
+  bool intervalOK_p;
+  bool antenna1OK_p;
+  bool feed1OK_p;
+  bool fieldIdOK_p;
+  bool arrayIdOK_p;
+  bool obsIdOK_p;
+  bool scanNoOK_p;
+  bool processorIdOK_p;
+  bool stateIdOK_p;
+  bool phaseIdOK_p;
+  bool pulsarBinOK_p;
+  bool pulsarGateIdOK_p;
+  bool freqGrpOK_p;
+  bool freqGrpNameOK_p;
+  bool fieldNameOK_p;
+  bool fieldCodeOK_p;
+  bool sourceNameOK_p;
+  bool sourceCodeOK_p;
+  bool calGrpOK_p;
+  bool gainOK_p;
+  bool refAntOK_p;
+  bool refFeedOK_p;
+  bool refReceptorOK_p;
+  bool refFreqOK_p;
+  bool measFreqRefOK_p;
+  bool refDirOK_p;
+  bool measDirRefOK_p;
+  bool calDescIdOK_p;
+  bool calHistoryIdOK_p;
 };
 
 

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalTableFromAIPS.h>
+#include <string>
 #include <casacore/tables/Tables/SetupNewTab.h>
 #include <casacore/tables/Tables/TableRow.h>
 #include <casacore/tables/TaQL/TableParse.h>
@@ -51,7 +52,7 @@ CalTableFromAIPS::~CalTableFromAIPS()
 
 //----------------------------------------------------------------------------
 
-CalTableFromAIPS::CalTableFromAIPS (const String& fitsFileName, const String& tableName)
+CalTableFromAIPS::CalTableFromAIPS (const std::string& fitsFileName, const std::string& tableName)
 {
 // Construct from a AIPS FITS file name and a cal table name
 

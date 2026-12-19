@@ -29,6 +29,7 @@
 #define SYNTHESIS_VISCALGLOBALS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementComponents/VisCal.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 
@@ -39,16 +40,16 @@ class VisCal;
 class VisSet;
 
 // Create a specialized VisCal from VisSet
-VisCal* createVisCal(const String& type, VisSet& vs);
+VisCal* createVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const String& type, const Int& nAnt);
+VisCal* createVisCal(const std::string& type, const int& nAnt);
 
 // Create a specialized SolvableVisCal from VisSet
-SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs);
+SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const String& type, const Int& nAnt);
+SolvableVisCal* createSolvableVisCal(const std::string& type, const int& nAnt);
 
 } //# NAMESPACE CASACORE - END
 

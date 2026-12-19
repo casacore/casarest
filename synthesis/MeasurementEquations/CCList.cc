@@ -37,18 +37,18 @@ CCList::CCList()
    itsComp(0),
    itsFlux(),
    itsPos(),
-   itsSuspendOKCheck(False)
+   itsSuspendOKCheck(false)
 {
   DebugAssert(ok(), AipsError);
 };
 
-CCList::CCList(const uInt nPol, const uInt nDim, const uInt nComp)
+CCList::CCList(const unsigned int nPol, const unsigned int nDim, const unsigned int nComp)
   :itsPol(nPol),
    itsDim(nDim),
    itsComp(0),
    itsFlux(nPol*nComp),
    itsPos(nDim*nComp),
-   itsSuspendOKCheck(False)
+   itsSuspendOKCheck(false)
 {
   DebugAssert(ok(), AipsError);
 };
@@ -59,7 +59,7 @@ CCList::CCList(const CCList & other)
    itsComp(other.itsComp),
    itsFlux(other.itsFlux),
    itsPos(other.itsPos),
-   itsSuspendOKCheck(False)
+   itsSuspendOKCheck(false)
 {
   DebugAssert(ok(), AipsError);
 };
@@ -81,66 +81,66 @@ CCList & CCList::operator=(const CCList & other){
   return *this;
 };
 
-Int * CCList::positionPtr() {
+int * CCList::positionPtr() {
   DebugAssert(ok(), AipsError)
   return itsPos.storage();
 };
 
-const Int * CCList::positionPtr() const {
+const int * CCList::positionPtr() const {
   DebugAssert(ok(), AipsError);
   return itsPos.storage();
 };
 
-Float * CCList::fluxPtr() {
+float * CCList::fluxPtr() {
   DebugAssert(ok(), AipsError);
   return itsFlux.storage();
 };
 
-const Float * CCList::fluxPtr() const {
+const float * CCList::fluxPtr() const {
   DebugAssert(ok(), AipsError);
   return itsFlux.storage();
 };
 
-Int * CCList::freePositionPtr() {
+int * CCList::freePositionPtr() {
   DebugAssert(ok(), AipsError);
   return itsPos.storage() + nComp()*nDim();
 };
 
-const Int * CCList::freePositionPtr() const {
+const int * CCList::freePositionPtr() const {
   DebugAssert(ok(), AipsError);
   return itsPos.storage() + nComp()*nDim();
 };
 
-Float * CCList::freeFluxPtr() {
+float * CCList::freeFluxPtr() {
   DebugAssert(ok(), AipsError);
   return itsFlux.storage() + nComp()*nPol();
 };
 
-const Float * CCList::freeFluxPtr() const {
+const float * CCList::freeFluxPtr() const {
   DebugAssert(ok(), AipsError);
   return itsFlux.storage() + nComp()*nPol();
 };
 
-uInt CCList::maxComp() const {
+unsigned int CCList::maxComp() const {
   DebugAssert(ok(), AipsError)
   return itsPos.nelements()/nDim();
 };
 
-uInt CCList::freeComp() const {
+unsigned int CCList::freeComp() const {
   DebugAssert(ok(), AipsError);
   return maxComp() - nComp();
 };
 
-void CCList::resize(const uInt newSize) {
+void CCList::resize(const unsigned int newSize) {
   suspendOKCheck();
-  Block<Int>  pr(itsPos);
-  Block<Float> fr(itsFlux);
+  Block<int>  pr(itsPos);
+  Block<float> fr(itsFlux);
   itsPos.resize(nDim()*newSize);
   itsFlux.resize(nPol() * newSize);
-  for (uInt i=0; i< nComp()*nDim(); i++) {
+  for (unsigned int i=0; i< nComp()*nDim(); i++) {
     itsPos[i] = pr[i];
   }
-  for (uInt i=0; i< nComp()*nPol(); i++) {
+  for (unsigned int i=0; i< nComp()*nPol(); i++) {
     itsFlux[i] = fr[i];
   }
   reactivateOKCheck();
@@ -148,15 +148,15 @@ void CCList::resize(const uInt newSize) {
   DebugAssert(ok(), AipsError);
 };
 
-void CCList::addComp(const Block<Float> & flux, const Block<Int> & position) {
+void CCList::addComp(const Block<float> & flux, const Block<int> & position) {
 
   if (nComp() >= maxComp() ) {
     resize(2*nComp()+1);
   }  
-  Int * pos_p = freePositionPtr();
-  Float * flux_p = freeFluxPtr();
-  uInt n = flux.nelements();
-  for (uInt i=0;i<n;i++) {
+  int * pos_p = freePositionPtr();
+  float * flux_p = freeFluxPtr();
+  unsigned int n = flux.nelements();
+  for (unsigned int i=0;i<n;i++) {
     *(flux_p+i) = flux[i];
   }
   *(pos_p) = position[0];
@@ -165,36 +165,36 @@ void CCList::addComp(const Block<Float> & flux, const Block<Int> & position) {
 };
 
 
-Bool CCList::ok() const {
+bool CCList::ok() const {
   if (itsSuspendOKCheck) {
-    return True;
+    return true;
   }
   // Be arbitary: disallow more than 4-D Clean Components
   if ((itsDim < 1) || (itsDim > 4)) {  
-    return False;
+    return false;
   }
   if ((itsPol != 1) && (itsPol != 2) && (itsPol != 4)) {
-    return False;
+    return false;
   }
   if (itsComp*itsDim > itsPos.nelements()) {
-    return False;
+    return false;
   }
   if (itsComp*itsPol > itsFlux.nelements()) {
-    return False;
+    return false;
   }
   if (itsPos.nelements()/itsDim != itsFlux.nelements()/itsPol) {
-    return False;
+    return false;
   }
-  return True;
+  return true;
 };
 
-Int * CCList::pixelPosition(const uInt whichPixel) {
+int * CCList::pixelPosition(const unsigned int whichPixel) {
   DebugAssert(whichPixel < nComp(), AipsError);
   DebugAssert(ok(), AipsError);
   return itsPos.storage() + whichPixel*nDim();
 };
 
-Float * CCList::pixelFlux(const uInt whichPixel) {
+float * CCList::pixelFlux(const unsigned int whichPixel) {
   DebugAssert(whichPixel < nComp(), AipsError);
   DebugAssert(ok(), AipsError);
   return itsFlux.storage() + whichPixel*nPol();
@@ -204,31 +204,31 @@ void  CCList::tiledSort(const IPosition & tileShape) {
   if (nComp() == 0) {
     return;
   }
-  Vector<uInt> index(nComp());
-  Block<Int> tileNumber(nComp());
-  const Int tx = tileShape(0);
-  const Int ty = tileShape(1);
+  Vector<unsigned int> index(nComp());
+  Block<int> tileNumber(nComp());
+  const int tx = tileShape(0);
+  const int ty = tileShape(1);
   //  const Int tileArea = tx * tileShape(1);
-  Int * posPtr;
-  Int x, y;
-  Int it, jt;
-  for (uInt c = 0; c < nComp(); c++) {
+  int * posPtr;
+  int x, y;
+  int it, jt;
+  for (unsigned int c = 0; c < nComp(); c++) {
     posPtr = pixelPosition(c);
     x = *posPtr;
     posPtr++;
     y = *posPtr;
     //    tileNumber[c] = (x + tx * y) % tileArea;   old algorithm
-    it = (Int)(x/tx);
-    jt = (Int)(y/ty);
+    it = (int)(x/tx);
+    jt = (int)(y/ty);
     tileNumber[c] = jt*10000 + it;
   }
 
   AlwaysAssert(genSort(index, tileNumber) == nComp(), AipsError);
 
-  Int * sortedPos = new Int[nDim()*nComp()];
-  Float * sortedFlux = new Float[nPol()*nComp()];
-  uInt whichElem, newElem;
-  for (uInt c = 0; c < nComp(); c++) {
+  int * sortedPos = new int[nDim()*nComp()];
+  float * sortedFlux = new float[nPol()*nComp()];
+  unsigned int whichElem, newElem;
+  for (unsigned int c = 0; c < nComp(); c++) {
     whichElem = nDim()*index(c);
     newElem = nDim()*c;
     sortedPos[newElem] = itsPos[whichElem];
@@ -236,7 +236,7 @@ void  CCList::tiledSort(const IPosition & tileShape) {
     sortedPos[newElem] = itsPos[whichElem];
     whichElem = nPol()*index(c);
     newElem = nPol()*c;
-    for (uInt k = 0; k < nPol(); k++) {
+    for (unsigned int k = 0; k < nPol(); k++) {
       sortedFlux[newElem] = itsFlux[whichElem];
       whichElem++; newElem++;
     }
@@ -250,11 +250,11 @@ void  CCList::tiledSort(const IPosition & tileShape) {
 };
 
 void CCList::suspendOKCheck() {
-  itsSuspendOKCheck = True;
+  itsSuspendOKCheck = true;
 };
 
 void CCList::reactivateOKCheck() {
-  itsSuspendOKCheck = False;
+  itsSuspendOKCheck = false;
 };
 
 

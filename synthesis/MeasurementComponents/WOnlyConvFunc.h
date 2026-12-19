@@ -30,6 +30,7 @@
 #define SYNTHESIS_WONLYCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/ConvolutionFunction.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/CFStore.h>
 #include <synthesis/MeasurementComponents/WTerm.h>
 #include <synthesis/MeasurementComponents/PSTerm.h>
@@ -49,8 +50,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   class WOnlyConvFunc : public ConvolutionFunction
   {
   public:
-    WOnlyConvFunc(const CountedPtr<WTerm>& wTerm,
-		  const CountedPtr<PSTerm>& psTerm):
+    WOnlyConvFunc(const std::shared_ptr<WTerm>& wTerm,
+		  const std::shared_ptr<PSTerm>& psTerm):
       ConvolutionFunction(),wTerm_p(wTerm), psTerm_p(psTerm)
     {};
     ~WOnlyConvFunc() {};
@@ -59,21 +60,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
     void makeConvFunction(const ImageInterface<Complex>& image,
 			  const VisBuffer& vb,
-			  const Int wConvSize,
-			  const Float pa,
+			  const int wConvSize,
+			  const float pa,
 			  CFStore& cfs,
 			  CFStore& cfwts);
 
     virtual int getVisParams(const VisBuffer& vb) {return wTerm_p->getVisParams(vb);};
-    virtual void setPolMap(const Vector<Int>& polMap) {wTerm_p->setPolMap(polMap);};
+    virtual void setPolMap(const Vector<int>& polMap) {wTerm_p->setPolMap(polMap);};
 
-    virtual Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
+    virtual bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R);
   protected:
     void setSupport(Array<Complex>& convFunc, CFStore& cfs);
 
   private:
-    CountedPtr<WTerm> wTerm_p;
-    CountedPtr<PSTerm> psTerm_p;
+    std::shared_ptr<WTerm> wTerm_p;
+    std::shared_ptr<PSTerm> psTerm_p;
   };
   //
   //-------------------------------------------------------------------------------------------

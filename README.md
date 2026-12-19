@@ -31,8 +31,8 @@ To compile casarest you need to meet the following requirements:
 
 
 * cmake
-* g++
-* casacore (3.4 or later)
+* a C++20 compiler
+* casacore (3.9 or later)
 * boost
 * wcslib
 * cfitsio
@@ -43,7 +43,7 @@ To compile casarest you need to meet the following requirements:
 On Debian / Ubuntu you can install these with:
 ``` 
 $ sudo apt-get install cmake libcasacore2-dev libboost-dev wcslib-dev \
-   libcfitsio3-dev libboost-system-dev libboost-thread-dev gfortran \
+   libcfitsio3-dev libboost-thread-dev gfortran \
    g++
 ```
 
@@ -73,8 +73,7 @@ cmake -DCOMPONENT=<choice of target>  -P cmake_install.cmake
 ```
 Which will build and install only your choice of target.
 
-To install and use ADIOSImage class, pass HAVE_ADIOS2 (and HAVE_MPI optional but in most cases, it is needed) when configuring cmake.
-For example, cmake .. -DHAVE_ADIOS2=YES -DHAVE_MPI=YES 
+To build the ADIOSImage class with MPI, build casacore with `-DUSE_ADIOS2=ON -DUSE_MPI=ON`. Build casarest against that installation with `-DHAVE_ADIOS2=ON -DHAVE_MPI=ON`. For a serial ADIOS2 build, leave MPI disabled in both packages.
 
 ## KERN packages
 

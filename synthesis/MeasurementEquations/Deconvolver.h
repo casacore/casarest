@@ -30,6 +30,8 @@
 #define SYNTHESIS_DECONVOLVER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/IPosition.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -132,7 +134,7 @@ public:
   // "deconvolver" ctor
   Deconvolver();
   
-  Deconvolver(const String& dirty, const String& psf);
+  Deconvolver(const std::string& dirty, const std::string& psf);
   
   Deconvolver(const Deconvolver &other);
   Deconvolver &operator=(const Deconvolver &other);
@@ -141,154 +143,154 @@ public:
   // Open the given dirty image and psf
   // If warn is true,  print warnings about there being
   // no psf if one is not supplied.
-  Bool open(const String& dirty, const String& psf, Bool warn=True);
+  bool open(const std::string& dirty, const std::string& psf, bool warn=true);
 
   // After some cleaning, the dirty image is replaced with the
   // residual image in the deconvolver tool.  reopen reinstates
   // that dirty image; cannot be invoked before open has been
   // invoked
-  Bool reopen();
+  bool reopen();
   
   // Flush the ms to disk and detach from the ms file. All function
   // calls after this will be a no-op.
-  Bool close();
+  bool close();
   
-  String dirtyname() const;
-  String psfname() const;
+  std::string dirtyname() const;
+  std::string psfname() const;
 
   // Output a summary of the state of the object
-  Bool summary() const;
+  bool summary() const;
   
   // Return the state of the object as a string
-  String state() const;
+  std::string state() const;
   
   // Return the image shape
   IPosition imageshape() const;
 
   // Restore
-  Bool restore(const String& model,
-	       const String& image,
+  bool restore(const std::string& model,
+	       const std::string& image,
 	       Quantity& bmaj, Quantity& bmin, Quantity& bpa);
 
   // Residual
-  Bool residual(const String& model, 
-	       const String& image);
+  bool residual(const std::string& model,
+	       const std::string& image);
 
   // Smooth
-  Bool smooth(const String& model, 
-	      const String& image,
+  bool smooth(const std::string& model,
+	      const std::string& image,
 	      Quantity& bmaj, Quantity& bmin, Quantity& bpa,
-	      Bool normalizeVolume);
+	      bool normalizeVolume);
 
   // Clean algorithm
-  Bool clean(const String& algorithm,
-	     const Int niter, const Float gain, const Quantity& threshold, 
-	     const Bool displayProgress,
-             const String& model, const String& mask);
+  bool clean(const std::string& algorithm,
+	     const int niter, const float gain, const Quantity& threshold,
+	     const bool displayProgress,
+             const std::string& model, const std::string& mask);
 
   //Clark Clean but image, psf, mask has to be 4-axes in the canonical casa order.
   //Useful for cleaning dirty images made in CASA
   //if mask is larger than a quarter of the image it will do a full image clean ...unlike the one below
-  Bool clarkclean(const Int niter, 
-		  const Float gain, const Quantity& threshold, 
-		  const String& model, const String& maskName, 
-		  Float cycleFactor=1.5);
+  bool clarkclean(const int niter,
+		  const float gain, const Quantity& threshold,
+		  const std::string& model, const std::string& maskName,
+		  float cycleFactor=1.5);
 
   // Clark Clean algorithm
-  Bool clarkclean(const Int niter, 
-		  const Float gain, const Quantity& threshold, 
-		  const Bool displayProgress, 
-		  const String& model, const String& mask,
-		  const Int histBins, 
-		  const Vector<Int>& psfPatchSize, const Float maxExtPsf,
-		  const Float speedUp, Int maxNumPix,
-		  const Int maxNumMajorCycles,
-		  const Int maxNumMinorIterations);
+  bool clarkclean(const int niter,
+		  const float gain, const Quantity& threshold,
+		  const bool displayProgress,
+		  const std::string& model, const std::string& mask,
+		  const int histBins,
+		  const Vector<int>& psfPatchSize, const float maxExtPsf,
+		  const float speedUp, int maxNumPix,
+		  const int maxNumMajorCycles,
+		  const int maxNumMinorIterations);
   
   
   // MEM algorithm    add other inputs as required
-  Bool mem(const String& algorithm,
-	   const Int niter, const Quantity& sigma, 
+  bool mem(const std::string& algorithm,
+	   const int niter, const Quantity& sigma,
 	   const Quantity& targetFlux, 
-	   Bool constrainTargetFlux, 
-	   Bool displayprogress, 
-	   const String& model, 
-	   const String& prior = "",
-	   const String& mask = "",
-	   const Bool imagePlane = False);
+	   bool constrainTargetFlux,
+	   bool displayprogress,
+	   const std::string& model,
+	   const std::string& prior = "",
+	   const std::string& mask = "",
+	   const bool imagePlane = false);
   
   // make a prior image
-  Bool makeprior(const String& prior,
-		 const String& templateImage,
+  bool makeprior(const std::string& prior,
+		 const std::string& templateImage,
 		 const Quantity& lowClipfrom, 
 		 const Quantity& lowClipto, 
 		 const Quantity& highClipfrom, 
 		 const Quantity& highClipto, 
-		 const Vector<Int>& blc,
-		 const Vector<Int>& trc);
+		 const Vector<int>& blc,
+		 const Vector<int>& trc);
   
   // Set up scales: based on scaleMethod = "nscales" or "uservector",
   // we will create the scale sizes in pixels via a power law or
   // use the user specified scale sizes.
-  Bool setscales(const String& scaleMethod, const Int nscales, 
-		 const Vector<Float>& userScaleSizes);
+  bool setscales(const std::string& scaleMethod, const int nscales,
+		 const Vector<float>& userScaleSizes);
   
   // NNLS algorithm
-  Bool nnls(const String& algorithm, const Int niter, const Float tolerance,
-	    const String& model, 
-	    const String& fluxMask, const String& dataMask);
+  bool nnls(const std::string& algorithm, const int niter, const float tolerance,
+	    const std::string& model,
+	    const std::string& fluxMask, const std::string& dataMask);
 
   // Fourier transform the model and componentlist
-  Bool ft(const String& model, const String& transform);
+  bool ft(const std::string& model, const std::string& transform);
 
   // Make an empty image
-  Bool make(const String& model);
+  bool make(const std::string& model);
 
   // Make an empty image with just one Stokes pixel (ie, for a mask)
-  Bool make1(const String& imagename);
+  bool make1(const std::string& imagename);
 
   // Make an empty image modeled after templateImage
-  Bool make(const String& model, ImageInterface<Float>& templateImage);
+  bool make(const std::string& model, ImageInterface<float>& templateImage);
 
   // Make a Box Mask
-  Bool boxmask(const String& boxmask,
-	       const Vector<Int> blc,
-	       const Vector<Int> trc,
+  bool boxmask(const std::string& boxmask,
+	       const Vector<int> blc,
+	       const Vector<int> trc,
 	       const Quantity& fillValue=1.0,
 	       const Quantity& externalValue=0.0);
 
   //make a mask image from regions
-  Bool regionmask(const String& maskimage, Record* imageRegRec, 
-		  Matrix<Quantity>& blctrcs, const Float& value=1.0);
+  bool regionmask(const std::string& maskimage, Record* imageRegRec,
+		  Matrix<Quantity>& blctrcs, const float& value=1.0);
 
   // Clip an image below some Stokes I threshold
-  Bool clipimage(const String& clippedImage, const String& inputImage,
+  bool clipimage(const std::string& clippedImage, const std::string& inputImage,
 		 const Quantity& threshold);
 
   // Fit the psf
-  Bool fitpsf(const String& psf, Quantity& mbmaj, Quantity& mbmin,
+  bool fitpsf(const std::string& psf, Quantity& mbmaj, Quantity& mbmin,
 	      Quantity& mbpa);
 
   // Convolve one image with another
-  Bool convolve(const String& convolvedmodel, 
-		const String& model);
+  bool convolve(const std::string& convolvedmodel,
+		const std::string& model);
 
   // Make a Gaussian -- you might want to use it for convolution, etc
-  Bool makegaussian(const String& gaussianimage, Quantity& mbmaj, Quantity& mbmin,
-	      Quantity& mbpa, Bool normalizeVolume);
+  bool makegaussian(const std::string& gaussianimage, Quantity& mbmaj, Quantity& mbmin,
+	      Quantity& mbpa, bool normalizeVolume);
 
   
 
 private:
   
   // Cut the inner quarter out of an image
-  SubImage<Float>* innerQuarter(PagedImage<Float>& in);
+  SubImage<float>* innerQuarter(PagedImage<float>& in);
 
   // Return full image as a SubImage
-  SubImage<Float>* allQuarters(PagedImage<Float>& in);
+  SubImage<float>* allQuarters(PagedImage<float>& in);
 
   // Clone an image
-  Bool clone(const String& imageName, const String& newImageName);
+  bool clone(const std::string& imageName, const std::string& newImageName);
   
 
   //find which axes are the spectral and pol one
@@ -296,51 +298,51 @@ private:
 
   //check mask
 
-  void checkMask(ImageInterface<Float>& maskimage, Int& xbeg, Int& xend, 
-		 Int& ybeg, Int& yend);
+  void checkMask(ImageInterface<float>& maskimage, int& xbeg, int& xend,
+		 int& ybeg, int& yend);
 
 
   // setup lattice cleaner
-  Bool setupLatCleaner(const String& algorithm,
-		       const Int niter, const Float gain, const Quantity& threshold, 
-		       const Bool displayProgress);
+  bool setupLatCleaner(const std::string& algorithm,
+		       const int niter, const float gain, const Quantity& threshold,
+		       const bool displayProgress);
 
-  PagedImage<Float>* dirty_p;
-  PagedImage<Float>* psf_p;
+  PagedImage<float>* dirty_p;
+  PagedImage<float>* psf_p;
 
-  LatticeConvolver<Float>* convolver_p;
-  ResidualEquation<Lattice<Float> >* residEqn_p;
+  LatticeConvolver<float>* convolver_p;
+  ResidualEquation<Lattice<float> >* residEqn_p;
   LatConvEquation* latConvEqn_p;
-  CountedPtr <ImageMSCleaner> cleaner_p;
+  std::shared_ptr<ImageMSCleaner> cleaner_p;
 
-  Bool scalesValid_p;
+  bool scalesValid_p;
 
-  Int nx_p, ny_p, npol_p, nchan_p;
-  Int chanAxis_p, polAxis_p;
-  String mode_p;
+  int nx_p, ny_p, npol_p, nchan_p;
+  int chanAxis_p, polAxis_p;
+  std::string mode_p;
   Quantity bmaj_p, bmin_p, bpa_p;
-  Bool beamValid_p;
-  String dirtyName_p;
-  String psfName_p;
-  Bool fullPlane_p;
+  bool beamValid_p;
+  std::string dirtyName_p;
+  std::string psfName_p;
+  bool fullPlane_p;
 
-  Vector<Float> itsTotalFluxScale;
-  Float itsTotalFlux;
-  Vector<Float> scaleSizes_p;
+  Vector<float> itsTotalFluxScale;
+  float itsTotalFlux;
+  Vector<float> scaleSizes_p;
 
 
 
   // Set the defaults
   void defaults();
 
-  Bool removeTable(const String& tablename);
+  bool removeTable(const std::string& tablename);
   
   // Prints an error message if the deconvolver DO is detached and returns True.
-  Bool detached() const;
+  bool detached() const;
 
-  String imageName() const;
+  std::string imageName() const;
 
-  Bool valid() const;
+  bool valid() const;
 
 };
 

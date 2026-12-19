@@ -30,6 +30,7 @@
 #define SYNTHESIS_GRIDBOTH_H
 
 #include <synthesis/MeasurementComponents/GridFT.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SDGrid.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -115,26 +116,26 @@ public:
   // mTangent is specified then the uvw rotation is done for
   // that location iso the image center.
   // <group>
-  GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
-	   Float padding=1.0,
-	   Float sdScale=1.0,
-	   Float sdWeight=1.0);
-  GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   MPosition mLocation,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
-	   Float padding=1.0,
-	   Float sdScale=1.0,
-	   Float sdWeight=1.0);
-  GridBoth(SkyJones& sj, Long cachesize, Int tilesize,
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
+  GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   MPosition mLocation, MDirection mTangent,
-	   String sdConvType="BOX",
-	   String synConvType="SF",
-	   Float padding=1.0,
-	   Float sdScale=1.0,
-	   Float sdWeight=1.0);
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
+	   float padding=1.0,
+	   float sdScale=1.0,
+	   float sdWeight=1.0);
   // </group>
 
   // Copy constructor
@@ -158,7 +159,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -167,33 +168,33 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
     {throw(AipsError("GridBoth::normalizeImage() called"));}
 
   // Get the final weights image
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRec, 
-			Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, RecordInterface& outRec,
+			bool withImage=false);
+  virtual bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Has this operator changed since the last application?
-  virtual Bool changed(const VisBuffer& vb);
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
+  virtual bool changed(const VisBuffer& vb);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) {};
 
 private:
 
@@ -205,7 +206,7 @@ private:
   TempImage<Complex>* sdImage_p;
   TempImage<Complex>* synImage_p;
 
-  Float sdScale_p, sdWeight_p;
+  float sdScale_p, sdWeight_p;
 
   void ok();
 

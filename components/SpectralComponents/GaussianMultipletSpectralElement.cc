@@ -25,6 +25,8 @@
 //#
 
 #include <components/SpectralComponents/GaussianMultipletSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -36,11 +38,11 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-#define _ORIGIN  String("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  std::string("GaussianMultipletSpectralElement::") + __FUNCTION__ + ":" + casacore::ValueToString(__LINE__) + ": "
 
 GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	const vector<GaussianSpectralElement>& estimates,
-	const Matrix<Double>& constraints
+	const Matrix<double>& constraints
 ) : CompiledSpectralElement(SpectralElement::GMULTIPLET),
 	_gaussians(estimates),_constraints(constraints),
 	_paramIndices(estimates.size(), 3, 0) {
@@ -53,8 +55,8 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	if (constraints.ncolumn() != 3) {
 		throw AipsError(_ORIGIN +  "constraints does not have 3 columns");
 	}
-	Matrix<Bool> fixed(LogicalArray(constraints != 0.0));
-	for (uInt i=1; i<estimates.size(); i++) {
+	Matrix<bool> fixed(LogicalArray(constraints != 0.0));
+	for (unsigned int i=1; i<estimates.size(); i++) {
 		if (! estimates[0].fixedAmpl()
 			&& estimates[i].fixedAmpl()
 			&& fixed(i-1, 0)
@@ -86,41 +88,41 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	}
 	ostringstream myfunc;
 	myfunc << "p0*exp(-0.5 * (x-p1)*(x-p1) / p2/p2)";
-	Vector<Double> parm(3 + nfalse(fixed), 0);
-	Vector<Double> errs = parm.copy();
+	Vector<double> parm(3 + nfalse(fixed), 0);
+	Vector<double> errs = parm.copy();
 	parm[0] = _gaussians[0].getAmpl();
 	parm[1] = _gaussians[0].getCenter();
 	parm[2] = _gaussians[0].getSigma();
 	errs[0] = _gaussians[0].getAmplErr();
 	errs[1] = _gaussians[0].getCenterErr();
 	errs[2] = _gaussians[0].getSigmaErr();
-	Vector<Bool> f(parm.size(), True);
+	Vector<bool> f(parm.size(), true);
 	f[0] = _gaussians[0].fixedAmpl();
 	f[1] = _gaussians[0].fixedCenter();
 	f[2] = _gaussians[0].fixedSigma();
 	_paramIndices(0, 0) = 0;
 	_paramIndices(0, 1) = 1;
 	_paramIndices(0, 2) = 2;
-	uInt p = 3;
-	for (uInt i=0; i<constraints.nrow(); i++) {
-		String amp;
+	unsigned int p = 3;
+	for (unsigned int i=0; i<constraints.nrow(); i++) {
+		std::string amp;
 		if (constraints(i, 0) != 0) {
-			amp = String::toString(constraints(i, 0)) + "*p0";
+			amp = casacore::ValueToString(constraints(i, 0)) + "*p0";
 		}
 		else {
-			amp = "p" + String::toString(p);
+			amp = "p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getAmpl();
 			errs[p] = _gaussians[i+1].getAmplErr();
 			f[p] = _gaussians[i+1].fixedAmpl();
 			_paramIndices(i+1, 0) = p;
 			p++;
 		}
-		String center;
+		std::string center;
 		if (constraints(i, 1) != 0) {
-			center = "x-(p1+(" + String::toString(constraints(i, 1)) + "))";
+			center = "x-(p1+(" + casacore::ValueToString(constraints(i, 1)) + "))";
 		}
 		else {
-			center = "x-p" + String::toString(p);
+			center = "x-p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getCenter();
 			errs[p] = _gaussians[i+1].getCenterErr();
 			f[p] = _gaussians[i+1].fixedCenter();
@@ -128,12 +130,12 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 			p++;
 
 		}
-		String sigma;
+		std::string sigma;
 		if (constraints(i, 2) != 0) {
-			sigma = String::toString(constraints(i, 2)) + "*p2";
+			sigma = casacore::ValueToString(constraints(i, 2)) + "*p2";
 		}
 		else {
-			sigma = "p" + String::toString(p);
+			sigma = "p" + casacore::ValueToString(p);
 			parm[p] = _gaussians[i+1].getSigma();
 			errs[p] = _gaussians[i+1].getSigmaErr();
 			f[p] = _gaussians[i+1].fixedSigma();
@@ -177,7 +179,7 @@ GaussianMultipletSpectralElement& GaussianMultipletSpectralElement::operator=(
 	return *this;
 }
 
-Bool GaussianMultipletSpectralElement::operator==(
+bool GaussianMultipletSpectralElement::operator==(
 	const GaussianMultipletSpectralElement& other
 ) const {
 	return(
@@ -192,26 +194,26 @@ GaussianMultipletSpectralElement::getGaussians() const {
 	return _gaussians;
 }
 
-const Matrix<Double>& GaussianMultipletSpectralElement::getConstraints() const {
+const Matrix<double>& GaussianMultipletSpectralElement::getConstraints() const {
 	return _constraints;
 }
 
-Bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
+bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
 	out.define(RecordFieldId("type"), fromType(getType()));
 	Record gaussians;
-	for (uInt i=0; i<_gaussians.size(); i++) {
+	for (unsigned int i=0; i<_gaussians.size(); i++) {
 		Record gaussian;
 		_gaussians[i].toRecord(gaussian);
 		gaussians.defineRecord(
-			"*" + String::toString(i), gaussian
+			"*" + casacore::ValueToString(i), gaussian
 		);
 	}
 	out.defineRecord("gaussians", gaussians);
 	out.define("fixedMatrix", _constraints);
-	return True;
+	return true;
 }
 
-void GaussianMultipletSpectralElement::set(const Vector<Double>& param) {
+void GaussianMultipletSpectralElement::set(const Vector<double>& param) {
 	if (get().size() > 0 && param.size() != get().size()) {
 		ostringstream x;
 		x << _ORIGIN << "Inconsistent number of parameters. Got "
@@ -219,28 +221,28 @@ void GaussianMultipletSpectralElement::set(const Vector<Double>& param) {
 		throw AipsError(x.str());
 	}
 	SpectralElement::_set(param);
-	Double amp0 = param[0];
-	Double center0 = param[1];
-	Double sigma0 = param[2];
+	double amp0 = param[0];
+	double center0 = param[1];
+	double sigma0 = param[2];
 	_gaussians[0].setAmpl(amp0);
 	_gaussians[0].setCenter(center0);
 	_gaussians[0].setSigma(sigma0);
-	uInt p = 3;
-	for (uInt i=3; i<_paramIndices.size(); i++) {
-		uInt gNumber = i/3;
-		uInt pNumber = i%3;
-		uInt pIndex = _paramIndices(gNumber, pNumber);
-		Double fRel = _constraints(gNumber-1, pNumber);
+	unsigned int p = 3;
+	for (unsigned int i=3; i<_paramIndices.size(); i++) {
+		unsigned int gNumber = i/3;
+		unsigned int pNumber = i%3;
+		unsigned int pIndex = _paramIndices(gNumber, pNumber);
+		double fRel = _constraints(gNumber-1, pNumber);
 		if (pNumber == 0) {
-			Double amp = pIndex == 0 ? fRel*amp0 : param[p];
+			double amp = pIndex == 0 ? fRel*amp0 : param[p];
 			_gaussians[gNumber].setAmpl(amp);
 		}
 		else if (pNumber == 1) {
-			Double center = pIndex == 0 ? fRel+center0 : param[p];
+			double center = pIndex == 0 ? fRel+center0 : param[p];
 			_gaussians[gNumber].setCenter(center);
 		}
 		else if (pNumber == 2) {
-			Double sigma = pIndex == 0 ? fRel*sigma0 : param[p];
+			double sigma = pIndex == 0 ? fRel*sigma0 : param[p];
 			_gaussians[gNumber].setSigma(sigma);
 		}
 		if (pIndex > 0) {
@@ -249,22 +251,22 @@ void GaussianMultipletSpectralElement::set(const Vector<Double>& param) {
 	}
 }
 
-void GaussianMultipletSpectralElement::setError(const Vector<Double> &err) {
+void GaussianMultipletSpectralElement::setError(const Vector<double> &err) {
 	SpectralElement::setError(err);
-	Double amp0 = err[0];
-	Double center0 = err[1];
-	Double sigma0 = err[2];
-	Vector<Double> errors(3);
+	double amp0 = err[0];
+	double center0 = err[1];
+	double sigma0 = err[2];
+	Vector<double> errors(3);
 	errors[0] = err[0];
 	errors[1] = err[1];
 	errors[2] = err[2];
 	_gaussians[0].setError(errors);
-	uInt p = 3;
-	for (uInt i=3; i<_paramIndices.size(); i++) {
-		uInt gNumber = i/3;
-		uInt pNumber = i%3;
-		uInt pIndex = _paramIndices(gNumber, pNumber);
-		Double fRel = _constraints(gNumber-1, pNumber);
+	unsigned int p = 3;
+	for (unsigned int i=3; i<_paramIndices.size(); i++) {
+		unsigned int gNumber = i/3;
+		unsigned int pNumber = i%3;
+		unsigned int pIndex = _paramIndices(gNumber, pNumber);
+		double fRel = _constraints(gNumber-1, pNumber);
 		if (pNumber == 0) {
 			errors[0] = pIndex == 0 ? fRel*amp0 : err[p];
 		}
@@ -282,21 +284,21 @@ void GaussianMultipletSpectralElement::setError(const Vector<Double> &err) {
 	}
 }
 
-void GaussianMultipletSpectralElement::fix(const Vector<Bool>& fix) {
+void GaussianMultipletSpectralElement::fix(const Vector<bool>& fix) {
 	SpectralElement::fix(fix);
-	Bool amp0 = fix[0];
-	Bool center0 = fix[1];
-	Bool sigma0 = fix[2];
-	Vector<Bool> fixed(3);
+	bool amp0 = fix[0];
+	bool center0 = fix[1];
+	bool sigma0 = fix[2];
+	Vector<bool> fixed(3);
 	fixed[0] = fix[0];
 	fixed[1] = fix[1];
 	fixed[2] = fix[2];
 	_gaussians[0].fix(fixed);
-	uInt p = 3;
-	for (uInt i=3; i<_paramIndices.size(); i++) {
-		uInt gNumber = i/3;
-		uInt pNumber = i%3;
-		uInt pIndex = _paramIndices(gNumber, pNumber);
+	unsigned int p = 3;
+	for (unsigned int i=3; i<_paramIndices.size(); i++) {
+		unsigned int gNumber = i/3;
+		unsigned int pNumber = i%3;
+		unsigned int pIndex = _paramIndices(gNumber, pNumber);
 		if (pNumber == 0) {
 			fixed[0] = pIndex == 0 ? amp0 : fix[p];
 		}
@@ -318,14 +320,14 @@ ostream &operator<<(ostream& os, const GaussianMultipletSpectralElement& elem) {
 	os << "  Function:    " << elem.getFunction() << endl;
 	os << "  Gaussians:" << endl;
 	const std::vector<GaussianSpectralElement> gaussians = elem.getGaussians();
-	for (uInt i=0; i<gaussians.size(); i++) {
+	for (unsigned int i=0; i<gaussians.size(); i++) {
 		os << "Gaussian " << i << ": " << gaussians[i] << endl;
 	}
-	Matrix<Double> r = elem.getConstraints();
+	Matrix<double> r = elem.getConstraints();
 	os << "Constraints: " << endl;
-	for (uInt i=1; i<gaussians.size(); i++) {
-		for (uInt j=0; j<3; j++) {
-			Double v = r(i-1, j);
+	for (unsigned int i=1; i<gaussians.size(); i++) {
+		for (unsigned int j=0; j<3; j++) {
+			double v = r(i-1, j);
 			if (v != 0) {
 				switch (j) {
 				case 0:

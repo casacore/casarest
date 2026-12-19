@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/DataSampling/PixonProcessor.h>
+#include <string>
 #include <synthesis/IDL/IDL.h>
 #include <casacore/casa/OS/EnvVar.h>
 #include <casacore/casa/Utilities/Assert.h>
@@ -55,7 +56,7 @@ PixonProcessor::PixonProcessor()
     os << LogIO::SEVERE << "Environment variable IDL_PUBLIC_HOME must point to the location of the IDL public code" << LogIO::EXCEPTION;
   }
   
-  Vector<String> paths(2);
+  Vector<std::string> paths(2);
   paths(0)=IDLPixonHome;
   paths(1)=IDLPublicHome;
   idl.setPath(paths);
@@ -80,68 +81,68 @@ PixonProcessor::PixonProcessor(const PixonProcessor& other)
 PixonProcessor::~PixonProcessor() {
 }
 
-Bool PixonProcessor::calculate(const DataSampling& ds, Array<Float>& result) {
+bool PixonProcessor::calculate(const DataSampling& ds, Array<float>& result) {
   LogIO os(LogOrigin("calculate", "calculate()", WHERE));
 
   try {
 
     // Send the Data
-    idl.sendArray(ds.getDX(),    String("ADX"));
-    idl.sendArray(ds.getPRF(),   String("APRF"));
-    idl.sendArray(ds.getSigma(), String("ASigma"));
-    idl.sendArray(ds.getData(),  String("AData"));
+    idl.sendArray(ds.getDX(),    std::string("ADX"));
+    idl.sendArray(ds.getPRF(),   std::string("APRF"));
+    idl.sendArray(ds.getSigma(), std::string("ASigma"));
+    idl.sendArray(ds.getData(),  std::string("AData"));
 
     // Now execute commands
     os << "Executing pixon estimation under IDL" << LogIO::POST;
 
-    Bool ok=idl.runCommand(ds.getIDLScript());
+    bool ok=idl.runCommand(ds.getIDLScript());
 
-    result=idl.getArray(String("AModel"));
+    result=idl.getArray(std::string("AModel"));
 
     return ok;
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
-Bool PixonProcessor::save(const DataSampling& ds, const String& saveName) {
+bool PixonProcessor::save(const DataSampling& ds, const std::string& saveName) {
 
   LogIO os(LogOrigin("save", "PixonProcessor::save()", WHERE));
 
   try {
     // Send the Data
-    idl.sendArray(ds.getDX(),  String("ADX"));
-    idl.sendArray(ds.getPRF(),  String("APRF"));
-    idl.sendArray(ds.getData(), String("AData"));
-    idl.sendArray(ds.getSigma(),  String("ASigma"));
+    idl.sendArray(ds.getDX(),  std::string("ADX"));
+    idl.sendArray(ds.getPRF(),  std::string("APRF"));
+    idl.sendArray(ds.getData(), std::string("AData"));
+    idl.sendArray(ds.getSigma(),  std::string("ASigma"));
     // Now execute commands
-    String IDLcommand;
+    std::string IDLcommand;
     os << "Saving data for subsequent processing under IDL" << LogIO::POST;
     IDLcommand="save,/all,/compress,filename='"+saveName+"',/verbose";
-    Bool result=idl.runCommand(IDLcommand);
+    bool result=idl.runCommand(IDLcommand);
 
     return result;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
-Bool PixonProcessor::standardTest() {
+bool PixonProcessor::standardTest() {
 
   LogIO os(LogOrigin("standardtest", "standardtest()", WHERE));
 
   try {
     os << "Executing standard pixon test under IDL" << LogIO::POST;
-    Vector<String> IDLcommands(1);
+    Vector<std::string> IDLcommands(1);
     IDLcommands(0)="test,/full,/display,/singleframe";
     return idl.runCommands(IDLcommands);
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
   } 
-  return False;
+  return false;
 }
 
 } //# NAMESPACE CASACORE - END

@@ -63,12 +63,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual VisibilityResamplerBase* clone() = 0;
 
     void copy(const VisibilityResamplerBase& other);
-    virtual void setParams(const Vector<Double>& uvwScale, 
-			   const Vector<Double>& offset,
-			   const Vector<Double>& dphase) = 0;
+    virtual void setParams(const Vector<double>& uvwScale,
+			   const Vector<double>& offset,
+			   const Vector<double>& dphase) = 0;
 
-    virtual void setMaps(const Vector<Int>& chanMap, const Vector<Int>& polMap) = 0;
-    virtual void setCFMaps(const Vector<Int>& cfMap, const Vector<Int>& conjCFMap)=0;
+    virtual void setMaps(const Vector<int>& chanMap, const Vector<int>& polMap) = 0;
+    virtual void setCFMaps(const Vector<int>& cfMap, const Vector<int>& conjCFMap)=0;
 
     virtual void setConvFunc(const CFStore& cfs) = 0;
     //
@@ -81,10 +81,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // second one does it on a single precision grid.
     //
     virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, 
-			    Matrix<Double>& sumwt, const Bool& dopsf) = 0;
+			    Matrix<double>& sumwt, const bool& dopsf) = 0;
 
     virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, 
-    			    Matrix<Double>& sumwt, const Bool& dopsf) = 0;
+                            Matrix<double>& sumwt, const bool& dopsf) = 0;
     //
     //------------------------------------------------------------------------------
     //
@@ -97,23 +97,23 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Forward looking genealogical baggage -- required for the
     // MultiThreadedVisibilityResampler
-    virtual void init(const Bool& doublePrecision) = 0;
-    virtual void GatherGrids(Array<DComplex>& griddedData, Matrix<Double>& sumwt) = 0;
-    virtual void GatherGrids(Array<Complex>& griddedData, Matrix<Double>& sumwt) = 0;
+    virtual void init(const bool& doublePrecision) = 0;
+    virtual void GatherGrids(Array<DComplex>& griddedData, Matrix<double>& sumwt) = 0;
+    virtual void GatherGrids(Array<Complex>& griddedData, Matrix<double>& sumwt) = 0;
     virtual void initializePutBuffers(const Array<DComplex>& griddedData,
-				      const Matrix<Double>& sumwt) = 0;
+				      const Matrix<double>& sumwt) = 0;
     virtual void initializePutBuffers(const Array<Complex>& griddedData,
-				      const Matrix<Double>& sumwt) = 0;
+				      const Matrix<double>& sumwt) = 0;
     //
     // Aliases for more readable code at the FTMachine layer.
     //
-    inline void finalizeToSky(Array<DComplex>& griddedData, Matrix<Double>& sumwt) 
+    inline void finalizeToSky(Array<DComplex>& griddedData, Matrix<double>& sumwt)
     {GatherGrids(griddedData, sumwt);};
-    inline void finalizeToSky(Array<Complex>& griddedData, Matrix<Double>& sumwt) 
+    inline void finalizeToSky(Array<Complex>& griddedData, Matrix<double>& sumwt)
     {GatherGrids(griddedData, sumwt);};
-    inline void initializeToSky(const Array<DComplex>& griddedData,const Matrix<Double>& sumwt) 
+    inline void initializeToSky(const Array<DComplex>& griddedData,const Matrix<double>& sumwt)
     {initializePutBuffers(griddedData, sumwt);};
-    inline void initializeToSky(const Array<Complex>& griddedData,const Matrix<Double>& sumwt)
+    inline void initializeToSky(const Array<Complex>& griddedData,const Matrix<double>& sumwt)
     {initializePutBuffers(griddedData, sumwt);};
     //
     //------------------------------------------------------------------------------
@@ -122,34 +122,34 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     //  private:
   protected:
-    Vector<Double> uvwScale_p, offset_p, dphase_p;
-    Vector<Int> chanMap_p, polMap_p;
+    Vector<double> uvwScale_p, offset_p, dphase_p;
+    Vector<int> chanMap_p, polMap_p;
     CFStore convFuncStore_p;
     //    Int inc0_p, inc1_p, inc2_p, inc3_p;
-    Vector<Int> inc_p;
+    Vector<int> inc_p;
 
 
-    void sgrid(Int& ndim, 
-	       Double* __restrict__  pos, 
-	       Int* __restrict__  loc, 
-	       Int* __restrict__  off, 
-    	       Complex& phasor, const Int& irow, 
-	       const Double* __restrict__  uvw, 
-    	       const Double& dphase, const Double& freq, 
-    	       const Double* __restrict__  scale, 
-	       const Double* __restrict__  offset,
-    	       const Float* __restrict__  sampling) __restrict__;
+    void sgrid(int& ndim,
+	       double* __restrict__  pos,
+	       int* __restrict__  loc,
+	       int* __restrict__  off,
+               Complex& phasor, const int& irow,
+	       const double* __restrict__  uvw,
+               const double& dphase, const double& freq,
+               const double* __restrict__  scale,
+	       const double* __restrict__  offset,
+               const float* __restrict__  sampling) __restrict__;
 
-    inline Bool onGrid (const Int& nx, const Int& ny, 
-			const Vector<Int>& loc, 
-			const Vector<Int>& support) __restrict__ 
+    inline bool onGrid (const int& nx, const int& ny,
+			const Vector<int>& loc,
+			const Vector<int>& support) __restrict__
     {
       return (((loc(0)-support[0]) >= 0 ) && ((loc(0)+support[0]) < nx) &&
 	      ((loc(1)-support[1]) >= 0 ) && ((loc(1)+support[1]) < ny));
     };
-    inline Bool onGrid (const Int& nx, const Int& ny, 
-			const Int& loc0, const Int& loc1, 
-			const Int& support) __restrict__ 
+    inline bool onGrid (const int& nx, const int& ny,
+			const int& loc0, const int& loc1,
+			const int& support) __restrict__
     {
       return (((loc0-support) >= 0 ) && ((loc0+support) < nx) &&
 	      ((loc1-support) >= 0 ) && ((loc1+support) < ny));
@@ -170,51 +170,51 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
 
     // This is called less frequently.  Currently once per VisBuffer
-    inline void cacheAxisIncrements(const Int& n0, const Int& n1, const Int& n2, const Int& n3)
+    inline void cacheAxisIncrements(const int& n0, const int& n1, const int& n2, const int& n3)
     {
       //      inc0_p=1, inc1_p=inc0_p*n0, inc2_p=inc1_p*n1, inc3_p=inc2_p*n2;(void)n3;
       inc_p.resize(4);
       inc_p[0]=1; inc_p[1]=inc_p[0]*n0; inc_p[2]=inc_p[1]*n1; inc_p[3]=inc_p[2]*n2;(void)n3;
     }
-    inline void cacheAxisIncrements(const Vector<Int>& n)
+    inline void cacheAxisIncrements(const Vector<int>& n)
     {cacheAxisIncrements(n[0],n[1],n[2],n[3]);}
 
-    inline void cacheAxisIncrements(const Vector<Int>& n, Vector<Int>& inc)
+    inline void cacheAxisIncrements(const Vector<int>& n, Vector<int>& inc)
     {inc.resize(4);inc[0]=1, inc[1]=inc[0]*n[0], inc[2]=inc[1]*n[1], inc[3]=inc[2]*n[2];(void)n[3];}
 
 
     // Version that use internally cached inc_p
     //    template <class T>
-    inline void addTo4DArray(DComplex* __restrict__& store, Int* __restrict__& iPos, 
-			     Complex& nvalue, Double& wt) 
+    inline void addTo4DArray(DComplex* __restrict__& store, int* __restrict__& iPos,
+			     Complex& nvalue, double& wt)
     {addTo4DArray(store, iPos, inc_p, nvalue, wt);}
 
-    inline void addTo4DArray(Complex* __restrict__& store, Int* __restrict__& iPos, 
-			     Complex& nvalue, Double& wt) 
+    inline void addTo4DArray(Complex* __restrict__& store, int* __restrict__& iPos,
+			     Complex& nvalue, double& wt)
     {addTo4DArray(store, iPos, inc_p, nvalue, wt);}
     
     // Version where inc_p is supplied from outside
-    inline void addTo4DArray(DComplex* __restrict__& store, Int* __restrict__& iPos, 
-			     const Vector<Int>& inc, Complex& nvalue, Double& wt) __restrict__ 
+    inline void addTo4DArray(DComplex* __restrict__& store, int* __restrict__& iPos,
+			     const Vector<int>& inc, Complex& nvalue, double& wt) __restrict__
     {store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]] += (nvalue*Complex(wt));}
 
-    inline void addTo4DArray(Complex* __restrict__& store, Int* __restrict__& iPos, 
-			     const Vector<Int>& inc, Complex& nvalue, Double& wt) __restrict__ 
+    inline void addTo4DArray(Complex* __restrict__& store, int* __restrict__& iPos,
+			     const Vector<int>& inc, Complex& nvalue, double& wt) __restrict__
     {store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]] += (nvalue*Complex(wt));}
 
 
     // The following two methods are called in the innermost loop.
-    inline Complex getFrom4DArray(const Complex* __restrict__& store, const Int* __restrict__& iPos) 
+    inline Complex getFrom4DArray(const Complex* __restrict__& store, const int* __restrict__& iPos)
     {return getFrom4DArray(store, iPos, inc_p);}
 
     inline Complex getFrom4DArray(const Complex* __restrict__& store, 
-				  const Int* __restrict__& iPos, 
-				  const Vector<Int>& inc) 
+				  const int* __restrict__& iPos,
+				  const Vector<int>& inc)
       __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 
     inline Complex getFrom4DArray(const Complex* __restrict__& store, 
-				  const Vector<Int> iPos, const Vector<Int>& inc) 
+				  const Vector<int> iPos, const Vector<int>& inc)
       __restrict__ 
     {return store[iPos[0] + iPos[1]*inc[1] + iPos[2]*inc[2] +iPos[3]*inc[3]];};
 

@@ -41,6 +41,7 @@
 // #include <casacore/casa/Arrays/Matrix.h>
 // #include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <synthesis/MeasurementComponents/nPBWProjectFT.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
@@ -55,12 +56,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     PBMosaicFT(MeasurementSet& ms, 
-	       Int nFacets, Long cachesize, String& cfCacheDirName,
-	       Bool applyPointingOffset=True,
-	       Bool doPBCorr=True,
-	       Int tilesize=16, 
-	       Float paSteps=5.0, Float pbLimit=5e-2,
-	       Bool usezero=False);
+	       int nFacets, long cachesize, std::string& cfCacheDirName,
+	       bool applyPointingOffset=true,
+	       bool doPBCorr=true,
+	       int tilesize=16,
+	       float paSteps=5.0, float pbLimit=5e-2,
+	       bool usezero=false);
     // </group>
     
     // Construct from a Record containing the PBMosaicFT state
@@ -74,86 +75,86 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     ~PBMosaicFT() {};
 
-    Bool makeAveragePB0(const VisBuffer& vb, 
+    bool makeAveragePB0(const VisBuffer& vb,
 			const ImageInterface<Complex>& image,
-			Int& polInUse,
-			TempImage<Float>& avgPB);
-    Int findPointingOffsets(const VisBuffer& vb, 
-			    Array<Float> &l_off,
-			    Array<Float> &m_off,
-			    Bool Evaluate);
+			int& polInUse,
+			TempImage<float>& avgPB);
+    int findPointingOffsets(const VisBuffer& vb,
+			    Array<float> &l_off,
+			    Array<float> &m_off,
+			    bool Evaluate);
     void normalizeAvgPB();
-    void normalizePB(ImageInterface<Float> &pb,const Float& nSamp=1);
-    virtual ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
-    inline virtual Float pbFunc(Float& a) {return (a);};
+    void normalizePB(ImageInterface<float> &pb,const float& nSamp=1);
+    virtual ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
+    inline virtual float pbFunc(float& a) {return (a);};
     void setObservatoryLocation(const MPosition& mLocation) {mLocation_p=mLocation;};
     virtual void finalizeToSky();
-    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 				 const VisBuffer& vb);
-    virtual String name() {return "PBMosaicFT";};
-    virtual Bool verifyShapes(IPosition , IPosition )
-    {return True;};
+    virtual std::string name() {return "PBMosaicFT";};
+    virtual bool verifyShapes(IPosition , IPosition )
+    {return true;};
 
   private:
     Complex nApertures;
-    Vector<Int> fieldIds_p;
+    Vector<int> fieldIds_p;
     TempImage<Complex> griddedWeights;
-    Float pbNorm;
-    virtual void runFortranGet(Matrix<Double>& uvw,Vector<Double>& dphase,
+    float pbNorm;
+    virtual void runFortranGet(Matrix<double>& uvw,Vector<double>& dphase,
 		       Cube<Complex>& visdata,
 		       IPosition& s,
 		       //Cube<Complex>& gradVisAzData,
 		       //Cube<Complex>& gradVisElData,
 		       //IPosition& gradS,
-		       Int& Conj,
-		       Cube<Int>& flags,Vector<Int>& rowFlags,
-		       Int& rownr,Vector<Double>& actualOffset,
+		       int& Conj,
+		       Cube<int>& flags,Vector<int>& rowFlags,
+		       int& rownr,Vector<double>& actualOffset,
 		       Array<Complex>* dataPtr,
-		       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-		       VisBuffer& vb,Int& Nant_p, Int& scanNo,
-		       Double& sigma,
-		       Array<Float>& raoffsets,
-		       Array<Float>& decoffsets,
-		       Double area,
-		       Int& doGrad,Int paIndex);
-    virtual void runFortranPut(Matrix<Double>& uvw,Vector<Double>& dphase,
+		       int& aNx, int& aNy, int& npol, int& nchan,
+		       VisBuffer& vb,int& Nant_p, int& scanNo,
+		       double& sigma,
+		       Array<float>& raoffsets,
+		       Array<float>& decoffsets,
+		       double area,
+		       int& doGrad,int paIndex);
+    virtual void runFortranPut(Matrix<double>& uvw,Vector<double>& dphase,
 		       const Complex& visdata_p,
 		       IPosition& s,
 		       //Cube<Complex>& gradVisAzData,
 		       //Cube<Complex>& gradVisElData,
 		       //IPosition& gradS,
-		       Int& Conj,
-		       Cube<Int>& flags,Vector<Int>& rowFlags,
-		       const Matrix<Float>& weight,
-		       Int& rownr,Vector<Double>& actualOffset,
+		       int& Conj,
+		       Cube<int>& flags,Vector<int>& rowFlags,
+		       const Matrix<float>& weight,
+		       int& rownr,Vector<double>& actualOffset,
 		       Array<Complex>& dataPtr,
-		       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-		       const VisBuffer& vb,Int& Nant_p, Int& scanNo,
-		       Double& sigma,
-		       Array<Float>& raoffsets,
-		       Array<Float>& decoffsets,
-		       Matrix<Double>& sumWeight,
-		       Double& area,
-		       Int& doGrad,
-		       Int& doPSF,Int paIndex);
-    virtual void runFortranGetGrad(Matrix<Double>& uvw,Vector<Double>& dphase,
+		       int& aNx, int& aNy, int& npol, int& nchan,
+		       const VisBuffer& vb,int& Nant_p, int& scanNo,
+		       double& sigma,
+		       Array<float>& raoffsets,
+		       Array<float>& decoffsets,
+		       Matrix<double>& sumWeight,
+		       double& area,
+		       int& doGrad,
+		       int& doPSF,int paIndex);
+    virtual void runFortranGetGrad(Matrix<double>& uvw,Vector<double>& dphase,
 			 Cube<Complex>& visdata,
 			 IPosition& s,
 			 Cube<Complex>& gradVisAzData,
 			 Cube<Complex>& gradVisElData,
 			 //			 IPosition& gradS,
-			 Int& Conj,
-			 Cube<Int>& flags,Vector<Int>& rowFlags,
-			 Int& rownr,Vector<Double>& actualOffset,
+			 int& Conj,
+			 Cube<int>& flags,Vector<int>& rowFlags,
+			 int& rownr,Vector<double>& actualOffset,
 			 Array<Complex>* dataPtr,
-			 Int& aNx, Int& aNy, Int& npol, Int& nchan,
-			 VisBuffer& vb,Int& Nant_p, Int& scanNo,
-			 Double& sigma,
-			 Array<Float>& l_off,
-			 Array<Float>& m_off,
-			 Double area,
-			 Int& doGrad,
-			 Int paIndex);
+			 int& aNx, int& aNy, int& npol, int& nchan,
+			 VisBuffer& vb,int& Nant_p, int& scanNo,
+			 double& sigma,
+			 Array<float>& l_off,
+			 Array<float>& m_off,
+			 double area,
+			 int& doGrad,
+			 int paIndex);
 
   };
 

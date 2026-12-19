@@ -1,4 +1,6 @@
 #include <synthesis/Utilities/FixVis.h>
+#include <cfloat>
+#include <string>
 #include <msvis/MSVis/MSUVWGenerator.h>
 #include <msvis/MSVis/SubMS.h>
 #include <casacore/measures/Measures/MeasTable.h>
@@ -29,7 +31,7 @@
 
 namespace casacore {
 
-FixVis::FixVis(MeasurementSet& ms, const String& dataColName) :
+FixVis::FixVis(MeasurementSet& ms, const std::string& dataColName) :
   FTMachine(),
   ms_p(ms),
   msc_p(NULL),
@@ -87,7 +89,7 @@ FixVis::~FixVis()
 }
 
 // Interpret field indices (MSSelection)
-Vector<Int> FixVis::getFieldIdx(const String& fields)
+Vector<int> FixVis::getFieldIdx(const std::string& fields)
 {
   MSSelection mssel;
 
@@ -96,9 +98,9 @@ Vector<Int> FixVis::getFieldIdx(const String& fields)
 }
 
 // Set the required field Ids
-uInt FixVis::setField(const String& field)
+unsigned int FixVis::setField(const std::string& field)
 {
-  Vector<Int> fldIndices(getFieldIdx(field));
+  Vector<int> fldIndices(getFieldIdx(field));
   
   FieldIds_p = getFieldIdx(field);
   nsel_p = check_fields();
@@ -109,7 +111,7 @@ uInt FixVis::setField(const String& field)
   return nsel_p;
 }
   
-uInt FixVis::setFields(const Vector<Int>& fieldIds)
+unsigned int FixVis::setFields(const Vector<int>& fieldIds)
 {
   FieldIds_p = fieldIds;
   nsel_p = check_fields();
@@ -121,7 +123,7 @@ uInt FixVis::setFields(const Vector<Int>& fieldIds)
 }
 
 void FixVis::setPhaseDirs(const Vector<MDirection>& phaseDirs,
-                          const Vector<Int>& fieldIds)
+                          const Vector<int>& fieldIds)
 {
   phaseDirs_p = phaseDirs;
 
@@ -134,16 +136,16 @@ void FixVis::setPhaseDirs(const Vector<MDirection>& phaseDirs,
 
   // Do a consistency check between fieldIds and FieldIds_p.
   logSink() << LogOrigin("FixVis", "setPhaseDirs");
-  uInt n2change = phaseDirs.nelements();
+  unsigned int n2change = phaseDirs.nelements();
   if(n2change != fieldIds.nelements() || n2change != nsel_p)
     logSink() << LogIO::EXCEPTION
               << "Mismatch between the number of new directions and the fields to change"
               << LogIO::POST;
   
-  Int fldId;
-  for(uInt i = 0; i < n2change; ++i){
+  int fldId;
+  for(unsigned int i = 0; i < n2change; ++i){
     fldId = fieldIds[i];
-    if(fldId < 0 || fldId >= static_cast<Int>(nAllFields_p) || 
+    if(fldId < 0 || fldId >= static_cast<int>(nAllFields_p) ||
        FieldIds_p[fldId] < 0)
       logSink() << LogIO::EXCEPTION
                 << "A new phase tracking center was specified for an unselected field"
@@ -201,7 +203,7 @@ void FixVis::convertFieldDirs(const MDirection::Types outType)
   //msDelayDirCol.reference(msfcs.delayDirMeasCol());
   //ArrayMeasColumn<MDirection> msReferenceDirCol;
   //msReferenceDirCol.reference(msfcs.referenceDirMeasCol());
-  Bool doAll3 = (msfcs.phaseDirMeasCol().getMeasRef().getType() ==
+  bool doAll3 = (msfcs.phaseDirMeasCol().getMeasRef().getType() ==
                  msfcs.delayDirMeasCol().getMeasRef().getType() &&
                  msfcs.phaseDirMeasCol().getMeasRef().getType() ==
                  msfcs.referenceDirMeasCol().getMeasRef().getType());
@@ -220,7 +222,7 @@ void FixVis::convertFieldDirs(const MDirection::Types outType)
   // MDirection::Convert start2app(msfcs.phaseDirMeasCol()(0), MDirection::APP);
   // 
   // Otherwise the conversion can be done directly.
-  Bool haveMovingFrame = (MDirection::castType(msfcs.phaseDirMeasCol().getMeasRef().getType()) > MDirection::N_Types ||
+  bool haveMovingFrame = (MDirection::castType(msfcs.phaseDirMeasCol().getMeasRef().getType()) > MDirection::N_Types ||
                           outType > MDirection::N_Types);
 
   const MDirection::Ref newFrame(haveMovingFrame ? MDirection::APP : outType,
@@ -256,7 +258,7 @@ void FixVis::convertFieldDirs(const MDirection::Types outType)
 
 void FixVis::convertFieldCols(MSFieldColumns& msfcs,
                               const MDirection::Ref& newFrame,
-                              const Bool doAll3)
+                              const bool doAll3)
 {
   logSink() << LogOrigin("FixVis", "convertFieldCols");
   // Unfortunately ArrayMeasColumn::doConvert() is private, which moots the
@@ -269,17 +271,17 @@ void FixVis::convertFieldCols(MSFieldColumns& msfcs,
 //     logSink() << "Cannot make direction conversion machine"
 //               << LogIO::EXCEPTION;
 
-  uInt nrows = msfcs.nrow();
+  unsigned int nrows = msfcs.nrow();
 
   // Convert each phase tracking center.  This will make them numerically
   // correct in the new frame, but the column will still be labelled with the
   // old frame.
   
-  uInt nOrders;
+  unsigned int nOrders;
   Vector<MDirection> mdarr;              // direction for each order
-  Array<Double>     darr;               // longitude and latitude for each order
-  Vector<Double> dirV;
-  for(uInt i = 0; i < nrows; ++i){
+  Array<double>     darr;               // longitude and latitude for each order
+  Vector<double> dirV;
+  for(unsigned int i = 0; i < nrows; ++i){
     nOrders = msfcs.numPoly()(i) + 1;
     logSink() << LogIO::DEBUG1 << "numPoly(" << i << ") = " << nOrders - 1
               << LogIO::POST;
@@ -287,7 +289,7 @@ void FixVis::convertFieldCols(MSFieldColumns& msfcs,
     //pdc.put(i, pdc.doConvert(i, *converter));
     mdarr = msfcs.phaseDirMeasCol().convert(i, newFrame);
     darr.resize(IPosition(2, 2, nOrders));
-    for(uInt orderNumber = 0; orderNumber < nOrders; ++orderNumber){
+    for(unsigned int orderNumber = 0; orderNumber < nOrders; ++orderNumber){
       dirV = mdarr[orderNumber].getAngle().getValue();
       darr(IPosition(2, 0, orderNumber)) = dirV[0];
       darr(IPosition(2, 1, orderNumber)) = dirV[1];
@@ -299,7 +301,7 @@ void FixVis::convertFieldCols(MSFieldColumns& msfcs,
     if(doAll3){
       //ddc.put(i, ddc.doConvert(i, *converter));
       mdarr = msfcs.delayDirMeasCol().convert(i, newFrame);
-      for(uInt orderNumber = 0; orderNumber < nOrders; ++orderNumber){
+      for(unsigned int orderNumber = 0; orderNumber < nOrders; ++orderNumber){
         dirV = mdarr[orderNumber].getAngle().getValue();
         darr(IPosition(2, 0, orderNumber)) = dirV[0];
         darr(IPosition(2, 1, orderNumber)) = dirV[1];
@@ -309,7 +311,7 @@ void FixVis::convertFieldCols(MSFieldColumns& msfcs,
       //msfcs.referenceDirMeasCol().put(i,
       //         msfcs.referenceDirMeasCol().convert(i, newFrame));
       mdarr = msfcs.referenceDirMeasCol().convert(i, newFrame);
-      for(uInt orderNumber = 0; orderNumber < nOrders; ++orderNumber){
+      for(unsigned int orderNumber = 0; orderNumber < nOrders; ++orderNumber){
         dirV = mdarr(IPosition(1, orderNumber)).getAngle().getValue();
         darr(IPosition(2, 0, orderNumber)) = dirV[0];
         darr(IPosition(2, 1, orderNumber)) = dirV[1];
@@ -329,7 +331,7 @@ void FixVis::convertFieldCols(MSFieldColumns& msfcs,
 }
 
 
-void FixVis::setDistances(const Vector<Double>& distances)
+void FixVis::setDistances(const Vector<double>& distances)
 {
   logSink() << LogOrigin("FixVis", "setDistances");
   if(distances.nelements() != nsel_p)
@@ -339,10 +341,10 @@ void FixVis::setDistances(const Vector<Double>& distances)
   distances_p = distances;
 }
 
-uInt FixVis::check_fields()
+unsigned int FixVis::check_fields()
 {
   // Make sure FieldIds_p.nelements() == # fields in *ms_p.
-  uInt nFields = FieldIds_p.nelements();
+  unsigned int nFields = FieldIds_p.nelements();
   nAllFields_p = ms_p.field().nrow();
   
   if(nAllFields_p != nFields)
@@ -350,10 +352,10 @@ uInt FixVis::check_fields()
 
   // Go through FieldIds_p, make sure the nonnegative entries are in the right
   // spots, and count them.
-  uInt nsel = 0;
-  for(uInt i = 0; i < nFields; ++i){
+  unsigned int nsel = 0;
+  for(unsigned int i = 0; i < nFields; ++i){
     if(FieldIds_p[i] > -1){
-      if(static_cast<uInt>(FieldIds_p[i]) != i)
+      if(static_cast<unsigned int>(FieldIds_p[i]) != i)
         return 0;
       ++nsel;
     }
@@ -362,9 +364,9 @@ uInt FixVis::check_fields()
 }
 
 // Calculate the (u, v, w)s and store them in ms_p.
-Bool FixVis::calc_uvw(const String& refcode, const Bool reuse)
+bool FixVis::calc_uvw(const std::string& refcode, const bool reuse)
 {
-  Bool retval = false;
+  bool retval = false;
   
   logSink() << LogOrigin("FixVis", "calc_uvw");
 
@@ -435,7 +437,7 @@ Bool FixVis::calc_uvw(const String& refcode, const Bool reuse)
     }
 
     // Update HISTORY table
-    LogSink localLogSink = LogSink(LogMessage::NORMAL, False);
+    LogSink localLogSink = LogSink(LogMessage::NORMAL, false);
     localLogSink.clearLocally();
     LogIO os(LogOrigin("im", "calc_uvw()", WHERE), localLogSink);
     
@@ -465,33 +467,33 @@ Bool FixVis::calc_uvw(const String& refcode, const Bool reuse)
 // the latter might be wrong (use the field direction).
 void FixVis::rotateUVW(const MDirection &indir, const MDirection::Ref& newref)
 {
-  ArrayColumn<Double>& UVWcol = msc_p->uvw();
+  ArrayColumn<double>& UVWcol = msc_p->uvw();
 
   // Setup a machine for converting a UVW vector from the old frame to
   // uvwtype's frame
   UVWMachine uvm(newref, indir);
   RotMatrix rm(uvm.rotationUVW());
 
-  uInt nRows = UVWcol.nrow();
-  for(uInt row = 0; row < nRows; ++row)
+  unsigned int nRows = UVWcol.nrow();
+  for(unsigned int row = 0; row < nRows; ++row)
     UVWcol(row) = (rm * MVuvw(UVWcol(row))).getVector();
 }
 
 // Don't just calculate the (u, v, w)s, do everything and store them in ms_p.
-Bool FixVis::fixvis(const String& refcode, const String& dataColName)
+bool FixVis::fixvis(const std::string& refcode, const std::string& dataColName)
 {
   logSink() << LogOrigin("FixVis", "fixvis");
 
-  Bool retval = false;
+  bool retval = false;
   if(nsel_p > 0){
-    if(phaseDirs_p.nelements() == static_cast<uInt>(nsel_p)){
+    if(phaseDirs_p.nelements() == static_cast<unsigned int>(nsel_p)){
       // First calculate new UVWs for the selected fields?
       // calc_uvw(refcode);
 
       //**** Adjust the phase tracking centers and distances. ****
       // Loop through each selected field.
-      Int selectedField;
-      for(uInt fldCounter = 0; fldCounter < nsel_p; ++fldCounter){
+      int selectedField;
+      for(unsigned int fldCounter = 0; fldCounter < nsel_p; ++fldCounter){
         selectedField = FieldIds_p[fldCounter];
         setImageField(selectedField);
         if(makeSelection(selectedField)){
@@ -532,8 +534,8 @@ Bool FixVis::fixvis(const String& refcode, const String& dataColName)
 //   //redoSkyModel_p = True;
 // }
 
-Bool FixVis::setImageField(const Int fieldid,
-                           const Bool dotrackDir //, const MDirection& trackDir
+bool FixVis::setImageField(const int fieldid,
+                           const bool dotrackDir //, const MDirection& trackDir
                            )
 {
   logSink() << LogOrigin("FixVis", "setImageField()");
@@ -553,20 +555,20 @@ Bool FixVis::setImageField(const Int fieldid,
     //phaseCenter_p = msfield.phaseDirMeas(fieldid_p);
 
     //this->unlock();
-    return True;
+    return true;
   }
   catch(AipsError x){
     this->unlock();
     logSink() << LogIO::SEVERE << "Caught exception: " << x.getMesg()
        << LogIO::EXCEPTION;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
-Bool FixVis::lock()
+bool FixVis::lock()
 {
-  Bool ok = true;
+  bool ok = true;
 
   if(lockCounter_p == 0)
     ok = ms_p.lock();
@@ -585,14 +587,14 @@ void FixVis::unlock()
 }
 
 
-Bool FixVis::makeSelection(const Int selectedField)
+bool FixVis::makeSelection(const int selectedField)
 {
   logSink() << LogOrigin("FixVis", "makeSelection()");
     
   //Vis/MSIter will check if SORTED_TABLE exists and resort if necessary.
   MSSelection thisSelection;
   if(selectedField >= 0 && nAllFields_p > 1){
-    Vector<Int> wrapper;
+    Vector<int> wrapper;
     wrapper.resize(1);
     wrapper[0] = selectedField;
     thisSelection.setFieldExpr(MSSelection::indexExprStr(wrapper));
@@ -636,9 +638,9 @@ Bool FixVis::makeSelection(const Int selectedField)
   return ready_msc_p();
 }
 
-Bool FixVis::ready_msc_p()
+bool FixVis::ready_msc_p()
 {
-  Bool retval = false;
+  bool retval = false;
 
   if(!msc_p){
     try{
@@ -665,7 +667,7 @@ Bool FixVis::ready_msc_p()
 }
 
 
-CoordinateSystem FixVis::getCoords(uInt numInSel)
+CoordinateSystem FixVis::getCoords(unsigned int numInSel)
 {
   logSink() << LogOrigin("FixVis", "getCoords()");
 
@@ -677,12 +679,12 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
 //               << FieldIds_p[numInSel]
 //               << LogIO::POST;
 
-  Vector<Double> deltas(2);
+  Vector<double> deltas(2);
   deltas(0) = -1.0e-5; // -mcellx_p.get("rad").getValue();
   deltas(1) =  1.0e-5; //  mcelly_p.get("rad").getValue();
   
   MFrequency::Types obsFreqRef = MFrequency::DEFAULT;
-  ScalarColumn<Int> measFreqRef(ms_p.spectralWindow(),
+  ScalarColumn<int> measFreqRef(ms_p.spectralWindow(),
 				  MSSpectralWindow::columnName(MSSpectralWindow::MEAS_FREQ_REF));
   //using the first frame of reference; TO DO should do the right thing 
   //for different frames selected. 
@@ -695,18 +697,18 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   MVAngle ra = mvPhaseCenter.get()(0);
   ra(0.0);
   MVAngle dec = mvPhaseCenter.get()(1);
-  Vector<Double> refCoord(2);
+  Vector<double> refCoord(2);
   refCoord(0) = ra.get().getValue();    
   refCoord(1) = dec;    
   
-  Vector<Double> refPixel(2); 
-  refPixel(0) = Double(npix_p / 2);
-  refPixel(1) = Double(npix_p / 2);
+  Vector<double> refPixel(2);
+  refPixel(0) = double(npix_p / 2);
+  refPixel(1) = double(npix_p / 2);
   
   ready_msc_p();
 
   //defining observatory...needed for position on earth
-  String telescop = msc_p->observation().telescopeName()(0);
+  std::string telescop = msc_p->observation().telescopeName()(0);
 
   // defining epoch as begining time from timerange in OBSERVATION subtable
   // Using first observation for now
@@ -723,11 +725,11 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
        << "Please contact CASA to add it to the repository."
        << LogIO::POST;
     logSink() << LogIO::WARN << "Frequency conversion will not work " << LogIO::POST;
-    freqFrameValid_p = False;
+    freqFrameValid_p = false;
   }
   else{
     mLocation_p = obsPosition;
-    freqFrameValid_p = True;
+    freqFrameValid_p = true;
   }
   // Now find the projection to use: could probably also use
   // max(abs(w))=0.0 as a criterion
@@ -735,7 +737,7 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   if(telescop == "ATCASCP") {
     logSink() << LogIO::NORMAL << "Using SIN image projection adjusted for SCP" 
               << LogIO::POST;
-    Vector<Double> projectionParameters(2);
+    Vector<double> projectionParameters(2);
     projectionParameters(0) = 0.0;
     if(sin(dec) != 0.0){
       projectionParameters(1) = cos(dec) / sin(dec);
@@ -751,7 +753,7 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   else if(telescop == "WSRT"){
     logSink() << LogIO::NORMAL << "Using SIN image projection adjusted for NCP" 
               << LogIO::POST;
-    Vector<Double> projectionParameters(2);
+    Vector<double> projectionParameters(2);
     projectionParameters(0) = 0.0;
     if(sin(dec) != 0.0){
       projectionParameters(1) = cos(dec) / sin(dec);
@@ -768,7 +770,7 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   }
   logSink() << LogIO::NORMAL;
   
-  Matrix<Double> xform(2, 2);
+  Matrix<double> xform(2, 2);
   xform = 0.0;
   xform.diagonal() = 1.0;
   DirectionCoordinate
@@ -781,17 +783,17 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   
   // Now set up spectral coordinate
   SpectralCoordinate* mySpectral = 0;
-  Double refChan = 0.0;
+  double refChan = 0.0;
   
   // Include all spectral windows a la spectral synthesis.
-  uInt nspw = msc_p->spectralWindow().nrow();
+  unsigned int nspw = msc_p->spectralWindow().nrow();
   {
-    Double fmin = C::dbl_max;
-    Double fmax = -(C::dbl_max);
-    Double fmean = 0.0;
-    for(uInt spw = 0; spw < nspw; ++spw){
-      Vector<Double> chanFreq = msc_p->spectralWindow().chanFreq()(spw); 
-      Vector<Double> freqResolution = msc_p->spectralWindow().chanWidth()(spw); 
+    double fmin = DBL_MAX;
+    double fmax = -(DBL_MAX);
+    double fmean = 0.0;
+    for(unsigned int spw = 0; spw < nspw; ++spw){
+      Vector<double> chanFreq = msc_p->spectralWindow().chanFreq()(spw);
+      Vector<double> freqResolution = msc_p->spectralWindow().chanWidth()(spw);
       
       if(spw == 0){
         fmin = min(chanFreq - abs(freqResolution));
@@ -804,13 +806,13 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
     }
 
     fmean = 0.5 * (fmax + fmin);
-    Vector<Double> restFreqArray;
-    Double restFreq = fmean;
+    Vector<double> restFreqArray;
+    double restFreq = fmean;
     if(getRestFreq(restFreqArray, 0, FieldIds_p[numInSel]))
       restFreq = restFreqArray[0];
 
     //imageNchan_p = 1;        // for MFS.
-    Double finc = fmax - fmin; 
+    double finc = fmax - fmin;
     mySpectral = new SpectralCoordinate(obsFreqRef, fmean, finc,
       					refChan, restFreq);
     logSink() << "Frequency = "
@@ -830,7 +832,7 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   // Polarization
   //polRep_p = SkyModel::CIRCULAR;  // Assuming it doesn't matter.
 
-  Vector<Int> whichStokes(1);
+  Vector<int> whichStokes(1);
   whichStokes.resize(1);
   whichStokes(0) = Stokes::I;  
   StokesCoordinate myStokes(whichStokes);
@@ -854,8 +856,8 @@ CoordinateSystem FixVis::getCoords(uInt numInSel)
   return coordInfo;
 }
 
-Bool FixVis::getRestFreq(Vector<Double>& restFreq, const Int spw,
-                           const Int fldID)
+bool FixVis::getRestFreq(Vector<double>& restFreq, const int spw,
+                           const int fldID)
 {
   MSDopplerUtil msdoppler(ms_p);  // MS Doppler tracking utility
 
@@ -874,7 +876,7 @@ void FixVis::setObsInfo(ObsInfo& obsinfo)
   latestObsInfo_p = obsinfo;
 }
 
-void FixVis::processSelected(uInt numInSel)
+void FixVis::processSelected(unsigned int numInSel)
 {
   logSink() << LogOrigin("FixVis", "processSelected()");
 
@@ -899,7 +901,7 @@ void FixVis::processSelected(uInt numInSel)
               distances_p[numInSel] : 0.0);
   cImageImage.setMiscInfo(info);
   
-  Block<Int> sort(0);
+  Block<int> sort(0);
   sort.resize(4);
   sort[0] = MS::ARRAY_ID; 		    // use default sort order
   sort[1] = MS::FIELD_ID;
@@ -917,7 +919,7 @@ void FixVis::processSelected(uInt numInSel)
   // initialized and stepped, but vb is the used object (vb ~ *vi).
   for(vi.originChunks(); vi.moreChunks(); vi.nextChunk()){
     for(vi.origin(); vi.more(); ++vi){
-      for(uInt datacol = 0; datacol < nDataCols_p; ++datacol){
+      for(unsigned int datacol = 0; datacol < nDataCols_p; ++datacol){
         if(dataCols_p[datacol] == MS::MODEL_DATA)
           vb.visCube() = vb.modelVisCube();
         else if(dataCols_p[datacol] == MS::CORRECTED_DATA)
@@ -932,7 +934,7 @@ void FixVis::processSelected(uInt numInSel)
   //vs.flush();
 
   // Update HISTORY table
-  LogSink localLogSink = LogSink(LogMessage::NORMAL, False);	  
+  LogSink localLogSink = LogSink(LogMessage::NORMAL, false);
   localLogSink.clearLocally();
   LogIO os(LogOrigin("FixVis", "processSelected()", WHERE), localLogSink);
       
@@ -943,7 +945,7 @@ void FixVis::processSelected(uInt numInSel)
   ms_p.unlock();
 }
   
-void FixVis::put(const VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type type)
+void FixVis::put(const VisBuffer& vb, int row, bool dopsf, FTMachine::Type type)
 {
   //Check if ms has changed then cache new spw and chan selection
   if(vb.newMS())
@@ -965,7 +967,7 @@ void FixVis::put(const VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type type)
     return;
 
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if(row == -1){
     nRow     = vb.nRow();
     startRow = 0;
@@ -977,9 +979,9 @@ void FixVis::put(const VisBuffer& vb, Int row, Bool dopsf, FTMachine::Type type)
     endRow   = row;
   }
 
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
 
   // //NEGATING to correct for an image inversion problem
@@ -1030,7 +1032,7 @@ void FixVis::finalizeToVis()
 // Initialize the FFT to the Sky. Here we have to setup and initialize the
 // grid. 
 void FixVis::initializeToSky(ImageInterface<Complex>& iimage,
-			     Matrix<Float>& weight, const VisBuffer& vb)
+			     Matrix<float>& weight, const VisBuffer& vb)
 {
   // image always points to the image
   image = &iimage;

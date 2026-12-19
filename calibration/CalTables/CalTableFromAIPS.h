@@ -30,6 +30,7 @@
 #define CALIBRATION_CALTABLEFROMAIPS_H
 
 #include <calibration/CalTables/CalTable.h>
+#include <string>
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -76,7 +77,7 @@ class CalTableFromAIPS : public CalTable
     ~CalTableFromAIPS();
 
     // Construct from a specified FITS file name and table name.
-    CalTableFromAIPS(const String& fitsFileName, const String& tableName);
+    CalTableFromAIPS(const std::string& fitsFileName, const std::string& tableName);
 
  protected:
 

@@ -25,6 +25,7 @@
 //#
 
 #include <calibration/CalTables/CalDescColumns2.h>
+#include <string>
 //#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffGroupAcc.h>
@@ -54,7 +55,7 @@ AMueller::AMueller(VisSet& vs) :
   init();
 }
 
-AMueller::AMueller(const Int& nAnt) :
+AMueller::AMueller(const int& nAnt) :
   VisCal(nAnt),
   VisMueller(nAnt),
   MMueller(nAnt),            // immediate parent
@@ -81,7 +82,7 @@ void AMueller::init()
   lofreq_p = -1.0;
   hifreq_p = -1.0;
   totnumchan_p = 0;
-  spwApplied_p = False;
+  spwApplied_p = false;
 }
 
 void AMueller::setSolve(const Record& solvepar) {
@@ -102,7 +103,7 @@ void AMueller::setSolve(const Record& solvepar) {
 
 void AMueller::setSolveChannelization(VisSet& vs)
 {
-  Vector<Int> startDatChan(vs.startChan());
+  Vector<int> startDatChan(vs.startChan());
 
   // If fitorder_p != 0, this is frequency dependent.
   if(fitorder_p){
@@ -126,8 +127,8 @@ void AMueller::setSolveChannelization(VisSet& vs)
       startChanList() = startDatChan;
     } else {
       // cal has no freq dep at all
-      nChanMatList()  = Vector<Int>(nSpw(),1);
-      startChanList() = Vector<Int>(nSpw(),0);
+      nChanMatList()  = Vector<int>(nSpw(),1);
+      startChanList() = Vector<int>(nSpw(),0);
     }
   }
 
@@ -141,7 +142,7 @@ void AMueller::setSolveChannelization(VisSet& vs)
   //     solve parameters depend (e.g. polynomial order != 1)
 }
 
-Int AMueller::sizeUpSolve(VisSet& vs, Vector<Int>& nChunkPerSol)
+int AMueller::sizeUpSolve(VisSet& vs, Vector<int>& nChunkPerSol)
 {
   sortVisSet(vs);
   VisIter& vi(vs.iter());
@@ -185,13 +186,13 @@ void AMueller::store()
     CalDescColumns2 cd(calTable);
 
     // Why is this a Matrix instead of a Vector?
-    Matrix<Double> lhfreqs(1, 2);
+    Matrix<double> lhfreqs(1, 2);
 
     // If combspw(), cd will only have one row.  Only store lhfreqs for spws
     // that have rows in cd.
-    uInt nOutSpws = 0;
+    unsigned int nOutSpws = 0;
 
-    for(Int cspw = 0; cspw < nSpw(); ++cspw){
+    for(int cspw = 0; cspw < nSpw(); ++cspw){
       if(nSlots(cspw) > 0){
         lhfreqs(0, 0) = lofreq_p[cspw];
         lhfreqs(0, 1) = hifreq_p[cspw];
@@ -206,7 +207,7 @@ void AMueller::store()
   }
 }
 
-void AMueller::hurl(const String& origin, const String& msg)
+void AMueller::hurl(const std::string& origin, const std::string& msg)
 {
   LogIO os(LogOrigin("AMueller", origin, WHERE));
   
@@ -243,8 +244,8 @@ void AMueller::setApply(const Record& applypar)
     if(!cd.chanFreq().isNull() && cd.chanFreq().isDefined(0) &&
        cd.chanFreq().shape(0)[0] > 0 && cd.chanFreq().shape(0)[1] > 0){
       // Why is this a Matrix instead of a Vector?
-      Matrix<Double> lhfreqs(1, 2);
-      uInt nrows = cd.chanFreq().nrow();
+      Matrix<double> lhfreqs(1, 2);
+      unsigned int nrows = cd.chanFreq().nrow();
 
       lofreq_p.resize(nSpw());
       hifreq_p.resize(nSpw());
@@ -255,7 +256,7 @@ void AMueller::setApply(const Record& applypar)
         // nSpw() != 1 && (applypar.asArrayInt("spwmap")[0] != -999)
         // seems to be flustered by overloaded overloading ambiguity.
         // Break it down.
-        Vector<Int> spwmap(applypar.asArrayInt("spwmap"));
+        Vector<int> spwmap(applypar.asArrayInt("spwmap"));
         if(nSpw() != 1 && spwmap[0] != -999)
           os << LogIO::WARN
              << "There is > 1 spw but only one set of scaling frequencies,"
@@ -265,16 +266,16 @@ void AMueller::setApply(const Record& applypar)
 
         cd.chanFreq().get(0, lhfreqs);
 
-        for(Int cspw = 0; cspw < nSpw(); ++cspw){
+        for(int cspw = 0; cspw < nSpw(); ++cspw){
           lofreq_p[cspw] = lhfreqs(0, 0);
           hifreq_p[cspw] = lhfreqs(0, 1);
         }
       }
       else{
-        Bool allvalidspws = True;  // I think this might be already assured.
+        bool allvalidspws = true;  // I think this might be already assured.
 
-        for(uInt row = 0; row < nrows; ++row){
-          Int cspw = spwMap()[row];
+        for(unsigned int row = 0; row < nrows; ++row){
+          int cspw = spwMap()[row];
 
           if(cspw > 0 && cspw < nSpw()){
             // Storing lo and hifreq_p in chanFreq (suggested by George
@@ -286,7 +287,7 @@ void AMueller::setApply(const Record& applypar)
             hifreq_p[cspw] = lhfreqs(0, 1);
           }
           else
-            allvalidspws = False;
+            allvalidspws = false;
         }
         if(!allvalidspws)
           os << LogIO::WARN
@@ -306,7 +307,7 @@ void AMueller::setApply(const Record& applypar)
 
 // Apply this calibration to VisBuffer visibilities
 void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
-                        Bool avoidACs)
+                        bool avoidACs)
 {
   LogIO os(LogOrigin("AMueller", "applyCal()", WHERE));
 
@@ -317,7 +318,7 @@ void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
     if(prtlev() > 3)
       os << "  AMueller::applyCal()" << LogIO::POST;
 
-    Int cspw = currSpw();
+    int cspw = currSpw();
     VBContinuumSubtractor vbcs;
     vbcs.init(currCPar().shape(), nAnt() - 1, totnumchan_p[cspw],
               lofreq_p[cspw], hifreq_p[cspw]);
@@ -332,7 +333,7 @@ void AMueller::applyCal(VisBuffer& vb, Cube<Complex>& Vout,
                    !spwApplied_p[cspw]))
       throw(AipsError("Could not place the continuum-subtracted data in "
                       + MS::columnName(whichcol)));
-    spwApplied_p[cspw] = True;
+    spwApplied_p[cspw] = true;
   }
 }
 
@@ -355,13 +356,13 @@ void AMueller::corrupt(VisBuffer& vb)
   else{
     // Ensure weight calibration off internally for corrupt
     //   (corruption doesn't re-scale the data!)
-    Bool userCalWt=calWt();
-    calWt()=False;
+    bool userCalWt=calWt();
+    calWt()=false;
 
     // Bring calibration up-to-date with the vb, with inversion turned OFF
-    syncCal(vb,False);
+    syncCal(vb,false);
 
-    Int cspw = currSpw();
+    int cspw = currSpw();
     VBContinuumSubtractor vbcs;
     vbcs.init(currCPar().shape(), nAnt() - 1, totnumchan_p[cspw],
               lofreq_p[cspw], hifreq_p[cspw]);
@@ -372,15 +373,15 @@ void AMueller::corrupt(VisBuffer& vb)
                    !spwApplied_p[cspw]))
       throw(AipsError("Could not place the continuum estimate in "
                       + MS::columnName(whichcol)));
-    spwApplied_p[cspw] = True;
+    spwApplied_p[cspw] = true;
     // Restore user's calWt()
     calWt()=userCalWt; 
   }
 
   // DEBUGGING
   //uInt nchan = vb.nChannel();
-  uInt nvbrow = vb.nRow();
-  for(uInt vbrow = 0; vbrow < nvbrow; ++vbrow){
+  unsigned int nvbrow = vb.nRow();
+  for(unsigned int vbrow = 0; vbrow < nvbrow; ++vbrow){
     if(!vb.flagCube()(0, 0, vbrow) && !vb.flagRow()[vbrow] &&
        vb.modelVisCube()(0, 0, vbrow).real() > 3.95)
       os << LogIO::WARN
@@ -389,7 +390,7 @@ void AMueller::corrupt(VisBuffer& vb)
   }
 }
 
-void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int nSim)
+void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const int nSim)
 {
   if (prtlev()>2) cout << " AN::createCorruptor()" << endl;
   AlwaysAssert((isSimulated()),AipsError);
@@ -400,19 +401,19 @@ void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
   // call generic parent to set corr,spw,etc info
   SolvableVisCal::createCorruptor(vi,simpar,nSim);
 
-  Int Seed(1234);
+  int Seed(1234);
   if (simpar.isDefined("seed")) {    
     Seed=simpar.asInt("seed");
   }
 
-  Float Amp(1.0);
+  float Amp(1.0);
   if (simpar.isDefined("amplitude")) {    
     Amp=simpar.asFloat("amplitude");
   }
 
   acorruptor_p->initialize(Seed,Amp);
 
-  String Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
+  std::string Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
   if (simpar.isDefined("mode")) {    
     Mode=simpar.asString("mode");
   }
@@ -432,7 +433,7 @@ ANoise::ANoise(VisSet& vs) :
   if (prtlev()>2) cout << "ANoise::ANoise(vs)" << endl;
 }
 
-ANoise::ANoise(const Int& nAnt) :
+ANoise::ANoise(const int& nAnt) :
   VisCal(nAnt),
   VisMueller(nAnt),
   SolvableVisMueller(nAnt)
@@ -446,8 +447,8 @@ ANoise::~ANoise() {
 
 
 
-void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
-			    const Vector<Complex>& par, const Vector<Bool>& pOk) {
+void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<bool>& mOk,
+			    const Vector<Complex>& par, const Vector<bool>& pOk) {
   
   if(prtlev() > 10)
     cout << "        AN::calcOneMueller()\n"
@@ -459,11 +460,11 @@ void ANoise::calcOneMueller(Vector<Complex>& mat, Vector<Bool>& mOk,
   if (trivialMuellerElem()) 
     throw(AipsError("Trivial Mueller Matrix logic error."));
   else {
-    Int len=0;
+    int len=0;
     mat.shape(len);
-    for (Int i=0; i<len; i++) {
+    for (int i=0; i<len; i++) {
       mat[i]=acorruptor_p->simPar(); // single complex #
-      mOk[i]=True;
+      mOk[i]=true;
     }    
   }
 }

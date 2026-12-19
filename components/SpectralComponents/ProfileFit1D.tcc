@@ -63,28 +63,28 @@ ProfileFit1D<T>::~ProfileFit1D()
 {;}
 
 template <class T> 
-Bool ProfileFit1D<T>::setData (const Vector<Double>& x, const Vector<T>& y, 
-                               const Vector<Bool>& mask, const Vector<Double>& weight)
+bool ProfileFit1D<T>::setData (const Vector<double>& x, const Vector<T>& y,
+                               const Vector<bool>& mask, const Vector<double>& weight)
 {
    if (x.nelements()==0) {
       itsError = "The X vector must have some elements";
-      return False;
+      return false;
    }
-   const uInt n = x.nelements();
+   const unsigned int n = x.nelements();
 //
    if (y.nelements() != n) {
       itsError = "The Y vector must have the same number of elements as the X vector";
-      return False;
+      return false;
    }
 //
    if (weight.nelements() != n && weight.nelements()!=0) {
       itsError = "The weights vector must have the same number of elements as the X vector";
-      return False;
+      return false;
    }
 //
    if (mask.nelements() != n && mask.nelements() != 0) {
       itsError = "The mask vector must have the same number of elements (or zero) as the data";
-      return False;
+      return false;
    }
 //
    itsX.resize(n);
@@ -102,26 +102,26 @@ Bool ProfileFit1D<T>::setData (const Vector<Double>& x, const Vector<T>& y,
    }
 //
    if (mask.nelements()==0) {
-      itsDataMask = True;
+      itsDataMask = true;
    } else {
       itsDataMask = mask;
    }
-   return True;
+   return true;
 }
 
 
 template <class T> 
-Bool ProfileFit1D<T>::setData (const Vector<Double>& x, const Vector<T>& y, 
-                               const Vector<Bool>& mask)
+bool ProfileFit1D<T>::setData (const Vector<double>& x, const Vector<T>& y,
+                               const Vector<bool>& mask)
 {
-   Vector<Double> weight;
+   Vector<double> weight;
    return setData (x, y, mask, weight);
 }
 
 template <class T> 
-Bool ProfileFit1D<T>::setData (const Vector<Double>& x, const Vector<T>& y)
+bool ProfileFit1D<T>::setData (const Vector<double>& x, const Vector<T>& y)
 {
-   Vector<Bool> mask(x.nelements(), True);
+   Vector<bool> mask(x.nelements(), true);
    return setData (x, y, mask);
 }
 
@@ -133,16 +133,16 @@ void ProfileFit1D<T>::setElements (const SpectralList& list)
 }
 
 template <class T> 
-Bool ProfileFit1D<T>::setGaussianElements (uInt nGauss)
+bool ProfileFit1D<T>::setGaussianElements (unsigned int nGauss)
 {
    if (nGauss==0) {
       itsError = "You must specify some Gaussian components";
-      return False;
+      return false;
    }
 //
    if (itsY.nelements()==0) {
       itsError = "You must call function setData to set some data first";
-      return False;
+      return false;
    }
 
 // Clear list
@@ -155,7 +155,7 @@ Bool ProfileFit1D<T>::setGaussianElements (uInt nGauss)
    estimator.setQ(5);
    SpectralList listGauss = estimator.estimate (itsX, itsY);    // Ignores masked data
    itsList.add (listGauss);
-   return True;
+   return true;
 }
 
 template <class T> 
@@ -179,92 +179,92 @@ void ProfileFit1D<T>::clearList ()
 
 
 template <class T> 
-Bool ProfileFit1D<T>::setRangeMask (const Vector<uInt>& start,
-                                    const Vector<uInt>& end,
-                                    Bool insideIsGood)
+bool ProfileFit1D<T>::setRangeMask (const Vector<unsigned int>& start,
+                                    const Vector<unsigned int>& end,
+                                    bool insideIsGood)
 {
    AlwaysAssert(start.nelements()==end.nelements(), AipsError);
    if (itsX.nelements()==0) {
       itsError = "You must call function setData to set some data first";
-      return False;
+      return false;
    }
 //
-   const uInt n = itsX.nelements();
+   const unsigned int n = itsX.nelements();
    itsRangeMask.resize(n);
-   Bool value = !insideIsGood;
+   bool value = !insideIsGood;
    itsRangeMask = value;
 //
-   for (uInt i=0; i<start.nelements(); i++) {
+   for (unsigned int i=0; i<start.nelements(); i++) {
       if (start[i] > end[i]) {
          itsError = "The start index must be < the end index";
-         return False;
+         return false;
       }
       if (start[i]>=n) {
          itsError = "The start index must be in the range 0->nElements-1";
-         return False;
+         return false;
       }
       if (end[i]>=n) {
          itsError = "The end index must be in the range 0->nElements-1";
-         return False;
+         return false;
       }
 //
-      for (uInt j=start[i]; j<end[i]+1; j++) {
+      for (unsigned int j=start[i]; j<end[i]+1; j++) {
          itsRangeMask[j] = !value;
       }
    }
-   return True;
+   return true;
 }
 
 
 
 template <class T> 
-Bool ProfileFit1D<T>::setRangeMask (const Vector<T>& start,
+bool ProfileFit1D<T>::setRangeMask (const Vector<T>& start,
                                     const Vector<T>& end,
-                                    Bool insideIsGood)
+                                    bool insideIsGood)
 {
    if (start.nelements()!=end.nelements()) {
       itsError = "Start and end vectors must be the same length";
-      return False;
+      return false;
    }
    if (itsX.nelements()==0) {
       itsError = "You must call function setData to set some data first";
-      return False;
+      return false;
    }
 //
-   const uInt n = itsX.nelements();
+   const unsigned int n = itsX.nelements();
    itsRangeMask.resize(n);
-   Bool value = !insideIsGood;
+   bool value = !insideIsGood;
    itsRangeMask = value;
 //
-   Vector<uInt> startIndex(start.nelements());
-   Vector<uInt> endIndex(end.nelements());
+   Vector<unsigned int> startIndex(start.nelements());
+   Vector<unsigned int> endIndex(end.nelements());
    
-   for (uInt i=0; i<start.nelements(); i++) {
+   for (unsigned int i=0; i<start.nelements(); i++) {
       if (start[i] > end[i]) {
          itsError = "The start range must be < the end range";
-         return False;
+         return false;
       }
       if (start[i]<itsX[0] || start[i]>itsX[n-1]) {
          itsError = "The start range must be in the X-range of the data";
-         return False;
+         return false;
       }
       if (end[i]<itsX[0] || end[i]>itsX[n-1]) {
          itsError = "The end range must be in the X-range of the data";
-         return False;
+         return false;
       }
 
 // Find the indices for this range
 
-      Bool doneStart = False;
-      Bool doneEnd = False;
-      for (uInt j=0; j<n; j++) {
+      bool doneStart = false;
+      bool doneEnd = false;
+      for (unsigned int j=0; j<n; j++) {
          if (!doneStart && itsX[j] >= start[i]) {
             startIndex[i] = j;
-            doneStart = True;
+            doneStart = true;
          }
          if (!doneEnd && itsX[j] >= end[i]) {
             endIndex[i] = j;
-            doneEnd = True;
+            doneEnd = true;
          }
          if (!doneEnd) endIndex[i] = n-1;
       }
@@ -275,15 +275,15 @@ Bool ProfileFit1D<T>::setRangeMask (const Vector<T>& start,
 
 
 template <class T> 
-Bool ProfileFit1D<T>::fit ()
+bool ProfileFit1D<T>::fit ()
 {
    if (itsX.nelements()==0) {
       itsError = "You must call function setData to set some data first";
-      return False;
+      return false;
    }
    if (itsList.nelements()==0) {
       itsError = "You must call function setElements to set some fit components first";
-      return False;
+      return false;
    }
 
 // Set list in fitter
@@ -291,7 +291,7 @@ Bool ProfileFit1D<T>::fit ()
    itsFitter.addFitElement (itsList);
 // Do the fit with the total mask
 
-   Bool converged(False);
+   bool converged(false);
    if (itsWeight.nelements()==0) {
       converged = itsFitter.fit (itsY, itsX, makeTotalMask());
    } else {
@@ -301,7 +301,7 @@ Bool ProfileFit1D<T>::fit ()
 }
 
 template <class T> 
-const SpectralList& ProfileFit1D<T>::getList (Bool fit) const
+const SpectralList& ProfileFit1D<T>::getList (bool fit) const
 {
    if (fit) {
       return itsFitter.list();
@@ -312,7 +312,7 @@ const SpectralList& ProfileFit1D<T>::getList (Bool fit) const
 
 
 template <class T>   
-Vector<T> ProfileFit1D<T>::getEstimate (Int which) const
+Vector<T> ProfileFit1D<T>::getEstimate (int which) const
 {
    Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -331,7 +331,7 @@ Vector<T> ProfileFit1D<T>::getEstimate (Int which) const
 }
 
 template <class T> 
-Vector<T> ProfileFit1D<T>::getFit (Int which) const
+Vector<T> ProfileFit1D<T>::getFit (int which) const
 {
    Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -357,7 +357,7 @@ Vector<T> ProfileFit1D<T>::getFit (Int which) const
 }
 
 template <class T> 
-Vector<T> ProfileFit1D<T>::getResidual (Int which, Bool fit)  const
+Vector<T> ProfileFit1D<T>::getResidual (int which, bool fit)  const
 {
    Vector<T> tmp;
    if (itsX.nelements()==0) {
@@ -391,9 +391,9 @@ Vector<T> ProfileFit1D<T>::getResidual (Int which, Bool fit)  const
 
 
 template <class T> 
-SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, Int which)  const
+SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, int which)  const
 {
-	const Int n = list.nelements();
+	const int n = list.nelements();
 	if (which+1 > n) {
 		throw AipsError("Illegal spectral element index");
 	}
@@ -403,9 +403,9 @@ SpectralList ProfileFit1D<T>::getSubsetList (const SpectralList& list, Int which
 }
 
 template <class T> 
-Vector<Bool> ProfileFit1D<T>::makeTotalMask () const
+Vector<bool> ProfileFit1D<T>::makeTotalMask () const
 {
-   Vector<Bool> mask;
+   Vector<bool> mask;
    if (itsRangeMask.nelements()==0) {
       mask = itsDataMask;
    } else {

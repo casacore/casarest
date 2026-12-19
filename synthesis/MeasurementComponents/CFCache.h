@@ -29,6 +29,8 @@
 #define SYNTHESIS_CFCACHE_H
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <string>
+#include <memory>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>
@@ -116,7 +118,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     typedef Vector< CFStore > CFStoreCacheType;
     CFCache(const char *cfDir="CF"):
       memCache_p(), memCacheWt_p(), XSup(), YSup(), paList(), key2IndexMap(),
-      cfPrefix(cfDir), aux("aux.dat"), paCD_p(), avgPBReady_p(False),
+      cfPrefix(cfDir), aux("aux.dat"), paCD_p(), avgPBReady_p(false),
       avgPBReadyQualifier_p("")
     {};
     CFCache& operator=(const CFCache& other);
@@ -132,7 +134,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Compute the size of the memory cache in bytes
     //
-    Long size();
+    long size();
     //
     // Method to set the class to caluclate the differential
     // Parallactic Angle.  The ParAngleChangeDetector also holds the
@@ -145,40 +147,40 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Top level method interfacing with the CFStore object
     //-------------------------------------------------------------------
     void cacheConvFunction(CFStore& cfs, 
-			   String nameQualifier="",Bool savePA=True)
+			   std::string nameQualifier="",bool savePA=true)
     {cacheConvFunction(cfs.pa, cfs,nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // One level lower - the Parallactic angle can be separately
     // provided.
     void cacheConvFunction(const Quantity pa, CFStore& cfs,
-			   String nameQualifier="",Bool savePA=True)
+			   std::string nameQualifier="",bool savePA=true)
     {cacheConvFunction(pa.getValue("rad"), cfs, nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // The Parallactic angle as a floating point number in radians.
-    void cacheConvFunction(const Float pa, CFStore& cfs, 
-			   String nameQualifier="",Bool savePA=True);
+    void cacheConvFunction(const float pa, CFStore& cfs,
+			   std::string nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Lowest level - all information about CFStore is explicitly
     // provided as basic types
-    Int cacheConvFunction(Int which, const Float& pa, CFType& cf, 
+    int cacheConvFunction(int which, const float& pa, CFType& cf,
 			  CoordinateSystem& coords, CoordinateSystem& ftcoords, 
-			  Int& convSize, 
-			  Vector<Int>& xConvSupport, Vector<Int>& yConvSupport, 
-			  Float convSampling, String nameQualifier="",Bool savePA=True);
+			  int& convSize,
+			  Vector<int>& xConvSupport, Vector<int>& yConvSupport,
+			  float convSampling, std::string nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Methods to sarch for a convolution function in the caches (disk
     // or memory) for the give Parallactic Angle value.
     //
-    Bool searchConvFunction(Int& which, const Quantity pa, const Quantity dPA )
+    bool searchConvFunction(int& which, const Quantity pa, const Quantity dPA )
     {return searchConvFunction(which, pa.getValue("rad"), dPA.getValue("rad"));};
 
-    Bool searchConvFunction(Int& which, const Float pa, const Float dPA );
+    bool searchConvFunction(int& which, const float pa, const float dPA );
     //
     // Lower level method to load a convolution function from the disk.
     //
-    Int loadFromDisk(Int where, Float pa, Float dPA,
-		     Int Nx, CFStoreCacheType & convFuncCache,
-		     CFStore& cfs, String nameQualifier="");
+    int loadFromDisk(int where, float pa, float dPA,
+		     int Nx, CFStoreCacheType & convFuncCache,
+		     CFStore& cfs, std::string nameQualifier="");
     //
     // Method to locate a convolution function for the given w-term
     // index and PA value.  This is the top level function that must
@@ -190,24 +192,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // found in the cache, CFDefs::MEMCACHE or CFDefs::DISKCACHE if
     // the function was found in memory or disk cache respectively.
     //
-    Int locateConvFunction(CFStore& cfs, CFStore& cftws, const Int Nw, 
+    int locateConvFunction(CFStore& cfs, CFStore& cftws, const int Nw,
 			   const Quantity pa, const Quantity dPA, 
-			   const Int mosXPos=0, const Int mosYPos=0)
+			   const int mosXPos=0, const int mosYPos=0)
     {return locateConvFunction(cfs, cftws, Nw,pa.getValue("rad"), dPA.getValue("rad"),mosXPos,mosYPos);};
 
-    Int locateConvFunction(CFStore& cfs, const Int Nw, 
+    int locateConvFunction(CFStore& cfs, const int Nw,
 			   const Quantity pa, const Quantity dPA, 
-			   const String& nameQualifier="",
-			   const Int mosXPos=0, const Int mosYPos=0)
+			   const std::string& nameQualifier="",
+			   const int mosXPos=0, const int mosYPos=0)
     {return locateConvFunction(cfs, Nw,pa.getValue("rad"), dPA.getValue("rad"),nameQualifier, mosXPos,mosYPos);};
 
-    Int locateConvFunction(CFStore& cfs, CFStore& cfwts,
-			   const Int Nw, const Float pa, const Float dPA,
-			   const Int mosXPos=0, const Int mosYPos=0);
+    int locateConvFunction(CFStore& cfs, CFStore& cfwts,
+			   const int Nw, const float pa, const float dPA,
+			   const int mosXPos=0, const int mosYPos=0);
 
-    Int locateConvFunction(CFStore& cfs, const Int Nw, const Float pa, const Float dPA, 
-			   const String& nameQualifier="",
-			   const Int mosXPos=0, const Int mosYPos=0);
+    int locateConvFunction(CFStore& cfs, const int Nw, const float pa, const float dPA,
+			   const std::string& nameQualifier="",
+			   const int mosXPos=0, const int mosYPos=0);
     //
     // Methods to write the auxillary information from the memory
     // cache to the disk cache.  Without this call, the disk cache
@@ -215,42 +217,42 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // anytime during the life of this object.
     //
     void flush();
-    void flush(ImageInterface<Float>& avgPB, String qualifier=String(""));
-    Int loadAvgPB(ImageInterface<Float>& avgPB, String qualifier=String(""));
-    Int loadAvgPB(CountedPtr<ImageInterface<Float> > & avgPB, String qualifier=String(""))
-    {if (avgPB.null()) avgPB = new TempImage<Float>(); return loadAvgPB(*avgPB,qualifier);};
+    void flush(ImageInterface<float>& avgPB, std::string qualifier=std::string(""));
+    int loadAvgPB(ImageInterface<float>& avgPB, std::string qualifier=std::string(""));
+    int loadAvgPB(std::shared_ptr<ImageInterface<float> > & avgPB, std::string qualifier=std::string(""))
+    {if (avgPB == nullptr) avgPB = std::make_shared<TempImage<float>>(); return loadAvgPB(*avgPB,qualifier);};
 
-    Bool avgPBReady(const String& qualifier=String("")) 
+    bool avgPBReady(const std::string& qualifier=std::string(""))
     {return (avgPBReady_p && (avgPBReadyQualifier_p == qualifier));};
 
   private:
     CFStoreCacheType memCache_p, memCacheWt_p;
-    Matrix<Int> XSup, YSup;
-    Vector<Float> paList, Sampling;
-    Matrix<Float> key2IndexMap; // Nx2 [PAVal, Freq]
-    String Dir, cfPrefix, aux;
+    Matrix<int> XSup, YSup;
+    Vector<float> paList, Sampling;
+    Matrix<float> key2IndexMap; // Nx2 [PAVal, Freq]
+    std::string Dir, cfPrefix, aux;
     ParAngleChangeDetector paCD_p;
     //
     // Internal method to convert the direction co-ordinates of the
     // given CoordinateSystem to its Fourier conjuguate co-ordinates.
     //
     void makeFTCoordSys(const CoordinateSystem& coords,
-			const Int& convSize,
-			const Vector<Double>& ftRef,
+			const int& convSize,
+			const Vector<double>& ftRef,
 			CoordinateSystem& ftCoords);
     //
     // Internal method to add the given convolution function to the
     // memory cache.
     //
-    Int addToMemCache(CFStoreCacheType& cfCache, 
-		      Float pa, CFType* cf, CoordinateSystem& coords,
-		      Vector<Int>& xConvSupport,
-		      Vector<Int>& yConvSupport,
-		      Float convSampling);
-    CFStoreCacheType& getMEMCacheObj(const String& nameQualifier);
+    int addToMemCache(CFStoreCacheType& cfCache,
+		      float pa, CFType* cf, CoordinateSystem& coords,
+		      Vector<int>& xConvSupport,
+		      Vector<int>& yConvSupport,
+		      float convSampling);
+    CFStoreCacheType& getMEMCacheObj(const std::string& nameQualifier);
 
-    Bool avgPBReady_p;
-    String avgPBReadyQualifier_p;
+    bool avgPBReady_p;
+    std::string avgPBReadyQualifier_p;
   };
 }
 

@@ -51,7 +51,7 @@ MJonesMRec::MJonesMRec (const Record& inpRec) : CalMainRecord (inpRec)
 
 //----------------------------------------------------------------------------
 
-void MJonesMRec::defineAntenna2 (const Int& antenna2)
+void MJonesMRec::defineAntenna2 (const int& antenna2)
 {
 // Define the ANTENNA2 field value
 // Input:
@@ -66,7 +66,7 @@ void MJonesMRec::defineAntenna2 (const Int& antenna2)
 
 //----------------------------------------------------------------------------
 
-void MJonesMRec::defineFeed2 (const Int& feed2)
+void MJonesMRec::defineFeed2 (const int& feed2)
 {
 // Define the FEED2 field value
 // Input:
@@ -81,7 +81,7 @@ void MJonesMRec::defineFeed2 (const Int& feed2)
 
 //----------------------------------------------------------------------------
 
-void MJonesMRec::getAntenna2 (Int& antenna2)
+void MJonesMRec::getAntenna2 (int& antenna2)
 {
 // Get the ANTENNA2 field value
 // Output:
@@ -94,7 +94,7 @@ void MJonesMRec::getAntenna2 (Int& antenna2)
 
 //----------------------------------------------------------------------------
 
-void MJonesMRec::getFeed2 (Int& feed2)
+void MJonesMRec::getFeed2 (int& feed2)
 {
 // Get the FEED2 field value
 // Output:

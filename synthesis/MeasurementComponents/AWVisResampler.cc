@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <numbers>
 #include <synthesis/MeasurementComponents/AWVisResampler.h>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
@@ -54,25 +55,25 @@ namespace casacore{
   //
   template <class T>
   void AWVisResampler::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
+					Matrix<double>& sumwt,const bool& dopsf,
 					const CFStore& cfs)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nw;
-    Int achan, apol, rbeg, rend, PolnPlane, ConjPlane;
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nw;
+    int achan, apol, rbeg, rend, PolnPlane, ConjPlane;
     
-    Vector<Float> sampling(2);
-    Vector<Int> support(2),loc(3), off(3), iloc(4),tiloc(4),scaledSampling(2), scaledSupport(2);
-    Vector<Double> pos(2);
+    Vector<float> sampling(2);
+    Vector<int> support(2),loc(3), off(3), iloc(4),tiloc(4),scaledSampling(2), scaledSupport(2);
+    Vector<double> pos(2);
 
     //    IPosition grdpos(4);
-    Vector<Int> igrdpos(4);
+    Vector<int> igrdpos(4);
 
-    Double norm=0.0;
+    double norm=0.0;
     Complex phasor, nvalue, wt;
-    Vector<Int> cfShape=convFuncStore_p.data->shape().asVector();
-    Vector<Int> convOrigin = (cfShape-1)/2;
-    Double sinDPA=0.0, cosDPA=1.0;
-    Double cfScale,lambda, cfRefFreq = convFuncStore_p.coordSys.
+    Vector<int> cfShape=convFuncStore_p.data->shape().asVector();
+    Vector<int> convOrigin = (cfShape-1)/2;
+    double sinDPA=0.0, cosDPA=1.0;
+    double cfScale,lambda, cfRefFreq = convFuncStore_p.coordSys.
       spectralCoordinate(convFuncStore_p.coordSys.findCoordinate(Coordinate::SPECTRAL))
       .referenceValue()(0);
 
@@ -93,13 +94,13 @@ namespace casacore{
     support(0) = convFuncStore_p.xSupport[0];
     support(1) = convFuncStore_p.ySupport[0];
 
-    Bool Dummy, gDummy;
+    bool Dummy, gDummy;
     T* __restrict__ gridStore = grid.getStorage(gDummy);
-    const Int * __restrict__ iPosPtr = igrdpos.getStorage(Dummy);
+    const int * __restrict__ iPosPtr = igrdpos.getStorage(Dummy);
     const Complex* __restrict__ convFuncV=cfs.data->getStorage(Dummy);
       
-    Double *freq=vbs.freq_p.getStorage(Dummy);
-    Bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
+    double *freq=vbs.freq_p.getStorage(Dummy);
+    bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
 
     // Matrix<Float>&  imagingWeight=vbs.imagingWeight_p;
     // Matrix<Double>& uvw=vbs.uvw_p;
@@ -117,11 +118,11 @@ namespace casacore{
     cacheAxisIncrements(cfShape, cfInc_p);
     //    IsNaN<Complex> testNaN;
 
-    Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
-    Bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
-    Float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
+    bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
+    bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
+    float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
     Complex * __restrict__ visCube_ptr = vbs.visCube_p.getStorage(Dummy);
-    Double * __restrict__ sumWt_ptr = sumwt.getStorage(Dummy);
+    double * __restrict__ sumWt_ptr = sumwt.getStorage(Dummy);
 
     // {
     //   IPosition tt(4);
@@ -132,10 +133,10 @@ namespace casacore{
     // 	      grid(tt)*=1.0;
     // }
 
-    for(Int irow=rbeg; irow< rend; irow++){   
+    for(int irow=rbeg; irow< rend; irow++){
       //      if(!rowFlag[irow]){   
       if(!(*(rowFlag_ptr+irow))){   
-	for(Int ichan=0; ichan< nDataChan; ichan++){
+	for(int ichan=0; ichan< nDataChan; ichan++){
 	  //	  if (imagingWeight(ichan,irow)!=0.0) {  
 	  if (*(imgWts_ptr + ichan+irow*nDataChan)!=0.0) {  
 	    achan=chanMap_p[ichan];
@@ -158,7 +159,7 @@ namespace casacore{
 
 	      if (onGrid(nx, ny, nw, loc, support)) { 
 
-		for(Int ipol=0; ipol< nDataPol; ipol++) { 
+		for(int ipol=0; ipol< nDataPol; ipol++) {
 		  //		  if((!flagCube(ipol,ichan,irow))){  
 		  if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan)))){  
 		    apol=polMap_p(ipol);
@@ -180,13 +181,13 @@ namespace casacore{
 		      if(dopsf)  nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 		      else	 nvalue= *(imgWts_ptr+ichan+irow*nDataChan)*
 		      		   (*(visCube_ptr+ipol+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
-		      for(Int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
+		      for(int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++)
 			{
-			  iloc(1)=(Int)(scaledSampling[1]*iy+off[1]);
+			  iloc(1)=(int)(scaledSampling[1]*iy+off[1]);
 			  igrdpos[1]=loc[1]+iy;
-			  for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
+			  for(int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++)
 			    {
-			      iloc[0]=(Int)(scaledSampling[0]*ix+off[0]);
+			      iloc[0]=(int)(scaledSampling[0]*ix+off[0]);
 			      tiloc=iloc;
 			      if (reindex(iloc,tiloc,sinDPA, cosDPA, 
 			      		  convOrigin, cfShape))
@@ -221,21 +222,21 @@ namespace casacore{
   //
   void AWVisResampler::GridToData(VBStore& vbs, const Array<Complex>& grid)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny,nw;
-    Int achan, apol, rbeg, rend, PolnPlane, ConjPlane;
-    Vector<Float> sampling(2);
-    Vector<Int> support(2),loc(3), off(3), iloc(4),tiloc(4), scaledSampling(2), scaledSupport(2);
-    Vector<Double> pos(2);
+    int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny,nw;
+    int achan, apol, rbeg, rend, PolnPlane, ConjPlane;
+    Vector<float> sampling(2);
+    Vector<int> support(2),loc(3), off(3), iloc(4),tiloc(4), scaledSampling(2), scaledSupport(2);
+    Vector<double> pos(2);
 
     IPosition grdpos(4);
 
     Vector<Complex> norm(4,0.0);
     Complex phasor, nvalue, wt;
-    Vector<Int> cfShape(convFuncStore_p.data->shape().asVector());
+    Vector<int> cfShape(convFuncStore_p.data->shape().asVector());
     //    Vector<Int> convOrigin = (cfShape-1)/2;
-    Vector<Int> convOrigin = (cfShape-1)/2;
-    Double sinDPA=0.0, cosDPA=1.0;
-    Double cfScale,lambda, cfRefFreq = convFuncStore_p.coordSys.
+    Vector<int> convOrigin = (cfShape-1)/2;
+    double sinDPA=0.0, cosDPA=1.0;
+    double cfScale,lambda, cfRefFreq = convFuncStore_p.coordSys.
       spectralCoordinate(convFuncStore_p.coordSys.findCoordinate(Coordinate::SPECTRAL))
       .referenceValue()(0);
 
@@ -259,30 +260,30 @@ namespace casacore{
     // difference in the run-time performance compared to Vector,
     // Matrix and Cube indexing.
     //
-    Bool Dummy;
+    bool Dummy;
     const Complex *gridStore = grid.getStorage(Dummy);
-    Vector<Int> igrdpos(4);
-    const Int *iPosPtr = igrdpos.getStorage(Dummy);
+    Vector<int> igrdpos(4);
+    const int *iPosPtr = igrdpos.getStorage(Dummy);
     Complex *convFunc=(*(convFuncStore_p.data)).getStorage(Dummy);
     const Complex* __restrict__ convFuncV=convFuncStore_p.data->getStorage(Dummy);
-    Double *freq=vbs.freq_p.getStorage(Dummy);
-    Bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
+    double *freq=vbs.freq_p.getStorage(Dummy);
+    bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
 
-    Matrix<Float>&  imagingWeight=vbs.imagingWeight_p;
-    Matrix<Double>& uvw=vbs.uvw_p;
+    Matrix<float>&  imagingWeight=vbs.imagingWeight_p;
+    Matrix<double>& uvw=vbs.uvw_p;
     Cube<Complex>&  visCube=vbs.visCube_p;
-    Cube<Bool>&     flagCube=vbs.flagCube_p;
+    Cube<bool>&     flagCube=vbs.flagCube_p;
 
-    Vector<Int> gridInc, cfInc;
+    Vector<int> gridInc, cfInc;
 
     //    cacheAxisIncrements(nx,ny,nGridPol, nGridChan);
     cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
     cacheAxisIncrements(cfShape, cfInc_p);
 
-    for(Int irow=rbeg; irow<rend; irow++) {
+    for(int irow=rbeg; irow<rend; irow++) {
       if(!rowFlag[irow]) {
 
-	for (Int ichan=0; ichan < nDataChan; ichan++) {
+	for (int ichan=0; ichan < nDataChan; ichan++) {
 	  achan=chanMap_p[ichan];
 
 	  if((achan>=0) && (achan<nGridChan)) {
@@ -302,7 +303,7 @@ namespace casacore{
 	    iloc[2]=max(0, min(nw-1, loc[2]));
 
 	    if (onGrid(nx, ny, nw, loc, support)) {
-	      for(Int ipol=0; ipol < nDataPol; ipol++) {
+	      for(int ipol=0; ipol < nDataPol; ipol++) {
 
 		if(!flagCube(ipol,ichan,irow)) { 
 		  apol=polMap_p[ipol];
@@ -316,14 +317,14 @@ namespace casacore{
 
 		    iloc[3]=PolnPlane;
 
-		    for(Int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++) 
+		    for(int iy=-scaledSupport[1]; iy <= scaledSupport[1]; iy++)
 		      {
-			iloc(1)=(Int)(scaledSampling[1]*iy+off[1]);
+			iloc(1)=(int)(scaledSampling[1]*iy+off[1]);
 			igrdpos[1]=loc[1]+iy;
 			
-			for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
+			for(int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++)
 			  {
-			    iloc(0)=(Int)(scaledSampling[0]*ix+off[0]);
+			    iloc(0)=(int)(scaledSampling[0]*ix+off[0]);
 			    igrdpos[0]=loc[0]+ix;
 			    tiloc=iloc;
 			    if (reindex(iloc,tiloc,sinDPA, cosDPA, 
@@ -351,24 +352,24 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------------------
   //
-  void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc, 
-			     Vector<Int>& off, Complex& phasor, 
-			     const Int& irow, const Matrix<Double>& uvw, 
-			     const Double& dphase, const Double& freq, 
-			     const Vector<Double>& scale, 
-			     const Vector<Double>& offset,
-			     const Vector<Float>& sampling)
+  void AWVisResampler::sgrid(Vector<double>& pos, Vector<int>& loc,
+			     Vector<int>& off, Complex& phasor,
+			     const int& irow, const Matrix<double>& uvw,
+			     const double& dphase, const double& freq,
+			     const Vector<double>& scale,
+			     const Vector<double>& offset,
+			     const Vector<float>& sampling)
   {
-    Double phase;
-    Vector<Double> uvw_l(3,0); // This allows gridding of weights
+    double phase;
+    Vector<double> uvw_l(3,0); // This allows gridding of weights
 			       // centered on the uv-origin
-    if (uvw.nelements() > 0) for(Int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
+    if (uvw.nelements() > 0) for(int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
 
     pos(2)=sqrt(abs(scale[2]*uvw_l(2)*freq/C::c))+offset[2];
     loc(2)=SynthesisUtils::nint(pos[2]);
     off(2)=0;
 
-    for(Int idim=0;idim<2;idim++)
+    for(int idim=0;idim<2;idim++)
       {
 	pos[idim]=scale[idim]*uvw_l(idim)*freq/C::c+offset[idim];
 	loc[idim]=SynthesisUtils::nint(pos[idim]);
@@ -377,7 +378,7 @@ namespace casacore{
 
     if (dphase != 0.0)
       {
-	phase=-2.0*C::pi*dphase*freq/C::c;
+	phase=-2.0*std::numbers::pi*dphase*freq/C::c;
 	phasor=Complex(cos(phase), sin(phase));
       }
     else
@@ -386,13 +387,13 @@ namespace casacore{
   //
   //-----------------------------------------------------------------------------------
   //
-  Bool AWVisResampler::reindex(const Vector<Int>& in, Vector<Int>& out,
-			       const Double& sinDPA, const Double& cosDPA,
-			       const Vector<Int>& Origin, const Vector<Int>& size)
+  bool AWVisResampler::reindex(const Vector<int>& in, Vector<int>& out,
+			       const double& sinDPA, const double& cosDPA,
+			       const Vector<int>& Origin, const Vector<int>& size)
   {
     
-    Bool onGrid=False;
-    Int ix=in[0], iy=in[1];
+    bool onGrid=false;
+    int ix=in[0], iy=in[1];
     if (sinDPA != 0.0)
       {
 	ix = SynthesisUtils::nint(cosDPA*in[0] + sinDPA*in[1]);
@@ -408,12 +409,12 @@ namespace casacore{
 
   template 
   void AWVisResampler::addTo4DArray(DComplex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
+				    const int* __restrict__ & iPos,
+				    const Vector<int>& inc,
   				    Complex& nvalue, Complex& wt) __restrict__ ;
   template 
   void AWVisResampler::addTo4DArray(Complex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
+				    const int* __restrict__ & iPos,
+				    const Vector<int>& inc,
   				    Complex& nvalue, Complex& wt) __restrict__;
 };// end namespace casa

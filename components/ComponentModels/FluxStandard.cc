@@ -27,6 +27,8 @@
 //----------------------------------------------------------------------------
 
 #include <components/ComponentModels/FluxStandard.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 //#include <components/ComponentModels/FluxStdsQS.h>
 #include <components/ComponentModels/FluxStdsQS2.h>
 #include <components/ComponentModels/FluxCalc_SS_JPL_Butler.h>
@@ -43,7 +45,7 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/OS/File.h>
 #include <casacore/casa/OS/Path.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/sstream.h>
 #include <casacore/casa/iomanip.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -59,7 +61,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 FluxStandard::FluxStandard(const FluxStandard::FluxScale scale) : 
   itsFluxScale(scale),
-  has_direction_p(False),
+  has_direction_p(false),
   interpmethod_p("")
 {
 // Default constructor
@@ -78,52 +80,52 @@ FluxStandard::~FluxStandard()
 
 //----------------------------------------------------------------------------
 
-Bool FluxStandard::compute (const String& sourceName, 
+bool FluxStandard::compute (const std::string& sourceName,
                             const MDirection& sourceDir,
                             const MFrequency& mfreq,
                             const MEpoch& mtime,
-			    Flux <Double>& value, Flux <Double>& error)
+			    Flux <double>& value, Flux <double>& error)
 {
   // I refuse to duplicate the monstrosity below to skip a short for loop.
-  Vector<Flux<Double> > fluxes(1);
-  Vector<Flux<Double> > errors(1);
+  Vector<Flux<double> > fluxes(1);
+  Vector<Flux<double> > errors(1);
   Vector<MFrequency> mfreqs(1);
   
   mfreqs[0] = mfreq;
-  Bool success = compute(sourceName, sourceDir, mfreqs, mtime, fluxes, errors);
+  bool success = compute(sourceName, sourceDir, mfreqs, mtime, fluxes, errors);
   
   value = fluxes[0];
   error = errors[0];
   return success;
 }
 
-Bool FluxStandard::compute (const String& sourceName, const MFrequency& mfreq,
-                            Flux<Double>& value, Flux<Double>& error)
+bool FluxStandard::compute (const std::string& sourceName, const MFrequency& mfreq,
+                            Flux<double>& value, Flux<double>& error)
 {
-  Vector<Flux<Double> > fluxes(1);
-  Vector<Flux<Double> > errors(1);
+  Vector<Flux<double> > fluxes(1);
+  Vector<Flux<double> > errors(1);
   Vector<MFrequency> mfreqs(1);
   mfreqs[0] = mfreq;
-  Bool success = compute(sourceName, mfreqs, fluxes, errors);
+  bool success = compute(sourceName, mfreqs, fluxes, errors);
   value = fluxes[0];
   error = errors[0];
   return success;
 }
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const Vector<Vector<MFrequency> >& mfreqs,
-                           Vector<Vector<Flux<Double> > >& values,
-                           Vector<Vector<Flux<Double> > >& errors)
+                           Vector<Vector<Flux<double> > >& values,
+                           Vector<Vector<Flux<double> > >& errors)
 {
-  Bool success = True;
-  for(uInt spw = 0; spw < mfreqs.size(); ++spw) {
+  bool success = true;
+  for(unsigned int spw = 0; spw < mfreqs.size(); ++spw) {
     success &= compute(sourceName, mfreqs[spw], values[spw], errors[spw]);
   }
   return success;
 }
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const Vector<MFrequency>& mfreqs,
-                           Vector<Flux<Double> >& values,
-                           Vector<Flux<Double> >& errors)
+                           Vector<Flux<double> >& values,
+                           Vector<Flux<double> >& errors)
 {
   MDirection dir;
   if (sourceName == "3C286"  ||
@@ -169,30 +171,30 @@ Bool FluxStandard::compute(const String& sourceName,
   return compute (sourceName, dir, mfreqs, MEpoch(), values, errors);
 }
 
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const MDirection& sourceDir,
                            const Vector<Vector<MFrequency> >& mfreqs,
                            const MEpoch& mtime,
-                           Vector<Vector<Flux<Double> > >& values,
-                           Vector<Vector<Flux<Double> > >& errors)
+                           Vector<Vector<Flux<double> > >& values,
+                           Vector<Vector<Flux<double> > >& errors)
 {
-  Bool success = True;
-  uInt nspws = mfreqs.nelements();
+  bool success = true;
+  unsigned int nspws = mfreqs.nelements();
 
-  for(uInt spw = 0; spw < nspws; ++spw)
+  for(unsigned int spw = 0; spw < nspws; ++spw)
     success &= compute(sourceName, sourceDir, mfreqs[spw], mtime, values[spw], errors[spw],
                        spw == 0);
 
   return success;
 }
 
-Bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const MDirection& sourceDir,
                            const Vector<MFrequency>& mfreqs,
                            const MEpoch& mtime,
-                           Vector<Flux<Double> >& values,
-                           Vector<Flux<Double> >& errors,
-                           const Bool verbose)
+                           Vector<Flux<double> >& values,
+                           Vector<Flux<double> >& errors,
+                           const bool verbose)
 {
 // Compute the flux density for a specified source at a specified set of
 // frequencies.
@@ -235,30 +237,30 @@ Bool FluxStandard::compute(const String& sourceName,
   // (std, src) state?  It is more convenient than adding a loop over
   // log10(frequency) inside each switch case.
 
-  //CountedPtr<FluxCalcQS> fluxStdPtr;
-  CountedPtr<FluxCalcVQS> fluxStdPtr;
-  Bool timeVariable(false);
+  //std::shared_ptr<FluxCalcQS> fluxStdPtr;
+  std::shared_ptr<FluxCalcVQS> fluxStdPtr;
+  bool timeVariable(false);
   if(itsFluxScale == BAARS)
-    fluxStdPtr = new NSTDS::FluxStdBaars;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdBaars>();
   else if(itsFluxScale == PERLEY_90)
-    fluxStdPtr = new NSTDS::FluxStdPerley90;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdPerley90>();
   else if(itsFluxScale == PERLEY_TAYLOR_95)
-    fluxStdPtr = new NSTDS::FluxStdPerleyTaylor95;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdPerleyTaylor95>();
   else if(itsFluxScale == PERLEY_TAYLOR_99)
-    fluxStdPtr = new NSTDS::FluxStdPerleyTaylor99;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdPerleyTaylor99>();
   else if(itsFluxScale == PERLEY_BUTLER_2010)
-    fluxStdPtr = new NSTDS::FluxStdPerleyButler2010;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdPerleyButler2010>();
   else if(itsFluxScale == PERLEY_BUTLER_2013) {
-    fluxStdPtr = new NSTDS::FluxStdPerleyButler2013;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdPerleyButler2013>();
     timeVariable=true; // to read from the table 
     if (interpmethod_p=="") {
       ostringstream oss;
       oss << "Unset interpmethod. Please set the method first";
-      throw(AipsError(String(oss)));
+      throw(AipsError(oss.str()));
     }
   }
   else if(itsFluxScale == SCAIFE_HEALD_2012)
-    fluxStdPtr = new NSTDS::FluxStdScaifeHeald2012;
+    fluxStdPtr = std::make_shared<NSTDS::FluxStdScaifeHeald2012>();
   else{
     if(verbose)
       os << LogIO::SEVERE
@@ -292,7 +294,7 @@ Bool FluxStandard::compute(const String& sourceName,
   }
   else{
     direction_p = fluxStdPtr->getDirection();
-    has_direction_p = True;
+    has_direction_p = true;
   }
   // Compute the flux density values and their uncertainties, returning whether
   // or not it worked.
@@ -320,17 +322,17 @@ Bool FluxStandard::compute(const String& sourceName,
 //                                           ComponentLists.  "" if no
 //                                           components were made.
 //
-Bool FluxStandard::computeCL(const String& sourceName,
+bool FluxStandard::computeCL(const std::string& sourceName,
                              const Vector<Vector<MFrequency> >& mfreqs,
                              const MEpoch& mtime, const MDirection& position,
-                             Vector<Vector<Flux<Double> > >& values,
-                             Vector<Vector<Flux<Double> > >& errors,
-                             Vector<String>& clpaths,
-			     const String& prefix)
+                             Vector<Vector<Flux<double> > >& values,
+                             Vector<Vector<Flux<double> > >& errors,
+                             Vector<std::string>& clpaths,
+			     const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "computeCL"));
-  uInt nspws = mfreqs.nelements();
-  Bool success = False;
+  unsigned int nspws = mfreqs.nelements();
+  bool success = false;
 
   if(itsFluxScale < FluxStandard::HAS_RESOLUTION_INFO){
     if(this->compute(sourceName, position, mfreqs, mtime, values, errors)){
@@ -339,19 +341,19 @@ Bool FluxStandard::computeCL(const String& sourceName,
       PointShape point(position.getValue().separation(dummy.getValue()) < 1e-7 &&
 		       position.getRef() == dummy.getRef() ? direction_p : position);
 
-      for(uInt spw = 0; spw < nspws; ++spw){
+      for(unsigned int spw = 0; spw < nspws; ++spw){
         clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                          values[spw], point,
-					 prefix + "spw" + String::toString(spw) + "_");
+					 prefix + "spw" + casacore::ValueToString(spw) + "_");
       }
-      success = True;
+      success = true;
     }
   }
   else if(itsFluxScale == FluxStandard::SS_JPL_BUTLER){
     FluxCalc_SS_JPL_Butler ssobj(sourceName, mtime);
-    Double angdiam;
+    double angdiam;
 
-    for(uInt spw = 0; spw < nspws; ++spw){
+    for(unsigned int spw = 0; spw < nspws; ++spw){
       ComponentType::Shape cmpshape = ssobj.compute(values[spw], errors[spw], angdiam,
                                                     mfreqs[spw], spw == 0);
     
@@ -371,15 +373,15 @@ Bool FluxStandard::computeCL(const String& sourceName,
 
           clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                            values[spw], disk,
-					   prefix + "spw" + String::toString(spw) + "_");
-          success = True;
+					   prefix + "spw" + casacore::ValueToString(spw) + "_");
+          success = true;
           break;
         }
       default: {
         ostringstream oss;
 
         oss << ComponentType::name(cmpshape) << " is not a supported component type.";
-        throw(AipsError(String(oss)));
+        throw(AipsError(oss.str()));
       }
       }
     }
@@ -387,44 +389,44 @@ Bool FluxStandard::computeCL(const String& sourceName,
   return success;
 }
 
-void FluxStandard::setInterpMethod(const String& interpmethod)
+void FluxStandard::setInterpMethod(const std::string& interpmethod)
 {
   LogIO os(LogOrigin("FluxStandard", "setInterpMode"));
-  if(interpmethod.contains("nearest")) {
+  if((interpmethod.find("nearest") != std::string::npos)) {
     interpmethod_p = "nearestNeighbour";
   }
-  else if(interpmethod.contains("linear")) {
+  else if((interpmethod.find("linear") != std::string::npos)) {
     interpmethod_p = "linear";
   }
-  else if(interpmethod.contains("cubic")) {
+  else if((interpmethod.find("cubic") != std::string::npos)) {
     interpmethod_p = "cubic"; 
   }
-  else if(interpmethod.contains("spline")) {
+  else if((interpmethod.find("spline") != std::string::npos)) {
     interpmethod_p = "spline";
   }
   else {
     ostringstream oss;
     oss << interpmethod << " is not a supported interpolation method";
-    throw(AipsError(String(oss)));
+    throw(AipsError(oss.str()));
   }  
 }
 
 
 
-String FluxStandard::makeComponentList(const String& sourceName,
+std::string FluxStandard::makeComponentList(const std::string& sourceName,
                                        const Vector<MFrequency>& mfreqs,
                                        const MEpoch& mtime,
-                                       const Vector<Flux<Double> >& values,
+                                       const Vector<Flux<double> >& values,
                                        const ComponentShape& cmp,
-				       const String& prefix)
+				       const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "makeComponentList"));
-  uInt nchans = mfreqs.nelements();
+  unsigned int nchans = mfreqs.nelements();
 
   if(nchans > 1){
     Vector<MVFrequency> freqvals(nchans);
 
-    for(uInt c = 0; c < nchans; ++c)
+    for(unsigned int c = 0; c < nchans; ++c)
       freqvals[c] = mfreqs[c].getValue();
 
     TabularSpectrum ts(mfreqs[0], freqvals, values, mfreqs[0].getRef());
@@ -440,13 +442,13 @@ String FluxStandard::makeComponentList(const String& sourceName,
   }
 }
 
-String FluxStandard::makeComponentList(const String& sourceName,
+std::string FluxStandard::makeComponentList(const std::string& sourceName,
                                        const MFrequency& mfreq,
                                        const MEpoch& mtime,
-                                       const Flux<Double>& fluxval,
+                                       const Flux<double>& fluxval,
                                        const ComponentShape& cmp,
                                        const SpectralModel& spectrum,
-				       const String& prefix)
+				       const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "makeComponentList"));
 
@@ -456,7 +458,7 @@ String FluxStandard::makeComponentList(const String& sourceName,
       << mfreq.get("GHz").getValue() << "GHz";
   //  String datetime;  // to nearest minute.
   oss << mtime.get("d").getValue() << "d.cl";
-  String clpath(oss);
+  std::string clpath = oss.str();
   // allow space as a part of the path
   //uInt nspaces = clpath.gsub(" ", "_");
 
@@ -487,9 +489,9 @@ String FluxStandard::makeComponentList(const String& sourceName,
 
 //----------------------------------------------------------------------------
 
-Bool FluxStandard::matchStandard (const String& name, 
+bool FluxStandard::matchStandard (const std::string& name,
 				  FluxStandard::FluxScale& stdEnum,
-				  String& stdName)
+				  std::string& stdName)
 {
 // Match an input string to a standard/catalog enum and descriptor
 // Inputs:
@@ -506,51 +508,51 @@ Bool FluxStandard::matchStandard (const String& name,
   //  stdEnum = FluxStandard::PERLEY_BUTLER_2010;   // Not yet!
 
   // Local lowercase copy of input string
-  String lname = name;
-  lname.downcase();
-  Bool matched = True;
+  std::string lname = name;
+  casacore::ToLowerCaseInPlace(lname);
+  bool matched = true;
 
   // Case input string match of:
   //
   // Perley (1990)
-  if (lname.contains("perley") && 
-      (lname.contains("90") || lname.contains("1990"))) {
+  if ((lname.find("perley") != std::string::npos) &&
+      ((lname.find("90") != std::string::npos) || (lname.find("1990") != std::string::npos))) {
     stdEnum = FluxStandard::PERLEY_90;
   }
   // Perley-Taylor (1995)
-  else if (lname.contains("perley") && lname.contains("taylor") &&
-      (lname.contains("95") || lname.contains("1995"))) {
+  else if ((lname.find("perley") != std::string::npos) && (lname.find("taylor") != std::string::npos) &&
+      ((lname.find("95") != std::string::npos) || (lname.find("1995") != std::string::npos))) {
     stdEnum = FluxStandard::PERLEY_TAYLOR_95;
   }
   // Perley-Taylor (1999)
-  else if (lname.contains("perley") && lname.contains("taylor") &&
-      (lname.contains("99") || lname.contains("1999"))) {
+  else if ((lname.find("perley") != std::string::npos) && (lname.find("taylor") != std::string::npos) &&
+      ((lname.find("99") != std::string::npos) || (lname.find("1999") != std::string::npos))) {
     stdEnum = FluxStandard::PERLEY_TAYLOR_99;
   }
   // Perley-Butler (2010)
-  else if (lname.contains("perley") && lname.contains("butler") &&
-      (lname.contains("10") || lname.contains("2010"))) {
+  else if ((lname.find("perley") != std::string::npos) && (lname.find("butler") != std::string::npos) &&
+      ((lname.find("10") != std::string::npos) || (lname.find("2010") != std::string::npos))) {
     stdEnum = FluxStandard::PERLEY_BUTLER_2010;
   }
   // Perley-Butler (2013)
-  else if (lname.contains("perley") && lname.contains("butler") &&
-      (lname.contains("13") || lname.contains("2013"))) {
+  else if ((lname.find("perley") != std::string::npos) && (lname.find("butler") != std::string::npos) &&
+      ((lname.find("13") != std::string::npos) || (lname.find("2013") != std::string::npos))) {
     stdEnum = FluxStandard::PERLEY_BUTLER_2013;
   }
   // Scaife & Heald (2012)
-  else if (lname.contains("scaife") && lname.contains("heald") &&
-      (lname.contains("12") || lname.contains("2012"))) {
+  else if ((lname.find("scaife") != std::string::npos) && (lname.find("heald") != std::string::npos) &&
+      ((lname.find("12") != std::string::npos) || (lname.find("2012") != std::string::npos))) {
     stdEnum = FluxStandard::SCAIFE_HEALD_2012;
   }
   // Baars
-  else if (lname.contains("baars")) {
+  else if ((lname.find("baars") != std::string::npos)) {
     stdEnum = FluxStandard::BAARS;
   }
-  else if(lname.contains("jpl") || lname.contains("horizons")){
+  else if((lname.find("jpl") != std::string::npos) || (lname.find("horizons") != std::string::npos)){
     stdEnum = FluxStandard::SS_JPL_BUTLER;
   }
   else
-    matched = False;
+    matched = false;
 
   // Retrieve standard descriptor
   stdName = standardName (stdEnum);
@@ -560,7 +562,7 @@ Bool FluxStandard::matchStandard (const String& name,
 
 //----------------------------------------------------------------------------
 
-String FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
+std::string FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
 {
 // Return the standard descriptor for a specified standard/catalog enum
 // Inputs:
@@ -570,7 +572,7 @@ String FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
 //
   // Case scale enum of:
   //
-  String stdName;
+  std::string stdName;
   switch (stdEnum) {
   case BAARS: {
     stdName = "Baars";

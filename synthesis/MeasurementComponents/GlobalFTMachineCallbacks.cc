@@ -18,14 +18,14 @@ extern "C"
   //---------------------------------------------------------------
   //
   IlluminationConvFunc casacore::gwEij;
-  void gcppeij(Double *griduvw, Double *area,
-	       Double *raoff1, Double *decoff1,
-	       Double *raoff2, Double *decoff2, 
-	       Int *doGrad,
+  void gcppeij(double *griduvw, double *area,
+	       double *raoff1, double *decoff1,
+	       double *raoff2, double *decoff2,
+	       int *doGrad,
 	       Complex *weight,
 	       Complex *dweight1,
 	       Complex *dweight2,
-	       Double *currentCFPA)
+	       double *currentCFPA)
   {
     Complex w,d1,d2;
     gwEij.getValue(griduvw, raoff1, raoff2, decoff1, decoff2,

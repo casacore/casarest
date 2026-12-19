@@ -30,6 +30,7 @@
 #define SYNTHESIS_MFCEMEMIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CEMemImageSkyModel.h>
+#include <string>
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //forward
@@ -84,21 +85,21 @@ class MFCEMemImageSkyModel : public CEMemImageSkyModel {
 public:
 
   // constructor
-  MFCEMemImageSkyModel(Float sigma, 
-		       Float targetFlux,
-		       Bool constrainFlux,
-		       const Vector<String>& priors,
-		       const String& entropy);
+  MFCEMemImageSkyModel(float sigma,
+		       float targetFlux,
+		       bool constrainFlux,
+		       const Vector<std::string>& priors,
+		       const std::string& entropy);
 
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
   // Return the maximum absolute value per field
-  Float maxField(Vector<Float>& imagemax, Vector<Float>& imagemin);
+  float maxField(Vector<float>& imagemax, Vector<float>& imagemin);
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  Float maxOuter(Lattice<Float> & lat, const uInt nCenter );
+  float maxOuter(Lattice<float> & lat, const unsigned int nCenter );
 
 };
 

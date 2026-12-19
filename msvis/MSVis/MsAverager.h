@@ -32,6 +32,7 @@
 
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/tables/Tables/SetupNewTab.h>
 //#include <casacore/tables/Tables/Table.h>
@@ -122,60 +123,60 @@ public:
 
    void reset(MS*, OutputMode = MsAverager::TableMS);
    void getMS(MS& ms);
-   void getXY(Vector<Double>& x, Vector<Double>& y, 
-              Vector<Int>& f, Int pol);
-   void getMap(Matrix<Int>& rowMap, Matrix<Int>& chanMap);
+   void getXY(Vector<double>& x, Vector<double>& y,
+              Vector<int>& f, int pol);
+   void getMap(Matrix<int>& rowMap, Matrix<int>& chanMap);
     
    //average engine and its status 
    void setAverager(
-              const Matrix<Int>& chanList,
-              const Matrix<Int>& baselines,
-              Double aveTime, Int aveChan,
-              const String& column = "DATA",
-              const String& aveMode = "VECTOR",
-              const Bool& aveFlag = False,
-              const Bool& aveScan = False,
-              const Bool& aveBline = False,
-              const Bool& aveArray = False,
-              const Bool& aveVelo = False,
-              const String& restfreq = "",
-              const String& frame = "",
-              const String& doppler = "");
-   Bool ok() {return aveOK;}
-   Int outputFormat() {return outputMode;}
+              const Matrix<int>& chanList,
+              const Matrix<int>& baselines,
+              double aveTime, int aveChan,
+              const std::string& column = "DATA",
+              const std::string& aveMode = "VECTOR",
+              const bool& aveFlag = false,
+              const bool& aveScan = false,
+              const bool& aveBline = false,
+              const bool& aveArray = false,
+              const bool& aveVelo = false,
+              const std::string& restfreq = "",
+              const std::string& frame = "",
+              const std::string& doppler = "");
+   bool ok() {return aveOK;}
+   int outputFormat() {return outputMode;}
 
    void showColumnNames();
-   Bool isDataColumn(const String& colNmae);
-   Bool hasColumn(const String& colName);
-   static Int baselineRow(const Int& nAnt, const Int& a, const Int& b); 
-   Int baselineRow(const Int& a = -1, const Int& b = -1); 
+   bool isDataColumn(const std::string& colNmae);
+   bool hasColumn(const std::string& colName);
+   static int baselineRow(const int& nAnt, const int& a, const int& b);
+   int baselineRow(const int& a = -1, const int& b = -1);
 
-   void putAveBuffer(Double bufTime, Int bufField, Int bufScan,
-                     Int bufArray, VisBuffer& p, Int nTime);
-   void initAveBuffer(Double bufTime, VisBuffer& p, Int nAnt, Int nChan);
-   void putAveTable(Double bufTime, Int bufField, Int bufScan,
-                    Int bufArray, Int bufSpw, VisBuffer& p, Int nTime, 
-                    Double timeShift);
-   void showVisRow(Cube<Complex>& vc, Int row);
-   void showMsRow(MSMainColumns* msc, Int row);
-   void showAveMap(Matrix<Int>& rmap, Matrix<Int>& cmap);
+   void putAveBuffer(double bufTime, int bufField, int bufScan,
+                     int bufArray, VisBuffer& p, int nTime);
+   void initAveBuffer(double bufTime, VisBuffer& p, int nAnt, int nChan);
+   void putAveTable(double bufTime, int bufField, int bufScan,
+                    int bufArray, int bufSpw, VisBuffer& p, int nTime,
+                    double timeShift);
+   void showVisRow(Cube<Complex>& vc, int row);
+   void showMsRow(MSMainColumns* msc, int row);
+   void showAveMap(Matrix<int>& rmap, Matrix<int>& cmap);
 
-   const static String DataColumn[4];
-   Int npol() {return nAvePol;}
-   Int nchan() {return nAveChan;}
-   Int nAnt() {return nAntenna;}
+   const static std::string DataColumn[4];
+   int npol() {return nAvePol;}
+   int nchan() {return nAveChan;}
+   int nAnt() {return nAntenna;}
 
 private:
    //to be averaged
    void cleanup();
    MS* pMS;
    VisSet* vs;
-   String msName;
+   std::string msName;
    //MSDerivedValues *msdv;
 
    //averaged, store as MS
    MS aMS;
-   Int msRow;
+   int msRow;
    MSMainColumns *msc;
    //MSColumns *msc;
    
@@ -184,48 +185,48 @@ private:
    std::list<VisBuffer*> aveList;
 
    //averaging inputs, ideally, calculate only needed column
-   String column;
+   std::string column;
 
    //selected channels for each piece for spw expression
    //each row contains [spwid, start, end, stride]
    //may contains multiple rows of same spwid
-   Matrix<Int> chanList;
+   Matrix<int> chanList;
 
    Vector<SAS> spw;
 
    //map between averaged and original 
-   Matrix<Int> aveChanMap;
+   Matrix<int> aveChanMap;
    //Matrix<Double> aveTimeMap;
-   Matrix<Int> aveRowMap;
+   Matrix<int> aveRowMap;
 
    //averaging requirements
-   String aveMode;
-   Double aveTime;
-   Int aveChan;
-   Bool aveFlag;
-   Bool crossScans;
-   Bool crossBlines;
-   Bool crossArrays;
-   Bool crossSpws;
-   Bool aveVel;
-   Bool sorryVel;
-   Matrix<Int> baselines;
+   std::string aveMode;
+   double aveTime;
+   int aveChan;
+   bool aveFlag;
+   bool crossScans;
+   bool crossBlines;
+   bool crossArrays;
+   bool crossSpws;
+   bool aveVel;
+   bool sorryVel;
+   Matrix<int> baselines;
 
    //size of the averaged
-   Int nAveChan;
-   Int nAveTime;
-   Int nAveRow;
-   Int nAvePol;
-   Int nAntenna;
+   int nAveChan;
+   int nAveTime;
+   int nAveRow;
+   int nAvePol;
+   int nAntenna;
 
-   String restfreq;
-   String frame;
-   String doppler;
+   std::string restfreq;
+   std::string frame;
+   std::string doppler;
 
-   Bool aveOK;
+   bool aveOK;
 
    //utility
-   static const String clname;
+   static const std::string clname;
    //SLog *log;
 
    int outputMode;

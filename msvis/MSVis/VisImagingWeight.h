@@ -29,6 +29,7 @@
 #ifndef VISIMAGINGWEIGHT_H
 #define VISIMAGINGWEIGHT_H
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -69,14 +70,14 @@ class ROVisibilityIterator;
      //empty constructor
      VisImagingWeight();
      //Constructor to calculate natural and radial weights
-     VisImagingWeight(const String& type);
+     VisImagingWeight(const std::string& type);
      //Constructor to calculate uniform weight schemes; include Brigg's and super/uniform
      //If multiField=True, the weight density calcution is done on a per field basis, 
      //else it is all fields combined
-     VisImagingWeight(ROVisibilityIterator& vi, const String& rmode, const Quantity& noise,
-                               const Double robust, const Int nx, const Int ny,
+     VisImagingWeight(ROVisibilityIterator& vi, const std::string& rmode, const Quantity& noise,
+                               const double robust, const int nx, const int ny,
                                const Quantity& cellx, const Quantity& celly,
-		      const Int uBox, const Int vBox, const Bool multiField=False);
+		      const int uBox, const int vBox, const bool multiField=false);
      virtual ~VisImagingWeight();
 
 
@@ -88,50 +89,50 @@ class ROVisibilityIterator;
      // Function to calculate the  uniform style weights, include Brigg's for example
      // imagingWeight should be sized by (nchan, row) already
      // The fieldid and msid parameters must correspond to what VisBuffer  or VisIter fieldId() and msId() returns
-     virtual void weightUniform(Matrix<Float>& imagingWeight, const Matrix<Bool>& flag, const Matrix<Double>& uvw,
-                                const Vector<Double>& frequency, const Vector<Float>& weight, const Int msid, const Int fieldid ) const;
+     virtual void weightUniform(Matrix<float>& imagingWeight, const Matrix<bool>& flag, const Matrix<double>& uvw,
+                                const Vector<double>& frequency, const Vector<float>& weight, const int msid, const int fieldid ) const;
 
      //Natural weighting scheme
      //imagingWeight should be sized by (nchan, row) already
-     virtual void weightNatural(Matrix<Float>& imagingWeight, const Matrix<Bool>& flag,
-                                const Vector<Float>& weight) const;
+     virtual void weightNatural(Matrix<float>& imagingWeight, const Matrix<bool>& flag,
+                                const Vector<float>& weight) const;
 
      //Radial weighting
      //imagingWeight should be sized by (nchan, row) already
-     virtual void weightRadial(Matrix<Float>& imagingWeight, const Matrix<Bool>& flag,
-                               const Matrix<Double>& uvw, const Vector<Double>& frequency,
-                               const Vector<Float>& weight) const;
+     virtual void weightRadial(Matrix<float>& imagingWeight, const Matrix<bool>& flag,
+                               const Matrix<double>& uvw, const Vector<double>& frequency,
+                               const Vector<float>& weight) const;
 
      //Get the type of weighting this object is on..will return one of "natural", "uniform", "radial"
-     virtual String getType() const;
+     virtual std::string getType() const;
      
      //setting uv filtering
-     virtual void setFilter(const String& type, const Quantity& bmaj,
+     virtual void setFilter(const std::string& type, const Quantity& bmaj,
 			    const Quantity& bmin, const Quantity& bpa);
 
      //returns if uv filtering is set
-     virtual Bool doFilter() const;
+     virtual bool doFilter() const;
 
      //do uvfiltering...to be called after imaging weight is calculated
-     virtual void filter(Matrix<Float>& imWeight, const Matrix<Bool>& flag, 
-			 const Matrix<Double>& uvw,
-			 const Vector<Double>& frequency, const Vector<Float>& weight) const;
+     virtual void filter(Matrix<float>& imWeight, const Matrix<bool>& flag,
+			 const Matrix<double>& uvw,
+			 const Vector<double>& frequency, const Vector<float>& weight) const;
 
 
     private:
 
-     std::map<String, Int> multiFieldMap_p;
-     Block<Matrix<Float> > gwt_p;
-     String wgtType_p;
-     Float uscale_p, vscale_p;
-     Vector<Float> f2_p, d2_p;
-     Int uorigin_p, vorigin_p;
-     Int nx_p, ny_p;
-     Bool doFilter_p;
-     Double cospa_p;
-     Double sinpa_p;
-     Double rbmaj_p;
-     Double rbmin_p;
+     std::map<std::string, int> multiFieldMap_p;
+     Block<Matrix<float> > gwt_p;
+     std::string wgtType_p;
+     float uscale_p, vscale_p;
+     Vector<float> f2_p, d2_p;
+     int uorigin_p, vorigin_p;
+     int nx_p, ny_p;
+     bool doFilter_p;
+     double cospa_p;
+     double sinpa_p;
+     double rbmaj_p;
+     double rbmin_p;
 
 
  };

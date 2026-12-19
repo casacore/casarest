@@ -30,11 +30,12 @@
 #define COMPONENTS_SKYCOMPREP_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/SkyCompBase.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/Stokes.h>
 
@@ -155,7 +156,7 @@ public:
 
   // Construct a SkyCompRep with a fully specified model for the shape, 
   // spectrum and flux.
-  SkyCompRep(const Flux<Double>& flux,
+  SkyCompRep(const Flux<double>& flux,
  	     const ComponentShape& shape, 
  	     const SpectralModel& spectrum);
   
@@ -172,8 +173,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual const Flux<Double>& flux() const;
-  virtual Flux<Double>& flux();
+  virtual const Flux<double>& flux() const;
+  virtual Flux<double>& flux();
   // </group>
 
   // See the corresponding functions in the
@@ -198,27 +199,27 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual String& label();
-  virtual const String& label() const;
+  virtual std::string& label();
+  virtual const std::string& label() const;
   // </group>
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Vector<Double>& optionalParameters();
-  virtual const Vector<Double>& optionalParameters() const;
+  virtual Vector<double>& optionalParameters();
+  virtual const Vector<double>& optionalParameters() const;
   // </group>
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Bool isPhysical() const;
+  virtual bool isPhysical() const;
   
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<Double> sample(const MDirection& direction, 
+  virtual Flux<double> sample(const MDirection& direction,
 			      const MVAngle& pixelLatSize,
 			      const MVAngle& pixelLongSize,
 			      const MFrequency& centerFrequency) const;
@@ -226,7 +227,7 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual void sample(Cube<Double>& samples,
+  virtual void sample(Cube<double>& samples,
 		      const Unit& reqUnit,
 		      const Vector<MVDirection>& directions, 
 		      const MeasRef<MDirection>& dirRef, 
@@ -238,23 +239,23 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<Double> visibility(const Vector<Double>& uvw,
-				  const Double& frequency) const;
+  virtual Flux<double> visibility(const Vector<double>& uvw,
+				  const double& frequency) const;
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
   virtual void visibility(Cube<DComplex>& visibilities,
-			  const Matrix<Double>& uvws,
-			  const Vector<Double>& frequencies) const;
+			  const Matrix<double>& uvws,
+			  const Vector<double>& frequencies) const;
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(String& errorMessage, 
+  virtual bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const;
   // </group>
 
@@ -271,7 +272,7 @@ public:
   // from the ImageInfo class.  It should be of length 3 or 0 (no beam).  
   //  A constant spectrum is used so any spectral index information in
   // the component is lost.
-  Vector<Double> toPixel (
+  Vector<double> toPixel (
 		  const Unit& brightnessUnitOut,
           const GaussianBeam& restoringBeam,
           const CoordinateSystem& cSys,
@@ -292,7 +293,7 @@ public:
   // Multiplying by fluxRatio converts the brightness units to Jy/whatever (e.g. mJy/beam
   // to Jy/beam). You must specify the type of shape to convert to.
   // The SkyComponent is given a  constant spectrum.
-  void fromPixel (Double& fluxRatio, const Vector<Double>& parameters,
+  void fromPixel (double& fluxRatio, const Vector<double>& parameters,
                   const Unit& brightnessUnitIn,
                   const GaussianBeam& restoringBeam,
                   const CoordinateSystem& cSys,
@@ -302,20 +303,20 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
 
 // Find the factor that converts whatever per whatevers (e.g. mJy per beam)
 // to Jy per whatevers (e.g. Jy per beam)
-   static Double convertToJy (const Unit& brightnessUnit);
+   static double convertToJy (const Unit& brightnessUnit);
 
    // Convert a peak flux density to integral flux density
 	static Quantity peakToIntegralFlux (
 		const DirectionCoordinate& dirCoord,
 		const ComponentType::Shape componentShape,
-		const Quantum<Double>& peakFlux,
-		const Quantum<Double>& majorAxis,
-		const Quantum<Double>& minorAxis,
+		const Quantum<double>& peakFlux,
+		const Quantum<double>& majorAxis,
+		const Quantum<double>& minorAxis,
 		const GaussianBeam& restoringBeam
 	);
 
@@ -333,11 +334,11 @@ public:
 	);
 
 private:
-  CountedPtr<ComponentShape> itsShapePtr;
-  CountedPtr<SpectralModel> itsSpectrumPtr;
-  Flux<Double> itsFlux;
-  String itsLabel;
-  Vector<Double> itsOptParms;
+  std::shared_ptr<ComponentShape> itsShapePtr;
+  std::shared_ptr<SpectralModel> itsSpectrumPtr;
+  Flux<double> itsFlux;
+  std::string itsLabel;
+  Vector<double> itsOptParms;
 
 
   // Make definitions to handle "/beam" and "/pixel" units.   The restoring beam
@@ -347,7 +348,7 @@ private:
 		  LogIO& os, const Unit& brightnessUnitIn,
 		  const DirectionCoordinate& dirCoord,
 		  const GaussianBeam& restoringBeam,
-		  const Bool integralIsJy
+		  const bool integralIsJy
   );
 
   // Remove the user defined "/beam" and "/pixel" definitions

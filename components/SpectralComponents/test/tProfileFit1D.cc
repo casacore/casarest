@@ -39,32 +39,32 @@
 #include <casacore/casa/iostream.h>
 
 #include <casacore/casa/namespace.h>
-void makeData (Vector<Double>& x, Vector<Double>& y, Vector<Bool>& m, 
-		Double& amp, Double& cen, Double& sigma,
-		Double& p0, Double& p1);
-void check (Double amp, Double cen, Double sigma, Double p0, Double p1,
+void makeData (Vector<double>& x, Vector<double>& y, Vector<bool>& m,
+		double& amp, double& cen, double& sigma,
+		double& p0, double& p1);
+void check (double amp, double cen, double sigma, double p0, double p1,
 		const SpectralList& l);
-void checkMasks (uInt n, const ProfileFit1D<Double>& fitter, Int start,
-		Int end);
+void checkMasks (unsigned int n, const ProfileFit1D<double>& fitter, int start,
+		int end);
 
 GaussianMultipletSpectralElement makeMultiplet (
-	Vector<Double>& x, Vector<Double>& y,
-	const Vector<Double>& amp, const Vector<Double>& cen,
-	const Vector<Double>& sigma
+	Vector<double>& x, Vector<double>& y,
+	const Vector<double>& amp, const Vector<double>& cen,
+	const Vector<double>& sigma
 );
 
 vector<LorentzianSpectralElement> makeLorentzians (
-	Vector<Double>& x, Vector<Double>& y,
-	const Vector<Double>& amp, const Vector<Double>& cen,
-	const Vector<Double>& fwhm
+	Vector<double>& x, Vector<double>& y,
+	const Vector<double>& amp, const Vector<double>& cen,
+	const Vector<double>& fwhm
 );
 
 PowerLogPolynomialSpectralElement makePowerLogPoly(
-	Vector<Double>&x, Vector<Double>& y, const Vector<Double>& coeffs
+	Vector<double>&x, Vector<double>& y, const Vector<double>& coeffs
 );
 
 PolynomialSpectralElement makePoly(
-	Vector<Double>&x, Vector<Double>& y, const Vector<Double>& coeffs
+	Vector<double>&x, Vector<double>& y, const Vector<double>& coeffs
 );
 
 int main() {
@@ -72,17 +72,17 @@ int main() {
 	try {
 		{
 			// Data
-			Vector<Double> x,y;
-			Vector<Bool> m;
-			Double amp, cen, sig, p0, p1;
+			Vector<double> x,y;
+			Vector<bool> m;
+			double amp, cen, sig, p0, p1;
 			makeData(x, y, m, amp, cen, sig, p0, p1);
-			const uInt n = x.nelements();
+			const unsigned int n = x.nelements();
 
 			// Make fitter, set data and fit
-			ProfileFit1D<Double> fitter;
+			ProfileFit1D<double> fitter;
 			fitter.setData (x,y,m);
 			fitter.setGaussianElements (1);
-			const SpectralElement *firstEl = fitter.getList(False)[0];
+			const SpectralElement *firstEl = fitter.getList(false)[0];
 			AlwaysAssert(
 				firstEl->getType() == SpectralElement::GAUSSIAN, AipsError
 			);
@@ -92,31 +92,31 @@ int main() {
 			// Check ok
 
 			AlwaysAssert(fitter.getDataMask().nelements()==n, AipsError);
-			AlwaysAssert(allEQ(fitter.getDataMask(), True), AipsError);
+			AlwaysAssert(allEQ(fitter.getDataMask(), true), AipsError);
 			AlwaysAssert(fitter.getRangeMask().nelements()==0, AipsError);
 			AlwaysAssert(fitter.getTotalMask().nelements()==n, AipsError);
-			AlwaysAssert(allEQ(fitter.getTotalMask(), True), AipsError);
+			AlwaysAssert(allEQ(fitter.getTotalMask(), true), AipsError);
 			{
-				const SpectralList& fitList = fitter.getList(True);
+				const SpectralList& fitList = fitter.getList(true);
 				check (amp, cen, sig, p0, p1, fitList);
 			}
 			{
-				ProfileFit1D<Double> fitter2(fitter);
-				const SpectralList& fitList = fitter2.getList(True);
+				ProfileFit1D<double> fitter2(fitter);
+				const SpectralList& fitList = fitter2.getList(true);
 				check (amp, cen, sig, p0, p1, fitList);
 			}
 			{
-				ProfileFit1D<Double> fitter2;
+				ProfileFit1D<double> fitter2;
 				fitter2 = fitter;
-				const SpectralList& fitList = fitter2.getList(True);
+				const SpectralList& fitList = fitter2.getList(true);
 				check (amp, cen, sig, p0, p1, fitList);
 			}
 			// Set a range mask via indices
 
 			{
-				Vector<uInt> start(1), end(1);
+				Vector<unsigned int> start(1), end(1);
 				start(0) = n/2; end(0) = start(0) + n/10;
-				fitter.setRangeMask (start, end, True);
+				fitter.setRangeMask (start, end, true);
 
 				// Check masks
 
@@ -124,9 +124,9 @@ int main() {
 
 				// Now set range mask via abcissa values
 
-				Vector<Double> startF(1), endF(1);
+				Vector<double> startF(1), endF(1);
 				startF(0) = x(start(0)); endF(0) = x(end(0));
-				fitter.setRangeMask (startF, endF, True);
+				fitter.setRangeMask (startF, endF, true);
 
 				// Check masks
 
@@ -135,7 +135,7 @@ int main() {
 		}
 
 		{
-			Vector<Double> x, y, amp(2), cen(2), sigma(2);
+			Vector<double> x, y, amp(2), cen(2), sigma(2);
 			amp[0] = 1;
 			amp[1] = 1;
 			cen[0] = 10;
@@ -143,38 +143,38 @@ int main() {
 			sigma[0] = 6;
 			sigma[1] = 6;
 			GaussianMultipletSpectralElement gm0 = makeMultiplet (x, y, amp, cen, sigma);
-			ProfileFit1D<Double> fitter;
-			Vector<Bool> m (x.size(), True);
+			ProfileFit1D<double> fitter;
+			Vector<bool> m (x.size(), true);
 			fitter.setData (x,y,m);
 			fitter.addElement(gm0);
 			AlwaysAssert(
-				fitter.getList(False).nelements() == 1, AipsError
+				fitter.getList(false).nelements() == 1, AipsError
 			);
-			const SpectralElement *firstEl = fitter.getList(False)[0];
+			const SpectralElement *firstEl = fitter.getList(false)[0];
 			AlwaysAssert(
 				firstEl->getType() == SpectralElement::GMULTIPLET, AipsError
 			);
 			AlwaysAssert(fitter.fit(), AipsError);
 			// Check ok
 			AlwaysAssert(fitter.getDataMask().nelements() == x.size(), AipsError);
-			AlwaysAssert(allEQ(fitter.getDataMask(), True), AipsError);
+			AlwaysAssert(allEQ(fitter.getDataMask(), true), AipsError);
 			AlwaysAssert(fitter.getRangeMask().nelements() == 0, AipsError);
 			AlwaysAssert(fitter.getTotalMask().nelements() == x.size(), AipsError);
-			AlwaysAssert(allEQ(fitter.getTotalMask(), True), AipsError);
+			AlwaysAssert(allEQ(fitter.getTotalMask(), true), AipsError);
 			AlwaysAssert(
 				*dynamic_cast<const GaussianMultipletSpectralElement*>(
-					fitter.getList(True)[0]
+					fitter.getList(true)[0]
 				)
 				== *dynamic_cast<const GaussianMultipletSpectralElement*>(
-						fitter.getList(False)[0]
+						fitter.getList(false)[0]
 					),
 				AipsError
 			);
-			Matrix<Double> r(1, 3);
+			Matrix<double> r(1, 3);
 			GaussianMultipletSpectralElement gm = gm0;
 
 			cout << "amplitude ratio constrained" << endl;
-			fitter = ProfileFit1D<Double>();
+			fitter = ProfileFit1D<double>();
 			fitter.setData (x,y,m);
 			r = 0;
 			r(0, 0) = 0.9;
@@ -182,32 +182,32 @@ int main() {
 			fitter.addElement(gm);
 			AlwaysAssert(fitter.fit(), AipsError);
 			cout << *dynamic_cast<const GaussianMultipletSpectralElement *>(
-					fitter.getList(True)[0]
+					fitter.getList(true)[0]
 				)
 				<< endl;
 			cout << "niter " << fitter.getNumberIterations() << endl;
 			cout << endl;
 
 			cout << "amplitude ratio constrained, sigma of reference fixed" << endl;
-			fitter = ProfileFit1D<Double>();
+			fitter = ProfileFit1D<double>();
 			fitter.setData (x,y,m);
 			r = 0;
 			r(0, 0) = 0.9;
 			gm = GaussianMultipletSpectralElement(gm0.getGaussians(), r);
-			Vector<Bool> fixed(5, False);
-			fixed[2] = True;
+			Vector<bool> fixed(5, false);
+			fixed[2] = true;
 			gm.fix(fixed);
 			fitter.addElement(gm);
 			AlwaysAssert(fitter.fit(), AipsError);
 			cout << *dynamic_cast<const GaussianMultipletSpectralElement *>(
-					fitter.getList(True)[0]
+					fitter.getList(true)[0]
 				)
 				<< endl;
 			cout << "niter " << fitter.getNumberIterations() << endl;
 			cout << endl;
 
 			cout << "center offset constrained" << endl;
-			fitter = ProfileFit1D<Double>();
+			fitter = ProfileFit1D<double>();
 			fitter.setData (x,y,m);
 			r = 0;
 			r(0, 1) = 48.5;
@@ -215,14 +215,14 @@ int main() {
 			fitter.addElement(gm);
 			AlwaysAssert(fitter.fit(), AipsError);
 			cout << *dynamic_cast<const GaussianMultipletSpectralElement *>(
-					fitter.getList(True)[0]
+					fitter.getList(true)[0]
 				)
 				<< endl;
 			cout << "niter " << fitter.getNumberIterations() << endl;
 			cout << endl;
 
 			cout << "sigma ratio constrained" << endl;
-			fitter = ProfileFit1D<Double>();
+			fitter = ProfileFit1D<double>();
 			fitter.setData (x,y,m);
 			r = 0;
 			r(0, 2) = 0.9;
@@ -230,14 +230,14 @@ int main() {
 			fitter.addElement(gm);
 			AlwaysAssert(fitter.fit(), AipsError);
 			cout << *dynamic_cast<const GaussianMultipletSpectralElement *>(
-					fitter.getList(True)[0]
+					fitter.getList(true)[0]
 				)
 				<< endl;
 			cout << "niter " << fitter.getNumberIterations() << endl;
 			cout << endl;
 		}
 		{
-			Vector<Double> x, y, amp(2), cen(2), fwhm(2);
+			Vector<double> x, y, amp(2), cen(2), fwhm(2);
 			amp[0] = 1.5;
 			amp[1] = 4;
 			cen[0] = 10;
@@ -246,10 +246,10 @@ int main() {
 			fwhm[1] = 6.5;
 			vector<LorentzianSpectralElement> lse = makeLorentzians (x, y, amp, cen, fwhm);
 
-			ProfileFit1D<Double> fitter;
-			Vector<Bool> m (x.size(), True);
+			ProfileFit1D<double> fitter;
+			Vector<bool> m (x.size(), true);
 			fitter.setData (x,y,m);
-			for (uInt i=0; i<lse.size(); i++) {
+			for (unsigned int i=0; i<lse.size(); i++) {
 				// perturb the initial estimates
 				LorentzianSpectralElement z = lse[i];
 				z.setAmpl(amp[i] + (i*0.25));
@@ -258,24 +258,24 @@ int main() {
 				fitter.addElement(z);
 			}
 			AlwaysAssert(
-				fitter.getList(False).nelements() == lse.size(), AipsError
+				fitter.getList(false).nelements() == lse.size(), AipsError
 			);
-			const SpectralElement *firstEl = fitter.getList(False)[0];
+			const SpectralElement *firstEl = fitter.getList(false)[0];
 			AlwaysAssert(
 				firstEl->getType() == SpectralElement::LORENTZIAN, AipsError
 			);
 			AlwaysAssert(fitter.fit(), AipsError);
 			// Check ok
 			AlwaysAssert(fitter.getDataMask().nelements() == x.size(), AipsError);
-			AlwaysAssert(allEQ(fitter.getDataMask(), True), AipsError);
+			AlwaysAssert(allEQ(fitter.getDataMask(), true), AipsError);
 			AlwaysAssert(fitter.getRangeMask().nelements() == 0, AipsError);
 			AlwaysAssert(fitter.getTotalMask().nelements() == x.size(), AipsError);
-			AlwaysAssert(allEQ(fitter.getTotalMask(), True), AipsError);
-			for (uInt i=0; i<lse.size(); i++) {
+			AlwaysAssert(allEQ(fitter.getTotalMask(), true), AipsError);
+			for (unsigned int i=0; i<lse.size(); i++) {
 				const LorentzianSpectralElement *got = dynamic_cast<
 					const LorentzianSpectralElement*
 				>(
-					fitter.getList(True)[i]
+					fitter.getList(true)[i]
 				);
 				LorentzianSpectralElement exp = lse[i];
 				AlwaysAssert(nearAbs(*got, exp, 1e-15), AipsError);
@@ -286,13 +286,13 @@ int main() {
 		}
 		cout << "*** Fit a power log polynomial" << endl;
 		{
-			ProfileFit1D<Double> fitter;
-			Vector<Double> x, y;
-			Vector<Double> estimates(2);
+			ProfileFit1D<double> fitter;
+			Vector<double> x, y;
+			Vector<double> estimates(2);
 			estimates[0] = 0.5;
 			estimates[1] = 2;
 			makePowerLogPoly(x, y, estimates);
-			Vector<Bool> mask(x.size(), True);
+			Vector<bool> mask(x.size(), true);
 			fitter.setData(x, y, mask);
 			SpectralList list;
 			estimates[1] = 1;
@@ -300,19 +300,19 @@ int main() {
 			list.add(PowerLogPolynomialSpectralElement(estimates));
 			fitter.setElements(list);
 			AlwaysAssert(fitter.fit(), AipsError);
-			Vector<Double> parms = fitter.getList(True)[0]->get();
+			Vector<double> parms = fitter.getList(true)[0]->get();
 			cout << "parms " << parms << endl;
 			AlwaysAssert(near(parms[0], 0.5) && near(parms[1], 2.0), AipsError);
 		}
 		{
-			ProfileFit1D<Double> fitter;
-			Vector<Double> x, y;
-			Vector<Double> estimates(3);
+			ProfileFit1D<double> fitter;
+			Vector<double> x, y;
+			Vector<double> estimates(3);
 			estimates[0] = 0.5;
 			estimates[1] = 2;
 			estimates[2] = 0;
 			makePowerLogPoly(x, y, estimates);
-			Vector<Bool> mask(x.size(), True);
+			Vector<bool> mask(x.size(), true);
 			fitter.setData(x, y, mask);
 			SpectralList list;
 			estimates[0] = 0.55;
@@ -321,15 +321,15 @@ int main() {
 			list.add(PowerLogPolynomialSpectralElement(estimates));
 			fitter.setElements(list);
 			AlwaysAssert(fitter.fit(), AipsError);
-			Vector<Double> parms = fitter.getList(True)[0]->get();
+			Vector<double> parms = fitter.getList(true)[0]->get();
 			cout << "parms " << parms << endl;
 			AlwaysAssert(near(parms[0], 0.5) && near(parms[1], 2.0), AipsError);
 		}
 		{
-			ProfileFit1D<Double> fitter;
-			Vector<Double> x, y;
-			Vector<Bool> mask(x.size(), True);
-			Vector<Double> estimates(3);
+			ProfileFit1D<double> fitter;
+			Vector<double> x, y;
+			Vector<bool> mask(x.size(), true);
+			Vector<double> estimates(3);
 			estimates[0] = 0.5;
 			estimates[1] = 2;
 			estimates[2] = 1;
@@ -341,7 +341,7 @@ int main() {
 			list.add(PowerLogPolynomialSpectralElement(estimates));
 			fitter.setElements(list);
 			AlwaysAssert(fitter.fit(), AipsError);
-			Vector<Double> parms = fitter.getList()[0]->get();
+			Vector<double> parms = fitter.getList()[0]->get();
 			cout << "parms " << parms << endl;
 			AlwaysAssert(
 				near(parms[0], 0.5, 1e-4)
@@ -352,10 +352,10 @@ int main() {
 		}
 		{
 			cout << "*** Fit a polynomial" << endl;
-			ProfileFit1D<Double> fitter;
-			Vector<Double> x, y;
-			Vector<Bool> mask(x.size(), True);
-			Vector<Double> estimates(3);
+			ProfileFit1D<double> fitter;
+			Vector<double> x, y;
+			Vector<bool> mask(x.size(), true);
+			Vector<double> estimates(3);
 			estimates[0] = 0.5;
 			estimates[1] = 2;
 			estimates[2] = 1;
@@ -365,11 +365,11 @@ int main() {
 			list.add(PolynomialSpectralElement(estimates));
 			fitter.setElements(list);
 			AlwaysAssert(fitter.fit(), AipsError);
-			Vector<Double> parms = fitter.getList()[0]->get();
+			Vector<double> parms = fitter.getList()[0]->get();
 			cout << "parms " << parms << endl;
 			cout << "niter " << fitter.getNumberIterations() << endl;
 			AlwaysAssert(allNear(parms, estimates, 1e-5), AipsError);
-			Vector<Double> bad(3);
+			Vector<double> bad(3);
 			bad[0] = 2;
 			bad[1] = 5;
 			bad[2] = 3;
@@ -392,18 +392,18 @@ int main() {
 	return 1;
 }
 
-void makeData (Vector<Double>& x, Vector<Double>& y, Vector<Bool>& m,
-		Double& amp, Double& cen, Double& sigma,
-		Double& p0, Double& p1)
+void makeData (Vector<double>& x, Vector<double>& y, Vector<bool>& m,
+		double& amp, double& cen, double& sigma,
+		double& p0, double& p1)
 {
-	Int n = 256;
+	int n = 256;
 	x.resize(n);
 	y.resize(n);
 	m.resize(n);
 	indgen(x);
 	x *= (2.3);
 	x += (1.0);
-	m = True;
+	m = true;
 	//
 	amp = 10.0;
 	cen = x(n/2);
@@ -414,20 +414,20 @@ void makeData (Vector<Double>& x, Vector<Double>& y, Vector<Bool>& m,
 	cerr << "Gaussian: " << amp << ", " << cen << ", " << sigma << endl;
 	cerr << "Polynomial: " << p0 << ", " << p1 << endl;
 	//
-	Vector<Double> pars(2);
+	Vector<double> pars(2);
 	pars(0) = p0;
 	pars(1) = p1;
 	PolynomialSpectralElement p(pars);
-	for (uInt i=0; i<x.nelements(); i++) {
+	for (unsigned int i=0; i<x.nelements(); i++) {
 		y(i) = g(x[i]) + p(x[i]);
 	}
 }
 
-void check (Double amp, Double cen, Double sig, Double p0, Double p1,
+void check (double amp, double cen, double sig, double p0, double p1,
 		const SpectralList& list)
 {
-	Double tol(1e-4);
-	Vector<Double> p;
+	double tol(1e-4);
+	Vector<double> p;
 	const SpectralElement *elG = list[0];
 	const SpectralElement *elP = list[1];
 
@@ -443,11 +443,11 @@ void check (Double amp, Double cen, Double sig, Double p0, Double p1,
 }
 
 
-void checkMasks (uInt n, const ProfileFit1D<Double>& fitter, Int start,
-		Int end)
+void checkMasks (unsigned int n, const ProfileFit1D<double>& fitter, int start,
+		int end)
 {
-	Vector<Bool> rangeMask = fitter.getRangeMask();
-	Vector<Bool> totalMask = fitter.getTotalMask();
+	Vector<bool> rangeMask = fitter.getRangeMask();
+	Vector<bool> totalMask = fitter.getTotalMask();
 	//
 	AlwaysAssert(rangeMask.nelements()==n, AipsError);
 	AlwaysAssert(totalMask.nelements()==n, AipsError);
@@ -457,79 +457,79 @@ void checkMasks (uInt n, const ProfileFit1D<Double>& fitter, Int start,
 	{
 		iStart(0) = 0;
 		iEnd(0) = start-1;
-		Vector<Bool> tmp = rangeMask(iStart, iEnd);
-		AlwaysAssert(allEQ(tmp, False), AipsError);
+		Vector<bool> tmp = rangeMask(iStart, iEnd);
+		AlwaysAssert(allEQ(tmp, false), AipsError);
 	}
 	{
 		iStart(0) = start;
 		iEnd(0) = end;
-		Vector<Bool> tmp = rangeMask(iStart, iEnd);
-		AlwaysAssert(allEQ(tmp, True), AipsError);
+		Vector<bool> tmp = rangeMask(iStart, iEnd);
+		AlwaysAssert(allEQ(tmp, true), AipsError);
 	}
 	{
 		iStart(0) = end+1;
 		iEnd(0) = n-1;
-		Vector<Bool> tmp = rangeMask(iStart, iEnd);
-		AlwaysAssert(allEQ(tmp, False), AipsError);
+		Vector<bool> tmp = rangeMask(iStart, iEnd);
+		AlwaysAssert(allEQ(tmp, false), AipsError);
 	}
 }
 
 GaussianMultipletSpectralElement makeMultiplet (
-	Vector<Double>& x, Vector<Double>& y,
-	const Vector<Double>& amp, const Vector<Double>& cen,
-	const Vector<Double>& sigma
+	Vector<double>& x, Vector<double>& y,
+	const Vector<double>& amp, const Vector<double>& cen,
+	const Vector<double>& sigma
 ) {
-	Double minx = cen[0] - 5*sigma[0];
-	Double maxx = cen[0] + 5*sigma[0];
-	for (uInt i=1; i<amp.size(); i++) {
+	double minx = cen[0] - 5*sigma[0];
+	double maxx = cen[0] + 5*sigma[0];
+	for (unsigned int i=1; i<amp.size(); i++) {
 		minx = min(minx, cen[i] - 5*sigma[i]);
 		maxx = max(maxx, cen[i] + 5*sigma[i]);
 	}
 	minx = (int)minx;
 	maxx = (int)maxx + 1;
-	x.resize((Int)(maxx-minx+1));
+	x.resize((int)(maxx-minx+1));
 	indgen(x);
 	x += minx;
 	y.resize(x.size());
 	vector<GaussianSpectralElement> g(amp.size());
-	Matrix<Double> r(g.size() - 1, 3, 0);
-	for (uInt i=0; i<amp.size(); i++) {
+	Matrix<double> r(g.size() - 1, 3, 0);
+	for (unsigned int i=0; i<amp.size(); i++) {
 		g[i] = GaussianSpectralElement(amp[i], cen[i], sigma[i]);
 		if(i > 0) {
 			r(i-1, 0) = amp[i]/amp[0];
 		}
 	}
 	GaussianMultipletSpectralElement gm(g, r);
-	for (uInt i=0; i<x.size(); i++) {
+	for (unsigned int i=0; i<x.size(); i++) {
 		y[i] = gm(x[i]);
 	}
 	return gm;
 }
 
 vector<LorentzianSpectralElement> makeLorentzians (
-	Vector<Double>& x, Vector<Double>& y,
-	const Vector<Double>& amp, const Vector<Double>& cen,
-	const Vector<Double>& fwhm
+	Vector<double>& x, Vector<double>& y,
+	const Vector<double>& amp, const Vector<double>& cen,
+	const Vector<double>& fwhm
 ) {
-	Double minx = cen[0] - 5*fwhm[0];
-	Double maxx = cen[0] + 5*fwhm[0];
-	for (uInt i=1; i<amp.size(); i++) {
+	double minx = cen[0] - 5*fwhm[0];
+	double maxx = cen[0] + 5*fwhm[0];
+	for (unsigned int i=1; i<amp.size(); i++) {
 		minx = min(minx, cen[i] - 5*fwhm[i]);
 		maxx = max(maxx, cen[i] + 5*fwhm[i]);
 	}
 	minx = (int)minx;
 	maxx = (int)maxx + 1;
-	x.resize((Int)(maxx-minx+1));
+	x.resize((int)(maxx-minx+1));
 	indgen(x);
 	x += minx;
 	y.resize(x.size());
 	vector<LorentzianSpectralElement> lse;
-	for (uInt i=0; i<amp.size(); i++) {
+	for (unsigned int i=0; i<amp.size(); i++) {
 		lse.push_back(LorentzianSpectralElement(amp[i], cen[i], fwhm[i]));
 	}
-	for (uInt i=0; i<x.size(); i++) {
+	for (unsigned int i=0; i<x.size(); i++) {
 		y[i] = 0;
-		for (uInt j=0; j<lse.size(); j++) {
+		for (unsigned int j=0; j<lse.size(); j++) {
 			y[i] += lse[j](x[i]);
 		}
 	}
@@ -538,7 +538,7 @@ vector<LorentzianSpectralElement> makeLorentzians (
 
 
 PowerLogPolynomialSpectralElement makePowerLogPoly(
-	Vector<Double>&x, Vector<Double>& y, const Vector<Double>& coeffs
+	Vector<double>&x, Vector<double>& y, const Vector<double>& coeffs
 ) {
 	x.resize(10);
 	x[0] = 1;
@@ -553,7 +553,7 @@ PowerLogPolynomialSpectralElement makePowerLogPoly(
 	x[9] = 25;
 	y.resize(x.size());
 	PowerLogPolynomialSpectralElement plp(coeffs);
-	for (uInt i=0; i<x.size(); i++) {
+	for (unsigned int i=0; i<x.size(); i++) {
 		y[i] = plp(x[i]);
 	}
 	return plp;
@@ -561,7 +561,7 @@ PowerLogPolynomialSpectralElement makePowerLogPoly(
 }
 
 PolynomialSpectralElement makePoly(
-	Vector<Double>&x, Vector<Double>& y, const Vector<Double>& coeffs
+	Vector<double>&x, Vector<double>& y, const Vector<double>& coeffs
 ) {
 	x.resize(10);
 	x[0] = 1;
@@ -576,7 +576,7 @@ PolynomialSpectralElement makePoly(
 	x[9] = 25;
 	y.resize(x.size());
 	PolynomialSpectralElement poly(coeffs);
-	for (uInt i=0; i<x.size(); i++) {
+	for (unsigned int i=0; i<x.size(); i++) {
 		y[i] = poly(x[i]);
 	}
 	return poly;

@@ -30,6 +30,7 @@
 #define SYNTHESIS_PBMATH1DAIRY_H
 
 #include <casacore/casa/aips.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/PBMath1D.h>
 #include <casacore/measures/Measures.h>
 
@@ -104,7 +105,7 @@ public:
 						       Quantity(0.0, "deg"),
 						       MDirection::Ref(MDirection::AZEL)),
 					    Quantity(1.0, "GHz")),
-	       Bool useSymmetricBeam=False);
+	       bool useSymmetricBeam=false);
 
   // Instantiation from a row in the Beam subTable
   //PBMath1DAiry(const Table& BeamSubTable, Int row, 
@@ -117,7 +118,7 @@ public:
   PBMath1DAiry& operator=(const PBMath1DAiry& other);
 
   // Clone the object
-  //  CountedPtr<PBMathInterface> clone();
+  //  std::shared_ptr<PBMathInterface> clone();
 
   //destructor
   ~PBMath1DAiry();  
@@ -129,7 +130,7 @@ public:
   // Bool flushToTable(Table& beamSubTable, Int iRow);
 
   // Summarize the construction data for this primary beam
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 

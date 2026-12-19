@@ -30,6 +30,8 @@
 #define SYNTHESIS_EVLACONVFUNC_H
 
 #include <casacore/images/Images/ImageInterface.h>
+#include <string>
+#include <memory>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <synthesis/MeasurementComponents/BeamCalc.h>
 #include <synthesis/MeasurementComponents/CFStore.h>
@@ -53,44 +55,44 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //: public PixelatedConvFunc<Complex>
   {
   public:
-    //    EVLAConvFunc(const CountedPtr<IlluminationConvFunc> ATerm):
+    //    EVLAConvFunc(const std::shared_ptr<IlluminationConvFunc> ATerm):
     //      ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p(), ATerm_p(ATerm)
     EVLAConvFunc():     
       ConvolutionFunction(),bandID_p(-1), polMap_p(), feedStokes_p()
     {};
     ~EVLAConvFunc() {};
     EVLAConvFunc& operator=(const EVLAConvFunc& other);
-    Int getVLABandID(Double& freq,String&telescopeName);
-    Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
+    int getVLABandID(double& freq,std::string&telescopeName);
+    bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R);
     void makeConvFunction(const ImageInterface<Complex>& image,
 			  const VisBuffer& vb,
-			  const Int wConvSize,
-			  const Float pa,
+			  const int wConvSize,
+			  const float pa,
 			  CFStore& cfs,
 			  CFStore& cfwts);
     int getVisParams(const VisBuffer& vb);
-    Int makePBPolnCoords(const VisBuffer&vb,
-			 const Vector<Int>& polMap,
-			 const Int& convSize,
-			 const Int& convSampling,
+    int makePBPolnCoords(const VisBuffer&vb,
+			 const Vector<int>& polMap,
+			 const int& convSize,
+			 const int& convSampling,
 			 const CoordinateSystem& skyCoord,
-			 const Int& skyNx, const Int& skyNy,
+			 const int& skyNx, const int& skyNy,
 			 CoordinateSystem& feedCoord,
-			 Vector<Int>& cfStokes);
+			 Vector<int>& cfStokes);
     //
     // Overloading these functions from ConvolutionFunction class
     //
-    void setPolMap(const Vector<Int>& polMap);
-    void setFeedStokes(const Vector<Int>& feedStokes);
+    void setPolMap(const Vector<int>& polMap);
+    void setFeedStokes(const Vector<int>& feedStokes);
   private:
-    Int bandID_p;
-    Float Diameter_p, Nant_p, HPBW, sigma;
+    int bandID_p;
+    float Diameter_p, Nant_p, HPBW, sigma;
     
     LogIO& logIO() {return logIO_p;}
     LogIO logIO_p;
-    Vector<Int> polMap_p;
-    Vector<Int> feedStokes_p;
-    CountedPtr<IlluminationConvFunc> ATerm_p;
+    Vector<int> polMap_p;
+    Vector<int> feedStokes_p;
+    std::shared_ptr<IlluminationConvFunc> ATerm_p;
   };
 };
 #endif

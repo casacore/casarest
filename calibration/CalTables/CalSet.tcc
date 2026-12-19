@@ -25,6 +25,8 @@
 //#
 
 #include <calibration/CalTables/CalSet.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 
 #include <calibration/CalTables/CalTable2.h>
 //#include <calibration/CalTables/CalTable.h>
@@ -63,14 +65,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // ------------------------------------------------------------------
 
 // From shape only, this is the solve context
-template<class T> CalSet<T>::CalSet(const Int& nSpw) :
+template<class T> CalSet<T>::CalSet(const int& nSpw) :
   calTableName_(""),
   nSpw_(nSpw),
   nPar_(0),
   nChan_(0),
   nElem_(0),
   nTime_(0),
-  spwOK_(nSpw_,False),
+  spwOK_(nSpw_,false),
   startChan_(nSpw_,0),  
   freq_(nSpw_,NULL),
   MJDStart_(nSpw_,NULL),
@@ -96,18 +98,18 @@ template<class T> CalSet<T>::CalSet(const Int& nSpw) :
 };
 
 // From shape only, this is the solve context
-template<class T> CalSet<T>::CalSet(const Int& nSpw,
-				    const Int& nPar,
-				    const Vector<Int>& nChan,
-				    const Int& nElem,
-				    const Vector<Int>& nTime) :
+template<class T> CalSet<T>::CalSet(const int& nSpw,
+				    const int& nPar,
+				    const Vector<int>& nChan,
+				    const int& nElem,
+				    const Vector<int>& nTime) :
   calTableName_(""),
   nSpw_(nSpw),
   nPar_(nPar),
   nChan_(nChan),
   nElem_(nElem),
   nTime_(nTime),
-  spwOK_(nSpw_,False),
+  spwOK_(nSpw_,false),
   startChan_(nSpw_,0),  
   freq_(nSpw_,NULL),
   MJDStart_(nSpw_,NULL),
@@ -136,18 +138,18 @@ template<class T> CalSet<T>::CalSet(const Int& nSpw,
 
 
 // From existing CalTable name, this is apply context
-template<class T> CalSet<T>::CalSet(const String& calTableName,
-				    const String& select,
-				    const Int& nSpw,
-				    const Int& nPar,
-				    const Int& nElem) : 
+template<class T> CalSet<T>::CalSet(const std::string& calTableName,
+				    const std::string& select,
+				    const int& nSpw,
+				    const int& nPar,
+				    const int& nElem) :
   calTableName_(calTableName),
   nSpw_(nSpw),
   nPar_(nPar),
   nChan_(nSpw,0),
   nElem_(nElem),
   nTime_(nSpw,0),
-  spwOK_(nSpw_,False),
+  spwOK_(nSpw_,false),
   startChan_(nSpw_,0),  
   freq_(nSpw_,NULL),
   MJDStart_(nSpw_,NULL),
@@ -183,10 +185,10 @@ template<class T> CalSet<T>::~CalSet() {
   deflate();
 }
 
-template<class T> void CalSet<T>::resize(const Int& nPar,
-					 const Vector<Int>& nChan,
-					 const Int& nElem,
-					 const Vector<Int>& nTime) {
+template<class T> void CalSet<T>::resize(const int& nPar,
+					 const Vector<int>& nChan,
+					 const int& nElem,
+					 const Vector<int>& nTime) {
   nPar_=nPar;
   nChan_=nChan;
   nElem_=nElem;
@@ -209,31 +211,31 @@ template<class T> void CalSet<T>::inflate() {
   // Delete exiting cache
   deflate();
 
-  for (Int ispw=0; ispw<nSpw_; ispw++) {
-    uInt ntime=nTime_(ispw);
+  for (int ispw=0; ispw<nSpw_; ispw++) {
+    unsigned int ntime=nTime_(ispw);
     if (ntime > 0) {
 
-      freq_[ispw]         = new Vector<Double>(nChan_(ispw),0.0);
+      freq_[ispw]         = new Vector<double>(nChan_(ispw),0.0);
       
-      MJDStart_[ispw]     = new Vector<Double>(ntime,0.0);
-      MJDStop_[ispw]      = new Vector<Double>(ntime,0.0);
-      MJDTimeStamp_[ispw] = new Vector<Double>(ntime,0.0);
-      fieldName_[ispw]    = new Vector<String>(ntime,"");
-      sourceName_[ispw]   = new Vector<String>(ntime,"");
-      fieldId_[ispw]      = new Vector<Int>(ntime,-1);
+      MJDStart_[ispw]     = new Vector<double>(ntime,0.0);
+      MJDStop_[ispw]      = new Vector<double>(ntime,0.0);
+      MJDTimeStamp_[ispw] = new Vector<double>(ntime,0.0);
+      fieldName_[ispw]    = new Vector<std::string>(ntime,"");
+      sourceName_[ispw]   = new Vector<std::string>(ntime,"");
+      fieldId_[ispw]      = new Vector<int>(ntime,-1);
 
       IPosition parshape(4,nPar_,nChan_(ispw),nElem_,ntime);
       par_[ispw]     = new Array<T>(parshape,T(1.0));
-      parOK_[ispw]   = new Array<Bool>(parshape,False);
-      parErr_[ispw]  = new Array<Float>(parshape,0.0f);
-      parSNR_[ispw]  = new Array<Float>(parshape,0.0f);
+      parOK_[ispw]   = new Array<bool>(parshape,false);
+      parErr_[ispw]  = new Array<float>(parshape,0.0f);
+      parSNR_[ispw]  = new Array<float>(parshape,0.0f);
 
       //      iSolutionOK_[ispw]  = new Matrix<Bool>(nElem_,ntime,False);
-      iFit_[ispw]         = new Matrix<Float>(nElem_,ntime,0.0f);
-      iFitwt_[ispw]       = new Matrix<Float>(nElem_,ntime,0.0f);
-      solutionOK_[ispw]   = new Vector<Bool>(ntime,False);
-      fit_[ispw]          = new Vector<Float>(ntime,0.0f);
-      fitwt_[ispw]        = new Vector<Float>(ntime,0.0f);
+      iFit_[ispw]         = new Matrix<float>(nElem_,ntime,0.0f);
+      iFitwt_[ispw]       = new Matrix<float>(nElem_,ntime,0.0f);
+      solutionOK_[ispw]   = new Vector<bool>(ntime,false);
+      fit_[ispw]          = new Vector<float>(ntime,0.0f);
+      fitwt_[ispw]        = new Vector<float>(ntime,0.0f);
     }
   }
 
@@ -246,7 +248,7 @@ template<class T> void CalSet<T>::deflate() {
   
   // Delete parameter memory
 
-  for (Int ispw=0; ispw<nSpw_; ispw++) {
+  for (int ispw=0; ispw<nSpw_; ispw++) {
     if (MJDStart_[ispw])     delete MJDStart_[ispw];
     if (MJDStop_[ispw])      delete MJDStop_[ispw];
     if (MJDTimeStamp_[ispw]) delete MJDTimeStamp_[ispw];
@@ -284,8 +286,8 @@ template<class T> void CalSet<T>::deflate() {
 
 
 
-template<class T> void CalSet<T>::load (const String& file, 
-					const String& select)
+template<class T> void CalSet<T>::load (const std::string& file,
+					const std::string& select)
 {
   // Load data from a calibration table
   // Input:
@@ -302,7 +304,7 @@ template<class T> void CalSet<T>::load (const String& file,
   LogMessage message(LogOrigin("CalSet","load"));
   
   // Decode the Jones matrix type
-  Int jonesType = 0;
+  int jonesType = 0;
   if (nPar_ == 1) jonesType = 1;
   if (nPar_ == 2) jonesType = 2;
   if (nPar_ == 4) jonesType = 3;
@@ -312,31 +314,31 @@ template<class T> void CalSet<T>::load (const String& file,
   svjtab.select2(select);
 
   // Get no. of antennas and time slots
-  Int numberAnt = svjtab.maxAntenna() + 1;
+  int numberAnt = svjtab.maxAntenna() + 1;
 
   //  cout << "Initial selection: " << timer.all_usec()/1.0e6 << endl;
   timer.mark();
 
   AlwaysAssert(numberAnt==nElem_,AipsError)
 
-  Int nDesc=svjtab.nRowDesc();
-  Vector<Int> spwmap(nDesc,-1);
+  int nDesc=svjtab.nRowDesc();
+  Vector<int> spwmap(nDesc,-1);
 
-  Vector<Int> nRowPerCDI;
+  Vector<int> nRowPerCDI;
   svjtab.rowsPerCalDescId(nRowPerCDI);
 
   //  cout << "Optimized CDI count: " << timer.all_usec()/1.0e6 << endl;
   timer.mark();
 
-  for (Int idesc=0;idesc<nDesc;idesc++) {
+  for (int idesc=0;idesc<nDesc;idesc++) {
 
     // This cal desc
     CalDescRecord* calDescRec = new CalDescRecord (svjtab.getRowDesc(idesc));
 
     // Get this spw ID
-    Vector<Int> spwlist;
+    Vector<int> spwlist;
     calDescRec->getSpwId(spwlist);
-    Int nSpw; spwlist.shape(nSpw);
+    int nSpw; spwlist.shape(nSpw);
     if (nSpw > 1) {};  // ERROR!!!  Should only be one spw per cal desc!
     spwmap(idesc)=spwlist(0);
 
@@ -345,19 +347,19 @@ template<class T> void CalSet<T>::load (const String& file,
     //  we cannot identify spws that do not occur in the MS.)
     if (spwlist(0)>nSpw_-1)
       throw(AipsError("Caltable '"+file+"' contains spw = "+
-		      String::toString(spwlist(0))+
+		      casacore::ValueToString(spwlist(0))+
 		      " which does not occur in the MS.  Cannot proceed."));
 
     // In next few steps, need to watch for repeat spws in new cal descs!!
 
     // Get number of channels this spw
-    Vector<Int> nchanlist;
+    Vector<int> nchanlist;
 
     calDescRec->getNumChan(nchanlist);
     nChan_(spwmap(idesc))=nchanlist(0);
 
     // Get channel range / start channel
-    Cube<Int> chanRange;
+    Cube<int> chanRange;
     calDescRec->getChanRange(chanRange);
     startChan_(spwmap(idesc))=chanRange(0,0,0);
 
@@ -377,20 +379,20 @@ template<class T> void CalSet<T>::load (const String& file,
   inflate();
 
   // Remember if we found and filled any solutions
-  Bool solfillok(False);
+  bool solfillok(false);
 
   //  cout << "CalSet inflated: " << timer.all_usec()/1.0e6 << endl;
 
 
   // Fill per caldesc
-  Double ttime(0.0);
-  for (Int idesc=0;idesc<nDesc;idesc++) {
+  double ttime(0.0);
+  for (int idesc=0;idesc<nDesc;idesc++) {
 
     //    cout << "CDI = " << idesc << " "<< flush;
 
     timer.mark();
 
-    Int thisSpw=spwmap(idesc);
+    int thisSpw=spwmap(idesc);
       
     // Reopen and globally select caltable
     //SolvableVisJonesTable svjtabspw(file);
@@ -402,28 +404,28 @@ template<class T> void CalSet<T>::load (const String& file,
     // isolate this caldesc:
     ostringstream selectstr;
     selectstr << "CAL_DESC_ID == " << idesc;
-    String caldescsel; caldescsel = selectstr.str();
+    std::string caldescsel; caldescsel = selectstr.str();
     svjtabspw.select2(caldescsel);
 
     //    cout << " CDIsel: " << timer.all_usec()/1.0e6 << flush;
 
     //    cout << "Sorting..." << endl;
-    Block<String> scol(1);
+    Block<std::string> scol(1);
     scol[0]="TIME";
     svjtabspw.sort2(scol);
 
     //    cout << " Sort: " << timer.all_usec()/1.0e6 << flush;
 
-    Int nrow = svjtabspw.nRowMain();
+    int nrow = svjtabspw.nRowMain();
     IPosition out(3,0,0,0);   // par, chan, row
     IPosition in(4,0,0,0,0);  // par, chan, ant, slot
     if (nrow>0) {
 
       // Found some solutions to fill
-      solfillok=True;
+      solfillok=true;
 
       // Ensure sorted on time
-      Block <String> sortCol(1,"TIME");
+      Block <std::string> sortCol(1,"TIME");
       svjtabspw.sort2(sortCol);
       
       // Extract the gain table columns
@@ -431,31 +433,31 @@ template<class T> void CalSet<T>::load (const String& file,
       ROSolvableCalSetMCol<T> *svjmcol;
       svjmcol= new ROSolvableCalSetMCol<T>(svjtabspw);
 
-      Vector<Int>    calDescId;  (*svjmcol).calDescId().getColumn(calDescId);
-      Vector<Double> time;       (*svjmcol).time().getColumn(time);
-      Vector<Double> interval;   (*svjmcol).interval().getColumn(interval);
-      Vector<Int>    antenna1;   (*svjmcol).antenna1().getColumn(antenna1);
+      Vector<int>    calDescId;  (*svjmcol).calDescId().getColumn(calDescId);
+      Vector<double> time;       (*svjmcol).time().getColumn(time);
+      Vector<double> interval;   (*svjmcol).interval().getColumn(interval);
+      Vector<int>    antenna1;   (*svjmcol).antenna1().getColumn(antenna1);
       //      cout << "antennas = " << antenna1 << endl;
-      Vector<Int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
+      Vector<int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
       //      cout << "fieldId = " << fieldId << endl;
-      Vector<String> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
-      Vector<String> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
-      Vector<Bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
-      Vector<Float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
-      Vector<Float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
+      Vector<std::string> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
+      Vector<std::string> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
+      Vector<bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
+      Vector<float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
+      Vector<float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
       Array<T> gain;       (*svjmcol).gain().getColumn(gain);
-      Cube<Bool>     solOk;      (*svjmcol).solnOk().getColumn(solOk);
-      Cube<Float>    fit;        (*svjmcol).fit().getColumn(fit);
-      Cube<Float>    fitWt;      (*svjmcol).fitWgt().getColumn(fitWt);
-      Cube<Bool>     flag;       (*svjmcol).flag().getColumn(flag);
-      Cube<Float>    snr;        (*svjmcol).snr().getColumn(snr);
+      Cube<bool>     solOk;      (*svjmcol).solnOk().getColumn(solOk);
+      Cube<float>    fit;        (*svjmcol).fit().getColumn(fit);
+      Cube<float>    fitWt;      (*svjmcol).fitWgt().getColumn(fitWt);
+      Cube<bool>     flag;       (*svjmcol).flag().getColumn(flag);
+      Cube<float>    snr;        (*svjmcol).snr().getColumn(snr);
 
       // Read the calibration information
-      Double lastTime(-1.0), thisTime(0.0), thisInterval(0.0);
-      Int islot(-1);
-      Int iant;
+      double lastTime(-1.0), thisTime(0.0), thisInterval(0.0);
+      int islot(-1);
+      int iant;
 
-      for (Int irow=0; irow<nrow; irow++) {
+      for (int irow=0; irow<nrow; irow++) {
 	out(2)=irow;
 
 	thisTime=time(irow);
@@ -488,12 +490,12 @@ template<class T> void CalSet<T>::load (const String& file,
 	(*iFit_[thisSpw])(iant,islot) = fit(0,0,irow);
 	(*iFitwt_[thisSpw])(iant,islot) = fitWt(0,0,irow);
 	
-	for (Int ichan=0; ichan<nChan_(thisSpw); ichan++) {
+	for (int ichan=0; ichan<nChan_(thisSpw); ichan++) {
 
 
 	  out(1)=in(1)=ichan;
 
-	  for (Int ipar=0; ipar<nPar_; ipar++) {
+	  for (int ipar=0; ipar<nPar_; ipar++) {
 	    in(0)=out(0)=ipar;
 	    (*par_[thisSpw])(in)=gain(out);
 	    (*parOK_[thisSpw])(in) = (solOk(out) && !flag(out));
@@ -506,7 +508,7 @@ template<class T> void CalSet<T>::load (const String& file,
 
     //    cout << "cs fields = " << *fieldId_[thisSpw] << endl;
 
-    Double itime=timer.all_usec()/1.0e6;
+    double itime=timer.all_usec()/1.0e6;
     ttime+=itime;
 
     //    cout << " Totals: " << itime << " " << ttime << endl;
@@ -521,7 +523,7 @@ template<class T> void CalSet<T>::load (const String& file,
 
 };
 
-template<class T> void CalSet<T>::initCalTableDesc(const String& type, const Int& parType)
+template<class T> void CalSet<T>::initCalTableDesc(const std::string& type, const int& parType)
 {
   if (calTabDesc_) {delete calTabDesc_;calTabDesc_=NULL;}
   calTabDesc_=new CalTableDesc2(type,parType);
@@ -532,10 +534,10 @@ template<class T> void CalSet<T>::attach()
 }
 
 
-template<class T> void CalSet<T>::store (const String& file, 
-					 const String& type,
-					 const Bool& append,
-					 const String& msname)
+template<class T> void CalSet<T>::store (const std::string& file,
+					 const std::string& type,
+					 const bool& append,
+					 const std::string& msname)
 {
   // Write the solutions to an output calibration table
   // Input:
@@ -544,8 +546,8 @@ template<class T> void CalSet<T>::store (const String& file,
   //
 
   // total rows to be written per Spw
-  Vector<Int> nRow(nSpw_,0);
-  for (Int iSpw=0;iSpw<nSpw_;iSpw++) 
+  Vector<int> nRow(nSpw_,0);
+  for (int iSpw=0;iSpw<nSpw_;iSpw++)
     if (solutionOK_[iSpw])
       nRow(iSpw)=nElem_*ntrue(*(solutionOK_[iSpw]));
 
@@ -555,9 +557,9 @@ template<class T> void CalSet<T>::store (const String& file,
 
   // Initialization:
   // No. of rows in cal_main, cal_desc and cal_history
-  Int nMain = 0; 
-  Int nDesc = 0;
-  Int nHist = 0;
+  int nMain = 0;
+  int nDesc = 0;
+  int nHist = 0;
   
   if (calTabDesc_ == NULL)
     {
@@ -592,19 +594,19 @@ template<class T> void CalSet<T>::store (const String& file,
   
   // Write every spw w/ max number of channels 
   //  (eventually, CalTable should permit variable-shape cols)
-  Int maxNumChan(1);
-  for (Int iSpw=0; iSpw<nSpw_; iSpw++) 
+  int maxNumChan(1);
+  for (int iSpw=0; iSpw<nSpw_; iSpw++)
     if (par_[iSpw]!=NULL) 
       maxNumChan=max(maxNumChan,nChan_(iSpw));
 
   // Some default values
-  Double dzero = 0;
+  double dzero = 0;
   IPosition ip(2,1,maxNumChan);
 
   // CalDesc Sub-table records
   CalDescRecord* descRec;
-  Vector<Int> calDescNum(nSpw_); calDescNum=-1;
-  for (Int iSpw=0; iSpw<nSpw_; iSpw++) {
+  Vector<int> calDescNum(nSpw_); calDescNum=-1;
+  for (int iSpw=0; iSpw<nSpw_; iSpw++) {
 
     // Write a CalDesc for each spw which has solutions
     // Note: CalDesc index != SpwId, in general
@@ -617,13 +619,13 @@ template<class T> void CalSet<T>::store (const String& file,
       // Check if this spw already in CAL_DESC 
       //      cout << "spwCol = " << cd.spwId().getColumn() << endl;
 
-      Bool newCD(True);
-      for (Int iCD=0;iCD<nDesc;iCD++) {
+      bool newCD(true);
+      for (int iCD=0;iCD<nDesc;iCD++) {
 
 	IPosition iCDip(1,0);
 	if ( iSpw==(cd.spwId()(iCD))(iCDip) ) {
 	  // Don't need new CAL_DESC entry
-	  newCD=False;
+	  newCD=false;
 	  calDescNum(iSpw)=iCD;
 	  break;
 	}
@@ -632,13 +634,13 @@ template<class T> void CalSet<T>::store (const String& file,
       if (newCD) {
 
 	// Cal_desc fields
-	Vector <Int> spwId(1,iSpw);
-	Matrix <Double> chanFreq(ip, dzero); 
-	Matrix <Double> chanWidth(ip, dzero);
-	Array <String> polznType(ip, String());
-	Cube <Int> chanRange(IPosition(3,2,1,maxNumChan), 0);
-	Vector <Int> numChan(1,nChan_(iSpw));
-	for (Int ichan=0; ichan<nChan_(iSpw); ichan++) {
+	Vector <int> spwId(1,iSpw);
+	Matrix <double> chanFreq(ip, dzero);
+	Matrix <double> chanWidth(ip, dzero);
+	Array <std::string> polznType(ip, std::string());
+	Cube <int> chanRange(IPosition(3,2,1,maxNumChan), 0);
+	Vector <int> numChan(1,nChan_(iSpw));
+	for (int ichan=0; ichan<nChan_(iSpw); ichan++) {
 	  chanRange(0,0,ichan)=startChan_(iSpw);
 	  chanRange(1,0,ichan)=startChan_(iSpw) + nChan_(iSpw) -1;
 	}
@@ -677,80 +679,80 @@ template<class T> void CalSet<T>::store (const String& file,
   
   // Starting row in this slot
 
-  for (Int iSpw=0; iSpw<nSpw_; iSpw++) {
+  for (int iSpw=0; iSpw<nSpw_; iSpw++) {
 
     // Write table for spws which have solutions
     if (par_[iSpw]!=NULL) {
 
       // Create references to cal data for this spw
-      Vector<Bool>    thisSolOK;        thisSolOK.reference(*(solutionOK_[iSpw]));
-      Vector<Double>  thisMJDTimeStamp; thisMJDTimeStamp.reference(*(MJDTimeStamp_[iSpw]));
-      Vector<Double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
-      Vector<Double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
-      Vector<Int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
-      Vector<String>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
-      Vector<String>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
-      Vector<Float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
-      Vector<Float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
+      Vector<bool>    thisSolOK;        thisSolOK.reference(*(solutionOK_[iSpw]));
+      Vector<double>  thisMJDTimeStamp; thisMJDTimeStamp.reference(*(MJDTimeStamp_[iSpw]));
+      Vector<double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
+      Vector<double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
+      Vector<int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
+      Vector<std::string>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
+      Vector<std::string>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
+      Vector<float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
+      Vector<float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
       //      Array<Complex>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
       Array<T>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
       //      Matrix<Bool>    thisISolutionOK;  thisISolutionOK.reference(*(iSolutionOK_[iSpw]));
-      Matrix<Float>   thisIFit;         thisIFit.reference(*(iFit_[iSpw]));
-      Matrix<Float>   thisIFitwt;       thisIFitwt.reference(*(iFitwt_[iSpw]));
+      Matrix<float>   thisIFit;         thisIFit.reference(*(iFit_[iSpw]));
+      Matrix<float>   thisIFitwt;       thisIFitwt.reference(*(iFitwt_[iSpw]));
 
-      Int thisnRow=nRow(iSpw);
+      int thisnRow=nRow(iSpw);
       
       // Only if there are rows to add to table
       if (thisnRow > 0) {
 
 	// These are constant columns (with boring values, currently)
-	Vector<Double> timeEP(thisnRow,0.0);
-	Vector<Int> feed1(thisnRow,0);
-	Vector<Int> arrayId(thisnRow,0);
-	Vector<Int> obsId(thisnRow,0);
-	Vector<Int> scanNum(thisnRow,0);
-	Vector<Int> procId(thisnRow,0);
-	Vector<Int> stateId(thisnRow,0);
-	Vector<Int> phaseId(thisnRow,0);
-	Vector<Int> pulsarBin(thisnRow,0);
-	Vector<Int> pulsarGateId(thisnRow,0);
-	Vector<Int> freqGroup(thisnRow,0);
-	Vector<Int> calHistId(thisnRow,0);
+	Vector<double> timeEP(thisnRow,0.0);
+	Vector<int> feed1(thisnRow,0);
+	Vector<int> arrayId(thisnRow,0);
+	Vector<int> obsId(thisnRow,0);
+	Vector<int> scanNum(thisnRow,0);
+	Vector<int> procId(thisnRow,0);
+	Vector<int> stateId(thisnRow,0);
+	Vector<int> phaseId(thisnRow,0);
+	Vector<int> pulsarBin(thisnRow,0);
+	Vector<int> pulsarGateId(thisnRow,0);
+	Vector<int> freqGroup(thisnRow,0);
+	Vector<int> calHistId(thisnRow,0);
 	
 	// This is constant
-	Vector<Int> calDescId(thisnRow,calDescNum(iSpw));
+	Vector<int> calDescId(thisnRow,calDescNum(iSpw));
 	
 	// These are constant per slot
 	//   (these cols should be incremental)
-	Vector<Double> time(thisnRow,0.0);
-	Vector<Double> interval(thisnRow,0.0);
-	Vector<Int>    fieldId(thisnRow,0);
-	Vector<String> fieldName(thisnRow,"");
-	Vector<String> sourceName(thisnRow,"");
-	Vector<Bool>   totalSolOk(thisnRow,False);
-	Vector<Float>  totalFit(thisnRow,0.0);
-	Vector<Float>  totalFitWt(thisnRow,0.0);
+	Vector<double> time(thisnRow,0.0);
+	Vector<double> interval(thisnRow,0.0);
+	Vector<int>    fieldId(thisnRow,0);
+	Vector<std::string> fieldName(thisnRow,"");
+	Vector<std::string> sourceName(thisnRow,"");
+	Vector<bool>   totalSolOk(thisnRow,false);
+	Vector<float>  totalFit(thisnRow,0.0);
+	Vector<float>  totalFitWt(thisnRow,0.0);
 	
 	// These vary
-	Vector<Int>    antenna1(thisnRow,0);
+	Vector<int>    antenna1(thisnRow,0);
 	Cube<T>  gain(IPosition(3,nPar(),maxNumChan,thisnRow),T(0.0));
-	Cube<Bool>     solOk(nPar(),maxNumChan,thisnRow,False);
-	Cube<Float>    fit(1,maxNumChan,thisnRow,0.0);
-	Cube<Float>    fitWt(1,maxNumChan,thisnRow,0.0);
-	Cube<Bool>     flag(nPar(),maxNumChan,thisnRow,False);
-	Cube<Float>    snr(nPar(),maxNumChan,thisnRow,False);
+	Cube<bool>     solOk(nPar(),maxNumChan,thisnRow,false);
+	Cube<float>    fit(1,maxNumChan,thisnRow,0.0);
+	Cube<float>    fitWt(1,maxNumChan,thisnRow,0.0);
+	Cube<bool>     flag(nPar(),maxNumChan,thisnRow,false);
+	Cube<float>    snr(nPar(),maxNumChan,thisnRow,false);
 
 	IPosition out(3,0,0,0);   // par, chan, row
 	IPosition in(4,0,0,0,0);  // par, chan, ant, slot
-	Int thisRow(0);
-	for (Int islot = 0; islot < nTime_(iSpw); islot++) {
+	int thisRow(0);
+	for (int islot = 0; islot < nTime_(iSpw); islot++) {
 	  in(3)=islot;
 	  if (thisSolOK(islot)) {
 	    
 	    // Fill slot-constant cols:
 	    Slice thisSlice(thisRow,nElem_);
 	    time(thisSlice)=thisMJDTimeStamp(islot);
-	    Double dt=(thisMJDStop(islot) - thisMJDStart(islot));
+	    double dt=(thisMJDStop(islot) - thisMJDStart(islot));
 	    if (dt<0.0) dt=1.0;
 	    interval(thisSlice)=dt;
 	    fieldId(thisSlice)=thisFieldId(islot);
@@ -761,7 +763,7 @@ template<class T> void CalSet<T>::store (const String& file,
 	    totalFitWt(thisSlice)=thisFitwt(islot);
 	    
 	    // Loop over the number of antennas
-	    for (Int iant = 0; iant < nElem_; iant++) {
+	    for (int iant = 0; iant < nElem_; iant++) {
 	      out(2)=thisRow;
 	      in(2)=iant;
 	      // Antenna index
@@ -772,14 +774,14 @@ template<class T> void CalSet<T>::store (const String& file,
 			    IPosition(4,nPar()-1,nChan_(iSpw)-1,iant,islot)).nonDegenerate(2);
 
 	      // Per-chan fit pars
-	      for (Int ichan=0; ichan<nChan_(iSpw); ichan++) {
+	      for (int ichan=0; ichan<nChan_(iSpw); ichan++) {
 		// Gain stats  (slot constant, per spw?)
 		//solOk(0,ichan,thisRow) = thisISolutionOK(iant,islot);
 		fit(0,ichan,thisRow) = thisIFit(iant,islot);
 		fitWt(0,ichan,thisRow) = thisIFitwt(iant,islot);
 
 
-		for (Int ipar=0; ipar<nPar(); ++ipar) {
+		for (int ipar=0; ipar<nPar(); ++ipar) {
 		  solOk(ipar,ichan,thisRow) = parOK(iSpw)(IPosition(4,ipar,ichan,iant,islot));
 		  flag(ipar,ichan,thisRow) = !solOk(ipar,ichan,thisRow);
 		  snr(ipar,ichan,thisRow) = parSNR(iSpw)(IPosition(4,ipar,ichan,iant,islot));

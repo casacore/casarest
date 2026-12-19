@@ -40,9 +40,9 @@ namespace casacore{
   {
   public:
     IlluminationConvFunc(): TabulatedConvFunc() 
-    {expTableReady=cexpTableReady=sigmaReady=False;pa_p=1000.0;};
-    IlluminationConvFunc(Int n): TabulatedConvFunc(n)
-    {expTableReady=cexpTableReady=sigmaReady=False;pa_p=1000.0;};
+    {expTableReady=cexpTableReady=sigmaReady=false;pa_p=1000.0;};
+    IlluminationConvFunc(int n): TabulatedConvFunc(n)
+    {expTableReady=cexpTableReady=sigmaReady=false;pa_p=1000.0;};
     ~IlluminationConvFunc() {};
 
     IlluminationConvFunc& operator=(const IlluminationConvFunc& other)
@@ -53,60 +53,60 @@ namespace casacore{
     {
       return *this;
     }
-    void initExpTable(Int n, CF_TYPE step)  {ExpTable.build(n,step);expTableReady=True;};
-    void initCExpTable(Int n)               {CExpTable.build(n);cexpTableReady=True;};
-    void setSigma(Double s)                 {sigma = s;sigmaReady=True;}
+    void initExpTable(int n, CF_TYPE step)  {ExpTable.build(n,step);expTableReady=true;};
+    void initCExpTable(int n)               {CExpTable.build(n);cexpTableReady=true;};
+    void setSigma(double s)                 {sigma = s;sigmaReady=true;}
 
-    Bool isReady() {return (expTableReady & cexpTableReady & sigmaReady);}
+    bool isReady() {return (expTableReady & cexpTableReady & sigmaReady);}
 
-    CF_TYPE area(Vector<Int>& convSupport, Vector<Double>& uvScale);
-    Vector<Int> supportSize(Vector<Double>& uvScale);
+    CF_TYPE area(Vector<int>& convSupport, Vector<double>& uvScale);
+    Vector<int> supportSize(Vector<double>& uvScale);
 
     CF_TYPE getValue(Vector<CF_TYPE>& coord, Vector<CF_TYPE>& offset) 
     {
       throw(AipsError("This version of IlluminationConvFunc::getValue() is not useful."));
       return 0;
     };
-    virtual CF_TYPE getValue(Double *coord,
-			     Double *raoff1,  Double *raoff2, 
-			     Double *decoff1, Double *decoff2,
-			     Double *area,
-			     Int *doGrad,
+    virtual CF_TYPE getValue(double *coord,
+			     double *raoff1,  double *raoff2,
+			     double *decoff1, double *decoff2,
+			     double *area,
+			     int *doGrad,
 			     Complex& weight,
 			     Complex& dweight1,
 			     Complex& dweight2,
-			     Double& currentCFPA
+			     double& currentCFPA
 			     //		  ,Double lsigma
 			     );
     int getVisParams(const casacore::VisBuffer&, const CoordinateSystem& skyCoord=CoordinateSystem()) {return 0;};
     void makeConvFunction(const casacore::ImageInterface<std::complex<float> >&, 
-			  const casacore::VisBuffer&, casacore::Int, casacore::Float, 
+			  const casacore::VisBuffer&, int, float,
 			  casacore::CFStore&, casacore::CFStore&) {};
     void setPolMap(const casacore::Vector<int>&polMap) {(void)polMap;};
     void setFeedStokes(const casacore::Vector<int>&feedStokes) {(void)feedStokes;};
     void setParams(const casacore::Vector<int>& polMap, const casacore::Vector<int>& feedStokes)
     {(void)polMap;(void)feedStokes;};
 
-    Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R) 
+    bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
     {throw(AipsError("IlluminationConvFunc::findSupport() not implemented"));};
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
-				     ImageInterface<Float>& theavgPB,
-				     Bool reset=True)
+				     ImageInterface<float>& theavgPB,
+				     bool reset=true)
       {throw(AipsError("IlluminationConvFunc::makeAverageRes() called"));};
 
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     ImageInterface<Complex>& theavgPB,
-				     Bool reset=True)
+				     bool reset=true)
       {throw(AipsError("IlluminationConvFunc::makeAverageRes() called"));};
 
 		  
   private:
     ExpCache<CF_TYPE> ExpTable;
     CExp3<CF_TYPE> CExpTable;
-    Double sigma, pa_p;
-    Bool expTableReady,cexpTableReady,sigmaReady;
+    double sigma, pa_p;
+    bool expTableReady,cexpTableReady,sigmaReady;
   };
 
 };

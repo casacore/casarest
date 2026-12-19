@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalHistRecord.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/casa/Arrays.h>
 
@@ -82,7 +83,7 @@ void CalHistoryRecord::addRec (const Record& newRec)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::defineCalParms (const String& calParms)
+void CalHistoryRecord::defineCalParms (const std::string& calParms)
 {
 // Define the CAL_PARMS field value
 // Input:
@@ -97,7 +98,7 @@ void CalHistoryRecord::defineCalParms (const String& calParms)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::defineCalTables (const String& calTables)
+void CalHistoryRecord::defineCalTables (const std::string& calTables)
 {
 // Define the CAL_TABLES field value
 // Input:
@@ -112,7 +113,7 @@ void CalHistoryRecord::defineCalTables (const String& calTables)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::defineCalSelect (const String& calSelect)
+void CalHistoryRecord::defineCalSelect (const std::string& calSelect)
 {
 // Define the CAL_SELECT field value
 // Input:
@@ -127,7 +128,7 @@ void CalHistoryRecord::defineCalSelect (const String& calSelect)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::defineCalNotes (const String& calNotes)
+void CalHistoryRecord::defineCalNotes (const std::string& calNotes)
 {
 // Define the CAL_NOTES field value
 // Input:
@@ -142,7 +143,7 @@ void CalHistoryRecord::defineCalNotes (const String& calNotes)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::getCalParms (String& calParms)
+void CalHistoryRecord::getCalParms (std::string& calParms)
 {
 // Get the CAL_PARMS field value
 // Output:
@@ -155,7 +156,7 @@ void CalHistoryRecord::getCalParms (String& calParms)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::getCalTables (String& calTables)
+void CalHistoryRecord::getCalTables (std::string& calTables)
 {
 // Get the CAL_TABLES field value
 // Output:
@@ -168,7 +169,7 @@ void CalHistoryRecord::getCalTables (String& calTables)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::getCalSelect (String& calSelect)
+void CalHistoryRecord::getCalSelect (std::string& calSelect)
 {
 // Get the CAL_SELECT field value
 // Output:
@@ -181,7 +182,7 @@ void CalHistoryRecord::getCalSelect (String& calSelect)
 
 //----------------------------------------------------------------------------
 
-void CalHistoryRecord::getCalNotes (String& calNotes)
+void CalHistoryRecord::getCalNotes (std::string& calNotes)
 {
 // Get the CAL_NOTES field value
 // Output:

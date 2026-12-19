@@ -9,13 +9,14 @@
 #define VisibilityIteratorAsync_H_
 
 #include <set>
+#include <string>
 using std::set;
 
 #include "VisibilityIterator.h"
 #include "UtilJ.h"
 
 
-#define NotImplementedROVIA throw utilj::AipsErrorTrace (String ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
+#define NotImplementedROVIA throw utilj::AipsErrorTrace (std::string ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
 
 namespace casacore {
 
@@ -99,37 +100,37 @@ public:
     static ROVisibilityIterator *
     create (const MeasurementSet & ms,
             const PrefetchColumns & prefetchColumns,
-            const Block<Int> & sortColumns,
-            Double timeInterval=0,
-            Int nReadAheadBuffers = -1);
+            const Block<int> & sortColumns,
+            double timeInterval=0,
+            int nReadAheadBuffers = -1);
 
     static ROVisibilityIterator *
     create (const MeasurementSet & ms,
             const PrefetchColumns & prefetchColumns,
-            const Block<Int> & sortColumns,
-            const Bool addDefaultSortCols,
-            Double timeInterval=0,
-            Int nReadAheadBuffers = -1);
+            const Block<int> & sortColumns,
+            const bool addDefaultSortCols,
+            double timeInterval=0,
+            int nReadAheadBuffers = -1);
 
     static ROVisibilityIterator *
     create (const Block<MeasurementSet> & mss,
             const PrefetchColumns & prefetchColumns,
-            const Block<Int> & sortColumns,
-            Double timeInterval=0,
-            Int nReadAheadBuffers = -1);
+            const Block<int> & sortColumns,
+            double timeInterval=0,
+            int nReadAheadBuffers = -1);
 
     static ROVisibilityIterator *
     create (const Block<MeasurementSet> & mss,
             const PrefetchColumns & prefetchColumns,
-            const Block<Int> & sortColumns,
-            const Bool addDefaultSortCols,
-            Double timeInterval=0,
-            Int nReadAheadBuffers = -1);
+            const Block<int> & sortColumns,
+            const bool addDefaultSortCols,
+            double timeInterval=0,
+            int nReadAheadBuffers = -1);
 
     static ROVisibilityIterator *
     create (const ROVisibilityIterator &,
             const PrefetchColumns & prefetchColumns,
-            Int nReadAheadBuffers = -1);
+            int nReadAheadBuffers = -1);
 
     ~ROVisibilityIteratorAsync ();
 
@@ -138,11 +139,11 @@ public:
 
     void attachVisBuffer (VisBuffer & vb);
     void detachVisBuffer (VisBuffer & vb);
-    void getChannelSelection(Block< Vector<Int> >& ,
-                             Block< Vector<Int> >& ,
-                             Block< Vector<Int> >& ,
-                             Block< Vector<Int> >& ,
-                             Block< Vector<Int> >& );
+    void getChannelSelection(Block< Vector<int> >& ,
+                             Block< Vector<int> >& ,
+                             Block< Vector<int> >& ,
+                             Block< Vector<int> >& ,
+                             Block< Vector<int> >& );
     PrefetchColumns getPrefetchColumns () const;
     VisBuffer * getVisBuffer ();
 
@@ -163,27 +164,27 @@ public:
 
     void setPrefetchColumns (const PrefetchColumns & prefetchColumns);
 
-    ROVisibilityIterator& selectChannel(Int nGroup=1,
-                                        Int start=0,
-                                        Int width=0,
-                                        Int increment=1,
-                                        Int spectralWindow=-1);
+    ROVisibilityIterator& selectChannel(int nGroup=1,
+                                        int start=0,
+                                        int width=0,
+                                        int increment=1,
+                                        int spectralWindow=-1);
 
-    ROVisibilityIterator& selectChannel(Block< Vector<Int> >& blockNGroup,
-                                        Block< Vector<Int> >& blockStart,
-                                        Block< Vector<Int> >& blockWidth,
-                                        Block< Vector<Int> >& blockIncr,
-                                        Block< Vector<Int> >& blockSpw);
+    ROVisibilityIterator& selectChannel(Block< Vector<int> >& blockNGroup,
+                                        Block< Vector<int> >& blockStart,
+                                        Block< Vector<int> >& blockWidth,
+                                        Block< Vector<int> >& blockIncr,
+                                        Block< Vector<int> >& blockSpw);
 
 
     ROVisibilityIterator&
-    selectVelocity(Int ,
+    selectVelocity(int ,
                    const MVRadialVelocity& ,
                    const MVRadialVelocity& ,
                    MRadialVelocity::Types ,
-                   MDoppler::Types , Bool );
-    void setInterval(Double timeInterval);
-    void setRowBlocking(Int nRow);
+                   MDoppler::Types , bool );
+    void setInterval(double timeInterval);
+    void setRowBlocking(int nRow);
 
 
     //
@@ -193,8 +194,8 @@ public:
     // -1.
 
     static int getDefaultNBuffers ();
-    static String getAipsRcBase();
-    static Bool isAsynchronousIoEnabled ();
+    static std::string getAipsRcBase();
+    static bool isAsynchronousIoEnabled ();
     static PrefetchColumns prefetchColumnsAll ();
     static PrefetchColumns prefetchAllColumnsExcept (int firstColumnId, ...);
     static PrefetchColumns prefetchColumns (int firstColumnId, ...);
@@ -206,93 +207,93 @@ public:
     // permitted.  During integration some methods may be found to be more important to the use of ROVIA
     // and a way may be found to implement them in ROVIA.
 
-    Bool allBeamOffsetsZero() const { NotImplementedROVIA; }
-    void allSelectedSpectralWindows(Vector<Int>& , Vector<Int>& ) { NotImplementedROVIA; }
-    Vector<Int>& antenna1(Vector<Int>& ) const { NotImplementedROVIA; }
-    Vector<Int>& antenna2(Vector<Int>& ) const { NotImplementedROVIA; }
-    const Vector<String>& antennaMounts() const { NotImplementedROVIA; }
-    Vector<MDirection> azel(Double ) const { NotImplementedROVIA; }
-    MDirection azel0(Double ) const { NotImplementedROVIA; }
-    Vector<Int>& channel(Vector<Int>& ) const { NotImplementedROVIA; }
-    Int channelGroupSize() const { NotImplementedROVIA; }
-    Int channelIndex() const { NotImplementedROVIA; }
+    bool allBeamOffsetsZero() const { NotImplementedROVIA; }
+    void allSelectedSpectralWindows(Vector<int>& , Vector<int>& ) { NotImplementedROVIA; }
+    Vector<int>& antenna1(Vector<int>& ) const { NotImplementedROVIA; }
+    Vector<int>& antenna2(Vector<int>& ) const { NotImplementedROVIA; }
+    const Vector<std::string>& antennaMounts() const { NotImplementedROVIA; }
+    Vector<MDirection> azel(double ) const { NotImplementedROVIA; }
+    MDirection azel0(double ) const { NotImplementedROVIA; }
+    Vector<int>& channel(Vector<int>& ) const { NotImplementedROVIA; }
+    int channelGroupSize() const { NotImplementedROVIA; }
+    int channelIndex() const { NotImplementedROVIA; }
     Vector<SquareMatrix<Complex,2> >& CJones(Vector<SquareMatrix<Complex,2> >& ) const { NotImplementedROVIA; }
-    Vector<Int>& corrType(Vector<Int>& ) const { NotImplementedROVIA; }
-    Int dataDescriptionId() const { NotImplementedROVIA; }
-    Bool existsWeightSpectrum() const { NotImplementedROVIA; }
-    Vector<Double>& exposure(Vector<Double>& /*expo*/) const { NotImplementedROVIA; }
-    Vector<Int>& feed1(Vector<Int>& ) const { NotImplementedROVIA; }
-    Vector<Int>& feed2(Vector<Int>& ) const { NotImplementedROVIA; }
-    Vector<Float> feed_pa(Double ) const { NotImplementedROVIA; }
-    Int fieldId() const { NotImplementedROVIA; }
-    Array<Bool>& flagCategory(Array<Bool>& /*flagCategories*/) const { NotImplementedROVIA; }
-    Cube<Float>& floatData(Cube<Float>& /*fcube*/) const { NotImplementedROVIA; }
-    void getFloatDataColumn (Cube<Float>& /*data*/) const { NotImplementedROVIA; }
-    void getFloatDataColumn(const Slicer& /*slicer*/, Cube<Float>& /*data*/) const { NotImplementedROVIA; }
+    Vector<int>& corrType(Vector<int>& ) const { NotImplementedROVIA; }
+    int dataDescriptionId() const { NotImplementedROVIA; }
+    bool existsWeightSpectrum() const { NotImplementedROVIA; }
+    Vector<double>& exposure(Vector<double>& /*expo*/) const { NotImplementedROVIA; }
+    Vector<int>& feed1(Vector<int>& ) const { NotImplementedROVIA; }
+    Vector<int>& feed2(Vector<int>& ) const { NotImplementedROVIA; }
+    Vector<float> feed_pa(double ) const { NotImplementedROVIA; }
+    int fieldId() const { NotImplementedROVIA; }
+    Array<bool>& flagCategory(Array<bool>& /*flagCategories*/) const { NotImplementedROVIA; }
+    Cube<float>& floatData(Cube<float>& /*fcube*/) const { NotImplementedROVIA; }
+    void getFloatDataColumn (Cube<float>& /*data*/) const { NotImplementedROVIA; }
+    void getFloatDataColumn(const Slicer& /*slicer*/, Cube<float>& /*data*/) const { NotImplementedROVIA; }
     void getInterpolatedFloatDataFlagWeight() const { NotImplementedROVIA; }
     void getInterpolatedVisFlagWeight(DataColumn /*whichOne*/) const { NotImplementedROVIA; }
-    Int arrayId() const { NotImplementedROVIA; }
-    String fieldName() const { NotImplementedROVIA; }
-    String sourceName() const { NotImplementedROVIA; }
-    Cube<Bool>& flag(Cube<Bool>& ) const { NotImplementedROVIA; }
-    Matrix<Bool>& flag(Matrix<Bool>& ) const { NotImplementedROVIA; }
-    Vector<Bool>& flagRow(Vector<Bool>& ) const { NotImplementedROVIA; }
-    Vector<Double>& frequency(Vector<Double>& ) const { NotImplementedROVIA; }
-    const Cube<RigidVector<Double, 2> >& getBeamOffsets() const { NotImplementedROVIA; }
-    Int getDataDescriptionId () const { NotImplementedROVIA; }
+    int arrayId() const { NotImplementedROVIA; }
+    std::string fieldName() const { NotImplementedROVIA; }
+    std::string sourceName() const { NotImplementedROVIA; }
+    Cube<bool>& flag(Cube<bool>& ) const { NotImplementedROVIA; }
+    Matrix<bool>& flag(Matrix<bool>& ) const { NotImplementedROVIA; }
+    Vector<bool>& flagRow(Vector<bool>& ) const { NotImplementedROVIA; }
+    Vector<double>& frequency(Vector<double>& ) const { NotImplementedROVIA; }
+    const Cube<RigidVector<double, 2> >& getBeamOffsets() const { NotImplementedROVIA; }
+    int getDataDescriptionId () const { NotImplementedROVIA; }
     MEpoch getMEpoch () const { NotImplementedROVIA; }
     const MeasurementSet & getMeasurementSet() const { NotImplementedROVIA; }
-    Int getMeasurementSetId() const { NotImplementedROVIA; }
-    Int getNAntennas () const { NotImplementedROVIA; }
-    Vector<Float> getReceptor0Angle () { NotImplementedROVIA; }
-    Vector<uInt> getRowIds () const { NotImplementedROVIA; }
-    Double hourang(Double ) const { NotImplementedROVIA; }
-    Vector<Double>& lsrFrequency(Vector<Double>& ) const { NotImplementedROVIA; }
-    void lsrFrequency(const Int& , Vector<Double>& , Bool& ) { NotImplementedROVIA; }
+    int getMeasurementSetId() const { NotImplementedROVIA; }
+    int getNAntennas () const { NotImplementedROVIA; }
+    Vector<float> getReceptor0Angle () { NotImplementedROVIA; }
+    Vector<unsigned int> getRowIds () const { NotImplementedROVIA; }
+    double hourang(double ) const { NotImplementedROVIA; }
+    Vector<double>& lsrFrequency(Vector<double>& ) const { NotImplementedROVIA; }
+    void lsrFrequency(const int& , Vector<double>& , bool& ) { NotImplementedROVIA; }
     const MeasurementSet& ms() const  { NotImplementedROVIA; }
     const MSColumns& msColumns() const { NotImplementedROVIA; }
-    Int msId() const  { NotImplementedROVIA; }
-    Int nCorr() const { NotImplementedROVIA; }
-    Int nRow() const { NotImplementedROVIA; }
-    Int nRowChunk() const { NotImplementedROVIA; }
-    Int nSubInterval() const { NotImplementedROVIA; }
-    Bool newArrayId() const { NotImplementedROVIA; }
-    Bool newFieldId() const { NotImplementedROVIA; }
-    Bool newMS() const   { return msIter_p.more();}
-    Bool newSpectralWindow() const { NotImplementedROVIA; }
-    Int numberCoh() { NotImplementedROVIA; }
-    Int numberDDId() { NotImplementedROVIA; }
-    Int numberPol() { NotImplementedROVIA; }
-    Int numberSpw() { NotImplementedROVIA; }
-    Vector<Int>& observationId(Vector<Int>& /*obsIDs*/) const { NotImplementedROVIA; }
-    Vector<Float> parang(Double ) const { NotImplementedROVIA; }
-    const Float& parang0(Double ) const { NotImplementedROVIA; }
+    int msId() const  { NotImplementedROVIA; }
+    int nCorr() const { NotImplementedROVIA; }
+    int nRow() const { NotImplementedROVIA; }
+    int nRowChunk() const { NotImplementedROVIA; }
+    int nSubInterval() const { NotImplementedROVIA; }
+    bool newArrayId() const { NotImplementedROVIA; }
+    bool newFieldId() const { NotImplementedROVIA; }
+    bool newMS() const   { return msIter_p.more();}
+    bool newSpectralWindow() const { NotImplementedROVIA; }
+    int numberCoh() { NotImplementedROVIA; }
+    int numberDDId() { NotImplementedROVIA; }
+    int numberPol() { NotImplementedROVIA; }
+    int numberSpw() { NotImplementedROVIA; }
+    Vector<int>& observationId(Vector<int>& /*obsIDs*/) const { NotImplementedROVIA; }
+    Vector<float> parang(double ) const { NotImplementedROVIA; }
+    const float& parang0(double ) const { NotImplementedROVIA; }
     const MDirection& phaseCenter() const { NotImplementedROVIA; }
-    Int polFrame() const  { NotImplementedROVIA; }
-    Vector<Int>& processorId(Vector<Int>& /*procIDs*/) const { NotImplementedROVIA; }
-    Int polarizationId() const { NotImplementedROVIA; }
-    const Cube<Double>& receptorAngles() const { NotImplementedROVIA; }
-    Vector<uInt>& rowIds(Vector<uInt>& ) const { NotImplementedROVIA; }
-    Vector<Int>& scan(Vector<Int>& ) const { NotImplementedROVIA; }
-    Vector<Float>& sigma(Vector<Float>& ) const { NotImplementedROVIA; }
-    Matrix<Float>& sigmaMat(Matrix<Float>& ) const { NotImplementedROVIA; }
+    int polFrame() const  { NotImplementedROVIA; }
+    Vector<int>& processorId(Vector<int>& /*procIDs*/) const { NotImplementedROVIA; }
+    int polarizationId() const { NotImplementedROVIA; }
+    const Cube<double>& receptorAngles() const { NotImplementedROVIA; }
+    Vector<unsigned int>& rowIds(Vector<unsigned int>& ) const { NotImplementedROVIA; }
+    Vector<int>& scan(Vector<int>& ) const { NotImplementedROVIA; }
+    Vector<float>& sigma(Vector<float>& ) const { NotImplementedROVIA; }
+    Matrix<float>& sigmaMat(Matrix<float>& ) const { NotImplementedROVIA; }
     void slurp() const { NotImplementedROVIA; }
-    Int spectralWindow() const { NotImplementedROVIA; }
-    Vector<Int>& stateId(Vector<Int>& /*stateIds*/) const { NotImplementedROVIA; }
-    Vector<Double>& time(Vector<Double>& ) const { NotImplementedROVIA; }
-    Vector<Double>& timeCentroid(Vector<Double>& /*t*/) const { NotImplementedROVIA; }
-    Vector<Double>& timeInterval(Vector<Double>& ) const { NotImplementedROVIA; }
-    Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& ) const { NotImplementedROVIA; }
-    Matrix<Double>& uvwMat(Matrix<Double>& ) const { NotImplementedROVIA; }
-    ROVisibilityIterator& velInterpolation(const String& ) { NotImplementedROVIA; }
+    int spectralWindow() const { NotImplementedROVIA; }
+    Vector<int>& stateId(Vector<int>& /*stateIds*/) const { NotImplementedROVIA; }
+    Vector<double>& time(Vector<double>& ) const { NotImplementedROVIA; }
+    Vector<double>& timeCentroid(Vector<double>& /*t*/) const { NotImplementedROVIA; }
+    Vector<double>& timeInterval(Vector<double>& ) const { NotImplementedROVIA; }
+    Vector<RigidVector<double,3> >& uvw(Vector<RigidVector<double,3> >& ) const { NotImplementedROVIA; }
+    Matrix<double>& uvwMat(Matrix<double>& ) const { NotImplementedROVIA; }
+    ROVisibilityIterator& velInterpolation(const std::string& ) { NotImplementedROVIA; }
     Cube<Complex>& visibility(Cube<Complex>& , DataColumn ) const { NotImplementedROVIA; }
     Matrix<CStokesVector>& visibility(Matrix<CStokesVector>& , DataColumn ) const { NotImplementedROVIA; }
     IPosition visibilityShape() const { NotImplementedROVIA; }
-    Vector<Float>& weight(Vector<Float>& ) const { NotImplementedROVIA; }
-    Matrix<Float>& weightMat(Matrix<Float>& ) const { NotImplementedROVIA; }
-    Cube<Float>& weightSpectrum(Cube<Float>& ) const { NotImplementedROVIA; }
+    Vector<float>& weight(Vector<float>& ) const { NotImplementedROVIA; }
+    Matrix<float>& weightMat(Matrix<float>& ) const { NotImplementedROVIA; }
+    Cube<float>& weightSpectrum(Cube<float>& ) const { NotImplementedROVIA; }
 
-    static String prefetchColumnName (Int id); // for debug only
+    static std::string prefetchColumnName (int id); // for debug only
 
 protected:
 
@@ -301,36 +302,36 @@ protected:
 
     ROVisibilityIteratorAsync (const MeasurementSet & ms,
                                const PrefetchColumns & prefetchColumns,
-                               const Block<Int> & sortColumns,
-                               Double timeInterval=0,
-                               Int nReadAheadBuffers = 2);
+                               const Block<int> & sortColumns,
+                               double timeInterval=0,
+                               int nReadAheadBuffers = 2);
     ROVisibilityIteratorAsync (const MeasurementSet & ms,
                                const PrefetchColumns & prefetchColumns,
-                               const Block<Int> & sortColumns,
-                               const Bool addDefaultSortCols,
-                               Double timeInterval=0,
-                               Int nReadAheadBuffers = 2);
+                               const Block<int> & sortColumns,
+                               const bool addDefaultSortCols,
+                               double timeInterval=0,
+                               int nReadAheadBuffers = 2);
 
     // Same as previous constructor, but with multiple MSs to iterate over.
 
     ROVisibilityIteratorAsync (const Block<MeasurementSet> & mss,
                                const PrefetchColumns & prefetchColumns,
-                               const Block<Int> & sortColumns,
-                               Double timeInterval=0,
-                               Int nReadAheadBuffers = 2);
+                               const Block<int> & sortColumns,
+                               double timeInterval=0,
+                               int nReadAheadBuffers = 2);
     ROVisibilityIteratorAsync (const Block<MeasurementSet> & mss,
                                const PrefetchColumns & prefetchColumns,
-                               const Block<Int> & sortColumns,
-                               const Bool addDefaultSortCols,
-                               Double timeInterval=0,
-                               Int nReadAheadBuffers = 2);
+                               const Block<int> & sortColumns,
+                               const bool addDefaultSortCols,
+                               double timeInterval=0,
+                               int nReadAheadBuffers = 2);
 
     ROVisibilityIteratorAsync (const ROVisibilityIterator & rovi,
                                const PrefetchColumns & prefetchColumns,
-                               Int nReadAheadBuffers = -1);
+                               int nReadAheadBuffers = -1);
 
     void advance ();
-    void construct (const PrefetchColumns & prefetchColumns, Int nReadAheadBuffers);
+    void construct (const PrefetchColumns & prefetchColumns, int nReadAheadBuffers);
     void fillVisBuffer();
     void readComplete ();
     void saveMss (const Block<MeasurementSet> & mss);
@@ -339,11 +340,11 @@ protected:
 
 private:
 
-    Int chunkNumber_p;
+    int chunkNumber_p;
     ROVisibilityIteratorAsyncImpl * impl_p;
     ROVisibilityIterator * linkedVisibilityIterator_p; // [use]
     PrefetchColumns prefetchColumns_p;
-    Int subChunkNumber_p;
+    int subChunkNumber_p;
     VisBufferAsync * visBufferAsync_p;
     std::stack<VisBufferAsyncWrapper *> vbaWrapperStack_p;
 
@@ -362,30 +363,30 @@ public:
 
     ChannelSelection () {}
 
-    ChannelSelection (const Block< Vector<Int> > & blockNGroup,
-                      const Block< Vector<Int> > & blockStart,
-                      const Block< Vector<Int> > & blockWidth,
-                      const Block< Vector<Int> > & blockIncr,
-                      const Block< Vector<Int> > & blockSpw);
+    ChannelSelection (const Block< Vector<int> > & blockNGroup,
+                      const Block< Vector<int> > & blockStart,
+                      const Block< Vector<int> > & blockWidth,
+                      const Block< Vector<int> > & blockIncr,
+                      const Block< Vector<int> > & blockSpw);
 
     ChannelSelection (const ChannelSelection & other);
     ChannelSelection & operator= (const ChannelSelection & other);
 
 
     void
-    get (Block< Vector<Int> > & blockNGroup,
-         Block< Vector<Int> > & blockStart,
-         Block< Vector<Int> > & blockWidth,
-         Block< Vector<Int> > & blockIncr,
-         Block< Vector<Int> > & blockSpw) const;
+    get (Block< Vector<int> > & blockNGroup,
+         Block< Vector<int> > & blockStart,
+         Block< Vector<int> > & blockWidth,
+         Block< Vector<int> > & blockIncr,
+         Block< Vector<int> > & blockSpw) const;
 
 private:
 
-    Block< Vector<Int> > blockNGroup_p;
-    Block< Vector<Int> > blockStart_p;
-    Block< Vector<Int> > blockWidth_p;
-    Block< Vector<Int> > blockIncr_p;
-    Block< Vector<Int> > blockSpw_p;
+    Block< Vector<int> > blockNGroup_p;
+    Block< Vector<int> > blockStart_p;
+    Block< Vector<int> > blockWidth_p;
+    Block< Vector<int> > blockIncr_p;
+    Block< Vector<int> > blockSpw_p;
 };
 
 
@@ -407,28 +408,28 @@ class SelectChannelModifier : public RoviaModifier {
 
 public:
 
-    SelectChannelModifier (Int nGroup, Int start, Int width, Int increment, Int spectralWindow);
-    SelectChannelModifier (const Block< Vector<Int> > & blockNGroup,
-                           const Block< Vector<Int> > & blockStart,
-                           const Block< Vector<Int> > & blockWidth,
-                           const Block< Vector<Int> > & blockIncr,
-                           const Block< Vector<Int> > & blockSpw);
+    SelectChannelModifier (int nGroup, int start, int width, int increment, int spectralWindow);
+    SelectChannelModifier (const Block< Vector<int> > & blockNGroup,
+                           const Block< Vector<int> > & blockStart,
+                           const Block< Vector<int> > & blockWidth,
+                           const Block< Vector<int> > & blockIncr,
+                           const Block< Vector<int> > & blockSpw);
 
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    Bool channelBlocks_p;
+    bool channelBlocks_p;
     ChannelSelection channelSelection_p;
-    Int increment_p;
-    Int nGroup_p;
-    Int spectralWindow_p;
-    Int start_p;
-    Int width_p;
+    int increment_p;
+    int nGroup_p;
+    int spectralWindow_p;
+    int start_p;
+    int width_p;
 
     void print (std::ostream & o) const;
-    String toCsv (const Block< Vector<Int> > & bv) const;
-    String toCsv (const Vector<Int> & v) const;
+    std::string toCsv (const Block< Vector<int> > & bv) const;
+    std::string toCsv (const Vector<int> & v) const;
 
 };
 
@@ -436,12 +437,12 @@ class SetIntervalModifier : public RoviaModifier {
 
 public:
 
-    SetIntervalModifier  (Double timeInterval);
+    SetIntervalModifier  (double timeInterval);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    Double timeInterval_p;
+    double timeInterval_p;
 
     void print (std::ostream & o) const;
 };
@@ -451,16 +452,16 @@ class SetRowBlockingModifier : public RoviaModifier {
 
 public:
 
-    SetRowBlockingModifier (Int nRows);
+    SetRowBlockingModifier (int nRows);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
-    Int nRows_p;
-    Int nGroup_p;
-    Int spectralWindow_p;
-    Int start_p;
-    Int width_p;
+    int nRows_p;
+    int nGroup_p;
+    int spectralWindow_p;
+    int start_p;
+    int width_p;
 
     void print (std::ostream & o) const;
 };
@@ -487,15 +488,15 @@ class SelectVelocityModifier : public RoviaModifier {
 
 public:
 
-    SelectVelocityModifier (Int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
-                            MRadialVelocity::Types rvType, MDoppler::Types dType, Bool precise);
+    SelectVelocityModifier (int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
+                            MRadialVelocity::Types rvType, MDoppler::Types dType, bool precise);
     void apply (ROVisibilityIterator *) const;
 
 private:
 
     MDoppler::Types dType_p;
-    Int nChan_p;
-    Bool precise_p;
+    int nChan_p;
+    bool precise_p;
     MRadialVelocity::Types rvType_p;
     MVRadialVelocity vInc_p;
     MVRadialVelocity vStart_p;

@@ -29,6 +29,7 @@
 #define SYNTHESIS_CONVFUNCDISKCACHE_H
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -112,24 +113,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     ~ConvFuncDiskCache() {};
     void setCacheDir(const char *dir) {Dir = dir;}
     void initCache();
-    void cacheConvFunction(Int which, Float pa, Array<Complex>& cf, CoordinateSystem& coords,
-			   CoordinateSystem& ftcoords, Int& convSize, Cube<Int>& convSupport, 
-			   Float convSampling, String nameQualifier="",Bool savePA=True);
-    void cacheWeightsFunction(Int which, Float pa, Array<Complex>& cfWt, CoordinateSystem& coords,
-			      Int& convSize, Cube<Int>& convSupport, Float convSampling);
-    Bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, Int& which, Float &pa);
-    Bool searchConvFunction(const VisBuffer& vb, ParAngleChangeDetector& vpSJ, 
-			    Int& which, Float &pa);
-    Bool loadConvFunction(Int where, Int Nx, PtrBlock < Array<Complex> *> & convFuncCache,
-			  Cube<Int> &convSupport, Vector<Float>& convSampling,
-			  Double& cfRefFreq,CoordinateSystem& coordys, String prefix="/CF");
+    void cacheConvFunction(int which, float pa, Array<Complex>& cf, CoordinateSystem& coords,
+			   CoordinateSystem& ftcoords, int& convSize, Cube<int>& convSupport,
+			   float convSampling, std::string nameQualifier="",bool savePA=true);
+    void cacheWeightsFunction(int which, float pa, Array<Complex>& cfWt, CoordinateSystem& coords,
+			      int& convSize, Cube<int>& convSupport, float convSampling);
+    bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, int& which, float &pa);
+    bool searchConvFunction(const VisBuffer& vb, ParAngleChangeDetector& vpSJ,
+			    int& which, float &pa);
+    bool loadConvFunction(int where, int Nx, Block < Array<Complex> *> & convFuncCache,
+			  Cube<int> &convSupport, Vector<float>& convSampling,
+			  double& cfRefFreq,CoordinateSystem& coordys, std::string prefix="/CF");
     void finalize();
-    void finalize(ImageInterface<Float>& avgPB);
-    void loadAvgPB(ImageInterface<Float>& avgPB);
+    void finalize(ImageInterface<float>& avgPB);
+    void loadAvgPB(ImageInterface<float>& avgPB);
   private:
-    Vector<Float> paList, Sampling;
-    Cube<Int> XSup, YSup;
-    String Dir, cfPrefix, aux;
+    Vector<float> paList, Sampling;
+    Cube<int> XSup, YSup;
+    std::string Dir, cfPrefix, aux;
   };
 }
 

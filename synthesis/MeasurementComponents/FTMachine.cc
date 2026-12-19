@@ -26,6 +26,9 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -76,33 +79,33 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   FTMachine::FTMachine() : image(0), uvwMachine_p(0), 
-			   tangentSpecified_p(False), fixMovingSource_p(False),
+			   tangentSpecified_p(false), fixMovingSource_p(false),
 			   distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
-			   useDoubleGrid_p(False), 
-			   freqFrameValid_p(False), 
-			   freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour), 
+			   useDoubleGrid_p(false),
+			   freqFrameValid_p(false),
+			   freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour),
 			   pointingDirCol_p("DIRECTION"),
-			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), canComputeResiduals_p(False)
+			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), canComputeResiduals_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
-    isIOnly=False;
+    isIOnly=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
   }
   
-  FTMachine::FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cf):
+  FTMachine::FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cf):
     image(0), uvwMachine_p(0), 
-    tangentSpecified_p(False), fixMovingSource_p(False),
+    tangentSpecified_p(false), fixMovingSource_p(false),
     distance_p(0.0), lastFieldId_p(-1),lastMSId_p(-1), 
-    useDoubleGrid_p(False), 
-    freqFrameValid_p(False), 
-    freqInterpMethod_p(InterpolateArray1D<Double,Complex>::nearestNeighbour), 
+    useDoubleGrid_p(false),
+    freqFrameValid_p(false),
+    freqInterpMethod_p(InterpolateArray1D<double,Complex>::nearestNeighbour),
     pointingDirCol_p("DIRECTION"),
     cfStokes_p(), cfCache_p(cfcache), cfs_p(), cfwts_p(),
-    convFuncCtor_p(cf),canComputeResiduals_p(False)
+    convFuncCtor_p(cf),canComputeResiduals_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
-    isIOnly=False;
+    isIOnly=false;
     spwChanSelFlag_p=0;
     polInUse_p=0;
   }
@@ -180,8 +183,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   };
   
   //----------------------------------------------------------------------
-  Bool FTMachine::changed(const VisBuffer& vb) {
-    return False;
+  bool FTMachine::changed(const VisBuffer& vb) {
+    return false;
   }
   
   //----------------------------------------------------------------------
@@ -190,7 +193,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     operator=(other);
   }
   
-  Bool FTMachine::doublePrecGrid(){
+  bool FTMachine::doublePrecGrid(){
     return useDoubleGrid_p;
   }
   
@@ -203,10 +206,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // ----------------------------------------------------------------
     {
       polInUse_p = 0;
-      uInt N=0;
-      for(uInt i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
+      unsigned int N=0;
+      for(unsigned int i=0;i<polMap.nelements();i++) if (polMap(i) > -1) polInUse_p++;
       cfStokes_p.resize(polInUse_p);
-      for(uInt i=0;i<polMap.nelements();i++) 
+      for(unsigned int i=0;i<polMap.nelements();i++)
 	if (polMap(i) > -1) {cfStokes_p(N) = vb.corrType()(i);N++;}
     }
   }
@@ -223,7 +226,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // First get the CoordinateSystem for the image and then find
     // the DirectionCoordinate
     CoordinateSystem coords=image->coordinates();
-    Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+    int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
     AlwaysAssert(directionIndex>=0, AipsError);
     DirectionCoordinate
       directionCoord=coords.directionCoordinate(directionIndex);
@@ -247,9 +250,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // what the world coordinates are for the phase center
     // pixel
     {
-      Vector<Double> pixelPhaseCenter(2);
-      pixelPhaseCenter(0) = Double( image->shape()(0) / 2 );
-      pixelPhaseCenter(1) = Double( image->shape()(1) / 2 );
+      Vector<double> pixelPhaseCenter(2);
+      pixelPhaseCenter(0) = double( image->shape()(0) / 2 );
+      pixelPhaseCenter(1) = double( image->shape()(1) / 2 );
       directionCoord.toWorld(mImage_p, pixelPhaseCenter);
     }
     
@@ -257,14 +260,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // image center are with in one pixel distance; Save some 
     //  computation time especially for spectral cubes.
     {
-      Vector<Double> equal= (mImage_p.getAngle()-
+      Vector<double> equal= (mImage_p.getAngle()-
 			     vb.phaseCenter().getAngle()).getValue();
       if((abs(equal(0)) < abs(directionCoord.increment()(0))) 
 	 && (abs(equal(1)) < abs(directionCoord.increment()(1)))){
-	doUVWRotation_p=False;
+	doUVWRotation_p=false;
       }
       else{
-	doUVWRotation_p=True;
+	doUVWRotation_p=true;
       }
     }
     // Get the object distance in meters
@@ -279,15 +282,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // Set up the UVWMachine. 
     if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-    String observatory=vb.msColumns().observation().telescopeName()(0);
-    if(observatory.contains("ATCA") || observatory.contains("DRAO")
-       || observatory.contains("WSRT")){
+    std::string observatory=vb.msColumns().observation().telescopeName()(0);
+    if((observatory.find("ATCA") != std::string::npos) || (observatory.find("DRAO") != std::string::npos)
+       || (observatory.find("WSRT") != std::string::npos)){
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p, 
-				  True, False);
+				  true, false);
     }
     else{
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p, 
-				  False, True);
+				  false, true);
     }
     AlwaysAssert(uvwMachine_p, AipsError);
     
@@ -295,19 +298,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     lastMSId_p=vb.msId();
     
     // Set up maps
-    Int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
+    int spectralIndex=coords.findCoordinate(Coordinate::SPECTRAL);
     AlwaysAssert(spectralIndex>-1, AipsError);
     spectralCoord_p=coords.spectralCoordinate(spectralIndex);
     
     //Store the image/grid channels freq values
     {
-      Int chanNumbre=image->shape()(3);
-      Vector<Double> pixindex(chanNumbre);
+      int chanNumbre=image->shape()(3);
+      Vector<double> pixindex(chanNumbre);
       imageFreq_p.resize(chanNumbre);
-      Vector<Double> tempStorFreq(chanNumbre);
+      Vector<double> tempStorFreq(chanNumbre);
       indgen(pixindex);
       //    pixindex=pixindex+1.0; 
-      for (Int ll=0; ll< chanNumbre; ++ll){
+      for (int ll=0; ll< chanNumbre; ++ll){
 	if( !spectralCoord_p.toWorld(tempStorFreq(ll), pixindex(ll))){
 	  logIO() << "Cannot get imageFreq " << LogIO::EXCEPTION;
 	  
@@ -335,7 +338,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     interpVisFreq_p.resize();
     interpVisFreq_p=vb.frequency();
     if(selectedSpw_p.nelements() < 1){
-      Vector<Int> myspw(1);
+      Vector<int> myspw(1);
       myspw[0]=vb.spectralWindow();
       setSpw(myspw, freqFrameValid_p);
     }
@@ -347,7 +350,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //  cout << "VBSPW " << vb.spectralWindow() << "  " << multiChanMap_p[vb.spectralWindow()] << endl;
     chanMap=multiChanMap_p[vb.spectralWindow()];
     if(chanMap.nelements() == 0)
-      chanMap=Vector<Int>(vb.frequency().nelements(), -1);
+      chanMap=Vector<int>(vb.frequency().nelements(), -1);
     
     {
       logIO() << LogIO::DEBUGGING << "Channel Map: " << chanMap << LogIO::POST;
@@ -358,51 +361,51 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     
     // Polarization map
-    Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+    int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
     AlwaysAssert(stokesIndex>-1, AipsError);
     StokesCoordinate stokesCoord=coords.stokesCoordinate(stokesIndex);
     
-    Vector<Int> visPolMap(vb.corrType());
+    Vector<int> visPolMap(vb.corrType());
     nvispol=visPolMap.nelements();
     AlwaysAssert(nvispol>0, AipsError);
     polMap.resize(nvispol);
     polMap=-1;
-    isIOnly=False;
-    Int pol=0;
-    Bool found=False;
+    isIOnly=false;
+    int pol=0;
+    bool found=false;
     // First we try matching Stokes in the visibilities to 
     // Stokes in the image that we are gridding into.
     for (pol=0;pol<nvispol;pol++) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::type(visPolMap(pol)))) {
 	AlwaysAssert(p<npol, AipsError);
 	polMap(pol)=p;
-	found=True;
+	found=true;
       }
     }
     // If this fails then perhaps we were looking to grid I
     // directly. If so then we need to check that the parallel
     // hands are present in the visibilities.
     if(!found) {
-      Int p=0;
+      int p=0;
       if(stokesCoord.toPixel(p, Stokes::I)) {
 	polMap=-1;
 	if(vb.polFrame()==VisibilityIterator::Linear) {
 	  p=0;
 	  for (pol=0;pol<nvispol;pol++) {
 	    if(Stokes::type(visPolMap(pol))==Stokes::XX)
-	      {polMap(pol)=0;p++;found=True;};
+	      {polMap(pol)=0;p++;found=true;};
 	    if(Stokes::type(visPolMap(pol))==Stokes::YY)
-	      {polMap(pol)=0;p++;found=True;};
+	      {polMap(pol)=0;p++;found=true;};
 	  }
 	}
 	else {
 	  p=0;
 	  for (pol=0;pol<nvispol;pol++) {
 	    if(Stokes::type(visPolMap(pol))==Stokes::LL)
-	      {polMap(pol)=0;p++;found=True;};
+	      {polMap(pol)=0;p++;found=true;};
 	    if(Stokes::type(visPolMap(pol))==Stokes::RR)
-	      {polMap(pol)=0;p++;found=True;};
+	      {polMap(pol)=0;p++;found=true;};
 	  }
 	}
 	if(!found) {
@@ -410,7 +413,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 		  << visPolMap << LogIO::EXCEPTION;
 	}
 	else {
-	  isIOnly=True;
+	  isIOnly=true;
 	  logIO() << LogIO::DEBUGGING << "Transforming I only" << LogIO::POST;
 	}
       }; 
@@ -433,15 +436,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     throw AipsError ("FTMachine::clone not implemented in derived class");
   }
 
-  Bool FTMachine::interpolateFrequencyTogrid(const VisBuffer& vb,
-					     const Matrix<Float>& wt,
+  bool FTMachine::interpolateFrequencyTogrid(const VisBuffer& vb,
+					     const Matrix<float>& wt,
 					     Cube<Complex>& data, 
-					     Cube<Int>& flags, 
-					     Matrix<Float>& weight, 
+					     Cube<int>& flags,
+					     Matrix<float>& weight,
 					     FTMachine::Type type){
     Cube<Complex> origdata;
-    Cube<Bool> modflagCube;
-    Vector<Double> visFreq(vb.frequency().nelements());
+    Cube<bool> modflagCube;
+    Vector<double> visFreq(vb.frequency().nelements());
     if(doConversion_p[vb.spectralWindow()]){
       visFreq.resize(lsrFreq_p.shape());
       convertArray(visFreq, lsrFreq_p);
@@ -469,7 +472,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     else{
       throw(AipsError("Don't know which column is being regridded"));
     }
-    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour) || (vb.nChannel()==1)){
+    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour) || (vb.nChannel()==1)){
       data.reference(origdata);
       // do something here for apply flag based on spw chan sels
       // e.g. 
@@ -479,29 +482,29 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       flags.resize(modflagCube.shape());
       flags=0;
       //flags(vb.flagCube())=True;
-      flags(modflagCube)=True;
+      flags(modflagCube)=true;
       weight.reference(wt);
       interpVisFreq_p.resize();
       interpVisFreq_p=lsrFreq_p;
 
-      return False;
+      return false;
     }
     
-    Cube<Bool>flag;
+    Cube<bool>flag;
     
     //okay at this stage we have at least 2 channels
-    Double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
+    double width=fabs(imageFreq_p[1]-imageFreq_p[0])/fabs(visFreq[1]-visFreq[0]);
     //if width is smaller than number of points needed for interpolation ...do it directly
     //
     // If image chan width is more than twice the data chan width, make a new list of
     // data frequencies on which to interpolate. This new list is sync'd with the starting image chan
     // and have the same width as the data chans.
-    if(((width >2.0) && (freqInterpMethod_p==InterpolateArray1D<Double, Complex>::linear)) || 
-	   (width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<Double, Complex>::linear)){
-      Double minVF=min(visFreq);
-      Double maxVF=max(visFreq);
-      Double minIF=min(imageFreq_p);
-      Double maxIF=max(imageFreq_p);
+    if(((width >2.0) && (freqInterpMethod_p==InterpolateArray1D<double, Complex>::linear)) ||
+	   (width >4.0) && (freqInterpMethod_p !=InterpolateArray1D<double, Complex>::linear)){
+      double minVF=min(visFreq);
+      double maxVF=max(visFreq);
+      double minIF=min(imageFreq_p);
+      double maxIF=max(imageFreq_p);
       if( (minIF > maxVF) ||   (maxIF < minVF)){
 	//This function should not have been called with image 
 	//being out of bound of data...but still
@@ -511,9 +514,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	chanMap.set(-1);
       }
       else{ // Make a new list of frequencies.
-	Bool found;
-	uInt where=0;
-	Double interpwidth=visFreq[1]-visFreq[0];
+	bool found;
+	unsigned int where=0;
+	double interpwidth=visFreq[1]-visFreq[0];
 	if(minIF < minVF){ // Need to find the first image-channel with data in it
 	  where=binarySearchBrackets(found, imageFreq_p, minVF, imageFreq_p.nelements());
 	  if(where != imageFreq_p.nelements()){
@@ -531,19 +534,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
         // This new list of frequencies starts at the first image channel minus half image channel.
 	// It ends at the last image channel plus half image channel.
-	Int ninterpchan=(Int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth));
+	int ninterpchan=(int)ceil((maxIF-minIF+fabs(imageFreq_p[1]-imageFreq_p[0]))/fabs(interpwidth));
 	chanMap.resize(ninterpchan);
 	chanMap.set(-1);
 	interpVisFreq_p.resize(ninterpchan);
 	interpVisFreq_p[0]=(interpwidth > 0) ? minIF : maxIF;
 	interpVisFreq_p[0] -= fabs(imageFreq_p[1]-imageFreq_p[0])/2.0;
-	for (Int k=1; k < ninterpchan; ++k){
+	for (int k=1; k < ninterpchan; ++k){
 	  interpVisFreq_p[k] = interpVisFreq_p[k-1]+ interpwidth;
 	}
 
-	for (Int k=0; k < ninterpchan; ++k){
+	for (int k=0; k < ninterpchan; ++k){
 	  ///chanmap with width
-	  Double nearestchanval = interpVisFreq_p[k]- (imageFreq_p[1]-imageFreq_p[0])/2.0;
+	  double nearestchanval = interpVisFreq_p[k]- (imageFreq_p[1]-imageFreq_p[0])/2.0;
 	  where=binarySearchBrackets(found, imageFreq_p, nearestchanval, imageFreq_p.nelements());
 	  if(where != imageFreq_p.nelements())
 	    chanMap[k]=where;
@@ -566,7 +569,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
  	//Need to get  new interpolate functions that interpolate explicitly on the 2nd axis
 	//2 swap of axes needed
 	Cube<Complex> flipdata;
-	Cube<Bool> flipflag;
+	Cube<bool> flipflag;
 
         // Interpolate the data. 
         //      Input flags are from the previous step ( setSpectralFlag ). 
@@ -574,7 +577,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
         //                                   (for example, linear interp with only one data point)
 	swapyz(flipflag,modflagCube);
 	swapyz(flipdata,origdata);
-	InterpolateArray1D<Double,Complex>::
+	InterpolateArray1D<double,Complex>::
 	  interpolate(data,flag,interpVisFreq_p,visFreq,flipdata,flipflag,freqInterpMethod_p);
 	flipdata.resize();
 	swapyz(flipdata,data);
@@ -590,28 +593,28 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       { // get the flag array to the correct shape.
 	// This will get filled at the end of weight-interpolation.
          flag.resize(vb.nCorr(), interpVisFreq_p.nelements(), vb.nRow());
-         flag.set(False);
+         flag.set(false);
     }
       // Now, interpolate the weights also.
       //   (1) Read in the flags from the vb ( setSpectralFlags -> modflagCube )
       //   (2) Collapse the flags along the polarization dimension to match shape of weight.
-       Matrix<Bool> chanflag(wt.shape());
+       Matrix<bool> chanflag(wt.shape());
        AlwaysAssert( chanflag.shape()[0]==modflagCube.shape()[1], AipsError);
        AlwaysAssert( chanflag.shape()[1]==modflagCube.shape()[2], AipsError);
-       chanflag=False;
-       for(uInt pol=0;pol<modflagCube.shape()[0];pol++)
+       chanflag=false;
+       for(unsigned int pol=0;pol<modflagCube.shape()[0];pol++)
 	 chanflag = chanflag | modflagCube.yzPlane(pol);
 
        // (3) Interpolate the weights.
        //      Input flags are the collapsed vb flags : 'chanflag'
        //      Output flags are in tempoutputflag 
        //            - contains info about channels that couldn't be interpolated.
-       Matrix<Float> flipweight;
+       Matrix<float> flipweight;
        flipweight=transpose(wt);
-       Matrix<Bool> flipchanflag;
+       Matrix<bool> flipchanflag;
        flipchanflag=transpose(chanflag);
-       Matrix<Bool> tempoutputflag;
-       InterpolateArray1D<Double,Float>::
+       Matrix<bool> tempoutputflag;
+       InterpolateArray1D<double,float>::
 	 interpolate(weight,tempoutputflag, interpVisFreq_p, visFreq,flipweight,flipchanflag,freqInterpMethod_p);
        flipweight.resize();
        flipweight=transpose(weight);    
@@ -633,30 +636,30 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
        AlwaysAssert( tempoutputflag.shape()[0]==flag.shape()[1], AipsError);
        AlwaysAssert( tempoutputflag.shape()[1]==flag.shape()[2], AipsError);
-       for(uInt pol=0;pol<flag.shape()[0];pol++)
+       for(unsigned int pol=0;pol<flag.shape()[0];pol++)
 	 flag.yzPlane(pol) = tempoutputflag | flag.yzPlane(pol);
 
        // Fill the output array of image-channel flags.
        flags.resize(flag.shape());
        flags=0;
-       flags(flag)=True;
+       flags(flag)=true;
 
-    return True;
+    return true;
   }
   
   void FTMachine::getInterpolateArrays(const VisBuffer& vb,
-				       Cube<Complex>& data, Cube<Int>& flags){
+				       Cube<Complex>& data, Cube<int>& flags){
     
     
-    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour)||  (vb.nChannel()==1)){
-      Cube<Bool> modflagCube;
+    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour)||  (vb.nChannel()==1)){
+      Cube<bool> modflagCube;
       setSpectralFlag(vb,modflagCube);
       data.reference(vb.modelVisCube());
       //flags.resize(vb.flagCube().shape());
       flags.resize(modflagCube.shape());
       flags=0;
       //flags(vb.flagCube())=True;
-      flags(modflagCube)=True;
+      flags(modflagCube)=true;
       interpVisFreq_p.resize();
       interpVisFreq_p=vb.frequency();
       return;
@@ -667,20 +670,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     data.set(Complex(0.0,0.0));
     flags.set(0);
     //no need to degrid channels that does map over this vb
-    Int maxchan=max(chanMap);
-    for (uInt k =0 ; k < chanMap.nelements() ; ++k){
+    int maxchan=max(chanMap);
+    for (unsigned int k =0 ; k < chanMap.nelements() ; ++k){
       if(chanMap(k)==-1)
 	chanMap(k)=maxchan;
     }
-    Int minchan=min(chanMap);
+    int minchan=min(chanMap);
     if(minchan==maxchan)
       minchan=-1;
     
     
-    for(Int k = 0; k < minchan; ++k)
+    for(int k = 0; k < minchan; ++k)
       flags.xzPlane(k).set(1);
     
-    for(uInt k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
+    for(unsigned int k = maxchan + 1; k < imageFreq_p.nelements(); ++k)
       flags.xzPlane(k).set(1);
     
     interpVisFreq_p.resize(imageFreq_p.nelements());
@@ -689,12 +692,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     indgen(chanMap);
   }
   
-  Bool FTMachine::interpolateFrequencyFromgrid(VisBuffer& vb, 
+  bool FTMachine::interpolateFrequencyFromgrid(VisBuffer& vb,
 					       Cube<Complex>& data, 
 					       FTMachine::Type type){
     
     Cube<Complex> *origdata;
-    Vector<Double> visFreq(vb.frequency().nelements());
+    Vector<double> visFreq(vb.frequency().nelements());
     
     if(doConversion_p[vb.spectralWindow()]){
       convertArray(visFreq, lsrFreq_p);
@@ -712,9 +715,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     else{
       origdata=&(vb.visCube());
     }
-    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<Double, Complex>::nearestNeighbour)){
+    if((imageFreq_p.nelements()==1) || (freqInterpMethod_p== InterpolateArray1D<double, Complex>::nearestNeighbour)){
       origdata->reference(data);
-      return False;
+      return false;
     }
     
     //Need to get  new interpolate functions that interpolate explicitly on the 2nd axis
@@ -726,14 +729,14 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     Cube<Complex> flipdata((origdata->shape())(0),(origdata->shape())(2),
 			   (origdata->shape())(1)) ;
     flipdata.set(Complex(0.0));
-    InterpolateArray1D<Double,Complex>::
+    InterpolateArray1D<double,Complex>::
       interpolate(flipdata,visFreq, imageFreq_p, flipgrid,freqInterpMethod_p);
     swapyz(vb.modelVisCube(),flipdata);
     
     
-    return True;
+    return true;
   }
-  void FTMachine::rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void FTMachine::rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
 			    const VisBuffer& vb)
   {
     
@@ -743,7 +746,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //image center is different from the phasecenter
     // UVrotation is False only if field never changes
     if((vb.fieldId()!=lastFieldId_p) || (vb.msId()!=lastMSId_p))
-      doUVWRotation_p=True;
+      doUVWRotation_p=true;
     if(doUVWRotation_p || tangentSpecified_p){
       ok();
       
@@ -754,28 +757,28 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // will reproject to that plane iso the image plane
       if((vb.fieldId()!=lastFieldId_p) || (vb.msId()!=lastMSId_p)) {
 	
-	String observatory=vb.msColumns().observation().telescopeName()(0);
+	std::string observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 	if(tangentSpecified_p) {
-	  if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	  if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 	    //Tangent specified is being wrongly used...it should be for a 
 	    //Use the safest way  for now.
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p,
-					True, False);
+					true, false);
 	  }
 	  else{
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p,
-					False, True);
+					false, true);
 	  }
 	}
 	else {
-	  if(observatory.contains("ATCA") || observatory.contains("WSRT")){
+	  if((observatory.find("ATCA") != std::string::npos) || (observatory.find("WSRT") != std::string::npos)){
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p,
-					True, False);
+					true, false);
 	  }
 	  else{
 	    uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(), mFrame_p, 
-					False, True);
+					false, true);
 	  }
 	}
 	lastFieldId_p=vb.fieldId();
@@ -788,11 +791,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       uvwMachine_p->reCalculate();
       
       // Now do the conversions
-      uInt nrows=dphase.nelements();
-      Vector<Double> thisRow(3);
+      unsigned int nrows=dphase.nelements();
+      Vector<double> thisRow(3);
       thisRow=0.0;
-      uInt i;
-      for (uInt row=0;row<nrows;row++) {
+      unsigned int i;
+      for (unsigned int row=0;row<nrows;row++) {
 	for (i=0;i<3;i++) thisRow(i)=uvw(i,row);
 	uvwMachine_p->convertUVW(dphase(row), thisRow);
 	for (i=0;i<3;i++) uvw(i,row)=thisRow(i);
@@ -804,9 +807,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   // Refocus the array on a point at finite distance
   //
-  void FTMachine::refocus(Matrix<Double>& uvw, const Vector<Int>& ant1,
-			  const Vector<Int>& ant2,
-			  Vector<Double>& dphase, const VisBuffer& vb)
+  void FTMachine::refocus(Matrix<double>& uvw, const Vector<int>& ant1,
+			  const Vector<int>& ant2,
+			  Vector<double>& dphase, const VisBuffer& vb)
   {
     
     ok();
@@ -816,20 +819,20 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       nAntenna_p=max(vb.antenna2())+1;
       
       // Positions of antennas
-      Matrix<Double> antPos(3,nAntenna_p);
+      Matrix<double> antPos(3,nAntenna_p);
       antPos=0.0;
-      Vector<Int> nAntPos(nAntenna_p);
+      Vector<int> nAntPos(nAntenna_p);
       nAntPos=0;
       
-      uInt aref = min(ant1);
+      unsigned int aref = min(ant1);
       
       // Now find the antenna locations: for this we just reference to a common
       // point. We ignore the time variation within this buffer.
-      uInt nrows=dphase.nelements();
-      for (uInt row=0;row<nrows;row++) {
-	uInt a1=ant1(row);
-	uInt a2=ant2(row);
-	for(uInt dim=0;dim<3;dim++) {
+      unsigned int nrows=dphase.nelements();
+      for (unsigned int row=0;row<nrows;row++) {
+	unsigned int a1=ant1(row);
+	unsigned int a2=ant2(row);
+	for(unsigned int dim=0;dim<3;dim++) {
 	  antPos(dim, a1)+=uvw(dim, row);
 	  antPos(dim, a2)-=uvw(dim, row);
 	}
@@ -838,15 +841,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       }
       
       // Now remove the reference location
-      Vector<Double> center(3);
-      for(uInt dim=0;dim<3;dim++) {
+      Vector<double> center(3);
+      for(unsigned int dim=0;dim<3;dim++) {
 	center(dim) = antPos(dim,aref)/nAntPos(aref);
       }
       
       // Now normalize
-      for (uInt ant=0; ant<nAntenna_p; ant++) {
+      for (unsigned int ant=0; ant<nAntenna_p; ant++) {
 	if(nAntPos(ant)>0) {
-	  for(uInt dim=0;dim<3;dim++) {
+	  for(unsigned int dim=0;dim<3;dim++) {
 	    antPos(dim,ant)/=nAntPos(ant);
 	    antPos(dim,ant)-=center(dim);
 	  }
@@ -856,19 +859,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       // Now calculate the offset needed to focus the array,
       // including the w term. This must have the correct asymptotic
       // form so that at infinity no net change occurs
-      for (uInt row=0;row<nrows;row++) {
-	uInt a1=ant1(row);
-	uInt a2=ant2(row);
+      for (unsigned int row=0;row<nrows;row++) {
+	unsigned int a1=ant1(row);
+	unsigned int a2=ant2(row);
 	
-	Double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
-	Double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
-	for(uInt dim=0;dim<3;dim++) {
+	double d1=distance_p*distance_p-2*distance_p*antPos(2,a1);
+	double d2=distance_p*distance_p-2*distance_p*antPos(2,a2);
+	for(unsigned int dim=0;dim<3;dim++) {
 	  d1+=antPos(dim,a1)*antPos(dim,a1);
 	  d2+=antPos(dim,a2)*antPos(dim,a2);
 	}
 	d1=sqrt(d1);
 	d2=sqrt(d2);
-	for(uInt dim=0;dim<2;dim++) {
+	for(unsigned int dim=0;dim<2;dim++) {
 	  dphase(row)-=(antPos(dim,a1)*antPos(dim,a1)-antPos(dim,a2)*antPos(dim,a2))/(2*distance_p);
 	}
 	uvw(0,row)=distance_p*(antPos(0,a1)/d1-antPos(0,a2)/d2);
@@ -883,8 +886,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     AlwaysAssert(uvwMachine_p, AipsError);
   }
   
-  Bool FTMachine::toRecord(String& error, RecordInterface& outRecord, 
-			   Bool withImage) {
+  bool FTMachine::toRecord(std::string& error, RecordInterface& outRecord,
+			   bool withImage) {
     // Save the FTMachine to a Record; currently undefined for the base
     // FTMachine class.
     //
@@ -930,7 +933,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Set uvwMachine to NULL ..will force regeneration
     uvwMachine_p=0;
     outRecord.define("douvwrotation", doUVWRotation_p);
-    outRecord.define("freqinterpmethod", static_cast<Int>(freqInterpMethod_p));
+    outRecord.define("freqinterpmethod", static_cast<int>(freqInterpMethod_p));
     outRecord.define("spwchanselflag", spwChanSelFlag_p);
     outRecord.define("freqframevalid", freqFrameValid_p);
     /*
@@ -964,16 +967,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       cfStokes_p = other.cfStokes_p;
       polInUse_p = other.polInUse_p;
     */
-    return False;
+    return false;
   };
   
-  Bool FTMachine::fromRecord(String& error, const RecordInterface& inRecord) {
+  bool FTMachine::fromRecord(std::string& error, const RecordInterface& inRecord) {
     // Restore an FTMachine from a Record; currently undefined for the 
     // base FTMachine class
     //
     uvwMachine_p=0; //when null it is reconstructed from mImage_p and mFrame_p
     //mFrame_p is not necessary as it is generated in initMaps from mLocation_p
-    return False;
+    return false;
   };
   
   // Make a plain straightforward honest-to-FSM image. This returns
@@ -983,7 +986,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void FTMachine::makeImage(FTMachine::Type type, 
 			    ROVisibilityIterator& vi,
 			    ImageInterface<Complex>& theImage,
-			    Matrix<Float>& weight) {
+			    Matrix<float>& weight) {
     
     
     logIO() << LogOrigin("FTMachine", "makeImage0") << LogIO::NORMAL;
@@ -1002,7 +1005,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     
     initializeToSky(theImage,weight,vb);
-    Bool useCorrected= !(vi.msColumns().correctedData().isNull());
+    bool useCorrected= !(vi.msColumns().correctedData().isNull());
     if((type==FTMachine::CORRECTED) && (!useCorrected))
       type=FTMachine::OBSERVED;
     // Loop over the visibilities, putting VisBuffers
@@ -1013,32 +1016,32 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	case FTMachine::RESIDUAL:
 	  vb.visCube()=vb.correctedVisCube();
 	  vb.visCube()-=vb.modelVisCube();
-	  put(vb, -1, False);
+	  put(vb, -1, false);
 	  break;
 	case FTMachine::MODEL:
-	  put(vb, -1, False, FTMachine::MODEL);
+	  put(vb, -1, false, FTMachine::MODEL);
 	  break;
 	case FTMachine::CORRECTED:
-	  put(vb, -1, False, FTMachine::CORRECTED);
+	  put(vb, -1, false, FTMachine::CORRECTED);
 	  break;
 	case FTMachine::PSF:
 	  vb.visCube()=Complex(1.0,0.0);
-	  put(vb, -1, True);
+	  put(vb, -1, true);
 	  break;
 	case FTMachine::COVERAGE:
 	  vb.visCube()=Complex(1.0);
-	  put(vb, -1, True);
+	  put(vb, -1, true);
 	  break;
 	case FTMachine::OBSERVED:
 	default:
-	  put(vb, -1, False);
+	  put(vb, -1, false);
 	  break;
 	}
       }
     }
     finalizeToSky();
     // Normalize by dividing out weights, etc.
-    getImage(weight, True);
+    getImage(weight, true);
   }
   
   
@@ -1050,7 +1053,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void FTMachine::makeImage(FTMachine::Type type, 
 			    VisSet& vs,
 			    ImageInterface<Complex>& theImage,
-			    Matrix<Float>& weight) {
+			    Matrix<float>& weight) {
     
     logIO() << LogOrigin("FTMachine", "makeImage") << LogIO::NORMAL;
     
@@ -1067,10 +1070,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       vi.origin();
       
       logIO() << "Calculating MODEL_DATA column from point source model" << LogIO::POST;
-      TempImage<Float> pointImage(theImage.shape(), theImage.coordinates());
+      TempImage<float> pointImage(theImage.shape(), theImage.coordinates());
       IPosition start(4, theImage.shape()(0)/2, theImage.shape()(1)/2, 0, 0);
       IPosition shape(4, 1, 1, 1, theImage.shape()(3));
-      Array<Float> line(shape);
+      Array<float> line(shape);
       pointImage.set(0.0);
       line=1.0;
       pointImage.putSlice(line, start);
@@ -1112,7 +1115,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     
     initializeToSky(theImage,weight,vb);
-    Bool useCorrected= !(vi.msColumns().correctedData().isNull());
+    bool useCorrected= !(vi.msColumns().correctedData().isNull());
     if((type==FTMachine::CORRECTED) && (!useCorrected))
       type=FTMachine::OBSERVED;
     
@@ -1125,61 +1128,61 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	case FTMachine::RESIDUAL:
 	  vb.visCube()=vb.correctedVisCube();
 	  vb.visCube()-=vb.modelVisCube();
-	  put(vb, -1, False);
+	  put(vb, -1, false);
 	  break;
 	case FTMachine::PSF:
 	case FTMachine::MODEL:
 	  //vb.visCube()=vb.modelVisCube();
-	  put(vb, -1, False, FTMachine::MODEL);
+	  put(vb, -1, false, FTMachine::MODEL);
 	  break;
 	case FTMachine::CORRECTED:
 	  //vb.visCube()=vb.correctedVisCube();
-	  put(vb, -1, False, FTMachine::CORRECTED);
+	  put(vb, -1, false, FTMachine::CORRECTED);
 	  break;
 	case FTMachine::COVERAGE:
 	  vb.visCube()=Complex(1.0);
-	  put(vb, -1, True);
+	  put(vb, -1, true);
 	  break;
 	case FTMachine::OBSERVED:
 	default:
-	  put(vb, -1, False);
+	  put(vb, -1, false);
 	  break;
 	}
       }
     }
     finalizeToSky();
     // Normalize by dividing out weights, etc.
-    getImage(weight, True);
+    getImage(weight, true);
     
   }
   
   
-  Bool FTMachine::setSpw(Vector<Int>& spws, Bool validFrame){
+  bool FTMachine::setSpw(Vector<int>& spws, bool validFrame){
     
     freqFrameValid_p=validFrame;
     if(spws.nelements() >= 1){
       selectedSpw_p.resize();
       selectedSpw_p=spws;
       multiChanMap_p.resize(max(spws)+1);
-      return True;
+      return true;
     }
     
-    return False;
+    return false;
   }
   
-  Bool FTMachine::matchAllSpwChans(const VisBuffer& vb){
+  bool FTMachine::matchAllSpwChans(const VisBuffer& vb){
     
     vb.allSelectedSpectralWindows(selectedSpw_p, nVisChan_p);
     
     doConversion_p.resize(max(selectedSpw_p)+1);
-    doConversion_p.set(False);
+    doConversion_p.set(false);
     
-    multiChanMap_p.resize(max(selectedSpw_p)+1, True);
+    multiChanMap_p.resize(max(selectedSpw_p)+1, true);
     
-    Bool anymatchChan=False;
-    Bool anyTopo=False;
-    for (uInt k=0; k < selectedSpw_p.nelements(); ++k){ 
-      Bool matchthis=matchChannel(selectedSpw_p[k], vb);
+    bool anymatchChan=false;
+    bool anyTopo=false;
+    for (unsigned int k=0; k < selectedSpw_p.nelements(); ++k){
+      bool matchthis=matchChannel(selectedSpw_p[k], vb);
       anymatchChan= (anymatchChan || matchthis);
       anyTopo=anyTopo || ((MFrequency::castType(vb.msColumns().spectralWindow().measFreqRef()(selectedSpw_p[k]))==MFrequency::TOPO) && freqFrameValid_p);
     }
@@ -1190,15 +1193,15 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       logIO() << "No overlap in frequency between image channels and selected data found "
 	      << " Check your data selection and image parameters" 
 	      << LogIO::EXCEPTION;
-      return False;
+      return false;
       
     }
     
-    return True;
+    return true;
     
   }
   
-  Bool FTMachine::matchChannel(const Int& spw, 
+  bool FTMachine::matchChannel(const int& spw,
 			       const VisBuffer& vb){
     
     
@@ -1208,8 +1211,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     nvischan  = nVisChan_p[spw];
     chanMap.resize(nvischan);
     chanMap.set(-1);
-    Vector<Double> lsrFreq(0);
-    Bool condoo=False;
+    Vector<double> lsrFreq(0);
+    bool condoo=false;
     
     
     if(freqFrameValid_p){
@@ -1218,24 +1221,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }
     else{
       lsrFreq=vb.frequency();
-      doConversion_p[spw]=False;
+      doConversion_p[spw]=false;
     }
     if(lsrFreq.nelements() ==0){
-      return False;
+      return false;
     }
     lsrFreq_p.resize(lsrFreq.nelements());
     lsrFreq_p=lsrFreq;
-    Vector<Double> c(1);
+    Vector<double> c(1);
     c=0.0;
-    Vector<Double> f(1);
-    Int nFound=0;
+    Vector<double> f(1);
+    int nFound=0;
     
     
     //cout.precision(10);
-    for (Int chan=0;chan<nvischan;chan++) {
+    for (int chan=0;chan<nvischan;chan++) {
       f(0)=lsrFreq[chan];
       if(spectralCoord_p.toPixel(c, f)) {
-	Int pixel=Int(floor(c(0)+0.5));  // round to chan freq at chan center 
+	int pixel=int(floor(c(0)+0.5));  // round to chan freq at chan center
 	//cout << "spw " << spw << " f " << f(0) << " pixel "<< c(0) << "  " << pixel << endl;
 	/////////////
 	//c(0)=pixel;
@@ -1267,17 +1270,17 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	<<      " of ms " << vb.msId() << " is not being used " 
 	<< LogIO::WARN << LogIO::POST;
       */
-      return False;
+      return false;
     }
     
     
     
     
-    return True;
+    return true;
     
   }
   
-  void FTMachine::gridOk(Int convSupport){
+  void FTMachine::gridOk(int convSupport){
     
     if (nx <= 2*convSupport) {
       logIO_p 
@@ -1309,9 +1312,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
   
   
-  void FTMachine::setMovingSource(const String& sourcename){
+  void FTMachine::setMovingSource(const std::string& sourcename){
     
-    fixMovingSource_p=True;
+    fixMovingSource_p=true;
     movingDir_p=MDirection(Quantity(0.0,"deg"), Quantity(90.0, "deg"));
     movingDir_p.setRefString(sourcename);
     
@@ -1319,26 +1322,26 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
   void FTMachine::setMovingSource(const MDirection& mdir){
     
-    fixMovingSource_p=True;
+    fixMovingSource_p=true;
     movingDir_p=mdir;
     
   }
   
-  void FTMachine::setFreqInterpolation(const String& method){
+  void FTMachine::setFreqInterpolation(const std::string& method){
     
-    String meth=method;
-    meth.downcase();
-    if(meth.contains("linear")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::linear;
+    std::string meth=method;
+    casacore::ToLowerCaseInPlace(meth);
+    if((meth.find("linear") != std::string::npos)){
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::linear;
     }
-    else if(meth.contains("splin")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::spline;  
+    else if((meth.find("splin") != std::string::npos)){
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::spline;
     }	    
-    else if(meth.contains("cub")){
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::cubic;
+    else if((meth.find("cub") != std::string::npos)){
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::cubic;
     }
     else{
-      freqInterpMethod_p=InterpolateArray1D<Double,Complex>::nearestNeighbour;
+      freqInterpMethod_p=InterpolateArray1D<double,Complex>::nearestNeighbour;
     }
   
   }
@@ -1348,19 +1351,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void FTMachine::swapyz(Cube<Complex>& out, const Cube<Complex>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     //resize breaks  references...so out better have the right shape 
     //if references is not to be broken
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
+    bool deleteIn,deleteOut;
     const Complex* pin = in.getStorage(deleteIn);
     Complex* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ++ix){ 
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ++ix){
 	  pout[i++] = pin[ix+yOffset];
 	}
       }
@@ -1370,29 +1373,29 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
   
   // helper function to swap the y and z axes of a Cube
-  void FTMachine::swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+  void FTMachine::swapyz(Cube<bool>& out, const Cube<bool>& in)
   {
     IPosition inShape=in.shape();
-    uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+    unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
     if(out.nelements()==0)
       out.resize(nxx,nyy,nzz);
-    Bool deleteIn,deleteOut;
-    const Bool* pin = in.getStorage(deleteIn);
-    Bool* pout = out.getStorage(deleteOut);
-    uInt i=0, zOffset=0;
-    for (uInt iz=0; iz<nzz; iz++, zOffset+=nxx) {
-      Int yOffset=zOffset;
-      for (uInt iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
-	for (uInt ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
+    bool deleteIn,deleteOut;
+    const bool* pin = in.getStorage(deleteIn);
+    bool* pout = out.getStorage(deleteOut);
+    unsigned int i=0, zOffset=0;
+    for (unsigned int iz=0; iz<nzz; iz++, zOffset+=nxx) {
+      int yOffset=zOffset;
+      for (unsigned int iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
+	for (unsigned int ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
       }
     }
     out.putStorage(pout,deleteOut);
     in.freeStorage(pin,deleteIn);
   }
   
-  void FTMachine::setPointingDirColumn(const String& column){
+  void FTMachine::setPointingDirColumn(const std::string& column){
     pointingDirCol_p=column;
-    pointingDirCol_p.upcase();
+    casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
       
       //basically at this stage you don't know what you're doing...so you get the default
@@ -1402,33 +1405,33 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     }    
   }
   
-  String FTMachine::getPointingDirColumnInUse(){
+  std::string FTMachine::getPointingDirColumnInUse(){
     
     return pointingDirCol_p;
     
   }
   
-  void FTMachine::setSpwChanSelection(const Cube<Int>& spwchansels) {
+  void FTMachine::setSpwChanSelection(const Cube<int>& spwchansels) {
     spwChanSelFlag_p.resize();
     spwChanSelFlag_p=spwchansels;
   }
   
-  void FTMachine::setSpectralFlag(const VisBuffer& vb, Cube<Bool>& modflagcube){
+  void FTMachine::setSpectralFlag(const VisBuffer& vb, Cube<bool>& modflagcube){
     
     modflagcube.resize(vb.flagCube().shape());
     modflagcube=vb.flagCube();
-    uInt nchan = vb.nChannel();
-    uInt msid = vb.msId();
-    uInt selspw = vb.spectralWindow();
-    Bool spwFlagIsSet=( (spwChanSelFlag_p.shape()(1) > selspw) && 
+    unsigned int nchan = vb.nChannel();
+    unsigned int msid = vb.msId();
+    unsigned int selspw = vb.spectralWindow();
+    bool spwFlagIsSet=( (spwChanSelFlag_p.shape()(1) > selspw) &&
 			(spwChanSelFlag_p.shape()(0) > msid) && 
 			(spwChanSelFlag_p.shape()(2) >=nchan));
-    for (uInt i=0;i<nchan;i++) {
+    for (unsigned int i=0;i<nchan;i++) {
       //Flag those channels that  did not get selected...
       //respect the flags from vb  if selected  or 
       //if spwChanSelFlag is wrong shape
       if ((spwFlagIsSet) && (spwChanSelFlag_p(msid,selspw,i)!=1)) {
-	modflagcube.xzPlane(i).set(True);
+	modflagcube.xzPlane(i).set(true);
       }
     }
   }

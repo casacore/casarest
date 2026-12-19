@@ -51,11 +51,11 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::General; };
-  inline virtual uInt typesize() const { return 16; };
+  inline virtual unsigned int typesize() const { return 16; };
   
   // Synchronize with leading element in external array
   inline void sync(Complex& mat) { m0_=&mat; origin(); };
-  inline void sync(Complex& mat, Bool& ok) { m0_=&mat; ok0_=&ok; origin(); };
+  inline void sync(Complex& mat, bool& ok) { m0_=&mat; ok0_=&ok; origin(); };
   
   // Reset to origin
   inline void origin() {m_=m0_;ok_=ok0_;};
@@ -65,7 +65,7 @@ public:
   inline void operator++(int) { m_+=typesize(); if (ok_) ok_+=typesize();};
 
   // Advance step matrices forward (according to len)
-  inline void advance(const Int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
+  inline void advance(const int& step) { m_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
 
   // Formation from Jones matrix outer product: General version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -75,7 +75,7 @@ public:
 
   // In-place multiply onto a VisVector: General version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
 
   // Multiply onto a vis VisVector, preserving input (copy then in-place apply)
   virtual void apply(VisVector& out, const VisVector& in);
@@ -90,11 +90,11 @@ protected:
 
   // Pointer to origin
   Complex *m0_;
-  Bool *ok0_;
+  bool *ok0_;
 
   // Moving pointer
   Complex *m_, *mi_;
-  Bool *ok_, *oki_;
+  bool *ok_, *oki_;
 
   // Complex unity (for use in invert methods)
   const Complex cOne_;
@@ -123,7 +123,7 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Diagonal; };
-  inline virtual uInt typesize() const { return 4; };
+  inline virtual unsigned int typesize() const { return 4; };
 
   // Formation from Jones matrix outer product: optimized Diagonal version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -133,7 +133,7 @@ public:
 
   // In-place multiply onto a VisVector: optimized Diagonal version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using Mueller::apply;
 
 protected:
@@ -160,7 +160,7 @@ public:
   
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Diag2; };
-  inline virtual uInt typesize() const { return 2; };
+  inline virtual unsigned int typesize() const { return 2; };
 
   // Formation from Jones matrix outer product: optimized Diag2 version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -170,7 +170,7 @@ public:
 
   // In-place multiply onto a VisVector: optimized Diag2 version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using MuellerDiag::apply;
 
 protected:
@@ -198,7 +198,7 @@ public:
 
   // Return type id
   inline virtual MuellerType type() const { return Mueller::Scalar; }
-  inline virtual uInt typesize() const { return 1; };
+  inline virtual unsigned int typesize() const { return 1; };
 
   // Formation from Jones matrix outer product: optimized Scalar version
   virtual void fromJones(const Jones& jones1, const Jones& jones2);
@@ -208,7 +208,7 @@ public:
 
   // In-place multiply onto a VisVector: optimized Scalar version
   virtual void apply(VisVector& v);
-  virtual void apply(VisVector& v, Bool& vflag);
+  virtual void apply(VisVector& v, bool& vflag);
   using MuellerDiag::apply;
 
 protected:
@@ -293,7 +293,7 @@ Mueller* createMueller(const Mueller::MuellerType& mtype);
 //Mueller::MuellerType muellerType(const Int& n);
 
 // Return parameter count according to type
-inline Int muellerNPar(const Mueller::MuellerType& mtype) {
+inline int muellerNPar(const Mueller::MuellerType& mtype) {
   switch (mtype) {
   case Mueller::General:
     return 16;

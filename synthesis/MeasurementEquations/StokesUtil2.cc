@@ -33,36 +33,36 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-Array<StokesVector> operator* (const Array<Float> &farray, 
+Array<StokesVector> operator* (const Array<float> &farray,
 			       const StokesVector &sv){
   Array<StokesVector> svarray(farray.shape());
-  uInt nelem = farray.nelements();
+  unsigned int nelem = farray.nelements();
   IPosition vsize(1,nelem);
   Vector<StokesVector> lsvarray(svarray.reform(vsize));
-  Vector<Float> lfarray(farray.reform(vsize));
-  for (uInt i = 0; i < nelem; i++){
+  Vector<float> lfarray(farray.reform(vsize));
+  for (unsigned int i = 0; i < nelem; i++){
     lsvarray(i) = sv*lfarray(i);
   }
   return svarray;
 }
 
-Bool nearAbs(const StokesVector& val1, const StokesVector& val2, 
-	      Double tol){
+bool nearAbs(const StokesVector& val1, const StokesVector& val2,
+	      double tol){
   return allNearAbs(val1.vector(), val2.vector(), tol);
 }
 
-Bool near(const StokesVector& val1, const StokesVector& val2, 
-	  Double tol){
+bool near(const StokesVector& val1, const StokesVector& val2,
+	  double tol){
   return allNear(val1.vector(), val2.vector(), tol);
 }
 
 // define comparison operators on StokesVectors using their 
 // length in 4-space
-Bool operator>(const StokesVector& left,const StokesVector& right){
+bool operator>(const StokesVector& left,const StokesVector& right){
   if (innerProduct(left,left) > innerProduct(right, right))
-    return True;
+    return true;
   else
-    return False;
+    return false;
 }
 
 

@@ -62,7 +62,7 @@ main(int argc, char **argv)
         cout << "Number of rows in ms: "<< synms.nrow()<<endl;
 
         cout << "Constructing Iterator"<<endl;
-        Block<Int> bi(0); // create empty block with sortColumns
+        Block<int> bi(0); // create empty block with sortColumns
 
         {
             cout << "\n*** Test #1 ***\n" << endl;
@@ -81,8 +81,8 @@ main(int argc, char **argv)
             cout << "Showing first 10 iterations:"<<endl;
             cout.flush();
 
-            Double time0=vb->time()[0];
-            for (Int i=0; i<10; i++) {
+            double time0=vb->time()[0];
+            for (int i=0; i<10; i++) {
                 cout << "Iteration "<<i<<" contains:"<<endl;
                 cout << "Antenna1="<<vb->antenna1()[0];
                 cout <<", Antenna2="<<vb->antenna2()[0];
@@ -98,7 +98,7 @@ main(int argc, char **argv)
                 (* syniter) ++;
             }
 
-            Double time=vb->time()[0];
+            double time=vb->time()[0];
             while( time == vb->time()[0]) (* syniter) ++;
 
             cout << "Next timeslot contains:"<<endl;
@@ -143,8 +143,8 @@ main(int argc, char **argv)
             for (syniter2->originChunks();syniter2->moreChunks(); syniter2->nextChunk()) {
                 syniter2->origin();
                 cout <<" Interval start: "<< setprecision(10)<< vb2->time();
-                Int n=0;
-                Double time = 0;
+                int n=0;
+                double time = 0;
                 for (;syniter2->more(); (* syniter2) ++) {
                     n++;
                     time=vb2->time()[0];
@@ -175,7 +175,7 @@ main(int argc, char **argv)
                 for (syniter3->originChunks();syniter3->moreChunks(); syniter3->nextChunk()) {
                     syniter3->origin();
                     cout <<" Interval start: "<< setprecision(10)<< vb3->time()[0];
-                    Int n=0;
+                    int n=0;
                     //	vb.feed_pa(vb.time()[0]);
                     for (;syniter3->more(); (* syniter3) ++) {
                         n++;

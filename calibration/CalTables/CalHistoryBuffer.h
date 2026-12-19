@@ -30,6 +30,7 @@
 #define CALIBRATION_CALHISTORYBUFFER_H
 
 #include <calibration/CalTables/CalIterBase.h>
+#include <string>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalHistoryColumns.h>
 
@@ -94,10 +95,10 @@ class CalHistoryBuffer
   virtual void append (CalTable& calTable) {};
 
   // Data field accessors
-  Vector<String>& calParms();
-  Vector<String>& calTables();
-  Vector<String>& calSelect();
-  Vector<String>& calNotes();
+  Vector<std::string>& calParms();
+  Vector<std::string>& calTables();
+  Vector<std::string>& calSelect();
+  Vector<std::string>& calNotes();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -108,26 +109,26 @@ class CalHistoryBuffer
   virtual CalHistoryColumns* calHistCol() {return calHistCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
  private:
   // True if connected to underlying iterator
-  Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal_history columns accessor
   CalHistoryColumns* calHistCol_p;
 
   // Buffer fields
-  Vector<String> calParms_p;
-  Vector<String> calTables_p;
-  Vector<String> calSelect_p;
-  Vector<String> calNotes_p;
+  Vector<std::string> calParms_p;
+  Vector<std::string> calTables_p;
+  Vector<std::string> calSelect_p;
+  Vector<std::string> calNotes_p;
 
   // Buffer field status flags
-  Bool calParmsOK_p;
-  Bool calTablesOK_p;
-  Bool calSelectOK_p;
-  Bool calNotesOK_p;
+  bool calParmsOK_p;
+  bool calTablesOK_p;
+  bool calSelectOK_p;
+  bool calNotesOK_p;
 };
 
 

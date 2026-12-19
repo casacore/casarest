@@ -30,6 +30,7 @@
 #define CALIBRATION_CALMAINBUFFER_H
 
 #include <calibration/CalTables/CalDescBuffer.h>
+#include <string>
 #include <calibration/CalTables/CalHistoryBuffer.h>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalMainColumns.h>
@@ -88,8 +89,8 @@ class CalMainBuffer
   // their specified values. Non-index columns will be set 
   // to default values. There is no connection to an underlying 
   // calibration table iterator in this case.
-  CalMainBuffer (const Vector<Int>& calIndices, 
-		 const Block<Vector<Int> >& indexValues);
+  CalMainBuffer (const Vector<int>& calIndices,
+		 const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -107,10 +108,10 @@ class CalMainBuffer
 
   // Write the current buffer at the end of a specified cal table;
   // returns the number of rows appended.
-  virtual Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual Int nRow();
+  virtual int nRow();
 
   // Accessors for the contained cal_desc and cal_history buffers
   virtual CalDescBuffer& calDescBuffer() {return *calDescBuf_p;};
@@ -120,53 +121,53 @@ class CalMainBuffer
   virtual Vector<MEpoch>& timeMeas();
   virtual Vector<Quantity>& timeEPQuant();
   virtual Vector<Quantity>& intervalQuant();
-  virtual Vector<Int>& antenna1();
-  virtual Vector<Int>& feed1();
-  virtual Vector<Int>& fieldId();
-  virtual Vector<Int>& arrayId();
-  virtual Vector<Int>& obsId();
-  virtual Vector<Int>& scanNo();
-  virtual Vector<Int>& processorId();
-  virtual Vector<Int>& stateId();
-  virtual Vector<Int>& phaseId();
-  virtual Vector<Int>& pulsarBin();
-  virtual Vector<Int>& pulsarGateId();
-  virtual Vector<Int>& freqGrp();
-  virtual Vector<String>& freqGrpName();
-  virtual Vector<String>& fieldName();
-  virtual Vector<String>& fieldCode();
-  virtual Vector<String>& sourceName();
-  virtual Vector<String>& sourceCode();
-  virtual Vector<Int>& calGrp();
+  virtual Vector<int>& antenna1();
+  virtual Vector<int>& feed1();
+  virtual Vector<int>& fieldId();
+  virtual Vector<int>& arrayId();
+  virtual Vector<int>& obsId();
+  virtual Vector<int>& scanNo();
+  virtual Vector<int>& processorId();
+  virtual Vector<int>& stateId();
+  virtual Vector<int>& phaseId();
+  virtual Vector<int>& pulsarBin();
+  virtual Vector<int>& pulsarGateId();
+  virtual Vector<int>& freqGrp();
+  virtual Vector<std::string>& freqGrpName();
+  virtual Vector<std::string>& fieldName();
+  virtual Vector<std::string>& fieldCode();
+  virtual Vector<std::string>& sourceName();
+  virtual Vector<std::string>& sourceCode();
+  virtual Vector<int>& calGrp();
   virtual Array<Complex>& gain();
-  virtual Array<Int>& refAnt();
-  virtual Array<Int>& refFeed();
-  virtual Array<Int>& refReceptor();
+  virtual Array<int>& refAnt();
+  virtual Array<int>& refFeed();
+  virtual Array<int>& refReceptor();
   virtual Array<MFrequency>& refFreqMeas();
-  virtual Vector<Int>& measFreqRef();
+  virtual Vector<int>& measFreqRef();
   virtual Array<MDirection>& refDirMeas();
-  virtual Vector<Int>& measDirRef();
-  virtual Vector<Int>& calDescId();
-  virtual Vector<Int>& calHistoryId(); 
+  virtual Vector<int>& measDirRef();
+  virtual Vector<int>& calDescId();
+  virtual Vector<int>& calHistoryId();
 
   // Generic access to integer columns by MSCalEnums enumeration. Throws
   // an exception if the column is not recognized or is not an integer column.
-  virtual Vector<Int>& asVecInt (const MSCalEnums::colDef& calEnum);
+  virtual Vector<int>& asVecInt (const MSCalEnums::colDef& calEnum);
 
   // Generic access to string columns by MSCalEnums enumeration. Throws
   // an exception if the column is not recognized or is not a string column.
-  virtual Vector<String>& asVecString (const MSCalEnums::colDef& calEnum);
+  virtual Vector<std::string>& asVecString (const MSCalEnums::colDef& calEnum);
 
   // Find the matching rows for a given antenna1 id.
-  virtual Vector<Int> matchAntenna1 (const Int& antennaId);
+  virtual Vector<int> matchAntenna1 (const int& antennaId);
 
   // Find the matching rows for a given antenna1 id. and field id. pair
-  virtual Vector<Int> matchAntenna1AndFieldId (const Int& antennaId,
-					       const Int& fldId);
+  virtual Vector<int> matchAntenna1AndFieldId (const int& antennaId,
+					       const int& fldId);
 
   // Find the matching rows for a given antenna1 id. and freq. group name
-  virtual Vector<Int> matchAntenna1AndFreqGrp (const Int& antennaId,
-					       const String& frqGrpName);
+  virtual Vector<int> matchAntenna1AndFreqGrp (const int& antennaId,
+					       const std::string& frqGrpName);
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -177,7 +178,7 @@ class CalMainBuffer
   virtual CalMainColumns* calMainCol() {return calMainCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
   // Invalidate the current cache. 
   virtual void invalidate();
@@ -188,12 +189,12 @@ class CalMainBuffer
   // enums from class MSCalEnums:
   //
   // Use a visibility buffer to define the index values 
-  virtual void fillIndices (const Vector<Int>& calIndices,
+  virtual void fillIndices (const Vector<int>& calIndices,
 			    const VisBuffer& vb);
 
   // Define the index values directly
-  virtual void fillIndices (const Vector<Int>& calIndices,
-			    const Block<Vector<Int> >& indexValues);
+  virtual void fillIndices (const Vector<int>& calIndices,
+			    const Block<Vector<int> >& indexValues);
   // </group>
 
   // <group>
@@ -203,21 +204,21 @@ class CalMainBuffer
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices,
+  virtual void fillAttributes(const Vector<int>& calIndices,
 			      const VisBuffer& vb);
 
   // Set default attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices);
+  virtual void fillAttributes(const Vector<int>& calIndices);
 
   // </group>
 
   // Utility function to test for membership in a list of calibration enums
-  Bool excluded(const MSCalEnums::colDef& calEnum, 
-		const Vector<Int>& excludeIndices);
+  bool excluded(const MSCalEnums::colDef& calEnum,
+		const Vector<int>& excludeIndices);
 
  private:
   // True if connected to underlying iterator
-  Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to calibration table iterator
   CalIterBase* calIter_p;
@@ -233,67 +234,67 @@ class CalMainBuffer
   Vector<MEpoch> timeMeas_p;
   Vector<Quantity> timeEPQuant_p;
   Vector<Quantity> intervalQuant_p;
-  Vector<Int> antenna1_p;
-  Vector<Int> feed1_p;
-  Vector<Int> fieldId_p;
-  Vector<Int> arrayId_p;
-  Vector<Int> obsId_p;
-  Vector<Int> scanNo_p;
-  Vector<Int> processorId_p;
-  Vector<Int> stateId_p;
-  Vector<Int> phaseId_p;
-  Vector<Int> pulsarBin_p;
-  Vector<Int> pulsarGateId_p;
-  Vector<Int> freqGrp_p;
-  Vector<String> freqGrpName_p;
-  Vector<String> fieldName_p;
-  Vector<String> fieldCode_p;
-  Vector<String> sourceName_p;
-  Vector<String> sourceCode_p;
-  Vector<Int> calGrp_p;
+  Vector<int> antenna1_p;
+  Vector<int> feed1_p;
+  Vector<int> fieldId_p;
+  Vector<int> arrayId_p;
+  Vector<int> obsId_p;
+  Vector<int> scanNo_p;
+  Vector<int> processorId_p;
+  Vector<int> stateId_p;
+  Vector<int> phaseId_p;
+  Vector<int> pulsarBin_p;
+  Vector<int> pulsarGateId_p;
+  Vector<int> freqGrp_p;
+  Vector<std::string> freqGrpName_p;
+  Vector<std::string> fieldName_p;
+  Vector<std::string> fieldCode_p;
+  Vector<std::string> sourceName_p;
+  Vector<std::string> sourceCode_p;
+  Vector<int> calGrp_p;
   Array<Complex> gain_p;
-  Array<Int> refAnt_p;
-  Array<Int> refFeed_p;
-  Array<Int> refReceptor_p;
+  Array<int> refAnt_p;
+  Array<int> refFeed_p;
+  Array<int> refReceptor_p;
   Array<MFrequency> refFreqMeas_p;
-  Vector<Int> measFreqRef_p;
+  Vector<int> measFreqRef_p;
   Array<MDirection> refDirMeas_p;
-  Vector<Int> measDirRef_p;
-  Vector<Int> calDescId_p;
-  Vector<Int> calHistoryId_p;
+  Vector<int> measDirRef_p;
+  Vector<int> calDescId_p;
+  Vector<int> calHistoryId_p;
 
   // Buffer field status flags
-  Bool timeMeasOK_p;
-  Bool timeEPQuantOK_p;
-  Bool intervalQuantOK_p;
-  Bool antenna1OK_p;
-  Bool feed1OK_p;
-  Bool fieldIdOK_p;
-  Bool arrayIdOK_p;
-  Bool obsIdOK_p;
-  Bool scanNoOK_p;
-  Bool processorIdOK_p;
-  Bool stateIdOK_p;
-  Bool phaseIdOK_p;
-  Bool pulsarBinOK_p;
-  Bool pulsarGateIdOK_p;
-  Bool freqGrpOK_p;
-  Bool freqGrpNameOK_p;
-  Bool fieldNameOK_p;
-  Bool fieldCodeOK_p;
-  Bool sourceNameOK_p;
-  Bool sourceCodeOK_p;
-  Bool calGrpOK_p;
-  Bool gainOK_p;
-  Bool refAntOK_p;
-  Bool refFeedOK_p;
-  Bool refReceptorOK_p;
-  Bool refFreqMeasOK_p;
-  Bool measFreqRefOK_p;
-  Bool refDirMeasOK_p;
-  Bool measDirRefOK_p;
-  Bool calDescIdOK_p;
-  Bool calHistoryIdOK_p;
+  bool timeMeasOK_p;
+  bool timeEPQuantOK_p;
+  bool intervalQuantOK_p;
+  bool antenna1OK_p;
+  bool feed1OK_p;
+  bool fieldIdOK_p;
+  bool arrayIdOK_p;
+  bool obsIdOK_p;
+  bool scanNoOK_p;
+  bool processorIdOK_p;
+  bool stateIdOK_p;
+  bool phaseIdOK_p;
+  bool pulsarBinOK_p;
+  bool pulsarGateIdOK_p;
+  bool freqGrpOK_p;
+  bool freqGrpNameOK_p;
+  bool fieldNameOK_p;
+  bool fieldCodeOK_p;
+  bool sourceNameOK_p;
+  bool sourceCodeOK_p;
+  bool calGrpOK_p;
+  bool gainOK_p;
+  bool refAntOK_p;
+  bool refFeedOK_p;
+  bool refReceptorOK_p;
+  bool refFreqMeasOK_p;
+  bool measFreqRefOK_p;
+  bool refDirMeasOK_p;
+  bool measDirRefOK_p;
+  bool calDescIdOK_p;
+  bool calHistoryIdOK_p;
 };
 
 

@@ -94,24 +94,24 @@ public:
   // component goes negative;
   // stoppointmode controls how many of the smallest component must be
   // hit consecutively before we stop that cycle (-1 ==> don't stop)
-  MFMSCleanImageSkyModel(const Int nscales,
-			 const Int stoplargenegatives=2,
-			 const Int stoppointmode=-1,
-                         const Float smallScaleBias=0.6);
+  MFMSCleanImageSkyModel(const int nscales,
+			 const int stoplargenegatives=2,
+			 const int stoppointmode=-1,
+                         const float smallScaleBias=0.6);
 
   // Create a MFMSCleanImageSkyModel, you provide the scale sizes, IN PIXELS
   // for example:  Vector<Float> scales(4); scales(0) = 0.0;  scales(1) = 3.0;  
   // scales(2) = 10.0;  scales(3) = 30.0; 
-  MFMSCleanImageSkyModel(const Vector<Float>& useScaleSize,
-			 const Int stoplargenegatives=2,
-			 const Int stoppointmode=-1,
-                         const Float smallScaleBias=0.6);
+  MFMSCleanImageSkyModel(const Vector<float>& useScaleSize,
+			 const int stoplargenegatives=2,
+			 const int stoppointmode=-1,
+                         const float smallScaleBias=0.6);
 
   // destructor
   ~MFMSCleanImageSkyModel();
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 private:
   // Chattily get the scales into userScaleSizes_p, doing some calculation if necessary.
@@ -123,21 +123,21 @@ private:
   enum Scale_Method{NSCALES, USERVECTOR};
   Scale_Method method_p;
 
-  uInt nscales_p;
-  Vector<Float> userScaleSizes_p;
+  unsigned int nscales_p;
+  Vector<float> userScaleSizes_p;
 
   LatticeCleanProgress *progress_p;
 
   // parameter to stop the cycle (for the first N cycles) if you get a 
   // negative on the largest scale;
   // To disable, use < 0
-  Int stopLargeNegatives_p;
+  int stopLargeNegatives_p;
 
   // parameter which stops the cycle if you hit the smallest scale this many
   // consecutive times; if < 0, don't stop for this
-  Int stopPointMode_p;
+  int stopPointMode_p;
 
-  Float smallScaleBias_p;
+  float smallScaleBias_p;
 
 };
 

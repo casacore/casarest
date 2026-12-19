@@ -88,11 +88,11 @@ class EPointVisJonesMRec : public SolvableVisJonesMRec
   // as fit parameters are used elsewhere in the inheritance
   // tree for baseline-based and image plane calibration tables.
   // a) define
-  void definePointingOffset(const Array<Float>& pointingOffset);
+  void definePointingOffset(const Array<float>& pointingOffset);
   //  {dPointingOffset(pointingOffset);}
 
   // b) get
-  void getPointingOffset (Array<Float>& pointingOffset);
+  void getPointingOffset (Array<float>& pointingOffset);
   //  {gPointingOffset (pointingOffset);};
 };
 

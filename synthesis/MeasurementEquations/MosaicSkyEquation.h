@@ -122,25 +122,25 @@ public:
 
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for transforms in both directions
-  MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, const Float padding=1.2);
+  MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, const float padding=1.2);
   
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for transforms in both directions and
   // a ComponentFTMachine for the component lists
   MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-	      ComponentFTMachine& cft, const Float padding=1.2);
+	      ComponentFTMachine& cft, const float padding=1.2);
 
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for Sky->Vis and ift for Vis->Sky
   MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, FTMachine& ift, 
-		const Float padding=1.2);
+		const float padding=1.2);
 
   // Define a SkyEquation linking a VisSet vs with a SkyModel sm
   // using an FTMachine ft for Sky->Vis and ift for Vis->Sky and
   // a ComponentFTMachine for the component lists
   MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, FTMachine& ift,
 	      ComponentFTMachine& cft, 
-		const Float padding=1.2);
+		const float padding=1.2);
 
   // copy constructor
   MosaicSkyEquation(const MosaicSkyEquation& other);
@@ -155,7 +155,7 @@ public:
   // Make an approximate PSF for each model. The PSF is approximate
   // in the sense that it is a shift-invariant approximation
 
-  virtual void makeApproxPSF(Int model, ImageInterface<Float>& PSF);
+  virtual void makeApproxPSF(int model, ImageInterface<float>& PSF);
 
 
  protected:
@@ -170,17 +170,17 @@ public:
 
   // Puts for calculating the PSFs
   // <group>
-  virtual void initializePutPSF(const VisBuffer &vb, Int model);
-  virtual void putPSF(const VisBuffer& vb, Int model, Bool dopsf=True);
-  virtual void finalizePutPSF(const VisBuffer& vb, Int Model);
+  virtual void initializePutPSF(const VisBuffer &vb, int model);
+  virtual void putPSF(const VisBuffer& vb, int model, bool dopsf=true);
+  virtual void finalizePutPSF(const VisBuffer& vb, int Model);
   // </group>
 
   // We are overwriting these methods to provide support for minimum-sized
   // FFT's (ie, large enough to cover the entire primary beam)
   // in the predict phase
   // <group>
-  virtual void initializeGet(const VisBuffer& vb, Int row, Int model,
-			     Bool incremental);
+  virtual void initializeGet(const VisBuffer& vb, int row, int model,
+			     bool incremental);
   virtual void finalizeGet();
   // </group>
 
@@ -190,8 +190,8 @@ public:
   // in the calculation of the generalized dirty image
   // (used by gradientsChiSquared())
   // <group>
-  virtual void initializePut(const VisBuffer &vb, Int model);
-  virtual void finalizePut(const VisBuffer& vb, Int Model);
+  virtual void initializePut(const VisBuffer &vb, int model);
+  virtual void finalizePut(const VisBuffer& vb, int Model);
   // </group>
 
 
@@ -200,11 +200,11 @@ public:
   // in the calculation of residuals by convolution
   // (used by incrementGradientsChiSquared())
   // <group>
-  virtual void initializePutXFR(const VisBuffer &vb, Int model, Int numXFR);
+  virtual void initializePutXFR(const VisBuffer &vb, int model, int numXFR);
   // Just like SkyEquation's, but update nXFR_p
-  virtual void finalizePutXFR(const VisBuffer& vb, Int model, Int numXFR);
+  virtual void finalizePutXFR(const VisBuffer& vb, int model, int numXFR);
   // Just like SkyEquation's, but update nXFR_p
-  virtual void finalizePutConvolve(const VisBuffer& vb, Int Model, Int numXFR);
+  virtual void finalizePutConvolve(const VisBuffer& vb, int Model, int numXFR);
   // </group>
 
   // Initialize a lot of stuff, like null counters and null pointers
@@ -213,34 +213,34 @@ public:
 
   // provide a cache of imageRegions so we don't have to continually make
   // them
-  ImageRegion& imageRegion(const Int model=0, const Int numXFR=0);
+  ImageRegion& imageRegion(const int model=0, const int numXFR=0);
 
   // set the cache of imageRegions
-  void setImageRegion(ImageRegion * imgreg, const Int model=0, const Int numXFR=0);
+  void setImageRegion(ImageRegion * imgreg, const int model=0, const int numXFR=0);
 
   // Actual cache
-  PtrBlock<ImageRegion * > imgreg_p;
+  Block<ImageRegion * > imgreg_p;
 
 
 
   // nXFR and iXFR used for timing info for MF convolutions
-  Int nXFR_p;
+  int nXFR_p;
 
   // Only give MF <-> no VPSkyJones warning once!
-  Int nWarnings;
+  int nWarnings;
 
   // Weakness: this parallels ImageSkyModel::maxNumXFR_p
   // doesn't have to equal it exactly, but we need to increase them
   // in parallel
-  Int maxNumXFR_p;
+  int maxNumXFR_p;
 
   // Fractional padding beyond the primary beam support
-  Float padding_p;
+  float padding_p;
 
   // Our own work subImages (like sm_->cImage(model)), but
   // we own them all by ourselves, and we get rid of them
   // as we need to
-  ImageInterface<Float> * fSubIm_p;
+  ImageInterface<float> * fSubIm_p;
   ImageInterface<Complex> * cSubIm_p;
 
 };

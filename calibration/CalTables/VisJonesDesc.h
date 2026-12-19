@@ -30,6 +30,7 @@
 #define CALIBRATION_VISJONESDESC_H
 
 #include <calibration/CalTables/CalTableDesc.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -78,7 +79,7 @@ class VisJonesDesc : public CalTableDesc
    virtual ~VisJonesDesc() {};
 
    // Construct from the Jones table type
-   VisJonesDesc (const String& type);
+   VisJonesDesc (const std::string& type);
 
 };
 

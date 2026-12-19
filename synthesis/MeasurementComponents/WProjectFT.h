@@ -30,6 +30,8 @@
 #define SYNTHESIS_WPROJECTFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -52,7 +54,6 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 template <class K, class V> class SimpleOrderedMap;
-template <class T> class PtrBlock;
 template <class T> class CountedPtr;
 class   WPConvFunc; 
 
@@ -137,17 +138,17 @@ public:
   // 12, 16 works in most cases). 
   // <group>
   WProjectFT(
-	   Int nFacets, Long cachesize, Int tilesize=16, 
-	   Bool usezero=True, Bool useDoublePrec=False);
+	   int nFacets, long cachesize, int tilesize=16,
+	   bool usezero=true, bool useDoublePrec=false);
   //Constructor without tangent direction
-  WProjectFT(Int nFacets, MPosition mLocation,
-	     Long cachesize, Int tilesize=16, 
-	     Bool usezero=True, Float padding=1.0, Bool useDoublePrec=False);
+  WProjectFT(int nFacets, MPosition mLocation,
+	     long cachesize, int tilesize=16,
+	     bool usezero=true, float padding=1.0, bool useDoublePrec=false);
   //Deprecated no longer need ms in constructor
   WProjectFT(
-	     Int nFacets, MDirection mTangent, MPosition mLocation,
-	     Long cachesize, Int tilesize=16, 
-	     Bool usezero=True, Float padding=1.0, Bool useDoublePrec=False);
+	     int nFacets, MDirection mTangent, MPosition mLocation,
+	     long cachesize, int tilesize=16,
+	     bool usezero=true, float padding=1.0, bool useDoublePrec=false);
   // </group>
 
   // Construct from a Record containing the WProjectFT state
@@ -172,7 +173,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -181,67 +182,67 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Make the entire image
   void makeImage(FTMachine::Type type,
 		 VisSet& vs,
 		 ImageInterface<Complex>& image,
-		 Matrix<Float>& weight);
+		 Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
     {throw(AipsError("WProjectFT::normalizeImage() called"));}
  
   // Get the final weights image
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Save and restore the WProjectFT to and from a record
-  Bool toRecord(String& error, RecordInterface& outRec, 
-		Bool withImage=False);
-  Bool fromRecord(String& error, const RecordInterface& inRec);
+  bool toRecord(std::string& error, RecordInterface& outRec,
+		bool withImage=false);
+  bool fromRecord(std::string& error, const RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
-  Bool isFourier() {return True;}
+  bool isFourier() {return true;}
 
 
   // Return name of this machine
 
-  String name();
+  std::string name();
 
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
 
-  void setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc);
-  CountedPtr<WPConvFunc>& getConvFunc();
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
+  void setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc);
+  std::shared_ptr<WPConvFunc>& getConvFunc();
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) {};
 
 protected:
 
   // Padding in FFT
-  Float padding_p;
+  float padding_p;
 
-  Int nint(Double val) {return Int(floor(val+0.5));};
+  int nint(double val) {return int(floor(val+0.5));};
 
   // Find the convolution function
   void findConvFunction(const ImageInterface<Complex>& image,
 			const VisBuffer& vb);
 
-  Int nWPlanes_p;
+  int nWPlanes_p;
 
   // Get the appropriate data pointer
-  Array<Complex>* getDataPointer(const IPosition&, Bool);
+  Array<Complex>* getDataPointer(const IPosition&, bool);
 
   void ok();
 
@@ -249,36 +250,36 @@ protected:
 
   // Is this record on Grid? check both ends. This assumes that the
   // ends bracket the middle
-  Bool recordOnGrid(const VisBuffer& vb, Int rownr) const;
+  bool recordOnGrid(const VisBuffer& vb, int rownr) const;
 
   // Image cache
   LatticeCache<Complex> * imageCache;
 
   // Sizes
-  Long cachesize;
-  Int tilesize;
+  long cachesize;
+  int tilesize;
 
   // Gridder
-  ConvolveGridder<Double, Complex>* gridder;
+  ConvolveGridder<double, Complex>* gridder;
 
   // Is this tiled?
-  Bool isTiled;
+  bool isTiled;
 
   // Array lattice
-  CountedPtr<Lattice<Complex> > arrayLattice;
+  std::shared_ptr<Lattice<Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  CountedPtr<Lattice<Complex> > lattice;
+  std::shared_ptr<Lattice<Complex> > lattice;
 
-  Float maxAbsData;
+  float maxAbsData;
 
   // Useful IPositions
   IPosition centerLoc, offsetLoc;
 
   // Image Scaling and offset
-  Vector<Double> uvScale, uvOffset;
-  Double savedWScale_p;
+  Vector<double> uvScale, uvOffset;
+  double savedWScale_p;
 
   // Array for non-tiled gridding
   Array<Complex> griddedData;
@@ -288,35 +289,35 @@ protected:
 
   MDirection::Convert* pointingToImage;
 
-  Vector<Double> xyPos;
+  Vector<double> xyPos;
 
   MDirection worldPosMeas;
 
-  Int priorCacheSize;
+  int priorCacheSize;
 
   // Grid/degrid zero spacing points?
-  Bool usezero_p;
+  bool usezero_p;
 
   Cube<Complex> convFunc;
-  Int convSampling;
-  Int convSize;
-  Vector<Int> convSupport;
+  int convSampling;
+  int convSize;
+  Vector<int> convSupport;
 
-  Vector<Int> convSizes_p;
+  Vector<int> convSizes_p;
 
 
-  Int wConvSize;
+  int wConvSize;
 
-  Int lastIndex_p;
+  int lastIndex_p;
 
-  Int getIndex(const ROMSPointingColumns& mspc, const Double& time,
-	       const Double& interval);
+  int getIndex(const ROMSPointingColumns& mspc, const double& time,
+	       const double& interval);
 
-  Bool getXYPos(const VisBuffer& vb, Int row);
+  bool getXYPos(const VisBuffer& vb, int row);
 
-  String machineName_p;
+  std::string machineName_p;
 
-  CountedPtr<WPConvFunc> wpConvFunc_p;
+  std::shared_ptr<WPConvFunc> wpConvFunc_p;
 
 };
 

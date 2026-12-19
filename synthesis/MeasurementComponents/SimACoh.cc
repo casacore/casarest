@@ -38,25 +38,25 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 // coordinates. Thus applyInv will only work correctly if
 // called from a separate object in the exact same sequence as apply.
 
-SimACoh::SimACoh(Int seed, Double rms):rndGen_p(seed),
+SimACoh::SimACoh(int seed, double rms):rndGen_p(seed),
 				       //noiseDist_p(&rndGen_p, 0.0, square(rms/2.0))
 noiseDist_p(&rndGen_p, 0.0, square(rms))
 {
 }
 VisBuffer& SimACoh::apply(VisBuffer& vb)
 {
-  Bool zeroSpacing = False;
+  bool zeroSpacing = false;
   Complex c[4];
-  for (Int row=0; row<vb.nRow(); row++) {
-    zeroSpacing = False;
+  for (int row=0; row<vb.nRow(); row++) {
+    zeroSpacing = false;
     if (vb.uvw()(row)(0) == 0.0 && vb.uvw()(row)(1) == 0.0) {
-      zeroSpacing = True;
+      zeroSpacing = true;
     }
-    for (Int chn=0; chn<vb.nChannel(); chn++) {
+    for (int chn=0; chn<vb.nChannel(); chn++) {
       if (zeroSpacing) {
-	for (Int i=0; i<4; i++) c[i]=Complex(1.41421356*noiseDist_p(), 0.0);
+	for (int i=0; i<4; i++) c[i]=Complex(1.41421356*noiseDist_p(), 0.0);
       } else {
-	for (Int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
+	for (int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
       }
       CStokesVector noiseCoh(c);
       
@@ -70,9 +70,9 @@ VisBuffer& SimACoh::apply(VisBuffer& vb)
 VisBuffer& SimACoh::applyInv(VisBuffer& vb)
 {
     Complex c[4];
-    for (Int row=0; row<vb.nRow(); row++) {
-      for (Int chn=0; chn<vb.nChannel(); chn++) {
-	for (Int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
+    for (int row=0; row<vb.nRow(); row++) {
+      for (int chn=0; chn<vb.nChannel(); chn++) {
+	for (int i=0; i<4; i++) c[i]=Complex(noiseDist_p(),noiseDist_p());
 	CStokesVector noiseCoh(c);
 	vb.visibility()(chn,row)-=noiseCoh;
       }

@@ -29,6 +29,7 @@
 #define SYNTHESIS_EPJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
@@ -67,8 +68,8 @@ public:
   virtual Type type() { return VisCal::E; };
 
   // Return type name as string
-  virtual String typeName()     { return "EP Jones"; };
-  virtual String longTypeName() { return "EP Jones (pointing errors)"; };
+  virtual std::string typeName()     { return "EP Jones"; };
+  virtual std::string longTypeName() { return "EP Jones (pointing errors)"; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -76,15 +77,15 @@ public:
   virtual VisCalEnum::VCParType parType() { return setParType(VisCalEnum::REAL);};
 
   // Specialized access to pointing parameters (no chan axis)
-  Cube<Float>& loadPar();
+  Cube<float>& loadPar();
 
-  virtual void setModel(const String& modelImage);
+  virtual void setModel(const std::string& modelImage);
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const Record& solve);
-  virtual void setNiter(const Int& niter) {niter_p=niter;}
-  virtual void setTolerance(const Float& tol) {tolerance_p = tol;}
-  virtual void setGain(const Float& gain) {gain_p = gain;}
+  virtual void setNiter(const int& niter) {niter_p=niter;}
+  virtual void setTolerance(const float& tol) {tolerance_p = tol;}
+  virtual void setGain(const float& gain) {gain_p = gain;}
 
   // Arrange to apply (corrupt only)
   using SolvableVisCal::setApply;
@@ -102,12 +103,12 @@ public:
   virtual void differentiate(VisBuffer& vb,
 			     Cube<Complex>& Mout,
 			     Array<Complex>& dMout,
-			     Matrix<Bool>& Mflg);
+			     Matrix<bool>& Mflg);
   // Differentiate a VisBuffer w.r.t. pointng parameters
   virtual void differentiate(VisBuffer& vb,
 			     VisBuffer& dvb0,
 			     VisBuffer& dvb1,
-			     Matrix<Bool>& Mflg);
+			     Matrix<bool>& Mflg);
   //
   // This one averages the residuals and the derivatives in time.
   //
@@ -115,73 +116,73 @@ public:
 			    VisBuffer& residuals, 
 			    VisBuffer& dVr1, 
 			    VisBuffer& dVr2, 
-			    Matrix<Bool>& flags);  
+			    Matrix<bool>& flags);
   // Guess (throws error because we don't yet solve for this)
   virtual void guessPar(VisBuffer& vb);
   virtual void guessPar() {pointPar_=0;}
   
-  virtual Cube<Float>& solveRPar() {return pointPar_;}
-  virtual void setRPar(Cube<Float>& val) {pointPar_.resize(val.shape());pointPar_=val;}
-  virtual void setRPar(Double val) {pointPar_=val;}
+  virtual Cube<float>& solveRPar() {return pointPar_;}
+  virtual void setRPar(Cube<float>& val) {pointPar_.resize(val.shape());pointPar_=val;}
+  virtual void setRPar(double val) {pointPar_=val;}
   
   //  virtual void keep(const Int& slot);
 
-  virtual Bool normalizable() { return False; };
+  virtual bool normalizable() { return false; };
 
   //  virtual BaseCalSet& cs() {return *rcs_;};
-  virtual void keep(const Int& slot);
+  virtual void keep(const int& slot);
   
-  inline virtual CalSet<Float>& rcs() {return *rcs_;};
+  inline virtual CalSet<float>& rcs() {return *rcs_;};
 
-  virtual void inflate(const Vector<Int>& nChan,
-		       const Vector<Int>& startChan,
-		       const Vector<Int>& nSlot);
+  virtual void inflate(const Vector<int>& nChan,
+		       const Vector<int>& startChan,
+		       const Vector<int>& nSlot);
   void initSolve(VisSet& vs);
   void initSolvePar();
   void store();
-  void store(const String& table,const Bool& append);
-  Bool verifyForSolve(VisBuffer& vb);
+  void store(const std::string& table,const bool& append);
+  bool verifyForSolve(VisBuffer& vb);
   virtual void postSolveMassage(const VisBuffer&);
   virtual void selfGatherAndSolve(VisSet& vs,VisEquation& ve);
-  virtual Bool useGenericGatherForSolve() { return False; };
-  virtual Float printFraction(const Int& ) {return 0.1;};
-  Array<Float> getOffsets(const Int& spw) {return rcs().par(spw);}
-  Array<Double> getTime(const Int& spw) {return rcs().time(spw);}
-  void nearest(const Double time, Array<Float>& vals);
+  virtual bool useGenericGatherForSolve() { return false; };
+  virtual float printFraction(const int& ) {return 0.1;};
+  Array<float> getOffsets(const int& spw) {return rcs().par(spw);}
+  Array<double> getTime(const int& spw) {return rcs().time(spw);}
+  void nearest(const double time, Array<float>& vals);
   void printRPar();  
 
 protected:
 
   // EP has a pair of real parameters per feed
-  virtual Int nPar() { return 4; };
+  virtual int nPar() { return 4; };
 
   // Jones matrix elements are NOT trivial
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Fill-in a complex grid with the image values in prepration for 
   // computing it's FT
   virtual void makeComplexGrid(TempImage<Complex>& Grid, 
-					PagedImage<Float>& ModelImage,
+					PagedImage<float>& ModelImage,
 					VisBuffer& vb);
-  void printActivity(const Int slotNo, const Int fieldId, const Int spw, const Int nSolutions);
+  void printActivity(const int slotNo, const int fieldId, const int spw, const int nSolutions);
   //  inline virtual CalSet<Float> rcs() {return *cs_;}
 
 private:
 
   // Local Matrix for referencing pointing pars in a convenient way
-  Cube<Float>  pointPar_;
+  Cube<float>  pointPar_;
   nPBWProjectFT *pbwp_p;
   //  PBMosaicFT *pbwp_p;
   MeasurementSet *ms_p;
   VisSet *vs_p;
   //  Array<Float> azOff, elOff;
   TempImage<Complex> targetVisModel_;
-  CalSet<Float> *rcs_;
-  Double maxTimePerSolution, minTimePerSolution, avgTimePerSolution;
+  CalSet<float> *rcs_;
+  double maxTimePerSolution, minTimePerSolution, avgTimePerSolution;
   Timer timer;
-  Vector<Int> polMap_p;
-  Float tolerance_p, gain_p;
-  Int niter_p;
+  Vector<int> polMap_p;
+  float tolerance_p, gain_p;
+  int niter_p;
 };
 
 

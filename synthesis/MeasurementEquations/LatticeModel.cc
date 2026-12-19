@@ -29,7 +29,7 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-LatticeModel::LatticeModel(Lattice<Float>& mod) :
+LatticeModel::LatticeModel(Lattice<float>& mod) :
   itsModelPtr(&mod)
 {
 };

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementEquations/ClarkCleanLatModel.h>
+#include <string>
 #include <synthesis/MeasurementEquations/ClarkCleanProgress.h>
 #include <casacore/casa/Arrays/Slice.h>
 #include <casacore/lattices/Lattices/LatticeStepper.h>
@@ -86,60 +87,60 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 #endif
 
 extern "C" {
-  void getbigf(const Float * const pixVal, const Int * const pixPos, 
-	       Int * maxPix, const Float * fluxLimit, const Float * arr, 
-	       const Int * nx, const Int * ny);
-  void getbig2f(const Float * const pixVal, const Int * const pixPos,
-		Int * maxPix, const Float * fluxLimit, const Float * arr, 
-		const Int * nx, const Int * ny);
-  void getbig4f(const Float * const pixVal, const Int * const pixPos, 
-		Int * maxPix, const Float * fluxLimit, const Float * arr, 
-		const Int * nx, const Int * ny);
-  void abshisf(Int * hist, Float * minval, Float * maxval, 
-	       const Int * nbins, const Float * arr, const Int * npix);
-  void abshis2f(Int * hist, Float * minval, Float * maxval, 
-		const Int * nbins, const Float * arr, const Int * npix);
-  void abshis4f(Int * hist, Float * minval, Float * maxval, 
-		const Int * nbins, const Float * arr, const Int * npix);
-  void absmaxf(Float * maxelem, Float * maxval, Int * maxpos, 
-	       const Float * arr, const Int * npix);
-  void absmax2f(Float * maxelem, Float * maxval, Int * maxpos, 
-		const Float * arr, const Int * npix);
-  void absmax4f(Float * maxelem, Float * maxval, Int * maxpos, 
-		const Float * arr, const Int * npix);
-  void subcomf(Float * pixval, const Int * pixpos, const Int * npix, 
-	       const Float * maxpix, const Int * maxpos, 
-	       const Float * psf, const Int * nx, const Int * ny);
-  void subcom2f(Float * pixval, const Int * pixpos, const Int * npix, 
-	       const Float * maxpix, const Int * maxpos, 
-	       const Float * psf, const Int * nx, const Int * ny);
-  void subcom4f(Float * pixval, const Int * pixpos, const Int * npix, 
-	       const Float * maxpix, const Int * maxpos, 
-	       const Float * psf, const Int * nx, const Int * ny);
-  void maxabsf(Float * maxval, const Float * arr, const Int * npix);
-  void maxabs2f(Float * maxval, const Float * arr, const Int * npix);
-  void maxabs4f(Float * maxval, const Float * arr, const Int * npix);
-  void maxabmf(Float * maxval, const Float * arr, const Float * mask,
-	       const Int * npix);
-  void maxabm2f(Float * maxval, const Float * arr, const Float * mask,
-		const Int * npix);
-  void maxabm4f(Float * maxval, const Float * arr, const Float * mask,
-		const Int * npix);
-  void abshimf(Int * hist, Float * minval, Float * maxval, const Int * nbins,
-	       const Float * arr, const Float * mask, const Int * npix);
-  void abshim2f(Int * hist, Float * minval, Float * maxval, const Int * nbins,
-		const Float * arr, const Float * mask, const Int * npix);
-  void abshim4f(Int * hist, Float * minval, Float * maxval, const Int * nbins,
-		const Float * arr, const Float * mask, const Int * npix);
-  void getbimf(const Float * const pixVal, const Int * const pixPos,
-	       Int * maxPix, const Float * fluxLimit, const Float * arr, 
-	       const Float * mask, const Int * nx, const Int * ny);
-  void getbim2f(const Float * const pixVal, const Int * const pixPos,
-		Int * maxPix, const Float * fluxLimit, const Float * arr, 
-		const Float * mask, const Int * nx, const Int * ny);
-  void getbim4f(const Float * const pixVal, const Int * const pixPos,
-		Int * maxPix, const Float * fluxLimit, const Float * arr,
-		const Float * mask, const Int * nx, const Int * ny);
+  void getbigf(const float * const pixVal, const int * const pixPos,
+	       int * maxPix, const float * fluxLimit, const float * arr,
+	       const int * nx, const int * ny);
+  void getbig2f(const float * const pixVal, const int * const pixPos,
+		int * maxPix, const float * fluxLimit, const float * arr,
+		const int * nx, const int * ny);
+  void getbig4f(const float * const pixVal, const int * const pixPos,
+		int * maxPix, const float * fluxLimit, const float * arr,
+		const int * nx, const int * ny);
+  void abshisf(int * hist, float * minval, float * maxval,
+	       const int * nbins, const float * arr, const int * npix);
+  void abshis2f(int * hist, float * minval, float * maxval,
+		const int * nbins, const float * arr, const int * npix);
+  void abshis4f(int * hist, float * minval, float * maxval,
+		const int * nbins, const float * arr, const int * npix);
+  void absmaxf(float * maxelem, float * maxval, int * maxpos,
+	       const float * arr, const int * npix);
+  void absmax2f(float * maxelem, float * maxval, int * maxpos,
+		const float * arr, const int * npix);
+  void absmax4f(float * maxelem, float * maxval, int * maxpos,
+		const float * arr, const int * npix);
+  void subcomf(float * pixval, const int * pixpos, const int * npix,
+	       const float * maxpix, const int * maxpos,
+	       const float * psf, const int * nx, const int * ny);
+  void subcom2f(float * pixval, const int * pixpos, const int * npix,
+	       const float * maxpix, const int * maxpos,
+	       const float * psf, const int * nx, const int * ny);
+  void subcom4f(float * pixval, const int * pixpos, const int * npix,
+	       const float * maxpix, const int * maxpos,
+	       const float * psf, const int * nx, const int * ny);
+  void maxabsf(float * maxval, const float * arr, const int * npix);
+  void maxabs2f(float * maxval, const float * arr, const int * npix);
+  void maxabs4f(float * maxval, const float * arr, const int * npix);
+  void maxabmf(float * maxval, const float * arr, const float * mask,
+	       const int * npix);
+  void maxabm2f(float * maxval, const float * arr, const float * mask,
+		const int * npix);
+  void maxabm4f(float * maxval, const float * arr, const float * mask,
+		const int * npix);
+  void abshimf(int * hist, float * minval, float * maxval, const int * nbins,
+	       const float * arr, const float * mask, const int * npix);
+  void abshim2f(int * hist, float * minval, float * maxval, const int * nbins,
+		const float * arr, const float * mask, const int * npix);
+  void abshim4f(int * hist, float * minval, float * maxval, const int * nbins,
+		const float * arr, const float * mask, const int * npix);
+  void getbimf(const float * const pixVal, const int * const pixPos,
+	       int * maxPix, const float * fluxLimit, const float * arr,
+	       const float * mask, const int * nx, const int * ny);
+  void getbim2f(const float * const pixVal, const int * const pixPos,
+		int * maxPix, const float * fluxLimit, const float * arr,
+		const float * mask, const int * nx, const int * ny);
+  void getbim4f(const float * const pixVal, const int * const pixPos,
+		int * maxPix, const float * fluxLimit, const float * arr,
+		const float * mask, const int * nx, const int * ny);
 };
 
 //----------------------------------------------------------------------
@@ -154,18 +155,18 @@ ClarkCleanLatModel::ClarkCleanLatModel()
    itsMaxNumberMajorCycles(-1),
    itsMaxExtPsf(0.0),
    itsPsfPatchSize(2,51,51),
-   itsChoose(False),
+   itsChoose(false),
    itsSpeedup(0.0),
    itsCycleFactor(1.5),
    itsLog(LogOrigin("ClarkCleanLatModel", "ClarkCleanLatModel()")),
    itsProgressPtr(0),
-   itsJustStarting(True),
-   itsWarnFlag(False)
+   itsJustStarting(true),
+   itsWarnFlag(false)
 
 {
 };
 //----------------------------------------------------------------------
-ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model)
+ClarkCleanLatModel::ClarkCleanLatModel(Lattice<float> & model)
   :itsModelPtr(&model),
    itsResidualPtr(0),
    itsSoftMaskPtr(0),
@@ -176,27 +177,27 @@ ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model)
    itsMaxNumberMajorCycles(-1),
    itsMaxExtPsf(0.0),
    itsPsfPatchSize(2, 51, 51),
-   itsChoose(False),
+   itsChoose(false),
    itsSpeedup(0.0), 
    itsCycleFactor(1.5),
    itsLog(LogOrigin("ClarkCleanLatModel", 
 		    "ClarkCleanLatModel(const Lattice<Float> & model)")),
    itsProgressPtr(0),
-   itsWarnFlag(False)
+   itsWarnFlag(false)
 {
   AlwaysAssert(getModel().ndim() >= 2, AipsError);
   if (getModel().ndim() >= 3)
     AlwaysAssert(getModel().shape()(2) == 1 || getModel().shape()(2) == 2 || 
 		 getModel().shape()(2) == 4, AipsError);
   if (getModel().ndim() >= 4)
-    for (uInt i = 3; i < getModel().ndim(); i++)
+    for (unsigned int i = 3; i < getModel().ndim(); i++)
       AlwaysAssert(getModel().shape()(i) == 1, AipsError);
 //      itsLog << LogOrigin("ClarkCleanLatModel", "ClarkCleanLatModel") 
 // 	    << "Model shape is:" << getModel().shape() << endl;
 };
 //----------------------------------------------------------------------
-ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model, 
-				 Lattice<Float> & mask)
+ClarkCleanLatModel::ClarkCleanLatModel(Lattice<float> & model,
+				 Lattice<float> & mask)
   :itsModelPtr(&model),
    itsResidualPtr(0),
    itsSoftMaskPtr(&mask),
@@ -207,15 +208,15 @@ ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model,
    itsMaxNumberMajorCycles(-1),
    itsMaxExtPsf(0.0),
    itsPsfPatchSize(2, 51, 51),
-   itsChoose(False),
+   itsChoose(false),
    itsSpeedup(0.0), 
    itsCycleFactor(1.5),
    itsLog(LogOrigin("ClarkCleanLatModel", 
 		    "ClarkCleanLatModel(Lattice<Float> & model"
 		    ", Lattice<Float> & mask)")),
    itsProgressPtr(0),
-   itsJustStarting(True),
-   itsWarnFlag(False)
+   itsJustStarting(true),
+   itsWarnFlag(false)
 
 {
      AlwaysAssert(getModel().ndim() >= 2, AipsError);
@@ -223,19 +224,19 @@ ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model,
        AlwaysAssert(getModel().shape()(2) == 1 || getModel().shape()(2) == 2 || 
 		    getModel().shape()(2) == 4, AipsError);
      if (getModel().ndim() >= 4)
-       for (uInt i = 3; i < getModel().ndim(); i++)
+       for (unsigned int i = 3; i < getModel().ndim(); i++)
 	 AlwaysAssert(getModel().shape()(i) == 1, AipsError);
 
      AlwaysAssert(itsSoftMaskPtr->ndim() >= 2, AipsError);
      AlwaysAssert(itsSoftMaskPtr->shape()(0) == getModel().shape()(0), AipsError);
      AlwaysAssert(itsSoftMaskPtr->shape()(1) == getModel().shape()(1), AipsError);
      if (itsSoftMaskPtr->ndim() >= 3)
-       for (uInt i = 2; i < itsSoftMaskPtr->ndim(); i++)
+       for (unsigned int i = 2; i < itsSoftMaskPtr->ndim(); i++)
 	 AlwaysAssert(itsSoftMaskPtr->shape()(i) == 1, AipsError);
 };
-ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model,
-				       Lattice<Float> & residual,
-				 Lattice<Float> & mask)
+ClarkCleanLatModel::ClarkCleanLatModel(Lattice<float> & model,
+				       Lattice<float> & residual,
+				 Lattice<float> & mask)
   :itsModelPtr(&model),
    itsResidualPtr(&residual),
    itsSoftMaskPtr(&mask),
@@ -246,15 +247,15 @@ ClarkCleanLatModel::ClarkCleanLatModel(Lattice<Float> & model,
    itsMaxNumberMajorCycles(-1),
    itsMaxExtPsf(0.0),
    itsPsfPatchSize(2, 51, 51),
-   itsChoose(False),
+   itsChoose(false),
    itsSpeedup(0.0), 
    itsCycleFactor(1.5),
    itsLog(LogOrigin("ClarkCleanLatModel", 
 		    "ClarkCleanLatModel(Lattice<Float> & model"
 		    ", Lattice<Float> & mask)")),
    itsProgressPtr(0),
-   itsJustStarting(True),
-   itsWarnFlag(False)
+   itsJustStarting(true),
+   itsWarnFlag(false)
 
 {
 
@@ -266,52 +267,52 @@ ClarkCleanLatModel::~ClarkCleanLatModel() {
 }
 
 
-void ClarkCleanLatModel::setModel(const Lattice<Float>& model){
+void ClarkCleanLatModel::setModel(const Lattice<float>& model){
   AlwaysAssert(model.ndim() >= 2, AipsError);
   if (model.ndim() >= 3)
     AlwaysAssert(model.shape()(2) == 1 || model.shape()(2) == 2 || 
 		 model.shape()(2) == 4, AipsError);
   if (model.ndim() >= 4)
-    for (uInt i = 3; i < model.ndim(); i++)
+    for (unsigned int i = 3; i < model.ndim(); i++)
       AlwaysAssert(model.shape()(i) == 1, AipsError);
   //  itsModelPtr = &model;
   throw(AipsError(
 "setModel(const Lattice<Float>& ) : only non-const version works!"));
 };
 
-void ClarkCleanLatModel::setModel(Lattice<Float>& model){
+void ClarkCleanLatModel::setModel(Lattice<float>& model){
   AlwaysAssert(model.ndim() >= 2, AipsError);
   if (model.ndim() >= 3)
     AlwaysAssert(model.shape()(2) == 1 || model.shape()(2) == 2 || 
 		 model.shape()(2) == 4, AipsError);
   if (model.ndim() >= 4)
-    for (uInt i = 3; i < model.ndim(); i++)
+    for (unsigned int i = 3; i < model.ndim(); i++)
       AlwaysAssert(model.shape()(i) == 1, AipsError);
   itsModelPtr = &model;
 };
 
-const Lattice<Float> & ClarkCleanLatModel::getMask() const{
+const Lattice<float> & ClarkCleanLatModel::getMask() const{
   return (*itsSoftMaskPtr);
 };
 
-void ClarkCleanLatModel::setMask(const Lattice<Float> & mask){
+void ClarkCleanLatModel::setMask(const Lattice<float> & mask){
   AlwaysAssert(mask.ndim() >= 2, AipsError);
   AlwaysAssert(mask.shape()(0) == getModel().shape()(0), AipsError);
   AlwaysAssert(mask.shape()(1) == getModel().shape()(1), AipsError);
   if (mask.ndim() >= 3)
-    for (uInt i = 2; i < mask.ndim(); i++)
+    for (unsigned int i = 2; i < mask.ndim(); i++)
       AlwaysAssert(mask.shape()(i) == 1, AipsError);
   itsSoftMaskPtr = &mask;
 };
 
 
 //----------------------------------------------------------------------
-Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
+bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
   itsLog << LogOrigin("ClarkCleanLatModel", "solve");
   AlwaysAssert(getModel().ndim() >= 2, AipsError);
   const IPosition dataShape = getModel().shape();
 
-  Int npol = 1;
+  int npol = 1;
   if (getModel().ndim() >= 3)
     npol = dataShape(2);
   AlwaysAssert(npol == 1 || npol == 2 || npol == 4, AipsError);
@@ -321,12 +322,12 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
     
   // compute the current residual image (using an FFT)
   if(itsResidualPtr==0){
-    itsResidualPtr=new TempLattice<Float> (dataShape);
+    itsResidualPtr=new TempLattice<float> (dataShape);
     eqn.residual(*itsResidualPtr, *this);
   }
   // Determine the psf patch to use 
-  Matrix<Float> psfPatch;
-  Float maxExtPsf;  
+  Matrix<float> psfPatch;
+  float maxExtPsf;
 
   maxExtPsf = getPsfPatch(psfPatch, eqn);
 //   itsLog << "PsfPatch shape is: " << psfPatch.shape() 
@@ -334,41 +335,41 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
 //  	 << maxExtPsf << LogIO::POST;
   
   // Declare variables needed inside the following while loop
-  Int numPix;                     // the number of Active pixels
-  Int maxNumPix = 0;		  // unclear
-  uInt numIterations = itsInitialNumberIterations;
+  int numPix;                     // the number of Active pixels
+  int maxNumPix = 0;		  // unclear
+  unsigned int numIterations = itsInitialNumberIterations;
                                   // Number of Iterations done so far
-  uInt numMinorIterations;        // The number of minor iterations done/todo
-  uInt numMajorCycles = 0;        // The number of major cycles done
-  uInt maxNumberMinorIterations = 0;// The max. number of min. iterations
+  unsigned int numMinorIterations;        // The number of minor iterations done/todo
+  unsigned int numMajorCycles = 0;        // The number of major cycles done
+  unsigned int maxNumberMinorIterations = 0;// The max. number of min. iterations
 				   // ever used
-  Float Fmn= 0;   //1;                    // The "uncertainty" factor 
-  Float fluxLimit;                // The fluxlimit for the current major cycle
-  Float totalFlux = 0;
-  Float factor=itsCycleFactor/4.5; // This factor is empirical...found to be
+  float Fmn= 0;   //1;                    // The "uncertainty" factor
+  float fluxLimit;                // The fluxlimit for the current major cycle
+  float totalFlux = 0;
+  float factor=itsCycleFactor/4.5; // This factor is empirical...found to be
                                    // good without being too conservative 
   // Note that a Matrix is used rather than say a Vector of IPositions as
   // it allows the inner loop (in doMinorIterations()) to be more highly
   // optimised (using pointers)
 
   // find its maximum value of the residual
-  Float maxRes = maxResidual(*itsResidualPtr);
-  Float maxResPrevious=maxRes;
+  float maxRes = maxResidual(*itsResidualPtr);
+  float maxResPrevious=maxRes;
   itsLog << LogIO::NORMAL << "Initial maximum residual: " << maxRes << LogIO::POST;
   // if flux limit or iteration limit reached then bail out. 
-  Bool userHalt = False;
-  Int numIt=numberIterations();
+  bool userHalt = false;
+  int numIt=numberIterations();
   //Pathological PSFs
   if(maxExtPsf > 0.5)
     itsMaxNumberMinorIterations=5;
   else if(maxExtPsf > 0.35)
     itsMaxNumberMinorIterations=50;
 
-  while ((Int(numIterations) < numIt) && 
+  while ((int(numIterations) < numIt) &&
 	 (maxRes > threshold()) &&
 	 ((itsMaxNumberMajorCycles<0)||
-	  (Int(numMajorCycles)<itsMaxNumberMajorCycles)) &&
-	 userHalt == False){
+	  (int(numMajorCycles)<itsMaxNumberMajorCycles)) &&
+	 userHalt == false){
 
     CCList activePixels(npol, 2, 0)  ; // cache of active pixel values and positions;
 
@@ -423,7 +424,7 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
       numIterations += numMinorIterations;
       maxNumberMinorIterations = std::max(maxNumberMinorIterations,
 				     numMinorIterations);
-      maxNumPix = std::max((Int)itsMaxNumPix, numPix);
+      maxNumPix = std::max((int)itsMaxNumPix, numPix);
       // Now do a  major cycle
       eqn.residual(*itsResidualPtr, *this);
 
@@ -440,7 +441,7 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
 	}
 	factor=factor*3; //pathological PSF's go very slowly in minorcycles
 	itsMaxNumberMinorIterations=10;
-	itsWarnFlag=True;
+	itsWarnFlag=true;
       }
       maxResPrevious=maxRes;
 	
@@ -458,7 +459,7 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
 	     << "Zero Pixels selected with a Fluxlimit of " << fluxLimit
 	     << " and a maximum Residual of " << maxRes << LogIO::POST;
       if(itsWarnFlag){
-	userHalt=True;
+	userHalt=true;
 	itsLog << LogIO::WARN 
 	       << "Bailing out prior to reaching threshold as residual value is   not converging " 
 	       << LogIO::POST;
@@ -467,7 +468,7 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
 	//lets try to increase the depth  a little bit
 	factor=factor*1.2;
       }
-      itsWarnFlag=True;
+      itsWarnFlag=true;
 //    userHalt = stopnow();
 // The above is commented off as users do not seem to find this 
 // useful. If nobody ask for it again the function stopnow() 
@@ -485,17 +486,17 @@ Bool ClarkCleanLatModel::solve(LatConvEquation & eqn){
   setNumberIterations(numIterations);
   itsMaxNumPix = maxNumPix;
   itsMaxNumberMinorIterations = maxNumberMinorIterations;
-  return True;
+  return true;
 };
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-Bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<Float>& residual){
+bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<float>& residual){
   itsLog << LogOrigin("ClarkCleanLatModel", "singleSolve");
   AlwaysAssert(getModel().ndim() >= 2, AipsError);
   const IPosition dataShape = getModel().shape();
   //  itsLog << "Model    shape " << getModel().shape() << LogIO::POST;
   //  itsLog << "Residual shape " << residual.shape() << LogIO::POST;
-  Int npol = 1;
+  int npol = 1;
   if (getModel().ndim() >= 3)
     npol = dataShape(2);
   AlwaysAssert(npol == 1 || npol == 2 || npol == 4, AipsError);
@@ -504,8 +505,8 @@ Bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<Float>& resi
   //   itsLog << "Data has " << npol << " polarisations" << LogIO::POST;
     
   // Determine the psf patch to use 
-  Matrix<Float> psfPatch;
-  Float maxExtPsf;  
+  Matrix<float> psfPatch;
+  float maxExtPsf;
 
   maxExtPsf = getPsfPatch(psfPatch, eqn);
   //  itsLog << "PsfPatch shape is: " << psfPatch.shape() 
@@ -513,24 +514,24 @@ Bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<Float>& resi
   //     	 << maxExtPsf << LogIO::POST;
   
   // Declare variables needed inside the following while loop
-  Int numPix;                     // the number of Active pixels
-  Int maxNumPix = 0;		  // unclear
-  uInt numIterations = itsInitialNumberIterations;
+  int numPix;                     // the number of Active pixels
+  int maxNumPix = 0;		  // unclear
+  unsigned int numIterations = itsInitialNumberIterations;
   // Number of Iterations done so far
-  uInt numMinorIterations;        // The number of minor iterations done/todo
-  uInt maxNumberMinorIterations = 0;// The max. number of min. iterations
+  unsigned int numMinorIterations;        // The number of minor iterations done/todo
+  unsigned int maxNumberMinorIterations = 0;// The max. number of min. iterations
   // ever used
-  Float Fmn= 0;   //1;                    // The "uncertainty" factor 
-  Float fluxLimit;                // The fluxlimit for the current major cycle
-  Float totalFlux = 0;
-  Float factor=1.0/3.0;          // This factor is empirical...found to be 
+  float Fmn= 0;   //1;                    // The "uncertainty" factor
+  float fluxLimit;                // The fluxlimit for the current major cycle
+  float totalFlux = 0;
+  float factor=1.0/3.0;          // This factor is empirical...found to be
                                  // good without being too conservative 
   // Note that a Matrix is used rather than say a Vector of IPositions as
   // it allows the inner loop (in doMinorIterations()) to be more highly
   // optimised (using pointers)
   
   // find its maximum value of the residual
-  Float maxRes = maxResidual(residual);
+  float maxRes = maxResidual(residual);
   itsLog << "Initial maximum residual: " << maxRes << LogIO::POST;
   
   CCList activePixels(npol, 2, 0)  ; // cache of active pixel values and positions;
@@ -587,24 +588,24 @@ Bool ClarkCleanLatModel::singleSolve(LatConvEquation & eqn, Lattice<Float>& resi
     //       itsLog << "Clean has used " << numIterations << " Iterations" ;
     maxNumberMinorIterations = std::max(maxNumberMinorIterations,
 				   numMinorIterations);
-    maxNumPix = std::max((Int)itsMaxNumPix, numPix);
+    maxNumPix = std::max((int)itsMaxNumPix, numPix);
     
   }
   else {
     itsLog << LogIO::WARN 
 	    << "Zero Pixels selected with a Fluxlimit of " << fluxLimit
 	    << " and a maximum Residual of " << maxRes << endl;
-    return False;
+    return false;
   }
   
   setThreshold(maxRes);
   setNumberIterations(numIterations);
   itsMaxNumPix = maxNumPix;
   itsMaxNumberMinorIterations = maxNumberMinorIterations;
-  return True;
+  return true;
 };
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setResidual(Lattice<Float>& residual){
+void ClarkCleanLatModel::setResidual(Lattice<float>& residual){
   
   itsResidualPtr= &residual;
   
@@ -624,89 +625,89 @@ IPosition ClarkCleanLatModel::getPsfPatchSize(){
   return itsPsfPatchSize;
 }; 
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setHistLength(const uInt HistBins ){
+void ClarkCleanLatModel::setHistLength(const unsigned int HistBins ){
   itsHistBins=HistBins;
 }; 
 //----------------------------------------------------------------------
-uInt ClarkCleanLatModel::getHistLength(){
+unsigned int ClarkCleanLatModel::getHistLength(){
   return itsHistBins;
 }; 
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setMaxNumberMinorIterations(const uInt maxNumMinorIterations){
+void ClarkCleanLatModel::setMaxNumberMinorIterations(const unsigned int maxNumMinorIterations){
   itsMaxNumberMinorIterations=maxNumMinorIterations;
 }; 
 //----------------------------------------------------------------------
-uInt ClarkCleanLatModel::getMaxNumberMinorIterations(){
+unsigned int ClarkCleanLatModel::getMaxNumberMinorIterations(){
   return itsMaxNumberMinorIterations;
 };
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setInitialNumberIterations(const uInt initialNumberIterations){
+void ClarkCleanLatModel::setInitialNumberIterations(const unsigned int initialNumberIterations){
   itsInitialNumberIterations=initialNumberIterations;
 }; 
 //----------------------------------------------------------------------
-uInt ClarkCleanLatModel::getInitialNumberIterations(){
+unsigned int ClarkCleanLatModel::getInitialNumberIterations(){
   return itsInitialNumberIterations;
 };
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setMaxNumberMajorCycles(const uInt maxNumMajorCycles){
+void ClarkCleanLatModel::setMaxNumberMajorCycles(const unsigned int maxNumMajorCycles){
   itsMaxNumberMajorCycles=maxNumMajorCycles;
 }; 
 //----------------------------------------------------------------------
-uInt ClarkCleanLatModel::getMaxNumberMajorCycles(){
+unsigned int ClarkCleanLatModel::getMaxNumberMajorCycles(){
   return itsMaxNumberMajorCycles;
 };
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setMaxNumPix(const uInt maxNumPix ){
+void ClarkCleanLatModel::setMaxNumPix(const unsigned int maxNumPix ){
   itsMaxNumPix=maxNumPix;
 }; 
 //----------------------------------------------------------------------
-uInt ClarkCleanLatModel::getMaxNumPix(){
+unsigned int ClarkCleanLatModel::getMaxNumPix(){
   return itsMaxNumPix;
 }; 
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setMaxExtPsf(const Float maxExtPsf ){
+void ClarkCleanLatModel::setMaxExtPsf(const float maxExtPsf ){
   itsMaxExtPsf=maxExtPsf;
 };
 //----------------------------------------------------------------------
-Float ClarkCleanLatModel::getMaxExtPsf(){
+float ClarkCleanLatModel::getMaxExtPsf(){
   return itsMaxExtPsf;
 }; 
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setSpeedup(const Float speedup ){
+void ClarkCleanLatModel::setSpeedup(const float speedup ){
   itsSpeedup=speedup;
 }; 
 //----------------------------------------------------------------------
-Float ClarkCleanLatModel::getSpeedup(){
+float ClarkCleanLatModel::getSpeedup(){
   return itsSpeedup;
 }; 
-void ClarkCleanLatModel::setCycleFactor(const Float factor){
+void ClarkCleanLatModel::setCycleFactor(const float factor){
   itsCycleFactor=factor;
 }
 
 //----------------------------------------------------------------------
-void ClarkCleanLatModel::setChoose(const Bool choose ){
+void ClarkCleanLatModel::setChoose(const bool choose ){
   itsChoose=choose;
 }; 
 //----------------------------------------------------------------------
-Bool ClarkCleanLatModel::getChoose(){
+bool ClarkCleanLatModel::getChoose(){
   return itsChoose;
 }; 
 
 //----------------------------------------------------------------------
 void ClarkCleanLatModel::
-doMinorIterations(CCList & activePixels, Matrix<Float> & psfPatch, 
-		  Float fluxLimit, uInt & numberIterations, Float Fmn, 
-		  const uInt totalIterations, Float& totalFlux) {
-  const uInt ndim = itsModelPtr->ndim();
+doMinorIterations(CCList & activePixels, Matrix<float> & psfPatch,
+		  float fluxLimit, unsigned int & numberIterations, float Fmn,
+		  const unsigned int totalIterations, float& totalFlux) {
+  const unsigned int ndim = itsModelPtr->ndim();
   DebugAssert(ndim >= 2, AipsError);
   const IPosition modelShape = itsModelPtr->shape();
   DebugAssert(modelShape(0) > 0, AipsError);
   DebugAssert(modelShape(1) > 0, AipsError);
-  uInt npol = 1;
+  unsigned int npol = 1;
   if (ndim > 2) npol = modelShape(2);
   DebugAssert(activePixels.nPol() == npol , AipsError);
   DebugAssert(activePixels.nComp() > 0 , AipsError);
-  DebugAssert( modelShape(0)*modelShape(1)*npol == uInt(modelShape.product()), AipsError);
+  DebugAssert( modelShape(0)*modelShape(1)*npol == static_cast<unsigned int>(modelShape.product()), AipsError);
   DebugAssert(psfPatch.nrow() > 0, AipsError);
   DebugAssert(psfPatch.ncolumn() > 0, AipsError);
   
@@ -714,25 +715,25 @@ doMinorIterations(CCList & activePixels, Matrix<Float> & psfPatch,
   CCList cleanComponents(npol, 2, totalIterations);
 
   // Find the largest residual and its position.
-  Block<Float> maxRes(npol);
-  Float absRes;
-  Float signedAbsRes;
-  Int offRes;
+  Block<float> maxRes(npol);
+  float absRes;
+  float signedAbsRes;
+  int offRes;
   maxVect(maxRes, absRes, offRes, activePixels);
-  Int *  maxPosPtr = activePixels.pixelPosition(offRes);
-  Block<Int> maxPos(2, maxPosPtr, False);
+  int *  maxPosPtr = activePixels.pixelPosition(offRes);
+  Block<int> maxPos(2, maxPosPtr, false);
   // declare variables used inside the main loop
-  Int curIter = 0;
-  Float iterFluxLimit = std::max(fluxLimit, threshold());
-  Float Fac = pow(fluxLimit/absRes, itsSpeedup);
+  int curIter = 0;
+  float iterFluxLimit = std::max(fluxLimit, threshold());
+  float Fac = pow(fluxLimit/absRes, itsSpeedup);
 //   itsLog << "Initial maximum residual:" << maxRes 
 // 	 << " (" << absRes << ") "
 // 	 << " @ " << maxPos << endl;
   
   // Do the minor Iterations
-  while ((curIter < Int(numberIterations)) && (absRes > iterFluxLimit)){
+  while ((curIter < int(numberIterations)) && (absRes > iterFluxLimit)){
     // scale the maximum residual by the gain factor
-    for (uInt i = 0; i < npol; i++) maxRes[i] *= gain();
+    for (unsigned int i = 0; i < npol; i++) maxRes[i] *= gain();
     totalFlux += maxRes[0];
     // Add the new component to the clean components list
     cleanComponents.addComp(maxRes, maxPos);
@@ -743,18 +744,18 @@ doMinorIterations(CCList & activePixels, Matrix<Float> & psfPatch,
     // find the next residual
     maxVect(maxRes, absRes, offRes, activePixels);
     maxPosPtr =  activePixels.pixelPosition(offRes);
-    maxPos.replaceStorage(2, maxPosPtr, False);
+    maxPos.replaceStorage(2, maxPosPtr, false);
     // Update the uncertainty factors and fluxlimits
-    Fmn += Fac/Float(totalIterations+curIter);
+    Fmn += Fac/float(totalIterations+curIter);
     iterFluxLimit = std::max(fluxLimit * Fmn, threshold());
 
     if (itsProgressPtr) {
 	signedAbsRes = absRes * maxRes[0]/abs( maxRes[0] );
 	itsProgressPtr->
-	  info(False, (Int)(totalIterations+curIter),  (Int)numberIterations,
+	  info(false, (int)(totalIterations+curIter),  (int)numberIterations,
 	       signedAbsRes, IPosition(2,maxPos[0],maxPos[1]),
-	       totalFlux, False, itsJustStarting);
-        itsJustStarting = False;
+	       totalFlux, false, itsJustStarting);
+        itsJustStarting = false;
     }
   }
 
@@ -772,8 +773,8 @@ doMinorIterations(CCList & activePixels, Matrix<Float> & psfPatch,
 // using the mask (if set).
 void ClarkCleanLatModel::
 cacheActivePixels(CCList & activePixels,
-		  const Lattice<Float> & residual, Float fluxLimit) {
-  const uInt ndim = residual.ndim();
+		  const Lattice<float> & residual, float fluxLimit) {
+  const unsigned int ndim = residual.ndim();
   DebugAssert(ndim >= 2, AipsError);
   const IPosition residualShape = residual.shape();
   DebugAssert(residualShape == itsModelPtr->shape(), AipsError);
@@ -783,14 +784,14 @@ cacheActivePixels(CCList & activePixels,
   }
   DebugAssert(residualShape(0) > 0, AipsError);
   DebugAssert(residualShape(1) > 0, AipsError);
-  Int npol = 1;
+  int npol = 1;
   if (ndim > 2) npol = residualShape(2);
   DebugAssert(npol == 1 || npol == 2 || npol == 4, AipsError);
-  DebugAssert(npol == Int(activePixels.nPol()), AipsError);
+  DebugAssert(npol == int(activePixels.nPol()), AipsError);
   DebugAssert(residualShape(0)*residualShape(1)*npol == residualShape.product(), AipsError);
   
   IPosition cursorShape(ndim,1);
-  Int tx, ty;
+  int tx, ty;
   {
     IPosition tileShape(residual.niceCursorShape());
     tx = cursorShape(0) = tileShape(0);
@@ -798,32 +799,32 @@ cacheActivePixels(CCList & activePixels,
     if (ndim > 2) cursorShape(2) = npol;
   }
 
-  RO_LatticeIterator<Float> residualIter(residual, cursorShape);
-  RO_LatticeIterator<Float> maskIter(residualIter); // There is no default ctr
+  RO_LatticeIterator<float> residualIter(residual, cursorShape);
+  RO_LatticeIterator<float> maskIter(residualIter); // There is no default ctr
   if (itsSoftMaskPtr != 0) {
     IPosition mCursorShape = cursorShape;
     mCursorShape(2) = 1;
     LatticeStepper mNav(itsSoftMaskPtr->shape(), mCursorShape, LatticeStepper::RESIZE);
-    maskIter = RO_LatticeIterator<Float>(*itsSoftMaskPtr, mNav);
+    maskIter = RO_LatticeIterator<float>(*itsSoftMaskPtr, mNav);
     maskIter.reset();
   }
   
   for (residualIter.reset(); !residualIter.atEnd(); residualIter++) {
-    Bool residualCopy, maskCopy;
-    const Float * residualPtr = residualIter.cursor().getStorage(residualCopy);
-    const Float * maskPtr = 0;
+    bool residualCopy, maskCopy;
+    const float * residualPtr = residualIter.cursor().getStorage(residualCopy);
+    const float * maskPtr = 0;
     if (itsSoftMaskPtr != 0) {
       maskPtr = maskIter.cursor().getStorage(maskCopy);
     }
 
-    Int nUsedPix = getbig(activePixels.freeFluxPtr(), 
+    int nUsedPix = getbig(activePixels.freeFluxPtr(),
 			  activePixels.freePositionPtr(), 
 			  activePixels.freeComp(), fluxLimit, 
 			  residualPtr, maskPtr, npol, tx, ty);
 
-    uInt lastLen=activePixels.nComp();
+    unsigned int lastLen=activePixels.nComp();
 
-    const uInt reqLen = nUsedPix + activePixels.nComp();
+    const unsigned int reqLen = nUsedPix + activePixels.nComp();
 
 
     if (reqLen > activePixels.maxComp()) {
@@ -842,11 +843,11 @@ cacheActivePixels(CCList & activePixels,
     }
 
     // Need to add the corner of the tile for the last set of components found!!!!
-    Int offx=residualIter.position()(0);
-    Int offy=residualIter.position()(1);
+    int offx=residualIter.position()(0);
+    int offy=residualIter.position()(1);
     //    itsLog << "Adding offset " << offx << " " << offy << LogIO::POST;
-    for (uInt c=lastLen;c<activePixels.nComp();c++) {
-      Int* locPtr=activePixels.pixelPosition(c);
+    for (unsigned int c=lastLen;c<activePixels.nComp();c++) {
+      int* locPtr=activePixels.pixelPosition(c);
       *locPtr+=offx;
       *(locPtr+1)+=offy;
     }
@@ -861,13 +862,13 @@ cacheActivePixels(CCList & activePixels,
 }
 //----------------------------------------------------------------------
 // make histogram of absolute values in array
-void ClarkCleanLatModel::absHistogram(Vector<Int> & hist,
-				   Float & minVal, 
-				   Float & maxVal, 
-				   const Lattice<Float> & residual) {
+void ClarkCleanLatModel::absHistogram(Vector<int> & hist,
+				   float & minVal,
+				   float & maxVal,
+				   const Lattice<float> & residual) {
   const IPosition residualShape = residual.shape();
-  const uInt ndim = residualShape.nelements();
-  Int npol = 1;
+  const unsigned int ndim = residualShape.nelements();
+  int npol = 1;
   if (residual.ndim() > 2) npol = residualShape(2);
   
   IPosition cursorShape(ndim,1);
@@ -878,32 +879,32 @@ void ClarkCleanLatModel::absHistogram(Vector<Int> & hist,
     if (ndim > 2) cursorShape(2) = npol;
   }
   LatticeStepper nav(residualShape, cursorShape, LatticeStepper::RESIZE);
-  RO_LatticeIterator<Float> residualIter(residual, nav);
-  RO_LatticeIterator<Float> maskIter(residualIter); // There is no default ctr
+  RO_LatticeIterator<float> residualIter(residual, nav);
+  RO_LatticeIterator<float> maskIter(residualIter); // There is no default ctr
   if (itsSoftMaskPtr != 0) {
     IPosition mCursorShape = cursorShape;
     mCursorShape(2) = 1;
     LatticeStepper mNav(itsSoftMaskPtr->shape(), mCursorShape, LatticeStepper::RESIZE);
-    maskIter = RO_LatticeIterator<Float>(*itsSoftMaskPtr, mNav);
+    maskIter = RO_LatticeIterator<float>(*itsSoftMaskPtr, mNav);
     maskIter.reset();
   }
 
   hist = 0;
-  const Int nbins = hist.nelements();
-  Bool histIsACopy;
-  Int * histPtr = hist.getStorage(histIsACopy);
+  const int nbins = hist.nelements();
+  bool histIsACopy;
+  int * histPtr = hist.getStorage(histIsACopy);
   
-  Bool residualIsACopy = False;
-  const Float * residualPtr = 0;
-  Bool maskIsACopy = False;
-  const Float * maskPtr = 0;
+  bool residualIsACopy = false;
+  const float * residualPtr = 0;
+  bool maskIsACopy = false;
+  const float * maskPtr = 0;
   for (residualIter.reset(); !residualIter.atEnd(); residualIter++) {
     residualPtr = residualIter.cursor().getStorage(residualIsACopy);
     if (itsSoftMaskPtr != 0) {
       maskPtr = maskIter.cursor().getStorage(maskIsACopy);
     }
     const IPosition thisCursorShape = residualIter.cursorShape();
-    const Int npix = thisCursorShape(0) * thisCursorShape(1);
+    const int npix = thisCursorShape(0) * thisCursorShape(1);
     switch (npol) {
     case 1:
       if (itsSoftMaskPtr == 0) {
@@ -942,33 +943,33 @@ void ClarkCleanLatModel::absHistogram(Vector<Int> & hist,
 //----------------------------------------------------------------------
 // Determine the flux limit if we only select the maxNumPix biggest
 // residuals. Flux limit is not exact due to quantising by the histogram
-Float ClarkCleanLatModel::biggestResiduals(Float & maxRes,
-					const uInt maxNumPix, 
-					const Float fluxLimit,
-					const Lattice<Float> & residual) {
+float ClarkCleanLatModel::biggestResiduals(float & maxRes,
+					const unsigned int maxNumPix,
+					const float fluxLimit,
+					const Lattice<float> & residual) {
 //   itsLog << LogOrigin("ClarkCleanLatModel", "biggestResiduals");
   // Calculate the histogram of the absolute value of the residuals
-  Vector<Int> resHist(itsHistBins); 
+  Vector<int> resHist(itsHistBins);
 //   itsLog << "Created a histogram with " << resHist.nelements() 
 // 	 << " bins" << endl;;
-  Float minRes;
+  float minRes;
   absHistogram(resHist, minRes, maxRes, residual);
 //    itsLog << "Min/Max residuals are: " << minRes << " -> " << maxRes<< endl;
   
   // Deteremine how far we need to scan the histogram, before we reach the
   // flux cutoff imposed by the maximum exterior psf.
-  Int lowbin=0;
+  int lowbin=0;
   if (fluxLimit <= minRes)
     lowbin = 0;
   else if (fluxLimit < maxRes)
-    lowbin=Int(itsHistBins*(fluxLimit-minRes)/(maxRes-minRes));
+    lowbin=int(itsHistBins*(fluxLimit-minRes)/(maxRes-minRes));
 
 //   itsLog << "Select at most " << maxNumPix 
 // 	 << " pixels with the lowest bin being " << lowbin << endl;
 
-  Int numPix = 0;
-  Int curBin = itsHistBins - 1;
-  while (curBin >= lowbin && numPix <= Int(maxNumPix)){
+  int numPix = 0;
+  int curBin = itsHistBins - 1;
+  while (curBin >= lowbin && numPix <= int(maxNumPix)){
     numPix += resHist(curBin);
     curBin--;
   }
@@ -977,26 +978,26 @@ Float ClarkCleanLatModel::biggestResiduals(Float & maxRes,
   // Try to ensure we have maxNumPix or fewer residuals selected UNLESS
   // the topmost bin contains more than maxNumPix pixels. Then use all the
   // pixels in the topmost bin.
-  if (numPix > Int(maxNumPix) && curBin != Int(itsHistBins) - 1){
+  if (numPix > int(maxNumPix) && curBin != int(itsHistBins) - 1){
     numPix -= resHist(curBin); 
     curBin++;
   }
 //   itsLog << "Selected " << numPix << " pixels from the top " 
 // 	 << itsHistBins - curBin << " bins" << LogIO::POST;
   
-  return minRes+curBin*(maxRes-minRes)/Float(itsHistBins);
+  return minRes+curBin*(maxRes-minRes)/float(itsHistBins);
 }
 
 //----------------------------------------------------------------------
 // Work out the size of the Psf patch to use. 
-Float ClarkCleanLatModel::getPsfPatch(Matrix<Float> & psfPatch,
+float ClarkCleanLatModel::getPsfPatch(Matrix<float> & psfPatch,
 				      LatConvEquation & eqn) {
 
   // Determine the maximum possible size that should be used. Sizes greater
   // than the maximum size cannot affect the cleaning and will not be used,
   // even if the user requests it!
   IPosition psfShape(eqn.psfSize());
-  uInt ndim = psfShape.nelements();
+  unsigned int ndim = psfShape.nelements();
   AlwaysAssert(ndim >= 2, AipsError);
   IPosition modelShape(itsModelPtr->shape());
   AlwaysAssert(modelShape.nelements() >= 2, AipsError);
@@ -1022,19 +1023,19 @@ Float ClarkCleanLatModel::getPsfPatch(Matrix<Float> & psfPatch,
 
   // Check if Psf is big enough to do a proper calculation
   // This is the full psf, not the patch
-  Lattice<Float> *psf_p = 0;
-  Float maxExtPsf(0);
+  Lattice<float> *psf_p = 0;
+  float maxExtPsf(0);
   IPosition beyond(psfShape.nelements(), 0);
   beyond(0) = itsPsfPatchSize(0)/2;
   beyond(1) = itsPsfPatchSize(1)/2;
   if (max((2*modelShape-psfShape).asVector()) <= 0){
     if ( (itsPsfPatchSize(0) == (2*modelShape(0))) && 
 	 (itsPsfPatchSize(1) == (2*modelShape(1))) ) {
-      maxExtPsf = Float(0); // Here the PsfPatch is used is big enough so
+      maxExtPsf = float(0); // Here the PsfPatch is used is big enough so
       // that exterior sidelobes are irrelevant
     }
     else { // Calculate the exterior sidelobes
-      psf_p = eqn.evaluate(psfShape/2, Float(1), psfShape);
+      psf_p = eqn.evaluate(psfShape/2, float(1), psfShape);
       maxExtPsf = absMaxBeyondDist(beyond, psfShape/2, *psf_p);
     }
   }
@@ -1047,8 +1048,8 @@ Float ClarkCleanLatModel::getPsfPatch(Matrix<Float> & psfPatch,
 				// impossible to estimate anything
       }  else { // try and estimate the ext. Psf and use the maximum of this
 	// value and the user supplied value
-	psf_p = eqn.evaluate(psfShape/2, Float(1), psfShape);
-	Float tempMax = absMaxBeyondDist(beyond, psfShape/2, *psf_p);
+	psf_p = eqn.evaluate(psfShape/2, float(1), psfShape);
+	float tempMax = absMaxBeyondDist(beyond, psfShape/2, *psf_p);
 	maxExtPsf = std::max(tempMax, itsMaxExtPsf);	
 
       }
@@ -1062,22 +1063,22 @@ Float ClarkCleanLatModel::getPsfPatch(Matrix<Float> & psfPatch,
 
 
   {
-    Array<Float> a_psfPatch;
+    Array<float> a_psfPatch;
     IPosition a_PsfPatchSize(psfShape.nelements(), 1);
     a_PsfPatchSize(0) = itsPsfPatchSize(0);
     a_PsfPatchSize(1) = itsPsfPatchSize(1);
     AlwaysAssert(a_PsfPatchSize.product() == itsPsfPatchSize.product(), AipsError);
-    eqn.evaluate(a_psfPatch, beyond, Float(1), a_PsfPatchSize);
+    eqn.evaluate(a_psfPatch, beyond, float(1), a_PsfPatchSize);
     psfPatch = a_psfPatch.reform(itsPsfPatchSize);
   }
   return maxExtPsf;
 }
 //----------------------------------------------------------------------
 // The maximum residual is the absolute maximum.
-Float ClarkCleanLatModel::maxResidual(const Lattice<Float> & residual) {
+float ClarkCleanLatModel::maxResidual(const Lattice<float> & residual) {
   const IPosition residualShape = residual.shape();
-  const uInt ndim = residualShape.nelements();
-  Int npol = 1;
+  const unsigned int ndim = residualShape.nelements();
+  int npol = 1;
   if (ndim > 2) npol = residualShape(2);
 
   IPosition cursorShape(ndim, 1);
@@ -1088,28 +1089,28 @@ Float ClarkCleanLatModel::maxResidual(const Lattice<Float> & residual) {
     if (ndim > 2) cursorShape(2) = npol;
   }
   LatticeStepper nav(residualShape, cursorShape, LatticeStepper::RESIZE);
-  RO_LatticeIterator<Float> residualIter(residual, nav);
-  RO_LatticeIterator<Float> maskIter(residualIter); // There is no default ctr
+  RO_LatticeIterator<float> residualIter(residual, nav);
+  RO_LatticeIterator<float> maskIter(residualIter); // There is no default ctr
   if (itsSoftMaskPtr != 0) {
     IPosition mCursorShape = cursorShape;
     mCursorShape(2) = 1;
     LatticeStepper mNav(itsSoftMaskPtr->shape(), mCursorShape, LatticeStepper::RESIZE);
-    maskIter = RO_LatticeIterator<Float>(*itsSoftMaskPtr, mNav);
+    maskIter = RO_LatticeIterator<float>(*itsSoftMaskPtr, mNav);
     maskIter.reset();
   }
 
-  Float maxVal = 0, iterMaxVal = 0;
-  Bool residualIsACopy = False;
-  const Float * residualPtr = 0;
-  Bool maskIsACopy = False;
-  const Float * maskPtr = 0;
+  float maxVal = 0, iterMaxVal = 0;
+  bool residualIsACopy = false;
+  const float * residualPtr = 0;
+  bool maskIsACopy = false;
+  const float * maskPtr = 0;
   for (residualIter.reset(); !residualIter.atEnd(); residualIter++) {
     residualPtr = residualIter.cursor().getStorage(residualIsACopy);
     if (itsSoftMaskPtr != 0) {
       maskPtr = maskIter.cursor().getStorage(maskIsACopy);
     } 
     const IPosition thisCursorShape = residualIter.cursorShape();
-    const Int npix = thisCursorShape(0) * thisCursorShape(1);
+    const int npix = thisCursorShape(0) * thisCursorShape(1);
     switch (npol) {
     case 1:
       if (itsSoftMaskPtr == 0) {
@@ -1143,16 +1144,16 @@ Float ClarkCleanLatModel::maxResidual(const Lattice<Float> & residual) {
 }
 //----------------------------------------------------------------------
 void ClarkCleanLatModel::
-maxVect(Block<Float> & maxVal, Float & absVal, Int & offset, 
+maxVect(Block<float> & maxVal, float & absVal, int & offset,
 	const CCList & activePixels) {
-  const Int npol = activePixels.nPol();
-  const Int numComp = activePixels.nComp();
+  const int npol = activePixels.nPol();
+  const int numComp = activePixels.nComp();
   DebugAssert(numComp > 0 , AipsError);
   DebugAssert((maxVal.nelements() == 1 || maxVal.nelements() == 2
 	      || maxVal.nelements() == 4) , AipsError);
 
-  const Float * dataPtr = activePixels.fluxPtr();
-  Float * maxPtr = maxVal.storage();
+  const float * dataPtr = activePixels.fluxPtr();
+  float * maxPtr = maxVal.storage();
   switch (npol) {
   case 1:
     absmaxf(maxPtr, &absVal, &offset, dataPtr, &numComp);
@@ -1167,18 +1168,18 @@ maxVect(Block<Float> & maxVal, Float & absVal, Int & offset,
 
 //----------------------------------------------------------------------
 void ClarkCleanLatModel::
-subtractComponent(CCList & activePixels, const Block<Float> & maxVal,
-		  const Block<Int> & maxPos, const Matrix<Float> & psfPatch) {
-  const Int nx = psfPatch.nrow();
-  const Int ny = psfPatch.ncolumn();
+subtractComponent(CCList & activePixels, const Block<float> & maxVal,
+		  const Block<int> & maxPos, const Matrix<float> & psfPatch) {
+  const int nx = psfPatch.nrow();
+  const int ny = psfPatch.ncolumn();
   
-  const Int numComp = activePixels.nComp();
-  Float * pixFluxPtr = activePixels.fluxPtr();
-  const Int * pixPosPtr = activePixels.positionPtr();
-  const Float * maxValPtr = maxVal.storage();
-  const Int * maxPosPtr = maxPos.storage();
-  Bool psfIsACopy;
-  const Float * psfPtr = psfPatch.getStorage(psfIsACopy);
+  const int numComp = activePixels.nComp();
+  float * pixFluxPtr = activePixels.fluxPtr();
+  const int * pixPosPtr = activePixels.positionPtr();
+  const float * maxValPtr = maxVal.storage();
+  const int * maxPosPtr = maxPos.storage();
+  bool psfIsACopy;
+  const float * psfPtr = psfPatch.getStorage(psfIsACopy);
   switch (activePixels.nPol()){
   case 1:
     subcomf(pixFluxPtr, pixPosPtr, &numComp, maxValPtr, maxPosPtr, 
@@ -1200,27 +1201,27 @@ subtractComponent(CCList & activePixels, const Block<Float> & maxVal,
 // For an Array make a vector which gives the peak beyond distance n, p(n):
 // p(0)= central value, p(n)=max value outside hypercube with side 2n-1
 // Distance is measured from the point centre in the array
-Float ClarkCleanLatModel::absMaxBeyondDist(const IPosition & maxDist,
+float ClarkCleanLatModel::absMaxBeyondDist(const IPosition & maxDist,
 					const IPosition & centre,
-					const Lattice<Float> & psf) {
+					const Lattice<float> & psf) {
   const IPosition psfShape = psf.shape();
-  const uInt ndim = psfShape.nelements();
-  const Int nx = psfShape(0);
-  const Int ny = psfShape(1);
-  AlwaysAssert(psfShape.product() == Int(nx*ny), AipsError);
+  const unsigned int ndim = psfShape.nelements();
+  const int nx = psfShape(0);
+  const int ny = psfShape(1);
+  AlwaysAssert(psfShape.product() == int(nx*ny), AipsError);
   IPosition cursorShape(ndim, 1);
   cursorShape(0) = nx;
   LatticeStepper nav(psfShape, cursorShape);
-  RO_LatticeIterator<Float> iter(psf, nav);
-  Int miny = centre(1) - maxDist(1);
-  Int maxy = centre(1) + maxDist(1);
-  Int nleft = centre(0) - maxDist(0);
-  Int nright = nx - (centre(0) + maxDist(0));
-  Int rightoffset = centre(0) + maxDist(0);
-  Float psfMax = 0, rowMax = 0;
-  Bool psfIsACopy = False;
-  const Float * psfPtr = 0;
-  const Float * endPtr = 0;
+  RO_LatticeIterator<float> iter(psf, nav);
+  int miny = centre(1) - maxDist(1);
+  int maxy = centre(1) + maxDist(1);
+  int nleft = centre(0) - maxDist(0);
+  int nright = nx - (centre(0) + maxDist(0));
+  int rightoffset = centre(0) + maxDist(0);
+  float psfMax = 0, rowMax = 0;
+  bool psfIsACopy = false;
+  const float * psfPtr = 0;
+  const float * endPtr = 0;
   for (iter.reset(); !iter.atEnd(); iter++) {
     psfPtr = iter.cursor().getStorage(psfIsACopy);
     const IPosition cursorPos = iter.position();
@@ -1239,33 +1240,33 @@ Float ClarkCleanLatModel::absMaxBeyondDist(const IPosition & maxDist,
   return psfMax;
 }
 
-Bool ClarkCleanLatModel::stopnow() {
-  if (itsChoose == True) {
-    Vector<String> choices(2);
+bool ClarkCleanLatModel::stopnow() {
+  if (itsChoose == true) {
+    Vector<std::string> choices(2);
     choices(0) = "Continue";
     choices(1) = "Stop Now";
     choices(2) = "Don't ask again";
-    String choice = Choice::choice("Do you want to continue or stop?",
+    std::string choice = Choice::choice("Do you want to continue or stop?",
 				   choices);
     if (choice == choices(1)) {
       itsLog << "Clark clean stopped at user request" << LogIO::POST;
-      return True;
+      return true;
     }
     if (choice == choices(2)) {
-      setChoose(False);
+      setChoose(false);
       itsLog << "Continuing: won't ask again" << LogIO::POST;
     }
   }
-  return False;
+  return false;
 }
 
-Int ClarkCleanLatModel::
-getbig(Float const * pixValPtr, Int const * pixPosPtr, const Int nPix, 
-       const Float fluxLimit, 
-       const Float * const residualPtr, const Float * const maskPtr, 
-       const uInt npol, const Int nx, const Int ny) 
+int ClarkCleanLatModel::
+getbig(float const * pixValPtr, int const * pixPosPtr, const int nPix,
+       const float fluxLimit,
+       const float * const residualPtr, const float * const maskPtr,
+       const unsigned int npol, const int nx, const int ny)
 {
-  Int nUsedPix = nPix;
+  int nUsedPix = nPix;
   switch (npol) {
   case 1:
     if (maskPtr == 0) {
@@ -1301,15 +1302,15 @@ getbig(Float const * pixValPtr, Int const * pixPosPtr, const Int nPix,
 void ClarkCleanLatModel::
 updateModel(CCList & cleanComponents) {
   const IPosition modelShape(itsModelPtr->shape());
-  const uInt ndim = modelShape.nelements();
+  const unsigned int ndim = modelShape.nelements();
   IPosition cursorShape(ndim,1);
   if (ndim > 2) cursorShape(2) = modelShape(2);
   IPosition cs = itsModelPtr->niceCursorShape();
   cleanComponents.tiledSort(cs);
-  const Int * compPositionPtr;
+  const int * compPositionPtr;
   IPosition compPosition(ndim,0);
-  Array<Float> compFlux(cursorShape), modelFlux(cursorShape);
-  for(uInt c = 0; c < cleanComponents.nComp(); c++) {
+  Array<float> compFlux(cursorShape), modelFlux(cursorShape);
+  for(unsigned int c = 0; c < cleanComponents.nComp(); c++) {
     compPositionPtr = cleanComponents.pixelPosition(c);
     compPosition(0) = *compPositionPtr;
     compPosition(1) = *(compPositionPtr+1);

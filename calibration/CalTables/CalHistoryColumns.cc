@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalHistoryColumns.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -56,7 +57,7 @@ ROCalHistoryColumns::ROCalHistoryColumns (const CalTable& calTable)
 void ROCalHistoryColumns::attach (const CalTable& calTable, 
 				  TableColumn& tabCol, 
 				  MSCalEnums::colDef colEnum, 
-				  const Bool& optional)
+				  const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -67,7 +68,7 @@ void ROCalHistoryColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -105,7 +106,7 @@ CalHistoryColumns::CalHistoryColumns (CalTable& calTable)
 void CalHistoryColumns::attach (CalTable& calTable, 
 				TableColumn& tabCol, 
 				MSCalEnums::colDef colEnum, 
-				const Bool& optional)
+				const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -116,7 +117,7 @@ void CalHistoryColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {

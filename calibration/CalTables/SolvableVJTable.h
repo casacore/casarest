@@ -30,6 +30,7 @@
 #define CALIBRATION_SOLVABLEVJTABLE_H
 
 #include <calibration/CalTables/TimeVarVJTable.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJDesc.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -79,11 +80,11 @@ class SolvableVisJonesTable : public TimeVarVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   SolvableVisJonesTable (const String& tableName, 
+   SolvableVisJonesTable (const std::string& tableName,
 			 Table::TableOption access = Table::Old);
 
-   SolvableVisJonesTable (const String& tableName, 
-			  const String& type,
+   SolvableVisJonesTable (const std::string& tableName,
+			  const std::string& type,
 			 Table::TableOption access = Table::Old);
 
  private:
@@ -136,7 +137,7 @@ class GJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesTable (const String& tableName, 
+   GJonesTable (const std::string& tableName,
 		Table::TableOption access = Table::Old);
 
  private:
@@ -189,7 +190,7 @@ class GJonesDelayRateSBTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesDelayRateSBTable (const String& tableName, 
+   GJonesDelayRateSBTable (const std::string& tableName,
 			   Table::TableOption access = Table::Old);
 
  private:
@@ -242,7 +243,7 @@ class DJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   DJonesTable (const String& tableName, 
+   DJonesTable (const std::string& tableName,
 		Table::TableOption access = Table::Old);
 
  private:
@@ -295,7 +296,7 @@ class TJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   TJonesTable (const String& tableName, 
+   TJonesTable (const std::string& tableName,
 		Table::TableOption access = Table::Old);
 
  private:

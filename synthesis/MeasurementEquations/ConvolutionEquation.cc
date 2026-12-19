@@ -35,8 +35,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 ConvolutionEquation::ConvolutionEquation(){
 };
 
-ConvolutionEquation::ConvolutionEquation(const Array<Float> & psf, 
-					 const Array<Float> & dirtyImage){
+ConvolutionEquation::ConvolutionEquation(const Array<float> & psf,
+					 const Array<float> & dirtyImage){
   theConv.setPsf(psf, dirtyImage.shape());
   theConv.setFastConvolve();
   theRealPsfSize = psf.shape();
@@ -44,8 +44,8 @@ ConvolutionEquation::ConvolutionEquation(const Array<Float> & psf,
   theMeas = dirtyImage;
 };
 
-ConvolutionEquation::ConvolutionEquation(const Array<Float>& psf, 
-					 const MaskedArray<Float>& dirtyImage){
+ConvolutionEquation::ConvolutionEquation(const Array<float>& psf,
+					 const MaskedArray<float>& dirtyImage){
   theConv.setPsf(psf, dirtyImage.shape());
   theConv.setFastConvolve();
   theRealPsfSize = psf.shape();
@@ -56,26 +56,26 @@ ConvolutionEquation::ConvolutionEquation(const Array<Float>& psf,
 ConvolutionEquation::~ConvolutionEquation(){
 };
 
-Bool ConvolutionEquation::evaluate(Array<Float> & result, 
-				   const LinearModel<Array<Float> > & model){
-  const Array<Float> modelArray = model.getModel();
-  theConv.linearConv(result, modelArray, False); 
-  return True;
+bool ConvolutionEquation::evaluate(Array<float> & result,
+				   const LinearModel<Array<float> > & model){
+  const Array<float> modelArray = model.getModel();
+  theConv.linearConv(result, modelArray, false);
+  return true;
 };
 
-Bool ConvolutionEquation::evaluate(Array<Float> & result, 
-				   const LinearModel< MaskedArray<Float> > & model) {
-  const MaskedArray<Float> modelArray = model.getModel();
-  theConv.linearConv(result, modelArray.getArray(), False); 
-  return True;
+bool ConvolutionEquation::evaluate(Array<float> & result,
+				   const LinearModel< MaskedArray<float> > & model) {
+  const MaskedArray<float> modelArray = model.getModel();
+  theConv.linearConv(result, modelArray.getArray(), false);
+  return true;
 }
 
-Bool ConvolutionEquation::evaluate(Array<Float> & result, 
+bool ConvolutionEquation::evaluate(Array<float> & result,
 				   const IPosition & position, 
-				   const Float amplitude,
+				   const float amplitude,
 				   const IPosition & modelSize){
   if (thePsf.nelements() == 0){
-    thePsf = theConv.getPsf(False);
+    thePsf = theConv.getPsf(false);
     thePsfOrigin = thePsf.shape()/2;
   }
   IPosition psfSize = thePsf.shape();
@@ -96,92 +96,92 @@ Bool ConvolutionEquation::evaluate(Array<Float> & result,
       IPosition newSize(thePsf.ndim(), 0);
       IPosition newtrc(thePsf.ndim(), 0);
       IPosition newblc(thePsf.ndim(), 0);
-      for(uInt i = 0; i < thePsf.ndim(); i++){
+      for(unsigned int i = 0; i < thePsf.ndim(); i++){
 	newblc(i) = -std::min(blc(i), ssize_t{0});
 	newSize(i) = std::max(trc(i)+1, psfSize(i)) + newblc(i);
 	newtrc(i) = newblc(i) + psfSize(i) - 1;
       }
       {
-	Array<Float> newPsf(newSize);
+	Array<float> newPsf(newSize);
 	newPsf = 0;
 	newPsf(newblc,newtrc) = thePsf;
 	thePsf.reference(newPsf);
       }
       thePsfOrigin = thePsfOrigin + newblc;
       result = thePsf(blc+newblc, trc+newblc);
-      if (!nearAbs(Double(amplitude),1.0))
+      if (!nearAbs(double(amplitude),1.0))
 	result = thePsf(blc+newblc, trc+newblc)*amplitude;
-      return True;
+      return true;
     }
   else {
     result = thePsf(blc, trc);
-    if (!nearAbs(Double(amplitude),1.0))
+    if (!nearAbs(double(amplitude),1.0))
       result = result * amplitude;
-    return True;
+    return true;
   }
 };
 
-Bool ConvolutionEquation::
-residual(Array<Float> & result, 
-	 Float & chisq,
-	 const LinearModel< Array<Float> > & model) {
+bool ConvolutionEquation::
+residual(Array<float> & result,
+	 float & chisq,
+	 const LinearModel< Array<float> > & model) {
   if (residual(result, model)) {
     chisq = sum(result*result);
-    return True;
+    return true;
   }
   else
-    return False;
+    return false;
 }
 
 
-Bool ConvolutionEquation::
-residual(Array<Float> & result, 
-	 Float & chisq,
-	 Array<Float> & mask,
-	 const LinearModel< Array<Float> > & model) {
+bool ConvolutionEquation::
+residual(Array<float> & result,
+	 float & chisq,
+	 Array<float> & mask,
+	 const LinearModel< Array<float> > & model) {
   if (residual(result, model)) {
     result = result * mask;
     chisq = sum(result*result);
-    return True;
+    return true;
   }
   else
-    return False;
+    return false;
 }
 
 
-Bool ConvolutionEquation::
-residual(Array<Float> & result, 
-	 const LinearModel< Array<Float> > & model) {
+bool ConvolutionEquation::
+residual(Array<float> & result,
+	 const LinearModel< Array<float> > & model) {
   if (evaluate(result, model)) {
     result = theMeas - result;
-    return True;
+    return true;
   }
   else
-    return False;
+    return false;
 }
 
 
 
 
-Bool ConvolutionEquation::residual(Array<Float> & result, 
-				   const LinearModel< MaskedArray<Float> > & model) {
+bool ConvolutionEquation::residual(Array<float> & result,
+				   const LinearModel< MaskedArray<float> > & model) {
   if (evaluate(result, model)) {
     result = theMeas - result;
-    return True;
+    return true;
   }
   else
-    return False;
+    return false;
 }
 
-Bool ConvolutionEquation::residual(MaskedArray<Float> & result, 
-				   const LinearModel< MaskedArray<Float> > & model) {
-  Array<Float> farray;
+bool ConvolutionEquation::residual(MaskedArray<float> & result,
+				   const LinearModel< MaskedArray<float> > & model) {
+  Array<float> farray;
   if (residual(farray, model)) {
     result.setData(farray, model.getModel().getMask());
-    return True;
+    return true;
   }
   else
-    return False;
+    return false;
 }
 
 IPosition ConvolutionEquation::psfSize(){

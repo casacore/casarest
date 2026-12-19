@@ -30,6 +30,7 @@
 #define SYNTHESIS_BPOLY_H
 
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -83,13 +84,13 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string
-  virtual String typeName()     { return "BPOLY"; };
-  virtual String longTypeName() { return "B Jones Poly (bandpass)"; };
+  virtual std::string typeName()     { return "BPOLY"; };
+  virtual std::string longTypeName() { return "B Jones Poly (bandpass)"; };
 
   // BPOLY gathers generically...
-  virtual Bool useGenericGatherForSolve() { return True; };
+  virtual bool useGenericGatherForSolve() { return true; };
   // ...then solves for itself per solution:
-  virtual Bool useGenericSolveOne() { return False; };
+  virtual bool useGenericSolveOne() { return false; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -112,7 +113,7 @@ public:
 protected:
 
   // BPOLY has two trivial Complex parameter (formed at fill)
-  virtual Int nPar() { return 2; };
+  virtual int nPar() { return 2; };
 
   // Calculate current parameters
   virtual void calcPar();
@@ -123,70 +124,70 @@ private:
   VisSet* vs_p;
 
   // Private variables containing the solver parameters
-  Int degamp_p, degphase_p;
-  Bool visnorm_p;
-  Int maskcenter_p;
-  Float maskedge_p;
+  int degamp_p, degphase_p;
+  bool visnorm_p;
+  int maskcenter_p;
+  float maskedge_p;
 
   // Derived solver parameters
   // Center mask half width (in channels)
-  Int maskcenterHalf_p;
+  int maskcenterHalf_p;
   // Fractional edge mask
-  Float maskedgeFrac_p;
+  float maskedgeFrac_p;
 
   // Some meta info
-  Double solTimeStamp;
-  Int solSpwId;
-  Int solFldId;
+  double solTimeStamp;
+  int solSpwId;
+  int solFldId;
 
   // CalDescId per spw
-  Vector<Int> calDescId_p;
+  Vector<int> calDescId_p;
 
   // Determine if a given channel is masked
-  Bool maskedChannel (const Int& chan, const Int& nChan);
+  bool maskedChannel (const int& chan, const int& nChan);
 
   // Update the output calibration table to include the
   // current solution parameters
-  void updateCalTable (const String& freqGrpName, 
-		       const Vector<Int>& antennaId,
-		       const Vector<String>& polyType, 
+  void updateCalTable (const std::string& freqGrpName,
+		       const Vector<int>& antennaId,
+		       const Vector<std::string>& polyType,
 		       const Vector<Complex>& scaleFactor,
-		       const Matrix<Double>& validDomain,
-		       const Matrix<Double>& polyCoeffAmp,
-		       const Matrix<Double>& polyCoeffPhase,
-		       const Vector<String>& phaseUnits,
+		       const Matrix<double>& validDomain,
+		       const Matrix<double>& polyCoeffAmp,
+		       const Matrix<double>& polyCoeffPhase,
+		       const Vector<std::string>& phaseUnits,
 		       const Vector<Complex>& sideBandRef,
 		       const Vector<MFrequency>& refFreq, 
-		       const Vector<Int>& refAnt);
+		       const Vector<int>& refAnt);
 
   // Compute a Chebyshev polynomial using the CLIC library
-  Double getChebVal (const Vector<Double>& coeff, const Double& xinit,
-		     const Double& xfinal, const Double& x);
+  double getChebVal (const Vector<double>& coeff, const double& xinit,
+		     const double& xfinal, const double& x);
 
   // Load bandpass parameters from a calibration table and
   // pre-compute the corrections (and their inverse)
-  void load (const String& applyTable);
+  void load (const std::string& applyTable);
 
   // Utility function to return the bandwidth-weighted average 
   // frequency for a set of spectral window id.'s
-  Double meanFrequency (const Vector<Int>& spwids);
+  double meanFrequency (const Vector<int>& spwids);
 
   // Utility function to return the frequency group name for a given spw. id.
-  String freqGrpName (const Int& spwId);
+  std::string freqGrpName (const int& spwId);
 
   // Utility function to return the spw id.'s in a given freq. group
-  Vector<Int> spwIdsInGroup (const String& freqGrpName);
+  Vector<int> spwIdsInGroup (const std::string& freqGrpName);
 
   // Utility function to return the frequency axis for a given spw. id.
-  Vector<Double> freqAxis (const Int& spwId);
+  Vector<double> freqAxis (const int& spwId);
 
-  void plotsolve2(const Vector<Double>& x, 
-		  const Matrix<Double>& ampdata, 
-		  const Matrix<Double>& phadata, 
-		  const Matrix<Double>& wtdata, 
-		  const Vector<Int>& ant1idx, const Vector<Int>& ant2idx, 
-		  const Vector<Double>& amperr, Matrix<Double>& ampcoeff, 
-		  const Vector<Double>& phaerr, Matrix<Double>& phacoeff) ;
+  void plotsolve2(const Vector<double>& x,
+		  const Matrix<double>& ampdata,
+		  const Matrix<double>& phadata,
+		  const Matrix<double>& wtdata,
+		  const Vector<int>& ant1idx, const Vector<int>& ant2idx,
+		  const Vector<double>& amperr, Matrix<double>& ampcoeff,
+		  const Vector<double>& phaerr, Matrix<double>& phacoeff) ;
 
 };
 

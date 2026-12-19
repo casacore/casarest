@@ -30,6 +30,7 @@
 #define CALIBRATION_CALHISTORYCOLUMNS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/tables/Tables/TableColumn.h>
 #include <casacore/tables/Tables/ScalarColumn.h>
@@ -82,10 +83,10 @@ class ROCalHistoryColumns
   virtual ~ROCalHistoryColumns() {};
 
   // Read-only column accessors
-  const ScalarColumn<String>& calParms() const {return calParms_p;};
-  const ScalarColumn<String>& calTables() const {return calTables_p;};
-  const ScalarColumn<String>& calSelect() const {return calSelect_p;};
-  const ScalarColumn<String>& calNotes() const {return calNotes_p;};
+  const ScalarColumn<std::string>& calParms() const {return calParms_p;};
+  const ScalarColumn<std::string>& calTables() const {return calTables_p;};
+  const ScalarColumn<std::string>& calSelect() const {return calSelect_p;};
+  const ScalarColumn<std::string>& calNotes() const {return calNotes_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -99,7 +100,7 @@ class ROCalHistoryColumns
 
   // Attach a table column accessor
   void attach (const CalTable& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -107,10 +108,10 @@ class ROCalHistoryColumns
   ROCalHistoryColumns& operator= (const ROCalHistoryColumns&);
 
   // Private column accessors
-  ScalarColumn<String> calParms_p;
-  ScalarColumn<String> calTables_p;
-  ScalarColumn<String> calSelect_p;
-  ScalarColumn<String> calNotes_p;
+  ScalarColumn<std::string> calParms_p;
+  ScalarColumn<std::string> calTables_p;
+  ScalarColumn<std::string> calSelect_p;
+  ScalarColumn<std::string> calNotes_p;
 };
 
 // <summary> 
@@ -157,10 +158,10 @@ class CalHistoryColumns
   virtual ~CalHistoryColumns() {};
 
   // Read-write column accessors
-  ScalarColumn<String>& calParms() {return calParms_p;};
-  ScalarColumn<String>& calTables() {return calTables_p;};
-  ScalarColumn<String>& calSelect() {return calSelect_p;};
-  ScalarColumn<String>& calNotes() {return calNotes_p;};
+  ScalarColumn<std::string>& calParms() {return calParms_p;};
+  ScalarColumn<std::string>& calTables() {return calTables_p;};
+  ScalarColumn<std::string>& calSelect() {return calSelect_p;};
+  ScalarColumn<std::string>& calNotes() {return calNotes_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -174,7 +175,7 @@ class CalHistoryColumns
 
   // Attach a table column accessor
   void attach (CalTable& calTable, TableColumn& tabCol, 
-	       MSCalEnums::colDef colEnum, const Bool& optional = False);
+	       MSCalEnums::colDef colEnum, const bool& optional = false);
 
  private:
   // Prohibit copy constructor and assignment operator 
@@ -182,10 +183,10 @@ class CalHistoryColumns
   CalHistoryColumns& operator= (const CalHistoryColumns&);
 
   // Private column accessors
-  ScalarColumn<String> calParms_p;
-  ScalarColumn<String> calTables_p;
-  ScalarColumn<String> calSelect_p;
-  ScalarColumn<String> calNotes_p;
+  ScalarColumn<std::string> calParms_p;
+  ScalarColumn<std::string> calTables_p;
+  ScalarColumn<std::string> calSelect_p;
+  ScalarColumn<std::string> calNotes_p;
 
 };
 

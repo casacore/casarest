@@ -79,16 +79,16 @@ class HogbomCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
-  Matrix<Float>* makeMaskMatrix(const Int& nx, 
-				const Int& ny,
-				Int& newNx,
-				Int& newNy,
-				RO_LatticeIterator<Float>& maskIter,
-				Int& xbeg,
-				Int& xend,
-				Int& ybeg,
-				Int& yend);
+  virtual bool solve (SkyEquation& me);
+  Matrix<float>* makeMaskMatrix(const int& nx,
+				const int& ny,
+				int& newNx,
+				int& newNy,
+				RO_LatticeIterator<float>& maskIter,
+				int& xbeg,
+				int& xend,
+				int& ybeg,
+				int& yend);
 
 private:
 };

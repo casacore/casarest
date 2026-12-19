@@ -30,6 +30,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 
 #include <components/SpectralComponents/SpectralList.h>
@@ -119,10 +120,10 @@ public:
     // created as all good.
     // Status is returned, if False, error message can be recovered with <src>errorMessage</src>
     // <group>
-    Bool setData (const Vector<Double>& x, const Vector<T>& y, const Vector<Bool>& mask,
-                  const Vector<Double>& weight);
-    Bool setData (const Vector<Double>& x, const Vector<T>& y, const Vector<Bool>& mask);
-    Bool setData (const Vector<Double>& x, const Vector<T>& y);
+    bool setData (const Vector<double>& x, const Vector<T>& y, const Vector<bool>& mask,
+                  const Vector<double>& weight);
+    bool setData (const Vector<double>& x, const Vector<T>& y, const Vector<bool>& mask);
+    bool setData (const Vector<double>& x, const Vector<T>& y);
     // </group>
 
     // Set a SpectralList of SpectralElements to fit for.
@@ -140,7 +141,7 @@ public:
     // by default. You can recover the list of elements with function getList.
     // Status is returned, if False, error message can be 
     // recovered with <src>errorMessage</src>
-    Bool setGaussianElements (uInt nGauss);
+    bool setGaussianElements (unsigned int nGauss);
 
     // Add new SpectralElement(s) to the SpectralList (can be empty)
     // of SpectralElements to be fit for.  
@@ -164,39 +165,39 @@ public:
     // data mask (setData) and this range mask.
     // Status is returned, if False, error message can be recovered with <src>errorMessage</src>
     // <group>
-    Bool setRangeMask (const Vector<uInt>& startIndex, 
-                       const Vector<uInt>& endIndex,
-                       Bool insideIsGood=True);
-    Bool setRangeMask (const Vector<T>& startIndex, 
+    bool setRangeMask (const Vector<unsigned int>& startIndex,
+                       const Vector<unsigned int>& endIndex,
+                       bool insideIsGood=true);
+    bool setRangeMask (const Vector<T>& startIndex,
                        const Vector<T>& endIndex,
-                       Bool insideIsGood=True);
+                       bool insideIsGood=true);
     // </group>
 
     // Recover masks.  These are the data mask (setData) the range
     // mask (setRangeMask may be length zero) and the total 
     // mask combining the two.
     // <group>
-    Vector<Bool> getDataMask() const {return itsDataMask;};
-    Vector<Bool> getRangeMask() const {return itsRangeMask;}
-    Vector<Bool> getTotalMask() const {return makeTotalMask();};
+    Vector<bool> getDataMask() const {return itsDataMask;};
+    Vector<bool> getRangeMask() const {return itsRangeMask;}
+    Vector<bool> getTotalMask() const {return makeTotalMask();};
     // </group>
 
     // Do the fit and return status.  Returns convergence status.
     // Error conditions in the solution process will generate
     // an AipsError exception and you should catch these yourself.
-    Bool fit ();
+    bool fit ();
 
     // Get Chi Squared of fit
-    Double getChiSquared () const {return itsFitter.chiSq();}
+    double getChiSquared () const {return itsFitter.chiSq();}
 
     // Get number of iterations for last fit
-    Double getNumberIterations () const {return itsFitter.nIterations();}
+    double getNumberIterations () const {return itsFitter.nIterations();}
 
     // Recover the list of elements.  You can get the elements
     // as initially estimated (fit=False), or after fitting 
     // (fit=True).  In the latter case, the SpectralElements
     // hold the parameters and errors of the fit.
-    const SpectralList& getList (Bool fit=True) const;
+    const SpectralList& getList (bool fit=true) const;
 
     // Recover vectors for the estimate, fit and residual.
     // If you don't specify which element, all elements are included
@@ -204,29 +205,29 @@ public:
     // condition exists (e.g. asking for fit before you do one). In this
     // case an error message can be recovered with function <src>errorMessage</src>.
     //<group>
-    Vector<T> getEstimate (Int which=-1) const;
-    Vector<T> getFit (Int which=-1) const;
-    Vector<T> getResidual (Int which=-1, Bool fit=True)  const;
+    Vector<T> getEstimate (int which=-1) const;
+    Vector<T> getFit (int which=-1) const;
+    Vector<T> getResidual (int which=-1, bool fit=true)  const;
     //</group>
 
     // Recover the error message
-    String errorMessage () const {return itsError;};
+    std::string errorMessage () const {return itsError;};
 
 private:
-   Vector<Double> itsX;                    // Abcissa (really should not be type T)
+   Vector<double> itsX;                    // Abcissa (really should not be type T)
    Vector<T> itsY;                         // Ordinate 
-   Vector<Double> itsWeight;               // Weights 
-   Vector<Bool> itsDataMask;               // Data mask
-   Vector<Bool> itsRangeMask;              // Mask associated with ranges
+   Vector<double> itsWeight;               // Weights
+   Vector<bool> itsDataMask;               // Data mask
+   Vector<bool> itsRangeMask;              // Mask associated with ranges
 //
    SpectralList itsList;                   // List of elements to fit for
 //
    SpectralFit itsFitter;                  // Fitter
-   mutable String itsError;                // Error message
+   mutable std::string itsError;                // Error message
 
 // Functions
-   Vector<Bool> makeTotalMask() const;
-   SpectralList getSubsetList (const SpectralList& list, Int which)  const;
+   Vector<bool> makeTotalMask() const;
+   SpectralList getSubsetList (const SpectralList& list, int which)  const;
    void checkType() const;
    void copy(const ProfileFit1D<T>& other);
 };

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <synthesis/MeasurementComponents/MFCEMemImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -64,11 +65,11 @@ namespace casacore {
 // Constructor
 
 MFCEMemImageSkyModel::
-MFCEMemImageSkyModel(Float sigma, 
-		     Float targetFlux,
-		     Bool constrainFlux,
-		     const Vector<String>& priors,
-		     const String& entropy) :
+MFCEMemImageSkyModel(float sigma,
+		     float targetFlux,
+		     bool constrainFlux,
+		     const Vector<std::string>& priors,
+		     const std::string& entropy) :
   CEMemImageSkyModel(sigma, targetFlux, constrainFlux, priors, entropy)
 {
 
@@ -79,7 +80,7 @@ MFCEMemImageSkyModel(Float sigma,
 
 
 // Clean solver
-Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
+bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("MFCEMemImageSkyModel","solve"));
   
@@ -87,21 +88,21 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
   makeApproxPSFs(se);
   
   // Validate PSFs for each field
-  Vector<Float> psfmax(numberOfModels()); psfmax=0.0;
-  Vector<Float> psfmaxouter(numberOfModels()); psfmaxouter=0.0;
-  Vector<Float> psfmin(numberOfModels()); psfmin=1.0;
-  Vector<Float> resmax(numberOfModels());
-  Vector<Float> resmin(numberOfModels());
+  Vector<float> psfmax(numberOfModels()); psfmax=0.0;
+  Vector<float> psfmaxouter(numberOfModels()); psfmaxouter=0.0;
+  Vector<float> psfmin(numberOfModels()); psfmin=1.0;
+  Vector<float> resmax(numberOfModels());
+  Vector<float> resmin(numberOfModels());
   
-  PagedImage<Float>* priorImagePtr;
+  PagedImage<float>* priorImagePtr;
   priorImagePtr=0;
   if((itsPrior.nelements()>0)&&(itsPrior(0)!="")) {
     os << "Using prior " << itsPrior(0) << LogIO::POST;
-    priorImagePtr=new PagedImage<Float>(itsPrior(0));
+    priorImagePtr=new PagedImage<float>(itsPrior(0));
   }
 
-  Float maxSidelobe=0.0;
-  Int model;
+  float maxSidelobe=0.0;
+  int model;
   for (model=0;model<numberOfModels();model++) {
     if(isSolveable(model)) {
 
@@ -111,15 +112,15 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
       blc(3) = 0;  trc(3) = 0;
 
 
-      SubLattice<Float> subPSF;
-      Int k =0;
-      Int numchan= PSF(model).shape()(3);
+      SubLattice<float> subPSF;
+      int k =0;
+      int numchan= PSF(model).shape()(3);
       //PSF of first non zero plane
       while(psfmax(model) < 0.1 && k< numchan){
         blc(3)= k;
 	trc(3)=k;
 	LCBox onePlane(blc, trc, PSF(model).shape());
-	subPSF=SubLattice<Float> ( PSF(model), onePlane, True);
+	subPSF=SubLattice<float> ( PSF(model), onePlane, true);
 	{
 	  LatticeExprNode node = max(subPSF);
 	  psfmax(model) = node.getFloat();
@@ -143,24 +144,24 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
   }
   os << LogIO::POST;
   
-  Float absmax=threshold();
-  Float cycleThreshold=0.0;
-  Block< Matrix<Int> > iterations(numberOfModels());
-  Int maxIterations=0;
+  float absmax=threshold();
+  float cycleThreshold=0.0;
+  Block< Matrix<int> > iterations(numberOfModels());
+  int maxIterations=0;
    
 
-  Int mpol=image(0).shape()(2);
-  Int mchan=image(0).shape()(3);
+  int mpol=image(0).shape()(2);
+  int mchan=image(0).shape()(3);
  
-  Block< Matrix<Float> > alpha(numberOfModels());           
-  Block< Matrix<Float> > beta(numberOfModels());            
-  Block< Matrix<Float> > Q(numberOfModels());               
+  Block< Matrix<float> > alpha(numberOfModels());
+  Block< Matrix<float> > beta(numberOfModels());
+  Block< Matrix<float> > Q(numberOfModels());
 
   // Loop over major cycles
-  Int cycle=0;
-  Bool stop=False;
-  Bool ask=True;
-  Bool modified=False;
+  int cycle=0;
+  bool stop=false;
+  bool ask=true;
+  bool modified=false;
 
   if (displayProgress_p) {
     itsProgress = new CEMemProgress( pgplotter_p );
@@ -174,16 +175,16 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
     // Make the residual images. We do an incremental update
     // for cycles after the first one. If we have only one
     // model then we use convolutions to speed the processing
-    Bool incremental(cycle>1);
+    bool incremental(cycle>1);
     if (!incremental||(itsSubAlgorithm == "full")) {
       os << "Using visibility-subtraction for residual calculation"
 	 << LogIO::POST;
-      makeNewtonRaphsonStep(se, False);
+      makeNewtonRaphsonStep(se, false);
     }
     else {
       os << "Using XFR-based shortcut for residual calculation"
 	 << LogIO::POST;
-      makeNewtonRaphsonStep(se, True);
+      makeNewtonRaphsonStep(se, true);
     }
     os << "Finished update of residuals"
        << LogIO::POST;
@@ -199,13 +200,13 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
     // Can we stop?
     if(absmax<threshold()) {
       os << "Reached stopping peak residual = " << absmax << LogIO::POST;
-      stop=True;
+      stop=true;
     }
     else {
       
       // Calculate the threshold for this cycle. Add a safety factor
       // This will be fixed someday by an option for an increasing threshold
-      Float fudge = cycleFactor_p * maxSidelobe;
+      float fudge = cycleFactor_p * maxSidelobe;
       if (fudge > 0.8) fudge = 0.8;   // painfully slow!
 
       cycleThreshold=max(threshold(), fudge * absmax);
@@ -214,8 +215,8 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
       
       for (model=0;model<numberOfModels();model++) {
 	
-	Int npol=image(model).shape()(2);
-	Int nchan=image(model).shape()(3);
+	int npol=image(model).shape()(2);
+	int nchan=image(model).shape()(3);
 	
         IPosition blcDirty(image(model).shape().nelements(), 0);
         IPosition trcDirty(image(model).shape()-1);
@@ -240,29 +241,29 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 	    
 	    // If mask exists, use it;
             // If not, use the fluxScale image to figure out
-            Bool doMask = False;
-            Lattice<Float> *maskPointer = 0;
+            bool doMask = false;
+            Lattice<float> *maskPointer = 0;
             if (hasMask(model) &&  mask(model).nelements() > 1 ) {
-              doMask = True;
+              doMask = true;
 	      blcDirty(2)=0; trcDirty(2)=0;
 	      blcDirty(3)=0; trcDirty(3)=0;
 	      LCBox onePlane(blcDirty, trcDirty, mask(model).shape());
 		  
-	      maskPointer = new SubLattice<Float>( mask(model), onePlane, False);
+	      maskPointer = new SubLattice<float>( mask(model), onePlane, false);
 
             } else if (doFluxScale(model)) {
-              doMask = True;
+              doMask = true;
 	      blcDirty(2)=0; trcDirty(2)=0;
 	      blcDirty(3)=0; trcDirty(3)=0;
 	      LCBox onePlane(blcDirty, trcDirty, fluxScale(model).shape());
-              maskPointer = new SubLattice<Float> ( fluxScale(model), onePlane,
-						    True);
-              maskPointer->copyData( (LatticeExpr<Float>)
+              maskPointer = new SubLattice<float> ( fluxScale(model), onePlane,
+						    true);
+              maskPointer->copyData( (LatticeExpr<float>)
                                      (iif( (*maskPointer > 0.0), 1.0, 0.0) ));
             }
 
  	    // Now deconvolve each channel
-            for (Int chan=0; chan<nchan; chan++) {
+            for (int chan=0; chan<nchan; chan++) {
               if(psfmax(model)>0.0) {
                 if(nchan>1) {
                   os<<"Processing channel "<<chan+1<<" of "<<nchan<<LogIO::POST;
@@ -270,7 +271,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 
                 blcDirty(3) = chan;
                 trcDirty(3) = chan;	      
-		for (Int pol=0; pol<npol; pol++) {
+		for (int pol=0; pol<npol; pol++) {
 		  blcDirty(2) = pol; trcDirty(2) = pol;
 		  if(npol>1) {
 		    os<<"Processing polarization "<<pol+1<<" of "<<npol<<LogIO::POST;
@@ -278,10 +279,10 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
  
 		  LCBox onePlane(blcDirty, trcDirty, image(model).shape());
 		  
-		  SubLattice<Float> subImage( image(model), onePlane, True);
-		  SubLattice<Float> subResid( residual(model), onePlane);
-		  SubLattice<Float> subPSF( PSF(model), onePlane);
-		  SubLattice<Float> subDeltaImage( deltaImage(model), onePlane, True);
+		  SubLattice<float> subImage( image(model), onePlane, true);
+		  SubLattice<float> subResid( residual(model), onePlane);
+		  SubLattice<float> subPSF( PSF(model), onePlane);
+		  SubLattice<float> subDeltaImage( deltaImage(model), onePlane, true);
 		  
 		  // Now make a convolution equation for this
 		  // residual image and psf and then deconvolve it
@@ -289,7 +290,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 		  
 		  // Make entropy
 		  IncEntropy * myEnt_p = 0;
-		  String entString = entropy();
+		  std::string entString = entropy();
 		  if (entString=="mfemptiness") {
 		    if (cycle == 1) {
 		      os << "Deconvolving with incremental maximum emptiness algorithm" << LogIO::POST;
@@ -304,7 +305,7 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 		  else {
 		    os << " Known MEM entropies: entropy | emptiness " << LogIO::POST;
 		    os << LogIO::SEVERE << "Unknown MEM entropy: " << entString << LogIO::POST;
-		    return False;
+		    return false;
 		  }
 		  
 		  subDeltaImage.set(0.0);
@@ -315,16 +316,16 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 					       subDeltaImage,
 					       *priorImagePtr, *maskPointer,
 					       numberIterations(), itsSigma,
-					       abs(itsTargetFlux), False,
-					       True,  False );
+					       abs(itsTargetFlux), false,
+					       true,  false );
 		    }
 		    else {
 		      memer=new IncCEMemModel(*myEnt_p, subImage,
 					      subDeltaImage,
 					      *priorImagePtr, 
 					      numberIterations(), itsSigma,
-					      abs(itsTargetFlux), False,
-					      True,  False );
+					      abs(itsTargetFlux), false,
+					      true,  false );
 		    }
 		  }
 		  else {
@@ -334,15 +335,15 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 					       numberIterations(),
 					       *maskPointer,
 					       itsSigma,
-					       abs(itsTargetFlux), False,
-					       True,  False );
+					       abs(itsTargetFlux), false,
+					       true,  false );
 		    }
 		    else {
 		      memer=new IncCEMemModel(*myEnt_p, subImage,
 					      subDeltaImage,
 					      numberIterations(), itsSigma,
-					      abs(itsTargetFlux), False,
-					      True,  False );
+					      abs(itsTargetFlux), false,
+					      true,  false );
 		    }
 		  }
 		  if (displayProgress_p) {
@@ -367,11 +368,11 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 		  iterations[model](pol, chan)=memer->numberIterations();
 		  maxIterations=(iterations[model](pol, chan)>maxIterations) ?
 		    iterations[model](pol, chan) : maxIterations;
-		  modified=True;
+		  modified=true;
 		  
 		  if(memer) delete memer; memer=0;
 
-		  subImage.copyData((LatticeExpr<Float>)
+		  subImage.copyData((LatticeExpr<float>)
 				    (subImage + subDeltaImage ) );
 		
 		  os << "MEM used " << iterations[model](pol, chan) << " iterations" 
@@ -389,30 +390,30 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
       }
       // For now if it has converged withing 20% of maxiter we'll stop
 
-      if((maxIterations+Int(numberIterations()/20)) >=numberIterations())
-	 stop=True;
+      if((maxIterations+int(numberIterations()/20)) >=numberIterations())
+	 stop=true;
       //===
       if(maxIterations<numberIterations()&&ask) {
-	Vector<String> choices(3);
+	Vector<std::string> choices(3);
 	choices(0)="Continue";
 	choices(1)="Stop Now";
 	choices(2)="Don't ask again";
-	String choice =
+	std::string choice =
 	  Choice::choice("MEM iteration: do you want to continue or stop?",
 					 choices);
 	if (choice==choices(1)) {
 	  os << "Multi-field MEM stopped at user request" << LogIO::POST;
-	  stop=True;
+	  stop=true;
 	}
 	else if (choice==choices(2)) {
 	  os << "Continuing: won't ask again" << LogIO::POST;
-	  ask=False;
+	  ask=false;
 	}
 	
       }
       if(!modified) {
 	os << "Nothing happened: stopping" << LogIO::POST;
-	stop=True;
+	stop=true;
       }
     }
   }
@@ -423,8 +424,8 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 
   if(modified) {
     os << "Finalizing residual images for all fields" << LogIO::POST;
-    makeNewtonRaphsonStep(se, False);
-    Float finalabsmax=maxField(resmax, resmin);
+    makeNewtonRaphsonStep(se, false);
+    float finalabsmax=maxField(resmax, resmin);
     
     os << "Final maximum residual = " << finalabsmax << LogIO::POST;
     
@@ -439,60 +440,60 @@ Bool MFCEMemImageSkyModel::solve(SkyEquation& se) {
 
   os << LogIO::POST;
 
-  return(True);
+  return(true);
 };
   
   
 // Find maximum residual
-Float MFCEMemImageSkyModel::maxField(Vector<Float>& imagemax,
-				     Vector<Float>& imagemin) {
+float MFCEMemImageSkyModel::maxField(Vector<float>& imagemax,
+				     Vector<float>& imagemin) {
 
   LogIO os(LogOrigin("ImageSkyModel","maxField"));
   
-  Float absmax=0.0;
+  float absmax=0.0;
   imagemax=-1e20;
   imagemin=1e20;
 
   // Loop over all models
-  for (Int model=0;model<numberOfModels();model++) {
+  for (int model=0;model<numberOfModels();model++) {
 
     // Remember that the residual image can be either as specified
     // or created specially.
-    ImageInterface<Float>* imagePtr=0;
+    ImageInterface<float>* imagePtr=0;
     if(residual_p[model]) {
       imagePtr=residual_p[model];
     }
     else {
-      imagePtr=(ImageInterface<Float> *)residualImage_p[model];
+      imagePtr=(ImageInterface<float> *)residualImage_p[model];
     }
     AlwaysAssert(imagePtr, AipsError);
     AlwaysAssert(imagePtr->shape().nelements()==4, AipsError);
-    Int nx=imagePtr->shape()(0);
-    Int ny=imagePtr->shape()(1);
-    Int npol=imagePtr->shape()(2);
+    int nx=imagePtr->shape()(0);
+    int ny=imagePtr->shape()(1);
+    int npol=imagePtr->shape()(2);
     
     AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
     
     // Loop over all channels
     IPosition onePlane(4, nx, ny, 1, 1);
     LatticeStepper ls(imagePtr->shape(), onePlane, IPosition(4, 0, 1, 2, 3));
-    RO_LatticeIterator<Float> imageli(*imagePtr, ls);
+    RO_LatticeIterator<float> imageli(*imagePtr, ls);
     
     // If we are using a mask then reset the region to be
     // deconvolved
-    Array<Float> maskArray;
+    Array<float> maskArray;
     
     if(hasMask(model)) {
       LatticeStepper mls(mask(model).shape(), onePlane,
 			 IPosition(4, 0, 1, 2, 3));
       
-      RO_LatticeIterator<Float> maskli(mask(model), mls);
+      RO_LatticeIterator<float> maskli(mask(model), mls);
       maskli.reset();
       if (maskli.cursor().shape().nelements() > 1) maskArray=maskli.cursor();
     }
     
-    Int chan=0;
-    Float imax, imin;
+    int chan=0;
+    float imax, imin;
     imax=-1E20; imagemax(model)=imax;
     imin=+1E20; imagemin(model)=imin;
     imageli.reset();
@@ -504,7 +505,7 @@ Float MFCEMemImageSkyModel::maxField(Vector<Float>& imagemax,
       
       // If we are using a mask then multiply by it
       if (hasMask(model)) {
-	Array<Float> limage=imageli.cursor();
+	Array<float> limage=imageli.cursor();
 	limage*=maskArray;
 	minMax(imin, imax, imageposmin, imageposmax, limage);
       }
@@ -523,10 +524,10 @@ Float MFCEMemImageSkyModel::maxField(Vector<Float>& imagemax,
 
 
 // Find maximum residual
-Float MFCEMemImageSkyModel::maxOuter(Lattice<Float> & lat, const uInt nCenter ) 
+float MFCEMemImageSkyModel::maxOuter(Lattice<float> & lat, const unsigned int nCenter )
 {
-  Float myMax=0.0;
-  Float myMin=0.0;
+  float myMax=0.0;
+  float myMin=0.0;
 
   /*
   TempLattice<Float>  mask(lat.shape());
@@ -555,15 +556,15 @@ Float MFCEMemImageSkyModel::maxOuter(Lattice<Float> & lat, const uInt nCenter )
 
   */
 
-  Array<Float> arr = lat.get();
+  Array<float> arr = lat.get();
   IPosition pos( arr.shape() );
-  uInt nx = lat.shape()(0);
-  uInt ny = lat.shape()(1);
-  uInt nxc = 0;
-  uInt nyc = 0;
-  Float amax = 0.0;
-  for (uInt ix = 0; ix < nx; ix++) {
-    for (uInt iy = 0; iy < ny; iy++) {
+  unsigned int nx = lat.shape()(0);
+  unsigned int ny = lat.shape()(1);
+  unsigned int nxc = 0;
+  unsigned int nyc = 0;
+  float amax = 0.0;
+  for (unsigned int ix = 0; ix < nx; ix++) {
+    for (unsigned int iy = 0; iy < ny; iy++) {
       if (arr(IPosition(4, ix, iy, 0, 0)) > amax) {
         nxc = ix;
         nyc = iy;
@@ -572,13 +573,13 @@ Float MFCEMemImageSkyModel::maxOuter(Lattice<Float> & lat, const uInt nCenter )
     }
   }
 
-  uInt nxL = nxc - nCenter;
-  uInt nxH = nxc + nCenter;
-  uInt nyL = nyc - nCenter;
-  uInt nyH = nyc + nCenter;
+  unsigned int nxL = nxc - nCenter;
+  unsigned int nxH = nxc + nCenter;
+  unsigned int nyL = nyc - nCenter;
+  unsigned int nyH = nyc + nCenter;
     
-  for (uInt ix = 0; ix < nx; ix++) {
-    for (uInt iy = 0; iy < ny; iy++) {
+  for (unsigned int ix = 0; ix < nx; ix++) {
+    for (unsigned int iy = 0; iy < ny; iy++) {
       if ( !(ix >= nxL && ix <= nxH &&  iy >= nyL && iy <= nyH) ) {
         if (arr(IPosition(4, ix, iy, 0, 0)) > myMax) 
           myMax = arr(IPosition(4, ix, iy, 0, 0));
@@ -588,7 +589,7 @@ Float MFCEMemImageSkyModel::maxOuter(Lattice<Float> & lat, const uInt nCenter )
     }
   }
 
-  Float absMax = max( abs(myMin), myMax );
+  float absMax = max( abs(myMin), myMax );
   return absMax;
 };
 

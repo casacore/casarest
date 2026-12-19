@@ -2,6 +2,8 @@
 #define IMAGES_ADIOSIMAGE_TCC
 
 #include <casacore/images/Regions/ImageRegion.h>
+#include <string>
+#include <memory>
 #include <casacore/images/Regions/RegionHandlerTable.h>
 #include <casacore/images/Images/ImageInfo.h>
 #include <casacore/lattices/Lattices/ArrayLattice.h>
@@ -43,9 +45,9 @@ template <class T>
 ADIOSImage<T>::ADIOSImage (
   const casacore::TiledShape& shape, 
   const casacore::CoordinateSystem& coordinateInfo, 
-  const casacore::String& filename, 
+  const std::string& filename,
   const float tolerance,
-  const casacore::String& configname, 
+  const std::string& configname,
   const casacore::rownr_t rowNumber)
 : /* casacore::ImageInterface<T>(casacore::RegionHandlerTable(getTable, this)), */
   itsTolerance(tolerance), itsConfig(configname), itsRow(rowNumber),
@@ -59,9 +61,9 @@ ADIOSImage<T>::ADIOSImage (
   MPI_Comm comms,
   const casacore::TiledShape& shape, 
   const casacore::CoordinateSystem& coordinateInfo, 
-  const casacore::String& filename, 
+  const std::string& filename,
   const float tolerance,
-  const casacore::String& configname, 
+  const std::string& configname,
   const casacore::rownr_t rowNumber)
 : /* casacore::ImageInterface<T>(casacore::RegionHandlerTable(getTable, this)), */
   itsTolerance(tolerance),itsConfig(configname),itsRow(rowNumber),
@@ -72,9 +74,9 @@ ADIOSImage<T>::ADIOSImage (
 
 template <class T>
 ADIOSImage<T>::ADIOSImage (
-  const casacore::String& filename,
+  const std::string& filename,
   const float tolerance,
-  const casacore::String& configname, 
+  const std::string& configname,
   const casacore::rownr_t rowNumber)
 : /* casacore::ImageInterface<T>(casacore::RegionHandlerTable(getTable, this)), */
   itsTolerance(tolerance), itsConfig(configname),itsRow(rowNumber),
@@ -86,9 +88,9 @@ ADIOSImage<T>::ADIOSImage (
 template <class T>
 ADIOSImage<T>::ADIOSImage (
   MPI_Comm comms,
-  const casacore::String& filename,
+  const std::string& filename,
   const float tolerance,
-  const casacore::String& configname, 
+  const std::string& configname,
   const casacore::rownr_t rowNumber)
 : /* casacore::ImageInterface<T>(casacore::RegionHandlerTable(getTable, this)), */
   itsTolerance(tolerance), itsConfig(configname),itsRow(rowNumber),
@@ -107,84 +109,58 @@ ADIOSImage<T>::ADIOSImage (const ADIOSImage<T>& other)
 }
 
 template <class T>
-void ADIOSImage<T>::makeNewTable(const casacore::TiledShape& shape, casacore::rownr_t rowNumber, const casacore::String& filename)
+void ADIOSImage<T>::makeNewTable(const casacore::TiledShape& shape, casacore::rownr_t rowNumber, const std::string& filename)
 {
   const casacore::IPosition latShape = shape.shape();
 
-  const casacore::uInt ndim = latShape.nelements();
+  const unsigned int ndim = latShape.nelements();
 
   casacore::TableDesc description;
   description.addColumn(casacore::ArrayColumnDesc<T>("map",
-                                                      casacore::String("version 4.0"),
+                                                      std::string("version 4.0"),
                                                       latShape, casacore::ColumnDesc::FixedShape));
   description.addColumn(casacore::ArrayColumnDesc<bool>("mask",
-                                                      casacore::String("version 4.0"),
+                                                      std::string("version 4.0"),
                                                       latShape, casacore::ColumnDesc::FixedShape));
 
   casacore::SetupNewTable newtab(filename, description, casacore::Table::New);
 
 
-  std::shared_ptr<casacore::Adios2StMan> adios2StMan;
-  if (itsConfig == "") {
-        std::string engineType = "";
-        std::map<std::string, std::string> engineParams;
-        std::vector<std::map<std::string, std::string>> transportParams;
-        std::map<std::string, std::string> m;
-        std::map<std::string, std::string> m2;
-        std::vector<std::map<std::string, std::string>> v;
-        if ( itsTolerance > 0.000001 ) {
-            std::string accuracy = std::to_string(itsTolerance);
-            m["Variable"] = "map";
-            m["Operator"] = "mgard";
-            m["accuracy"] = accuracy;
-            m["s"] = "0.0";
-            m["mode"] = "ABS";
-
-            m2["Variable"] = "mask";
-            m2["Operator"] = "mgard";
-            m["accuracy"] = accuracy;
-            m["s"] = "0.0";
-            m["mode"] = "ABS";
-            
-            v.push_back(m);
-            v.push_back(m2);
-            if ( itsIOComms != MPI_COMM_SELF ) {
-                adios2StMan.reset(new casacore::Adios2StMan(itsIOComms,engineType,
-                                                        engineParams,transportParams,v));
-            } else {
-                adios2StMan.reset(new casacore::Adios2StMan(engineType, engineParams,transportParams,v));
-            }
-            newtab.bindColumn("map", *adios2StMan);
-            newtab.bindColumn("mask", *adios2StMan);
-        } else {
-            m["Variable"] = "map";
-            m2["Variable"] = "mask";
-            v.push_back(m);
-            v.push_back(m2);
-            if ( itsIOComms != MPI_COMM_SELF ) {
-                adios2StMan.reset(new casacore::Adios2StMan(itsIOComms,engineType,
-                                                        engineParams,transportParams,v));
-            } else {
-                adios2StMan.reset(new casacore::Adios2StMan(engineType, engineParams,
-                                                            transportParams,v));
-            }
-
-            newtab.bindColumn("map", *adios2StMan);
-            newtab.bindColumn("mask", *adios2StMan);
-        }
-  } else {
-    // invoke itsConfiguration based call 
-    casacore::Adios2StMan::from_config_t from_config {};
-    if ( itsIOComms != MPI_COMM_SELF ) {
-        adios2StMan.reset(new casacore::Adios2StMan(itsIOComms,itsConfig, from_config));
-    } else {
-        adios2StMan.reset(new casacore::Adios2StMan(itsConfig, from_config));
+  std::unique_ptr<casacore::Adios2StMan> storageManager;
+  if (itsConfig.empty()) {
+    using Parameters = std::map<std::string, std::string>;
+    Parameters mapParameters{{"Variable", "map"}};
+    Parameters maskParameters{{"Variable", "mask"}};
+    if (itsTolerance > 0.000001) {
+      const auto accuracy = std::to_string(itsTolerance);
+      for (auto* parameters : {&mapParameters, &maskParameters}) {
+        parameters->insert({{"Operator", "mgard"}, {"accuracy", accuracy},
+                            {"s", "0.0"}, {"mode", "ABS"}});
+      }
     }
-    newtab.bindColumn("map", *adios2StMan);
-    newtab.bindColumn("mask", *adios2StMan);
+
+    // Passing MPI_COMM_SELF explicitly keeps ADIOS2's cloned storage
+    // manager on the calling rank instead of using its default communicator.
+    storageManager = std::make_unique<casacore::Adios2StMan>(
+#ifdef HAVE_MPI
+        itsIOComms,
+#endif
+        std::string{}, Parameters{}, std::vector<Parameters>{},
+        std::vector<Parameters>{std::move(mapParameters), std::move(maskParameters)});
+  } else {
+    storageManager = std::make_unique<casacore::Adios2StMan>(
+#ifdef HAVE_MPI
+        itsIOComms,
+#endif
+        itsConfig, casacore::Adios2StMan::from_config);
   }
-  
+  newtab.bindColumn("map", *storageManager);
+  newtab.bindColumn("mask", *storageManager);
+#ifdef HAVE_MPI
   itsTable = casacore::Table(itsIOComms, newtab);
+#else
+  itsTable = casacore::Table(newtab);
+#endif
   itsDataColumn = casacore::ArrayColumn<T>(itsTable,"map");
   itsMaskColumn = casacore::ArrayColumn<bool>(itsTable,"mask");
   const casacore::rownr_t rows = itsTable.nrow();
@@ -198,7 +174,7 @@ void ADIOSImage<T>::makeNewTable(const casacore::TiledShape& shape, casacore::ro
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
+bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
 {
   this->setUnitMember (newUnits);
   casacore::Table& tab = table();
@@ -209,14 +185,14 @@ casacore::Bool ADIOSImage<T>::setUnits(const casacore::Unit& newUnits)
     tab.reopenRW();
   }
   tab.rwKeywordSet().define("units", newUnits.getName());
-  return casacore::True;
+  return true;
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
+bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
 {
   // Set imageinfo in base class.
-  casacore::Bool ok = casacore::ImageInterface<T>::setImageInfo(info);
+  bool ok = casacore::ImageInterface<T>::setImageInfo(info);
   if (ok) {
     // Make persistent in table keywords.
     casacore::Table& tab = table();
@@ -226,7 +202,7 @@ casacore::Bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
     }
     // Convert info to a record and save as keyword.
     casacore::TableRecord rec;
-    casacore::String error;
+    std::string error;
     if (this->imageInfo().toRecord(error, rec)) {
         tab.rwKeywordSet().defineRecord("imageinfo", rec);
     } else {
@@ -234,14 +210,14 @@ casacore::Bool ADIOSImage<T>::setImageInfo(const casacore::ImageInfo& info)
       casacore::LogIO os;
       os << casacore::LogIO::SEVERE << "Error saving ImageInfo in image " << name()
           << "; " << error << casacore::LogIO::POST;
-      ok = casacore::False;
+      ok = false;
     }
   }
   return ok;
 }
 
 template<class T> 
-casacore::Bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newInfo)
+bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newInfo)
 {
   this->setMiscInfoMember(newInfo);
   casacore::Table& tab = table();
@@ -249,7 +225,7 @@ casacore::Bool ADIOSImage<T>::setMiscInfo (const casacore::RecordInterface& newI
     tab.rwKeywordSet().removeField("miscinfo");
   }
   tab.rwKeywordSet().defineRecord("miscinfo", newInfo);
-  return casacore::True;
+  return true;
 }
 
 template<class T> 
@@ -268,11 +244,11 @@ template<class T>
 void ADIOSImage<T>::setTableType()
 {
   casacore::TableInfo& info(table().tableInfo());
-  const casacore::String reqdType = info.type(casacore::TableInfo::PAGEDIMAGE);
+  const std::string reqdType = info.type(casacore::TableInfo::PAGEDIMAGE);
   if (info.type() != reqdType) {
     info.setType(reqdType);
   }
-  const casacore::String reqdSubType = info.subType(casacore::TableInfo::PAGEDIMAGE);
+  const std::string reqdSubType = info.subType(casacore::TableInfo::PAGEDIMAGE);
   if (info.subType() != reqdSubType) {
     info.setSubType(reqdSubType);
   }
@@ -300,9 +276,9 @@ template<class T>
 void ADIOSImage<T>::restoreImageInfo (const casacore::TableRecord& rec)
 {
   if (rec.isDefined("imageinfo")) {
-    casacore::String error;
+    std::string error;
     casacore::ImageInfo info;
-    casacore::Bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
+    bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
     if (ok) {
       this->setImageInfoMember(info);
     } else {
@@ -317,7 +293,7 @@ template<class T>
 void ADIOSImage<T>::restoreUnits (const casacore::TableRecord& rec)
 {
   casacore::Unit retval;
-  casacore::String unitName;
+  std::string unitName;
   if (rec.isDefined("units")) {
     if (rec.dataType("units") != casacore::TpString) {
       casacore::LogIO os;
@@ -366,7 +342,7 @@ void ADIOSImage<T>::restoreMiscInfo (const casacore::TableRecord& rec)
 }
 
 template<class T>
-casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, casacore::Bool writable)
+casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, bool writable)
 {
   ADIOSImage<T>* im = static_cast<ADIOSImage<T>*>(imagePtr);
   AlwaysAssert(im != NULL, casacore::AipsError);
@@ -374,9 +350,9 @@ casacore::Table& ADIOSImage<T>::getTable (void* imagePtr, casacore::Bool writabl
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSystem& coords)
+bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSystem& coords)
 {
-  casacore::Bool ok = casacore::ImageInterface<T>::setCoordinateInfo(coords);
+  bool ok = casacore::ImageInterface<T>::setCoordinateInfo(coords);
   if (ok) {
     casacore::Table& tab = table();
     // Update the coordinates
@@ -387,7 +363,7 @@ casacore::Bool ADIOSImage<T>::setCoordinateInfo (const casacore::CoordinateSyste
       casacore::LogIO os;
 os << casacore::LogIO::SEVERE << "Error saving coordinates in image " << name()
           << casacore::LogIO::POST;
-ok = casacore::False;
+ok = false;
     }
   }
   return ok;
@@ -400,29 +376,29 @@ casacore::IPosition ADIOSImage<T>::shape() const
 }
 
 template <class T> 
-casacore::String ADIOSImage<T>::name(casacore::Bool stripPath) const 
+std::string ADIOSImage<T>::name(bool stripPath) const
 {
   return itsTable.tableName();
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::ok() const
+bool ADIOSImage<T>::ok() const
 {
   return (itsDataColumn.ndim(itsRow) == this->coordinates().nPixelAxes());
 }
 
 template <class T> 
-casacore::Bool ADIOSImage<T>::doGetSlice(casacore::Array<T>& buffer, const casacore::Slicer& theSlice)
+bool ADIOSImage<T>::doGetSlice(casacore::Array<T>& buffer, const casacore::Slicer& theSlice)
 {
-  itsDataColumn.getSlice(itsRow, theSlice, buffer, casacore::True);
-  return casacore::False;
+  itsDataColumn.getSlice(itsRow, theSlice, buffer, true);
+  return false;
 }
 
 template <class T>
-casacore::Bool ADIOSImage<T>::doGetMaskSlice(casacore::Array<bool>& mask, const casacore::Slicer& theSlice)
+bool ADIOSImage<T>::doGetMaskSlice(casacore::Array<bool>& mask, const casacore::Slicer& theSlice)
 {
-  itsMaskColumn.getSlice(itsRow, theSlice, mask, casacore::True);
-  return casacore::False;
+  itsMaskColumn.getSlice(itsRow, theSlice, mask, true);
+  return false;
 }
 
 template <class T> 
@@ -430,8 +406,8 @@ void ADIOSImage<T>::doPutSlice(const casacore::Array<T>& sourceBuffer, const cas
 {
   casacore::Array<bool> maskArr = ! casacore::isNaN(sourceBuffer);
   
-  const casacore::uInt arrDim = sourceBuffer.ndim();
-  const casacore::uInt latDim = this->ndim();
+  const unsigned int arrDim = sourceBuffer.ndim();
+  const unsigned int latDim = this->ndim();
   AlwaysAssert(arrDim <= latDim, casacore::AipsError);
   if (arrDim == latDim) {
     casacore::Slicer section(where, sourceBuffer.shape(), stride, casacore::Slicer::endIsLength); 
@@ -449,8 +425,8 @@ void ADIOSImage<T>::doPutSlice(const casacore::Array<T>& sourceBuffer, const cas
 template <class T>
 void ADIOSImage<T>::doPutMaskSlice(const casacore::Array<bool> &mask, const casacore::IPosition& where, const casacore::IPosition& stride)
 {
-  const casacore::uInt arrDim = mask.ndim();
-  const casacore::uInt latDim = this->ndim();
+  const unsigned int arrDim = mask.ndim();
+  const unsigned int latDim = this->ndim();
   AlwaysAssert(arrDim <= latDim, casacore::AipsError);
   if (arrDim == latDim) {
     casacore::Slicer section(where, mask.shape(), stride, casacore::Slicer::endIsLength);
@@ -488,7 +464,7 @@ void ADIOSImage<T>::resize (const casacore::TiledShape& newShape)
 }
 
 template<class T>
-casacore::String ADIOSImage<T>::imageType() const
+std::string ADIOSImage<T>::imageType() const
 {
   return className();
 }
@@ -511,18 +487,18 @@ void ADIOSImage<T>::reopenColumn()
 }
 
 template<class T>
-casacore::Bool ADIOSImage<T>::isPaged() const
+bool ADIOSImage<T>::isPaged() const
 {
-  return casacore::True;
+  return true;
 }
 template<class T>
-casacore::Lattice<casacore::Bool>& ADIOSImage<T>::pixelMask()
+casacore::Lattice<bool>& ADIOSImage<T>::pixelMask()
 {
   throw (AipsError ("ADIOSImage::pixelMask - not implemented"));
 }
 
 template<class T>
-const casacore::Lattice<casacore::Bool>& ADIOSImage<T>::pixelMask() const
+const casacore::Lattice<bool>& ADIOSImage<T>::pixelMask() const
 {
   throw (AipsError ("ADIOSImage::pixelMask - not implemented"));
 }
@@ -547,7 +523,7 @@ int ADIOSImage<T>::rank() const
 template <class T>
 void ADIOSImage<T>::setup(const casacore::TiledShape& shape, 
                           const casacore::rownr_t rowNumber, 
-                          const casacore::String& filename,
+                          const std::string& filename,
                           const casacore::CoordinateSystem& coordinateInfo)
 {
   makeNewTable(shape, rowNumber, filename);
@@ -560,7 +536,7 @@ void ADIOSImage<T>::setup(const casacore::TiledShape& shape,
 }
 
 template <class T>
-void ADIOSImage<T>::setup(const casacore::String& filename)
+void ADIOSImage<T>::setup(const std::string& filename)
 {
   itsTable = casacore::Table(filename,casacore::Table::TableOption::Old);
   itsDataColumn = casacore::ArrayColumn<T>(itsTable, "map");

@@ -30,6 +30,7 @@
 #define SYNTHESIS_AWCONVFUNC_H
 
 #include <synthesis/MeasurementComponents/ConvolutionFunction.h>
+#include <memory>
 #include <synthesis/MeasurementComponents/CFStore.h>
 #include <synthesis/MeasurementComponents/ATerm.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -48,42 +49,42 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   class AWConvFunc : public ConvolutionFunction
   {
   public:
-    AWConvFunc(const CountedPtr<ATerm> ATerm):
+    AWConvFunc(const std::shared_ptr<ATerm> ATerm):
       ConvolutionFunction(),ATerm_p(ATerm)
     {};
     ~AWConvFunc() {};
     AWConvFunc& operator=(const AWConvFunc& other);
     virtual void makeConvFunction(const ImageInterface<Complex>& image,
 				  const VisBuffer& vb,
-				  const Int wConvSize,
-				  const Float pa,
+				  const int wConvSize,
+				  const float pa,
 				  CFStore& cfs,
 				  CFStore& cfwts);
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
-				     ImageInterface<Float>& theavgPB,
-				     Bool reset=True);
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+				     ImageInterface<float>& theavgPB,
+				     bool reset=true);
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     ImageInterface<Complex>& theavgPB,
-				     Bool reset=True);
+				     bool reset=true);
     virtual int getVisParams(const VisBuffer& vb,const CoordinateSystem& skyCoord=CoordinateSystem())
     {return ATerm_p->getVisParams(vb,skyCoord);};
-    virtual void setPolMap(const Vector<Int>& polMap) {ATerm_p->setPolMap(polMap);};
+    virtual void setPolMap(const Vector<int>& polMap) {ATerm_p->setPolMap(polMap);};
     //    virtual void setFeedStokes(const Vector<Int>& feedStokes) {ATerm_p->setFeedStokes(feedStokes);};
-    virtual Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R);
+    virtual bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R);
     virtual void prepareConvFunction(const VisBuffer& vb, CFStore& cfs);
 
   protected:
     void normalizeAvgPB(ImageInterface<Complex>& inImage,
-			ImageInterface<Float>& outImage);
-    Bool makeAverageResponse_org(const VisBuffer& vb, 
+			ImageInterface<float>& outImage);
+    bool makeAverageResponse_org(const VisBuffer& vb,
 				 const ImageInterface<Complex>& image,
-				 ImageInterface<Float>& theavgPB,
-				 Bool reset=True);
+				 ImageInterface<float>& theavgPB,
+				 bool reset=true);
     void makePBSq(ImageInterface<Complex>& inImage);
   private:
-    CountedPtr<ATerm> ATerm_p;
+    std::shared_ptr<ATerm> ATerm_p;
   };
   //
   //-------------------------------------------------------------------------------------------

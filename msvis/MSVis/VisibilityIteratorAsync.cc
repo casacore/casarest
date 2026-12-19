@@ -6,6 +6,8 @@
  */
 
 #include "VisibilityIteratorAsync.h"
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include "VisBufferAsync.h"
 #include "VisBufferAsyncWrapper.h"
 #include "VLAT.h"
@@ -38,9 +40,9 @@ namespace casacore {
 
 ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const MeasurementSet & ms,
                                                       const PrefetchColumns & prefetchColumns,
-                                                      const Block<Int> & sortColumns,
-                                                      Double timeInterval,
-                                                      Int nReadAheadBuffers)
+                                                      const Block<int> & sortColumns,
+                                                      double timeInterval,
+                                                      int nReadAheadBuffers)
 : impl_p (NULL),
   visBufferAsync_p (NULL)
 {
@@ -56,7 +58,7 @@ ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const MeasurementSet & ms,
 
 ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const ROVisibilityIterator & rovi,
                                                       const PrefetchColumns & prefetchColumns,
-                                                      Int nReadAheadBuffers)
+                                                      int nReadAheadBuffers)
 : impl_p (NULL),
   visBufferAsync_p (NULL)
 {
@@ -72,10 +74,10 @@ ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const ROVisibilityIterator
 
 ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const MeasurementSet & ms,
                                                       const PrefetchColumns & prefetchColumns,
-                                                      const Block<Int> & sortColumns,
-                                                      const Bool addDefaultSortCols,
-                                                      Double timeInterval,
-                                                      Int nReadAheadBuffers)
+                                                      const Block<int> & sortColumns,
+                                                      const bool addDefaultSortCols,
+                                                      double timeInterval,
+                                                      int nReadAheadBuffers)
 : impl_p (NULL),
   visBufferAsync_p (NULL)
 {
@@ -93,9 +95,9 @@ ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const MeasurementSet & ms,
 
 ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const Block<MeasurementSet> & mss,
                                                       const PrefetchColumns & prefetchColumns,
-                                                      const Block<Int> & sortColumns,
-                                                      Double timeInterval,
-                                                      Int nReadAheadBuffers)
+                                                      const Block<int> & sortColumns,
+                                                      double timeInterval,
+                                                      int nReadAheadBuffers)
 : impl_p (NULL),
   visBufferAsync_p (NULL)
 {
@@ -112,10 +114,10 @@ ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const Block<MeasurementSet
 
 ROVisibilityIteratorAsync::ROVisibilityIteratorAsync (const Block<MeasurementSet> & mss,
                                                       const PrefetchColumns & prefetchColumns,
-                                                      const Block<Int> & sortColumns,
-                                                      const Bool addDefaultSortCols,
-                                                      Double timeInterval,
-                                                      Int nReadAheadBuffers)
+                                                      const Block<int> & sortColumns,
+                                                      const bool addDefaultSortCols,
+                                                      double timeInterval,
+                                                      int nReadAheadBuffers)
 : impl_p (NULL),
   visBufferAsync_p (NULL)
 {
@@ -209,7 +211,7 @@ ROVisibilityIteratorAsync::attachVisBuffer (VisBuffer & vb0)
 }
 
 void
-ROVisibilityIteratorAsync::construct (const PrefetchColumns & prefetchColumns, Int nReadAheadBuffers)
+ROVisibilityIteratorAsync::construct (const PrefetchColumns & prefetchColumns, int nReadAheadBuffers)
 {
     if (VlaData::loggingInitialized_p){
         Logger::get()->registerName ("Main");
@@ -267,7 +269,7 @@ ROVisibilityIteratorAsync::construct (const PrefetchColumns & prefetchColumns, I
 ROVisibilityIterator *
 ROVisibilityIteratorAsync::create (const ROVisibilityIterator & rovi,
                                    const PrefetchColumns & prefetchColumns,
-                                   Int nReadAheadBuffers)
+                                   int nReadAheadBuffers)
 {
     ROVisibilityIterator * result = NULL;
 
@@ -294,9 +296,9 @@ ROVisibilityIteratorAsync::create (const ROVisibilityIterator & rovi,
 ROVisibilityIterator *
 ROVisibilityIteratorAsync::create (const MeasurementSet & ms,
                                    const PrefetchColumns & prefetchColumns,
-                                   const Block<Int> & sortColumns,
-                                   Double timeInterval,
-                                   Int nReadAheadBuffers)
+                                   const Block<int> & sortColumns,
+                                   double timeInterval,
+                                   int nReadAheadBuffers)
 {
     ROVisibilityIterator * result = NULL;
 
@@ -323,10 +325,10 @@ ROVisibilityIteratorAsync::create (const MeasurementSet & ms,
 ROVisibilityIterator *
 ROVisibilityIteratorAsync::create (const MeasurementSet & ms,
                                    const PrefetchColumns & prefetchColumns,
-                                   const Block<Int> & sortColumns,
-                                   const Bool addDefaultSortCols,
-                                   Double timeInterval,
-                                   Int nReadAheadBuffers)
+                                   const Block<int> & sortColumns,
+                                   const bool addDefaultSortCols,
+                                   double timeInterval,
+                                   int nReadAheadBuffers)
 {
     ROVisibilityIterator * result = NULL;
 
@@ -354,9 +356,9 @@ ROVisibilityIteratorAsync::create (const MeasurementSet & ms,
 ROVisibilityIterator *
 ROVisibilityIteratorAsync::create (const Block<MeasurementSet> & mss,
                                    const PrefetchColumns & prefetchColumns,
-                                   const Block<Int> & sortColumns,
-                                   Double timeInterval,
-                                   Int nReadAheadBuffers)
+                                   const Block<int> & sortColumns,
+                                   double timeInterval,
+                                   int nReadAheadBuffers)
 {
     ROVisibilityIterator * result = NULL;
 
@@ -382,10 +384,10 @@ ROVisibilityIteratorAsync::create (const Block<MeasurementSet> & mss,
 ROVisibilityIterator *
 ROVisibilityIteratorAsync::create (const Block<MeasurementSet> & mss,
                                    const PrefetchColumns & prefetchColumns,
-                                   const Block<Int> & sortColumns,
-                                   const Bool addDefaultSortCols,
-                                   Double timeInterval,
-                                   Int nReadAheadBuffers)
+                                   const Block<int> & sortColumns,
+                                   const bool addDefaultSortCols,
+                                   double timeInterval,
+                                   int nReadAheadBuffers)
 {
     ROVisibilityIterator * result = NULL;
 
@@ -511,11 +513,11 @@ ROVisibilityIteratorAsync::fillVisBuffer()
 //}
 
 void
-ROVisibilityIteratorAsync::getChannelSelection(Block< Vector<Int> >& blockNGroup,
-                                               Block< Vector<Int> >& blockStart,
-                                               Block< Vector<Int> >& blockWidth,
-                                               Block< Vector<Int> >& blockIncr,
-                                               Block< Vector<Int> >& blockSpw){
+ROVisibilityIteratorAsync::getChannelSelection(Block< Vector<int> >& blockNGroup,
+                                               Block< Vector<int> >& blockStart,
+                                               Block< Vector<int> >& blockWidth,
+                                               Block< Vector<int> >& blockIncr,
+                                               Block< Vector<int> >& blockSpw){
 
     asyncio::ChannelSelection channelSelection = impl_p->vlaData_p->getChannelSelection ();
     channelSelection.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -525,7 +527,7 @@ int
 ROVisibilityIteratorAsync::getDefaultNBuffers ()
 {
     int nBuffers;
-    AipsrcValue<Int>::find (nBuffers, getAipsRcBase () + ".nBuffers", 2);
+    AipsrcValue<int>::find (nBuffers, getAipsRcBase () + ".nBuffers", 2);
 
     return nBuffers;
 }
@@ -537,7 +539,7 @@ ROVisibilityIteratorAsync::getDefaultNBuffers ()
 //}
 
 
-String
+std::string
 ROVisibilityIteratorAsync::getAipsRcBase ()
 {
     // Get the top-level name(s) for the async i/o related AipsRc variables
@@ -554,14 +556,14 @@ ROVisibilityIteratorAsync::getVisBuffer ()
     return vb;
 }
 
-Bool
+bool
 ROVisibilityIteratorAsync::isAsynchronousIoEnabled()
 {
     // Determines whether asynchronous I/O is enabled by looking for the
     // expected AipsRc value.  If not found then async i/o is disabled.
 
-    Bool isDisabled;
-    AipsrcValue<Bool>::find (isDisabled, getAipsRcBase () + ".disabled", True);
+    bool isDisabled;
+    AipsrcValue<bool>::find (isDisabled, getAipsRcBase () + ".disabled", true);
 
     return ! isDisabled;
 }
@@ -573,23 +575,23 @@ ROVisibilityIteratorAsync::linkWithRovi (ROVisibilityIterator * rovi)
 }
 
 
-Bool
+bool
 ROVisibilityIteratorAsync::more () const
 {
     // Returns true if the lookahead data structure has the next subchunk.
 
-    Bool b = impl_p->vlaData_p->isValidSubChunk (chunkNumber_p, subChunkNumber_p);
+    bool b = impl_p->vlaData_p->isValidSubChunk (chunkNumber_p, subChunkNumber_p);
 
     return b;
 }
 
-Bool
+bool
 ROVisibilityIteratorAsync::moreChunks () const
 {
     // Returns true if the looahead data structure has the first subchunk of the
     // next chunk.
 
-    Bool b = impl_p->vlaData_p->isValidChunk (chunkNumber_p);
+    bool b = impl_p->vlaData_p->isValidChunk (chunkNumber_p);
 
     return b;
 }
@@ -633,7 +635,7 @@ ROVisibilityIteratorAsync::originChunks ()
 {
     readComplete (); // complete any pending read
 
-    Bool atOrigin = chunkNumber_p == 0 && subChunkNumber_p == -1;
+    bool atOrigin = chunkNumber_p == 0 && subChunkNumber_p == -1;
 
     if (! atOrigin){
 
@@ -663,7 +665,7 @@ ROVisibilityIteratorAsync::prefetchColumnsAll ()
 }
 
 ROVisibilityIteratorAsync::PrefetchColumns
-ROVisibilityIteratorAsync::prefetchAllColumnsExcept (Int firstColumn, ...)
+ROVisibilityIteratorAsync::prefetchAllColumnsExcept (int firstColumn, ...)
 {
     // Build a set of Prefetch columns named except.
     // The last arg must be either negative or
@@ -697,12 +699,12 @@ ROVisibilityIteratorAsync::prefetchAllColumnsExcept (Int firstColumn, ...)
 
 }
 
-String
-ROVisibilityIteratorAsync::prefetchColumnName (Int id)
+std::string
+ROVisibilityIteratorAsync::prefetchColumnName (int id)
 {
     assert (id >= 0 && id < N_PrefetchColumnIds);
 
-    static String names [] =
+    static std::string names [] =
     {"Ant1",
      "Ant2",
      "ArrayId",
@@ -751,7 +753,7 @@ ROVisibilityIteratorAsync::prefetchColumnName (Int id)
 
 
 ROVisibilityIteratorAsync::PrefetchColumns
-ROVisibilityIteratorAsync::prefetchColumns (Int firstColumn, ...)
+ROVisibilityIteratorAsync::prefetchColumns (int firstColumn, ...)
 {
     // Returns a set of Prefetch columns.  The last arg must be either negative or
     // greater than or equal to N_PrefetchColumnIds
@@ -760,12 +762,12 @@ ROVisibilityIteratorAsync::prefetchColumns (Int firstColumn, ...)
 
     va_start (vaList, firstColumn);
 
-    Int id = firstColumn;
+    int id = firstColumn;
     PrefetchColumns pc;
 
     while (id >= 0 && id < N_PrefetchColumnIds){
         pc.insert ((PrefetchColumnIds) id);
-        id = va_arg (vaList, Int);
+        id = va_arg (vaList, int);
     }
 
     va_end (vaList);
@@ -817,12 +819,12 @@ ROVisibilityIteratorAsync::saveMss (const MeasurementSet & ms)
 }
 
 ROVisibilityIterator&
-ROVisibilityIteratorAsync::selectVelocity (Int nChan,
+ROVisibilityIteratorAsync::selectVelocity (int nChan,
                                            const MVRadialVelocity& vStart,
                                            const MVRadialVelocity& vInc,
                                            MRadialVelocity::Types rvType,
                                            MDoppler::Types dType,
-                                           Bool precise)
+                                           bool precise)
 {
     SelectVelocityModifier * svm = new SelectVelocityModifier (nChan, vStart, vInc, rvType, dType, precise);
 
@@ -834,11 +836,11 @@ ROVisibilityIteratorAsync::selectVelocity (Int nChan,
 }
 
 ROVisibilityIterator&
-ROVisibilityIteratorAsync::selectChannel(Int nGroup,
-                                         Int start,
-                                         Int width,
-                                         Int increment,
-                                         Int spectralWindow)
+ROVisibilityIteratorAsync::selectChannel(int nGroup,
+                                         int start,
+                                         int width,
+                                         int increment,
+                                         int spectralWindow)
 {
     SelectChannelModifier * scm = new SelectChannelModifier (nGroup, start, width, increment, spectralWindow);
 
@@ -849,11 +851,11 @@ ROVisibilityIteratorAsync::selectChannel(Int nGroup,
 }
 
 ROVisibilityIterator&
-ROVisibilityIteratorAsync::selectChannel(Block< Vector<Int> >& blockNGroup,
-                                        Block< Vector<Int> >& blockStart,
-                                        Block< Vector<Int> >& blockWidth,
-                                        Block< Vector<Int> >& blockIncr,
-                                        Block< Vector<Int> >& blockSpw)
+ROVisibilityIteratorAsync::selectChannel(Block< Vector<int> >& blockNGroup,
+                                        Block< Vector<int> >& blockStart,
+                                        Block< Vector<int> >& blockWidth,
+                                        Block< Vector<int> >& blockIncr,
+                                        Block< Vector<int> >& blockSpw)
 {
     SelectChannelModifier * scm = new SelectChannelModifier (blockNGroup, blockStart, blockWidth,
                                                              blockIncr, blockSpw);
@@ -865,7 +867,7 @@ ROVisibilityIteratorAsync::selectChannel(Block< Vector<Int> >& blockNGroup,
 }
 
 void
-ROVisibilityIteratorAsync::setInterval (Double timeInterval)
+ROVisibilityIteratorAsync::setInterval (double timeInterval)
 {
     SetIntervalModifier * sim = new SetIntervalModifier (timeInterval);
 
@@ -874,7 +876,7 @@ ROVisibilityIteratorAsync::setInterval (Double timeInterval)
 
 
 void
-ROVisibilityIteratorAsync::setRowBlocking(Int nRow)
+ROVisibilityIteratorAsync::setRowBlocking(int nRow)
 {
     SetRowBlockingModifier * srbm = new SetRowBlockingModifier (nRow);
 
@@ -889,11 +891,11 @@ ROVisibilityIteratorAsync::startVlat ()
 
 namespace asyncio {
 
-ChannelSelection::ChannelSelection (const Block< Vector<Int> > & blockNGroup,
-                                                               const Block< Vector<Int> > & blockStart,
-                                                               const Block< Vector<Int> > & blockWidth,
-                                                               const Block< Vector<Int> > & blockIncr,
-                                                               const Block< Vector<Int> > & blockSpw)
+ChannelSelection::ChannelSelection (const Block< Vector<int> > & blockNGroup,
+                                                               const Block< Vector<int> > & blockStart,
+                                                               const Block< Vector<int> > & blockWidth,
+                                                               const Block< Vector<int> > & blockIncr,
+                                                               const Block< Vector<int> > & blockSpw)
 {
     blockNGroup_p = blockNGroup;
     blockStart_p = blockStart;
@@ -924,11 +926,11 @@ ChannelSelection::operator= (const ChannelSelection & other)
 
 
 void
-ChannelSelection::get (Block< Vector<Int> > & blockNGroup,
-                       Block< Vector<Int> > & blockStart,
-                       Block< Vector<Int> > & blockWidth,
-                       Block< Vector<Int> > & blockIncr,
-                       Block< Vector<Int> > & blockSpw) const
+ChannelSelection::get (Block< Vector<int> > & blockNGroup,
+                       Block< Vector<int> > & blockStart,
+                       Block< Vector<int> > & blockWidth,
+                       Block< Vector<int> > & blockIncr,
+                       Block< Vector<int> > & blockSpw) const
 {
     blockNGroup=blockNGroup_p;
     blockStart=blockStart_p;
@@ -1008,7 +1010,7 @@ RoviaModifiers::apply (ROVisibilityIterator * rovi)
     // Free the objects owned by the vector
 
     for (Data::iterator i = data_p.begin(); i != data_p.end(); i++){
-        Log (1, "Applying vi modifier: %s\n", lexical_cast<String> (** i).c_str());
+        Log (1, "Applying vi modifier: %s\n", lexical_cast<std::string> (** i).c_str());
         (* i) -> apply (rovi);
     }
 
@@ -1034,8 +1036,8 @@ RoviaModifiers::transfer (RoviaModifiers & other)
     other.data_p.clear();
 }
 
-SelectChannelModifier::SelectChannelModifier (Int nGroup, Int start, Int width, Int increment, Int spectralWindow)
-: channelBlocks_p (False),
+SelectChannelModifier::SelectChannelModifier (int nGroup, int start, int width, int increment, int spectralWindow)
+: channelBlocks_p (false),
   increment_p (increment),
   nGroup_p (nGroup),
   spectralWindow_p (spectralWindow),
@@ -1043,12 +1045,12 @@ SelectChannelModifier::SelectChannelModifier (Int nGroup, Int start, Int width, 
   width_p (width)
 {}
 
-SelectChannelModifier::SelectChannelModifier (const Block< Vector<Int> > & blockNGroup,
-                                              const Block< Vector<Int> > & blockStart,
-                                              const Block< Vector<Int> > & blockWidth,
-                                              const Block< Vector<Int> > & blockIncr,
-                                              const Block< Vector<Int> > & blockSpw)
-: channelBlocks_p (True),
+SelectChannelModifier::SelectChannelModifier (const Block< Vector<int> > & blockNGroup,
+                                              const Block< Vector<int> > & blockStart,
+                                              const Block< Vector<int> > & blockWidth,
+                                              const Block< Vector<int> > & blockIncr,
+                                              const Block< Vector<int> > & blockSpw)
+: channelBlocks_p (true),
   channelSelection_p (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw)
 {}
 
@@ -1059,11 +1061,11 @@ SelectChannelModifier::apply (ROVisibilityIterator * rovi) const
         rovi->selectChannel (nGroup_p, start_p, width_p, increment_p, spectralWindow_p);
     }
     else{
-        Block< Vector<Int> > blockNGroup;
-        Block< Vector<Int> > blockStart;
-        Block< Vector<Int> > blockWidth;
-        Block< Vector<Int> > blockIncr;
-        Block< Vector<Int> > blockSpw;
+        Block< Vector<int> > blockNGroup;
+        Block< Vector<int> > blockStart;
+        Block< Vector<int> > blockWidth;
+        Block< Vector<int> > blockIncr;
+        Block< Vector<int> > blockSpw;
 
         channelSelection_p.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
         rovi->selectChannel (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
@@ -1076,11 +1078,11 @@ SelectChannelModifier::print (ostream & os) const
     os << "SelectChannel::{";
 
     if (channelBlocks_p){
-        Block< Vector<Int> > blockNGroup;
-        Block< Vector<Int> > blockStart;
-        Block< Vector<Int> > blockWidth;
-        Block< Vector<Int> > blockIncr;
-        Block< Vector<Int> > blockSpw;
+        Block< Vector<int> > blockNGroup;
+        Block< Vector<int> > blockStart;
+        Block< Vector<int> > blockWidth;
+        Block< Vector<int> > blockIncr;
+        Block< Vector<int> > blockSpw;
 
         channelSelection_p.get (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
 
@@ -1100,12 +1102,12 @@ SelectChannelModifier::print (ostream & os) const
     os << "}";
 }
 
-String
-SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
+std::string
+SelectChannelModifier::toCsv (const Block< Vector<int> > & bv) const
 {
-    String result = "{";
+    std::string result = "{";
 
-    for (Block<Vector<Int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
+    for (Block<Vector<int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
         if (result.size() != 1)
             result += ",";
 
@@ -1119,22 +1121,22 @@ SelectChannelModifier::toCsv (const Block< Vector<Int> > & bv) const
 
 }
 
-String
-SelectChannelModifier::toCsv (const Vector<Int> & v) const
+std::string
+SelectChannelModifier::toCsv (const Vector<int> & v) const
 {
-    String result = "";
-    for (Vector<Int>::const_iterator i = v.begin(); i != v.end(); ++ i){
+    std::string result = "";
+    for (Vector<int>::const_iterator i = v.begin(); i != v.end(); ++ i){
         if (! result.empty())
             result += ",";
-        result +=  String::toString (* i);
+        result +=  casacore::ValueToString(* i);
     }
 
     return result;
 }
 
 
-SelectVelocityModifier::SelectVelocityModifier (Int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
-                                                MRadialVelocity::Types rvType, MDoppler::Types dType, Bool precise)
+SelectVelocityModifier::SelectVelocityModifier (int nChan, const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
+                                                MRadialVelocity::Types rvType, MDoppler::Types dType, bool precise)
 
 : dType_p (dType),
   nChan_p (nChan),
@@ -1165,7 +1167,7 @@ SelectVelocityModifier::print (std::ostream & os) const
        << "}";
 }
 
-SetIntervalModifier::SetIntervalModifier  (Double timeInterval)
+SetIntervalModifier::SetIntervalModifier  (double timeInterval)
 : timeInterval_p (timeInterval)
 {}
 
@@ -1183,7 +1185,7 @@ SetIntervalModifier::print (std::ostream & os) const
 
 
 
-SetRowBlockingModifier::SetRowBlockingModifier (Int nRows)
+SetRowBlockingModifier::SetRowBlockingModifier (int nRows)
 : nRows_p (nRows)
 {}
 

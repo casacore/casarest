@@ -30,6 +30,7 @@
 #define CALIBRATION_CALDESCBUFFER_H
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <string>
 #include <calibration/CalTables/CalIterBase.h>
 #include <calibration/CalTables/CalTable.h>
 #include <calibration/CalTables/CalDescColumns.h>
@@ -94,18 +95,18 @@ class CalDescBuffer
   virtual void append (CalTable& calTable) {};
 
   // Data field accessors
-  Vector<Int>& numSpw();
-  Vector<Int>& numChan();
-  Vector<Int>& numReceptors();
-  Vector<Int>& nJones();
-  Matrix<Int>& spwId();
+  Vector<int>& numSpw();
+  Vector<int>& numChan();
+  Vector<int>& numReceptors();
+  Vector<int>& nJones();
+  Matrix<int>& spwId();
   Array<MFrequency>& chanFreqMeas();
-  Vector<Int>& measFreqRef();
+  Vector<int>& measFreqRef();
   Array<Quantity>& chanWidthQuant();
-  Array<Int>& chanRange();
-  Matrix<String>& polznType();
-  Vector<String>& jonesType();
-  Vector<String>& msName();
+  Array<int>& chanRange();
+  Matrix<std::string>& polznType();
+  Vector<std::string>& jonesType();
+  Vector<std::string>& msName();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -116,42 +117,42 @@ class CalDescBuffer
   virtual CalDescColumns* calDescCol() {return calDescCol_p;};
 
   // Is the buffer connected to an underlying iterator ?
-  Bool connectedToIter() {return connectedToIter_p;};
+  bool connectedToIter() {return connectedToIter_p;};
 
  private:
   // True if connected to underlying iterator
-  Bool connectedToIter_p;
+  bool connectedToIter_p;
 
   // Ptr to cal main columns accessor
   CalDescColumns* calDescCol_p;
 
   // Buffer fields
-  Vector<Int> numSpw_p;
-  Vector<Int> numChan_p;
-  Vector<Int> numReceptors_p;
-  Vector<Int> nJones_p;
-  Matrix<Int> spwId_p;
+  Vector<int> numSpw_p;
+  Vector<int> numChan_p;
+  Vector<int> numReceptors_p;
+  Vector<int> nJones_p;
+  Matrix<int> spwId_p;
   Array<MFrequency> chanFreqMeas_p;
-  Vector<Int> measFreqRef_p;
+  Vector<int> measFreqRef_p;
   Array<Quantity> chanWidthQuant_p;
-  Array<Int> chanRange_p;
-  Matrix<String> polznType_p;
-  Vector<String> jonesType_p;
-  Vector<String> msName_p;
+  Array<int> chanRange_p;
+  Matrix<std::string> polznType_p;
+  Vector<std::string> jonesType_p;
+  Vector<std::string> msName_p;
 
   // Buffer field status flags
-  Bool numSpwOK_p;
-  Bool numChanOK_p;
-  Bool numReceptorsOK_p;
-  Bool nJonesOK_p;
-  Bool spwIdOK_p;
-  Bool chanFreqMeasOK_p;
-  Bool measFreqRefOK_p;
-  Bool chanWidthQuantOK_p;
-  Bool chanRangeOK_p;
-  Bool polznTypeOK_p;
-  Bool jonesTypeOK_p;
-  Bool msNameOK_p;
+  bool numSpwOK_p;
+  bool numChanOK_p;
+  bool numReceptorsOK_p;
+  bool nJonesOK_p;
+  bool spwIdOK_p;
+  bool chanFreqMeasOK_p;
+  bool measFreqRefOK_p;
+  bool chanWidthQuantOK_p;
+  bool chanRangeOK_p;
+  bool polznTypeOK_p;
+  bool jonesTypeOK_p;
+  bool msNameOK_p;
 };
 
 

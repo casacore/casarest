@@ -28,6 +28,7 @@
 #define COMPONENTS_FLUXSTDSRCS_H
 
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/scimath/Mathematics/RigidVector.h>
@@ -70,7 +71,7 @@ class FluxStdSrcs
 public:
 
   typedef FluxStdSrcs FSS;
-  typedef RigidVector<String, 6> RVS6;
+  typedef RigidVector<std::string, 6> RVS6;
 
   // Source identifiers.
   enum Source {
@@ -89,10 +90,10 @@ public:
   };
 
   // Returns an enum of srcName
-  FSS::Source srcNameToEnum(const String& srcName, const MDirection& dir) const;
+  FSS::Source srcNameToEnum(const std::string& srcName, const MDirection& dir) const;
 
   // Returns srcName string of the srcEnum
-  String EnumToSrcName(const FSS::Source srcEnum) const;
+  std::string EnumToSrcName(const FSS::Source srcEnum) const;
 
   // Get source direction of srcEnum
   MDirection getDirection(const FSS::Source srcEnum) const;
@@ -104,7 +105,7 @@ protected:
 
 private:
   // A map form an FSS::Source enum to known names
-  std::map<FSS::Source, Vector<String> > names_p;
+  std::map<FSS::Source, Vector<std::string> > names_p;
   // A map from an FSS::Source enum to its J2000 direction.
   std::map<FSS::Source, MDirection> directions_p;
 };

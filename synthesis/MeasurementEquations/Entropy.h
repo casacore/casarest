@@ -29,6 +29,7 @@
 #define SYNTHESIS_ENTROPY_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -114,7 +115,7 @@ class Entropy
 
   
   // calculate the entropy for the whole image
-  virtual Float formEntropy() = 0;
+  virtual float formEntropy() = 0;
   
   // calculate the Gradient dot Gradient matrix
   virtual void formGDG(Matrix<double> & ) = 0;
@@ -123,10 +124,10 @@ class Entropy
   virtual void formGDGStep(Matrix<double> & ) = 0;
   
   // calculate Gradient dot Step
-  virtual Double formGDS() = 0;
+  virtual double formGDS() = 0;
   
   // report the entropy type for a logging message
-  virtual void  entropyType(String &) = 0;
+  virtual void  entropyType(std::string &) = 0;
   
   // set the MemModel
   void setMemModel(CEMemModel& mmm) { cemem_ptr = &mmm; }
@@ -135,15 +136,15 @@ class Entropy
   virtual void infoBanner() = 0;
 
   // infoPerIteration
-  virtual void infoPerIteration(uInt iteration) = 0;
+  virtual void infoPerIteration(unsigned int iteration) = 0;
 
   // are there any constraints on how the Image minimum
   // gets relaxed?
-  virtual Float relaxMin() = 0;
+  virtual float relaxMin() = 0;
   
   // each entropy type can have its distinct convergence
   // criteria
-  virtual Bool testConvergence() = 0;
+  virtual bool testConvergence() = 0;
 
  protected:
 
@@ -176,33 +177,33 @@ public:
   ~EntropyI();
 
   // calculate the entropy for the whole image
-  Float formEntropy();
+  float formEntropy();
   
   // calculate the Gradient dot Gradient matrix
-  void formGDG(Matrix<Double>& );
+  void formGDG(Matrix<double>& );
   
   // calculate the Gradient dot Gradient matrix, calculate Step
   void formGDGStep(Matrix<double> & );
   
   // calculate Gradient dot Step
-  Double formGDS();
+  double formGDS();
   
   // report the entropy type for a logging message
-  void entropyType(String & str) 
+  void entropyType(std::string & str)
     { str = "entropy type I (information/thermodynamic)"; }
   
   // infoBanner
   void infoBanner();
 
   // infoIteration
-  void infoPerIteration(uInt iteration);
+  void infoPerIteration(unsigned int iteration);
 
   // relax image Min
-  Float relaxMin();
+  float relaxMin();
 
   // each entropy type can have its distinct convergence
   // criteria
-  Bool testConvergence();
+  bool testConvergence();
 
 
 protected:
@@ -228,33 +229,33 @@ public:
   ~EntropyEmptiness();
 
   // calculate the entropy for the whole image
-  Float formEntropy();
+  float formEntropy();
   
   // calculate the Gradient dot Gradient matrix
-  void formGDG(Matrix<Double>& );
+  void formGDG(Matrix<double>& );
   
   // calculate the Gradient dot Gradient matrix, calculate Step
   void formGDGStep(Matrix<double> & );
   
   // calculate Gradient dot Step
-  Double formGDS();
+  double formGDS();
   
   // report the entropy type for a logging message
-  void entropyType(String & str) 
+  void entropyType(std::string & str)
     { str = "entropy type I (information/thermodynamic)"; }
   
   // infoBanner
   void infoBanner();
 
   // infoIteration
-  void infoPerIteration(uInt iteration);
+  void infoPerIteration(unsigned int iteration);
 
   // relax image Min
-  Float relaxMin();
+  float relaxMin();
 
   // each entropy type can have its distinct convergence
   // criteria
-  Bool testConvergence();
+  bool testConvergence();
 
 
 protected:

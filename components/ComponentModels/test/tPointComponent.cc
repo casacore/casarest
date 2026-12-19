@@ -26,6 +26,7 @@
 //# $Id: tPointComponent.cc 19986 2007-02-28 10:27:35Z Malte.Marquarding $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/PointShape.h>
@@ -129,7 +130,7 @@ int main() {
 
       // Check this is a point component
       AlwaysAssert(B1934.shape() == ComponentType::POINT, AipsError);
-      AlwaysAssert(ComponentType::name(B1934.shape()).matches("Point") == 1, 
+      AlwaysAssert((ComponentType::name(B1934.shape()) == "Point") == 1,
  		   AipsError);
       // Check the parameters interface (there are no parameters!)
       AlwaysAssert(B1934.nParameters() == 0, AipsError);
@@ -143,7 +144,7 @@ int main() {
   			"Parameter Vector"));
       }
       catch (AipsError x) {
- 	if (!x.getMesg().contains("newParms.nelements() == nParameters()")) {
+        if (!(x.getMesg().find("newParms.nelements() == nParameters()") != std::string::npos)) {
  	  cerr << x.getMesg() << endl;
  	  cout << "FAIL" << endl;
  	  return 1;
@@ -156,7 +157,7 @@ int main() {
  			"Parameter Vector"));
       }
       catch (AipsError x) {
-  	if (!x.getMesg().contains("compParms.nelements() == nParameters()")) {
+        if (!(x.getMesg().find("compParms.nelements() == nParameters()") != std::string::npos)) {
   	  cerr << x.getMesg() << endl;
   	  cout << "FAIL" << endl;
   	  return 1;

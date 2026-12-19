@@ -30,6 +30,7 @@
 #  CASACORE_FOUND            - System has Casacore, which means that the
 #                              include dir was found, as well as all 
 #                              libraries specified (not cached)
+#  CASACORE_VERSION          - Version read from the installed headers.
 #  CASACORE_INCLUDE_DIR      - Casacore include directory (cached)
 #  CASACORE_INCLUDE_DIRS     - Casacore include directories (not cached)
 #                              identical to CASACORE_INCLUDE_DIR
@@ -195,7 +196,20 @@ else(NOT CASACORE_INCLUDE_DIR)
   set(CASACORE_FOUND TRUE)
   set(CASACORE_INCLUDE_DIRS ${CASACORE_INCLUDE_DIR} ${CASACORE_INCLUDE_DIR}/casacore)
 
-  # If the user specified components explicity, use that list; otherwise we'll
+  set(_casacore_version_header "${CASACORE_INCLUDE_DIR}/casacore/casa/version.h")
+  if(NOT EXISTS "${_casacore_version_header}")
+    set(_casacore_version_header "${CASACORE_INCLUDE_DIR}/casa/version.h")
+  endif()
+  if(EXISTS "${_casacore_version_header}")
+    foreach(_part MAJOR MINOR PATCH)
+      file(STRINGS "${_casacore_version_header}" _version_line
+           REGEX "^#define CASACORE_${_part}_VERSION [0-9]+$")
+      string(REGEX MATCH "[0-9]+$" _casacore_${_part} "${_version_line}")
+    endforeach()
+    set(CASACORE_VERSION "${_casacore_MAJOR}.${_casacore_MINOR}.${_casacore_PATCH}")
+  endif()
+
+  # If the user specified components explicitly, use that list; otherwise we'll
   # assume that the user wants to use all components.
   if(NOT Casacore_FIND_COMPONENTS)
     set(Casacore_FIND_COMPONENTS ${Casacore_components})
@@ -231,6 +245,13 @@ endif(CASACORE_FOUND)
 if(CASACORE_MISSING_COMPONENTS)
   set(CASACORE_ERROR_MESSAGE "Casacore: the following components could not be found:\n     ${CASACORE_MISSING_COMPONENTS}")
 endif(CASACORE_MISSING_COMPONENTS)
+
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(CasaCore
+  REQUIRED_VARS CASACORE_FOUND CASACORE_INCLUDE_DIR CASACORE_VERSION
+  VERSION_VAR CASACORE_VERSION
+  REASON_FAILURE_MESSAGE "${CASACORE_ERROR_MESSAGE}")
+set(CASACORE_FOUND ${CasaCore_FOUND})
 
 # Print diagnostics.
 if(CASACORE_FOUND)

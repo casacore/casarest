@@ -27,6 +27,8 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <numbers>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
@@ -77,7 +79,7 @@ BeamSkyJones::BeamSkyJones(MeasurementSet& ms,
      parallacticAngleIncrement_p(parallacticAngleIncrement.getValue("rad")),
      skyPositionThreshold_p(skyPositionThreshold.getValue("rad")),
      lastUpdateVisBuffer_p(NULL), lastUpdateRow_p(-1),
-     lastUpdateIndex1_p(-1), lastUpdateIndex2_p(-1), hasBeenApplied(False)
+     lastUpdateIndex1_p(-1), lastUpdateIndex2_p(-1), hasBeenApplied(false)
      
 {  
   reset();
@@ -100,22 +102,22 @@ void BeamSkyJones::showState(LogIO& os)
 {
   os << "Field ID    = " << lastFieldId_p+1 << LogIO::POST;
   os << "Telescope   = " << telescope_p << LogIO::POST;
-  for (uInt i=0;i<lastParallacticAngles_p.nelements();++i) {
+  for (unsigned int i=0;i<lastParallacticAngles_p.nelements();++i) {
        os << "ParAngle[d] ("<<i<<" model) = " <<
-            lastParallacticAngles_p[i]/C::pi*180.<< LogIO::POST;
+            lastParallacticAngles_p[i]/std::numbers::pi*180.<< LogIO::POST;
        os << "Pointing direction ("<<i<<" model) = "<<
              lastDirections_p[i].getAngle().getValue("deg")(0) <<
     ", " <<  lastDirections_p[i].getAngle().getValue("deg")(1) << LogIO::POST;
   }
   os << "delta PA[d] = " << Quantity(parallacticAngleIncrement_p,"rad").getValue("deg") << LogIO::POST;
   os << "skyPositionThreshold[d] = " << Quantity(skyPositionThreshold_p,"rad").getValue("deg") << LogIO::POST;
-  os << "SquintType  = " << (Int)(doSquint_p) << LogIO::POST;
+  os << "SquintType  = " << (int)(doSquint_p) << LogIO::POST;
 };
 
 // update the indices cache. This method could be made protected in the
 // future (need access functions for lastUpdateIndex?_p to benefit from it)
 // Cache will be valid for a given VisBuffer and row
-void BeamSkyJones::updatePBMathIndices(const VisBuffer &vb, Int row) const
+void BeamSkyJones::updatePBMathIndices(const VisBuffer &vb, int row) const
 {
   // for debug
   // cout<<endl<<"BeamSkyJones::updatePBMathIndices row="<<row<<endl<<endl;
@@ -133,11 +135,11 @@ void BeamSkyJones::updatePBMathIndices(const VisBuffer &vb, Int row) const
 
   // Getting the reference on antennae/feed IDs is a
   // fast operation as caching is implemented inside VisBuffer.
-  DebugAssert(row<(Int)vb.antenna1().nelements(),AipsError);
-  Int ant1=vb.antenna1()[row];
-  Int ant2=vb.antenna2()[row];
-  Int feed1=vb.feed1()[row];
-  Int feed2=vb.feed2()[row];  
+  DebugAssert(row<(int)vb.antenna1().nelements(),AipsError);
+  int ant1=vb.antenna1()[row];
+  int ant2=vb.antenna2()[row];
+  int feed1=vb.feed1()[row];
+  int feed2=vb.feed2()[row];
 
   // telescope_p should be valid at this stage because it is updated
   // after each ArrayID change. Care must be taken if the method is to be
@@ -146,7 +148,7 @@ void BeamSkyJones::updatePBMathIndices(const VisBuffer &vb, Int row) const
   lastUpdateIndex2_p=indexTelescope(telescope_p,ant2,feed2);
 }
 
-Bool BeamSkyJones::changed(const VisBuffer& vb, Int row)
+bool BeamSkyJones::changed(const VisBuffer& vb, int row)
 {
   // for debug
   // cout<<endl<<"BeamSkyJones::changed row="<<row<<" lastUpdateRow_p="<<
@@ -158,7 +160,7 @@ Bool BeamSkyJones::changed(const VisBuffer& vb, Int row)
   if(vb.msId() != lastMSId_p || vb.arrayId()!=lastArrayId_p ||
      vb.fieldId()!=lastFieldId_p)  {
         lastUpdateVisBuffer_p=NULL; // invalidate index cache
-        return True;
+        return true;
   }
   
   //if (lastUpdateIndex1_p<0 || lastUpdateIndex2_p<0) return True;
@@ -170,15 +172,15 @@ Bool BeamSkyJones::changed(const VisBuffer& vb, Int row)
                  // a well designed code
 
   if (!lastParallacticAngles_p.nelements() && myPBMaths_p.nelements())
-       return True; // it's a first call of this method and setPBMath has
+       return true; // it's a first call of this method and setPBMath has
                     // definitely been called before
 
  
 
   // Obtaining a reference on parallactic angles is a fast operation as
   // caching is implemented inside VisBuffer.
-  Float feed1_pa=vb.feed1_pa()[row];
-  Float feed2_pa=vb.feed2_pa()[row];  
+  float feed1_pa=vb.feed1_pa()[row];
+  float feed2_pa=vb.feed2_pa()[row];
 
   // it may be good to check here whether an indexed beam model
   // depend on parallactic angle before returning True
@@ -186,11 +188,11 @@ Bool BeamSkyJones::changed(const VisBuffer& vb, Int row)
 
   if (lastUpdateIndex1_p!=-1)
       if (abs(feed1_pa-lastParallacticAngles_p[lastUpdateIndex1_p]) >
-              parallacticAngleIncrement_p) return True;
+              parallacticAngleIncrement_p) return true;
 
   if (lastUpdateIndex2_p!=-1)
       if (abs(feed2_pa-lastParallacticAngles_p[lastUpdateIndex2_p]) >
-              parallacticAngleIncrement_p) return True;
+              parallacticAngleIncrement_p) return true;
 
   /*
    These direction test are not used right now  and are terrible calculations to do on 
@@ -206,15 +208,15 @@ Bool BeamSkyJones::changed(const VisBuffer& vb, Int row)
                      vb.direction2()[row])) return True;    
   */
 
-  return False;
+  return false;
 };
 
 // return True if two directions are close enough to consider the
 // operator unchanged, False otherwise
-Bool BeamSkyJones::directionsCloseEnough(const MDirection &dir1,
+bool BeamSkyJones::directionsCloseEnough(const MDirection &dir1,
                            const MDirection &dir2) const 
 {
-  Double sep; 
+  double sep;
   if (dir1.getRef()!=dir2.getRef())
       sep=dir1.getValue().separation(MDirection::Convert(dir2.getRef(),
               dir1.getRef())(dir2).getValue());
@@ -224,11 +226,11 @@ Bool BeamSkyJones::directionsCloseEnough(const MDirection &dir1,
 
 // Does this BeamSkyJones change during this buffer, starting from
 // row1?  If row2 <0, row2 = nRow()-1
-Bool BeamSkyJones::changedBuffer(const VisBuffer& vb, Int row1, Int& row2)
+bool BeamSkyJones::changedBuffer(const VisBuffer& vb, int row1, int& row2)
 {
-  Int irow = row1;
+  int irow = row1;
   if (irow < 0) irow = 0;
-  Int jrow = row2;
+  int jrow = row2;
   if (jrow < 0) jrow = vb.nRow()-1;
   DebugAssert(jrow<vb.nRow(),AipsError);
 
@@ -238,26 +240,26 @@ Bool BeamSkyJones::changedBuffer(const VisBuffer& vb, Int row1, Int& row2)
   // loop without a perfomance penalty. We preserve this function to keep
   // the interface intact.
 
-  for (Int ii=irow+1;ii<=jrow;++ii)
+  for (int ii=irow+1;ii<=jrow;++ii)
        if (changed(vb,ii)) {
            row2 = ii-1;
-	   return True;
+	   return true;
        }
-  return False;
+  return false;
 };
 
 // as it is stated in BeamSkyJones.h this method may not be useful
 // anymore. Implementing it just in case it is used somewhere.
 // Because an appropriate caching is implemented in both VisBuffer and
 // BeamSkyJones, this method can use BeamSkyJones::changed in a loop
-Bool BeamSkyJones::change(const VisBuffer& vb)
+bool BeamSkyJones::change(const VisBuffer& vb)
 {
-  for (Int i=0;i<vb.nRow();++i)
-       if (changed(vb,i)) return True;
-  return False;
+  for (int i=0;i<vb.nRow();++i)
+       if (changed(vb,i)) return true;
+  return false;
 };
 
-void BeamSkyJones::update(const VisBuffer& vb, Int row)
+void BeamSkyJones::update(const VisBuffer& vb, int row)
 {
   // for debug
   //cout<<endl<<"BeamSkyJones::update nrow="<<vb.nRow()<<" row="<<row<<" feed1="<<vb.feed1()(0)<<" feed2="<<vb.feed2()(0)<<endl<<endl;
@@ -313,8 +315,8 @@ void BeamSkyJones::update(const VisBuffer& vb, Int row)
   
   // Obtaining a reference on parallactic angles is a fast operation as
   // caching is implemented inside VisBuffer.
-  Float feed1_pa=vb.feed1_pa()[row];
-  Float feed2_pa=vb.feed2_pa()[row];  
+  float feed1_pa=vb.feed1_pa()[row];
+  float feed2_pa=vb.feed2_pa()[row];
 
   if (lastUpdateIndex1_p == lastUpdateIndex2_p &&
       abs(abs(feed1_pa-feed2_pa)-parallacticAngleIncrement_p)> 1e-5 ) {
@@ -336,7 +338,7 @@ void BeamSkyJones::update(const VisBuffer& vb, Int row)
       lastParallacticAngles_p[lastUpdateIndex2_p]=feed2_pa;
 };
 
-void BeamSkyJones::assure (const VisBuffer& vb, Int row)
+void BeamSkyJones::assure (const VisBuffer& vb, int row)
 {
   if(changed(vb, row)) update(vb, row);  
 };
@@ -345,11 +347,11 @@ void BeamSkyJones::assure (const VisBuffer& vb, Int row)
 ImageInterface<Complex>& 
 BeamSkyJones::apply(const ImageInterface<Complex>& in,
 		    ImageInterface<Complex>& out,
-		    const VisBuffer& vb, Int row,
-		    Bool forward)
+		    const VisBuffer& vb, int row,
+		    bool forward)
 {
   if(changed(vb, row)) update(vb, row);
-  hasBeenApplied=True;
+  hasBeenApplied=true;
   // now lastUpdateIndex?_p are valid
   
   if (lastUpdateIndex1_p!=lastUpdateIndex2_p) 
@@ -363,19 +365,19 @@ BeamSkyJones::apply(const ImageInterface<Complex>& in,
     if (getPBMath(lastUpdateIndex1_p, myPBMath)) 
       return myPBMath.applyPB(in, out, lastDirections_p[lastUpdateIndex1_p], 
 	      Quantity(lastParallacticAngles_p[lastUpdateIndex1_p],"rad"),
-              doSquint_p, False, threshold(), forward);
+              doSquint_p, false, threshold(), forward);
     else 
       throw(AipsError("BeamSkyJones::apply(Image...)!!! - PBMath not found"));
   }
 }; 
 
 
-ImageInterface<Float>& 
-BeamSkyJones::apply(const ImageInterface<Float>& in,
-			  ImageInterface<Float>& out,
-			  const VisBuffer& vb, Int row){
+ImageInterface<float>&
+BeamSkyJones::apply(const ImageInterface<float>& in,
+			  ImageInterface<float>& out,
+			  const VisBuffer& vb, int row){
   if(changed(vb, row)) update(vb, row);
-  hasBeenApplied=True;
+  hasBeenApplied=true;
   // now lastUpdateIndex?_p are valid
   
   if (lastUpdateIndex1_p!=lastUpdateIndex2_p) 
@@ -391,13 +393,13 @@ BeamSkyJones::apply(const ImageInterface<Float>& in,
   }
 
 }
-ImageInterface<Float>& 
-BeamSkyJones::applySquare(const ImageInterface<Float>& in,
-			  ImageInterface<Float>& out,
-			  const VisBuffer& vb, Int row)
+ImageInterface<float>&
+BeamSkyJones::applySquare(const ImageInterface<float>& in,
+			  ImageInterface<float>& out,
+			  const VisBuffer& vb, int row)
 {
   if(changed(vb, row)) update(vb, row);
-  hasBeenApplied=True;
+  hasBeenApplied=true;
   // now lastUpdateIndex?_p are valid
   
   if (lastUpdateIndex1_p!=lastUpdateIndex2_p)   
@@ -420,11 +422,11 @@ BeamSkyJones::applySquare(const ImageInterface<Float>& in,
 SkyComponent& 
 BeamSkyJones::apply(SkyComponent& in,
 		    SkyComponent& out,
-		    const VisBuffer& vb, Int row,
-		    Bool forward)
+		    const VisBuffer& vb, int row,
+		    bool forward)
 {
   if(changed(vb, row)) update(vb, row);
-  hasBeenApplied=True;
+  hasBeenApplied=true;
   // now lastUpdateIndex?_p are valid
   
   if (lastUpdateIndex1_p!=lastUpdateIndex2_p)
@@ -439,7 +441,7 @@ BeamSkyJones::apply(SkyComponent& in,
       return myPBMath.applyPB(in, out, lastDirections_p[lastUpdateIndex1_p], 
 			      Quantity(vb.frequency()(0), "Hz"), 
 			      lastParallacticAngles_p[lastUpdateIndex1_p],
-			      doSquint_p, False, threshold(), forward);
+			      doSquint_p, false, threshold(), forward);
       else 
       throw(AipsError("BeamSkyJones::apply(SkyComponent,...) - PBMath not found"));    
   }
@@ -449,10 +451,10 @@ BeamSkyJones::apply(SkyComponent& in,
 SkyComponent& 
 BeamSkyJones::applySquare(SkyComponent& in,
 		    SkyComponent& out,
-		    const VisBuffer& vb, Int row)
+		    const VisBuffer& vb, int row)
 {
   if(changed(vb, row)) update(vb, row);
-  hasBeenApplied=True;
+  hasBeenApplied=true;
   // now lastUpdateIndex?_p are valid
   
   if (lastUpdateIndex1_p!=lastUpdateIndex2_p)   
@@ -473,7 +475,7 @@ BeamSkyJones::applySquare(SkyComponent& in,
 ImageInterface<Complex>&
 BeamSkyJones::applyGradient(ImageInterface<Complex>& result,
 			  const VisBuffer&,
-			  Int)
+			  int)
 {  
   return result;
 };
@@ -490,16 +492,16 @@ void BeamSkyJones::finalizeGradients()
 
 SkyComponent&
 BeamSkyJones::applyGradient(SkyComponent& result, const VisBuffer&,
-			  Int) 
+			  int)
 {  
   return result;
 };
 
-void BeamSkyJones::addGradients(const VisBuffer& vb, Int row,
-			      const Float sumwt, 
-			      const Float chisq,
+void BeamSkyJones::addGradients(const VisBuffer& vb, int row,
+			      const float sumwt,
+			      const float chisq,
 			      const Matrix<Complex>& c, 
-			      const Matrix<Float>& f) 
+			      const Matrix<float>& f)
 {
   // Keep compiler quiet
   if(&vb) {};
@@ -511,11 +513,11 @@ void BeamSkyJones::addGradients(const VisBuffer& vb, Int row,
 };
 
 // Solve
-Bool BeamSkyJones::solve (SkyEquation& se) 
+bool BeamSkyJones::solve (SkyEquation& se)
 {
   // Keep compiler quiet
   if(&se) {};
-  return False;
+  return false;
 };
 
 // return index of compareTelescope, compareAntenna and compareFeed in
@@ -528,8 +530,8 @@ Bool BeamSkyJones::solve (SkyEquation& se)
 // It would be good to rename this function to indexBeams as this name
 // is more appropriate. 
 //
-Int BeamSkyJones::indexTelescope(const String &compareTelescope,
-                     const Int &compareAntenna, const Int &compareFeed) const
+int BeamSkyJones::indexTelescope(const std::string &compareTelescope,
+                     const int &compareAntenna, const int &compareFeed) const
 {
   // for debugging
   //cout<<endl<<"BeamSkyJones::indexTelescope tel="<<compareTelescope<<" ant="<<compareAntenna<<" feed="<<compareFeed<<endl<<endl;
@@ -543,7 +545,7 @@ Int BeamSkyJones::indexTelescope(const String &compareTelescope,
               AipsError);
   DebugAssert(myTelescopes_p.nelements()==myFeedIDs_p.nelements(),
               AipsError);	      
-  for (uInt i=0; i<myTelescopes_p.nelements(); ++i) 
+  for (unsigned int i=0; i<myTelescopes_p.nelements(); ++i)
        if (myTelescopes_p[i] == compareTelescope) {
            if (compareAntenna==myAntennaIDs_p[i] &&
 	       compareFeed==myFeedIDs_p[i]) return i; // -1 will also work
@@ -572,27 +574,27 @@ Int BeamSkyJones::indexTelescope(const String &compareTelescope,
 // TODO: change the interface and make antennaID and feedID the
 // second and third parameter respectively to have a better looking code
 
-Bool BeamSkyJones::getPBMath(const String &telescope, PBMath &myPBMath,
-                 const Int &antennaID, const Int &feedID) const
+bool BeamSkyJones::getPBMath(const std::string &telescope, PBMath &myPBMath,
+                 const int &antennaID, const int &feedID) const
 {
-  Int indTel = indexTelescope(telescope,antennaID,feedID);
+  int indTel = indexTelescope(telescope,antennaID,feedID);
   if (indTel >= 0) 
-    return getPBMath((uInt)indTel, myPBMath);
+    return getPBMath((unsigned int)indTel, myPBMath);
    else 
-    return False;  // PBMath not found for this telescope/antenna/feed combination
+    return false;  // PBMath not found for this telescope/antenna/feed combination
   
 };
 
-Bool BeamSkyJones::getPBMath(uInt whichAnt, PBMath &myPBMath) const
+bool BeamSkyJones::getPBMath(unsigned int whichAnt, PBMath &myPBMath) const
 {
   if (whichAnt <  myPBMaths_p.nelements() && whichAnt>=0) {
     if (myPBMaths_p[whichAnt].ok()) {
       myPBMath = myPBMaths_p[whichAnt];
-      return True;
+      return true;
     } else 
-      return False;  // whichAnt's PBMath found but not valid    
+      return false;  // whichAnt's PBMath found but not valid
   } else 
-    return False;  // whichAnt's PBMath not found
+    return false;  // whichAnt's PBMath not found
   
 };
 
@@ -603,8 +605,8 @@ Bool BeamSkyJones::getPBMath(uInt whichAnt, PBMath &myPBMath) const
 //
 // Note. It would be nice to change the interface and make antennaID
 // and feedID the second and the third parameter, respectively.
-void BeamSkyJones::setPBMath(const String &telescope, PBMath &myPBMath,
-                const Int &antennaID, const Int &feedID)
+void BeamSkyJones::setPBMath(const std::string &telescope, PBMath &myPBMath,
+                const int &antennaID, const int &feedID)
 {
    // for debug
    // cout<<endl<<"BeamSkyJones::setPBMath tel="<<telescope<<" ant="<<antennaID<<" feed="<<feedID<<endl<<endl;
@@ -617,16 +619,16 @@ void BeamSkyJones::setPBMath(const String &telescope, PBMath &myPBMath,
    DebugAssert(myTelescopes_p.nelements()==myPBMaths_p.nelements(),
                AipsError);
 
-   Bool doRemove=False;
+   bool doRemove=false;
    if (antennaID==-1 || feedID==-1) 
      // we have to remove PBMaths for individual antennae/feeds, if they     
      // were assigned earlier
-     for (uInt i=0; i<myTelescopes_p.nelements(); ++i) {
+     for (unsigned int i=0; i<myTelescopes_p.nelements(); ++i) {
           if (doRemove) {
 	      // we have to step back because the previous element
 	      // has been removed
 	      --i;
-	      doRemove=False;
+	      doRemove=false;
 	      DebugAssert(i<myTelescopes_p.nelements(), AipsError);
 	  }
           if (myTelescopes_p[i] == telescope) {	      
@@ -637,27 +639,27 @@ void BeamSkyJones::setPBMath(const String &telescope, PBMath &myPBMath,
 	          if (myFeedIDs_p[i]!=-1) myAntennaIDs_p[i]=-1;
 		      // now it's valid for all antennae and a given feed
 		      // and will be replaced later
-		  else doRemove=True;
+		  else doRemove=true;
               if (myFeedIDs_p[i]!=-1 && feedID==-1)
 	          if (myAntennaIDs_p[i]!=-1) myFeedIDs_p[i]=-1;
 		      // now it's valid for all feeds at a given antenna
 		      // and will be replaced later
-                  else doRemove=True;
+                  else doRemove=true;
               if (doRemove) {
-	          myTelescopes_p.remove(i,False);
-	          myAntennaIDs_p.remove(i,False);
-		  myFeedIDs_p.remove(i,False);
-		  myPBMaths_p.remove(i,False);
+	          myTelescopes_p.remove(i,false);
+	          myAntennaIDs_p.remove(i,false);
+		  myFeedIDs_p.remove(i,false);
+		  myPBMaths_p.remove(i,false);
 		  if (lastParallacticAngles_p.nelements())
-		      lastParallacticAngles_p.remove(i,False);
+		      lastParallacticAngles_p.remove(i,false);
                   if (lastDirections_p.nelements())
-		      lastDirections_p.remove(i,False);
+		      lastDirections_p.remove(i,false);
 	      }
 	  }
      }
   // there should be no exception at this stage because all bad elements
   // should be removed by the code above
-  Int ind = indexTelescope(telescope,antennaID,feedID);
+  int ind = indexTelescope(telescope,antennaID,feedID);
   if (ind < 0) {
     ind = myPBMaths_p.nelements();
     myPBMaths_p.resize(ind+1);
@@ -679,21 +681,21 @@ void BeamSkyJones::setPBMath(const String &telescope, PBMath &myPBMath,
 };
 
 
-Bool BeamSkyJones::isHomogeneous() const
+bool BeamSkyJones::isHomogeneous() const
 {
   // Hogwash!  our "myPBMath_p/myTelescope_p scheme only deals
   // with homogeneous pointings.  Need to fix this!
   // Wait for MS-II
-  return True;
+  return true;
 };
 
 
 ImageRegion*  
 BeamSkyJones::extent (const ImageInterface<Complex>& im, 
 		      const VisBuffer& vb,  
-		      const Int row,	
-		      const Float fPad,  
-		      const Int iChan, 
+		      const int row,
+		      const float fPad,
+		      const int iChan,
 		      const SkyJones::SizeType sizeType)
 {
   if(changed(vb, row))  update(vb, row);
@@ -708,11 +710,11 @@ BeamSkyJones::extent (const ImageInterface<Complex>& im,
 };
 
 ImageRegion*  
-BeamSkyJones::extent (const ImageInterface<Float>& im, 
+BeamSkyJones::extent (const ImageInterface<float>& im,
 		      const VisBuffer& vb,  
-		      const Int row,
-		      const Float fPad,  
-		      const Int iChan,
+		      const int row,
+		      const float fPad,
+		      const int iChan,
 		      const SkyJones::SizeType sizeType)
 { 
   if(changed(vb, row)) update(vb, row);
@@ -726,7 +728,7 @@ BeamSkyJones::extent (const ImageInterface<Float>& im,
   }   
 };
 
-Int BeamSkyJones::support(const VisBuffer& vb, const CoordinateSystem& cs){
+int BeamSkyJones::support(const VisBuffer& vb, const CoordinateSystem& cs){
   PBMath myPBMath;
 
   if(changed(vb, 0)) update(vb, 0);
@@ -738,13 +740,13 @@ Int BeamSkyJones::support(const VisBuffer& vb, const CoordinateSystem& cs){
 
 }
 
-void BeamSkyJones::summary(Int n) 
+void BeamSkyJones::summary(int n)
 {
-  uInt nPBs = myPBMaths_p.nelements();
+  unsigned int nPBs = myPBMaths_p.nelements();
   LogIO os(LogOrigin("BeamSkyJones", "summary"));
   os << "Beam Summary: "<< LogIO::POST;
-  for (uInt i=0; i< nPBs; ++i) {
-    String pbclass;
+  for (unsigned int i=0; i< nPBs; ++i) {
+    std::string pbclass;
     myPBMaths_p[i].namePBClass(pbclass);
     os << "Model " << i+1 << " for " << myTelescopes_p[i] <<" ant="<<
           myAntennaIDs_p[i]<<" feed="<<myFeedIDs_p[i]<< " uses PB: "

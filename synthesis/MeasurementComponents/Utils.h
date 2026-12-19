@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -41,45 +42,45 @@
 
 namespace casacore
 {
-  Int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, Int whichField=-1);
-  Bool findMaxAbsLattice(const ImageInterface<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs);
-  Bool findMaxAbsLattice(const ImageInterface<Float>& masklat,
-			 const Lattice<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs, 
-			 Bool flip=False);
-  Double getCurrentTimeStamp(const VisBuffer& vb);
-  void makeStokesAxis(Int npol_p, Vector<String>& polType, Vector<Int>& whichStokes);
-  Double getPA(const VisBuffer& vb);
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, Bool writeReIm=False);
-  void storeImg(String fileName,ImageInterface<Float>& theImg);
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coords, const Array<Complex>& cf);
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coords, const Array<Float>& cf);
+  int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, int whichField=-1);
+  bool findMaxAbsLattice(const ImageInterface<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs);
+  bool findMaxAbsLattice(const ImageInterface<float>& masklat,
+			 const Lattice<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs,
+			 bool flip=false);
+  double getCurrentTimeStamp(const VisBuffer& vb);
+  void makeStokesAxis(int npol_p, Vector<std::string>& polType, Vector<int>& whichStokes);
+  double getPA(const VisBuffer& vb);
+  void storeImg(std::string fileName,ImageInterface<Complex>& theImg, bool writeReIm=false);
+  void storeImg(std::string fileName,ImageInterface<float>& theImg);
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coords, const Array<Complex>& cf);
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coords, const Array<float>& cf);
 			 
-  Bool isVBNaN(const VisBuffer& vb, String& mesg);
+  bool isVBNaN(const VisBuffer& vb, std::string& mesg);
   namespace SynthesisUtils
   {
     void rotateComplexArray(LogIO& logIO, Array<Complex>& inArray, 
 			    CoordinateSystem& inCS,
 			    Array<Complex>& outArray, 
-			    Double dAngleRad, 
-			    String interpMathod=String("CUBIC"),
-			    Bool modifyInCS=True);
+			    double dAngleRad,
+			    std::string interpMathod=std::string("CUBIC"),
+			    bool modifyInCS=true);
     void findLatticeMax(const Array<Complex>& lattice,
-			Vector<Float>& maxAbs,
+			Vector<float>& maxAbs,
 			Vector<IPosition>& posMaxAbs) ;
     void findLatticeMax(const ImageInterface<Complex>& lattice,
-			Vector<Float>& maxAbs,
+			Vector<float>& maxAbs,
 			Vector<IPosition>& posMaxAbs) ;
-    void findLatticeMax(const ImageInterface<Float>& lattice,
-			Vector<Float>& maxAbs,
+    void findLatticeMax(const ImageInterface<float>& lattice,
+			Vector<float>& maxAbs,
 			Vector<IPosition>& posMaxAbs) ;
-    inline  Int nint(const Double& v) {return (Int)std::floor(v+0.5);}
-    inline  Int nint(const Float& v) {return (Int)std::floor(v+0.5);}
-    inline  Bool near(const Double& d1, const Double& d2, 
-		      const Double EPS=1E-6) 
+    inline  int nint(const double& v) {return (int)std::floor(v+0.5);}
+    inline  int nint(const float& v) {return (int)std::floor(v+0.5);}
+    inline  bool near(const double& d1, const double& d2,
+		      const double EPS=1E-6)
     {
-      Bool b1=(fabs(d1-d2) < EPS)?True:False;
+      bool b1=(fabs(d1-d2) < EPS)?true:false;
       return b1;
     }
     template <class T>
@@ -93,7 +94,7 @@ namespace casacore
     T getenv(const char *name, const T defaultVal);
   }
 
-  void getHADec(MeasurementSet& ms, const VisBuffer& vb, Double &HA, Double& RA, Double& Dec);
+  void getHADec(MeasurementSet& ms, const VisBuffer& vb, double &HA, double& RA, double& Dec);
   /////////////////////////////////////////////////////////////////////////////
   // 
   // An interface class to detect changes in the VisBuffer
@@ -101,9 +102,9 @@ namespace casacore
   //
   struct IChangeDetector {
      // return True if a change occurs in the given row since the last call of update
-     virtual Bool changed(const VisBuffer &vb, Int row) const = 0;
+     virtual bool changed(const VisBuffer &vb, int row) const = 0;
      // start looking for a change from the given row of the VisBuffer
-     virtual void update(const VisBuffer &vb, Int row) = 0;
+     virtual void update(const VisBuffer &vb, int row) = 0;
      
      // reset to the state which exists just after construction
      virtual void reset() = 0;
@@ -111,11 +112,11 @@ namespace casacore
      // some derived methods, which use the abstract virtual function changed(vb,row)
      
      // return True if a change occurs somewhere in the buffer
-     Bool changed(const VisBuffer &vb) const;
+     bool changed(const VisBuffer &vb) const;
      // return True if a change occurs somewhere in the buffer starting from row1
      // up to row2 (row2=-1 means up to the end of the buffer). The row number, 
      // where the change occurs is returned in the row2 parameter
-     Bool changedBuffer(const VisBuffer &vb, Int row1, Int &row2) const;
+     bool changedBuffer(const VisBuffer &vb, int row1, int &row2) const;
   protected:
      // a virtual destructor to make the compiler happy
      virtual ~IChangeDetector();
@@ -129,9 +130,9 @@ namespace casacore
   //                          angle. 
   //
   class ParAngleChangeDetector : public IChangeDetector {
-     Double pa_tolerance_p;   // a parallactic angle tolerance. If exeeded, 
+     double pa_tolerance_p;   // a parallactic angle tolerance. If exeeded,
                               // the angle is considered to be changed.
-     Double last_pa_p;        // last value of the parallactic angle
+     double last_pa_p;        // last value of the parallactic angle
   public:
      // The default constructor
      ParAngleChangeDetector():pa_tolerance_p(0.0) {};
@@ -149,9 +150,9 @@ namespace casacore
      // implementation of the base class' virtual functions
      
      // return True if a change occurs in the given row since the last call of update
-     virtual Bool changed(const VisBuffer &vb, Int row) const;
+     virtual bool changed(const VisBuffer &vb, int row) const;
      // start looking for a change from the given row of the VisBuffer
-     virtual void update(const VisBuffer &vb, Int row);
+     virtual void update(const VisBuffer &vb, int row);
   };
 
   //

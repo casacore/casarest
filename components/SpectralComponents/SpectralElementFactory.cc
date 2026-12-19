@@ -28,6 +28,8 @@
 //# Includes
 
 #include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <components/SpectralComponents/CompiledSpectralElement.h>
 #include <components/SpectralComponents/GaussianSpectralElement.h>
 #include <components/SpectralComponents/GaussianMultipletSpectralElement.h>
@@ -45,21 +47,21 @@ SpectralElement* SpectralElementFactory::fromRecord(
 	const RecordInterface &in
 ) {
 	std::unique_ptr<SpectralElement> specEl;
-	String origin = "SpectralElementFactory::fromRecord: ";
+	std::string origin = "SpectralElementFactory::fromRecord: ";
 	if (
 		! in.isDefined("type")
 		|| in.type(in.idToNumber(RecordFieldId("type"))) != TpString
 	) {
 		throw AipsError("Record does not represent a SpectralElement");
 	}
-	String stp;
+	std::string stp;
 	SpectralElement::Types tp;
 	in.get(RecordFieldId("type"), stp);
 	if (!SpectralElement::toType(tp, stp)) {
 		throw AipsError("Unknown spectral type in SpectralElement::fromRecord\n");
 	}
 
-	Vector<Double> errs;
+	Vector<double> errs;
 
 	// Get the errors if defined in record
 
@@ -69,13 +71,13 @@ SpectralElement* SpectralElementFactory::fromRecord(
 			in.get("errors", errs);
 		}
 		else if (dataType == TpArrayFloat) {
-			Vector<Float> v;
+			Vector<float> v;
 			in.get("errors", v);
 			errs.resize(v.nelements());
 			convertArray(errs, v);
 		}
 		else if (dataType == TpArrayInt) {
-			Vector<Int> v;
+			Vector<int> v;
 			in.get("errors", v);
 			errs.resize(v.nelements());
 			convertArray(errs, v);
@@ -88,20 +90,20 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		}
 	}
 
-	Vector<Double> param;
+	Vector<double> param;
 	if (in.isDefined(("parameters"))) {
 		DataType dataType = in.dataType("parameters");
 		if (dataType == TpArrayDouble) {
 			in.get("parameters", param);
 		}
 		else if (dataType == TpArrayFloat) {
-			Vector<Float> v;
+			Vector<float> v;
 			in.get("parameters", v);
 			param.resize(v.nelements());
 			convertArray(param, v);
 		}
 		else if (dataType == TpArrayInt) {
-			Vector<Int> v;
+			Vector<int> v;
 			in.get("parameters", v);
 			param.resize(v.nelements());
 			convertArray(param, v);
@@ -175,7 +177,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 				in.isDefined("compiled")
 				&& in.type(in.idToNumber(RecordFieldId("compiled"))) == TpString
 		) {
-			String function;
+			std::string function;
 			in.get(RecordFieldId("compiled"), function);
 			specEl.reset(new CompiledSpectralElement(function, param));
 			specEl->setError(errs);
@@ -196,10 +198,10 @@ SpectralElement* SpectralElementFactory::fromRecord(
 			throw AipsError("fixed matrix not defined in record");
 		}
 		Record gaussians = in.asRecord("gaussians");
-		uInt i = 0;
+		unsigned int i = 0;
 		std::vector<GaussianSpectralElement> comps(0);
-		while(True) {
-			String id = "*" + String::toString(i);
+		while(true) {
+			std::string id = "*" + casacore::ValueToString(i);
 			if (gaussians.isDefined(id)) {
                             // MV: I found this code rather untidy w.r.t. pointer management, but leave it as is for now
 				std::unique_ptr<SpectralElement> gauss(fromRecord(gaussians.asRecord(id)));
@@ -214,7 +216,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 				break;
 			}
 		}
-		Matrix<Double> fixedMatrix = in.asArrayDouble("fixedMatrix");
+		Matrix<double> fixedMatrix = in.asArrayDouble("fixedMatrix");
 		fixedMatrix.reform(IPosition(2, comps.size()-1, 3));
 		specEl.reset(new GaussianMultipletSpectralElement(comps, fixedMatrix));
 	}

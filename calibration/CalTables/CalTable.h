@@ -30,6 +30,7 @@
 #define CALIBRATION_CALTABLE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/TaQL/ExprNode.h>
 #include <casacore/casa/Containers/Record.h>
@@ -87,12 +88,12 @@ class CalTable
 
    // Construct from a specified table name, calibration table descriptor 
    // and table access option. Used for creating new tables.
-   CalTable (const String& tableName, CalTableDesc& ctableDesc,
+   CalTable (const std::string& tableName, CalTableDesc& ctableDesc,
 	     Table::TableOption access = Table::New);
 
    // Construct from a specified table name, and access option. Used
    // for accessing existing tables.
-   CalTable (const String& tableName, Table::TableOption access = Table::Old);
+   CalTable (const std::string& tableName, Table::TableOption access = Table::Old);
 
    // Construct from an existing table object
    CalTable (const Table& table);
@@ -104,60 +105,60 @@ class CalTable
    CalTable& operator= (const CalTable& other);
 
    // Sort (cal_main)
-   CalTable sort (const Block <String>& columnNames, 
+   CalTable sort (const Block <std::string>& columnNames,
 		  Sort::Order order = Sort::Ascending,
 		  Sort::Option option = Sort::HeapSort); 
 
    // Sort (cal_main) IN PLACE
-   void sort2 (const Block <String>& columnNames, 
+   void sort2 (const Block <std::string>& columnNames,
 	      Sort::Order order = Sort::Ascending,
 	      Sort::Option option = Sort::HeapSort); 
 
    // Apply selection to the calibration table 
-   CalTable select (const String& calSelect);
+   CalTable select (const std::string& calSelect);
 
    // Apply selection to the calibration table  IN PLACE
-   void select2 (const String& calSelect);
+   void select2 (const std::string& calSelect);
 
    // Return number of rows in cal_main, cal_desc or cal_history
-   Int nRowMain() const;
-   Int nRowDesc() const;
-   Int nRowHistory() const;
+   int nRowMain() const;
+   int nRowDesc() const;
+   int nRowHistory() const;
 
    // Add rows to cal_main, cal_desc or cal_history
-   void addRowMain (uInt nrrow = 1, Bool initialize = False) 
+   void addRowMain (unsigned int nrrow = 1, bool initialize = false)
      {itsMainTable->addRow(nrrow, initialize);};
-   void addRowDesc (uInt nrrow = 1, Bool initialize = False)
+   void addRowDesc (unsigned int nrrow = 1, bool initialize = false)
      {itsDescTable->addRow(nrrow, initialize);};
-   void addRowHistory (uInt nrrow = 1, Bool initialize = False)
+   void addRowHistory (unsigned int nrrow = 1, bool initialize = false)
      {itsHistoryTable->addRow(nrrow, initialize);};
 
    // Get a row from cal_main, cal_desc or cal_history
-   Record getRowMain (const Int& jrow);
-   Record getRowDesc (const Int& jrow);
-   Record getRowHistory (const Int& jrow);
+   Record getRowMain (const int& jrow);
+   Record getRowDesc (const int& jrow);
+   Record getRowHistory (const int& jrow);
 
    // Put a row to cal_main, cal_desc or cal_history
-   void putRowMain (const Int& jrow, CalMainRecord& tableRec);
-   void putRowDesc (const Int& jrow, CalDescRecord& tableRec);
-   void putRowHistory (const Int& jrow, CalHistoryRecord& tableRec);
+   void putRowMain (const int& jrow, CalMainRecord& tableRec);
+   void putRowDesc (const int& jrow, CalDescRecord& tableRec);
+   void putRowHistory (const int& jrow, CalHistoryRecord& tableRec);
 
    // Return the maximum antenna number in the table
-   virtual Int maxAntenna();
+   virtual int maxAntenna();
 
    // Return the number of unique time slots in the table
-   Int numberTimeSlots (const Double& fracError);
+   int numberTimeSlots (const double& fracError);
 
    // Return the number of rows per CalDescId
-   void rowsPerCalDescId(Vector<Int>& rowspercdi);
+   void rowsPerCalDescId(Vector<int>& rowspercdi);
 
  protected:
    // Create a new table
-   void createCalTable (const String& tableName, CalTableDesc& ctableDesc,
+   void createCalTable (const std::string& tableName, CalTableDesc& ctableDesc,
 			Table::TableOption access = Table::New);
 
    // Open an existing table
-   void openCalTable (const String& tableName, 
+   void openCalTable (const std::string& tableName,
 		      Table::TableOption access = Table::Old);
 
    // Return cal_main and sub-tables as Table references

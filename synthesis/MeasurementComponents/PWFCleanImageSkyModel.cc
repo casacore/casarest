@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PWFCleanImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -62,10 +63,10 @@ extern Applicator applicator;
 PWFCleanImageSkyModel::PWFCleanImageSkyModel() : WFCleanImageSkyModel() {
  };
 
-PWFCleanImageSkyModel::PWFCleanImageSkyModel(const Int facets): WFCleanImageSkyModel(facets)  {
+PWFCleanImageSkyModel::PWFCleanImageSkyModel(const int facets): WFCleanImageSkyModel(facets)  {
  };
 
-Bool PWFCleanImageSkyModel::solve(SkyEquation& se) {
+bool PWFCleanImageSkyModel::solve(SkyEquation& se) {
   // Solve for the sky model
 
   LogIO os(LogOrigin("PWFCleanImageSkyModel","solve"));
@@ -80,9 +81,9 @@ Bool PWFCleanImageSkyModel::solve(SkyEquation& se) {
   // mosaicing however.
     if(!MFCleanImageSkyModel::solve(se)) {
       os << "Wide-field clean failed" << LogIO::POST;
-      return False;
+      return false;
     }
-    return(True);
+    return(true);
 }; 
 
 void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
@@ -97,24 +98,24 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
 
   LogIO os(LogOrigin("PWFCleanImageSkyModel", "makeApproxPSFs"));
   MakeApproxPSFAlgorithm makepsf ;
-  Int rank;
-  Bool allDone, assigned; 
-  std::map<Int, Int> psfNo;
-  Int gotten=0;
+  int rank;
+  bool allDone, assigned;
+  std::map<int, int> psfNo;
+  int gotten=0;
 
   try{
 
-    for (Int thismodel=0; thismodel<nmodels_p; thismodel++) {
+    for (int thismodel=0; thismodel<nmodels_p; thismodel++) {
       assigned=applicator.nextAvailProcess(makepsf, rank);
       while(!assigned){
 	rank= applicator.nextProcessDone(makepsf, allDone);
 	// Receive PSF and fit to PSF info
        	applicator.get(beam(psfNo.at(rank)));
-	Array<Float> psfArray;
+	Array<float> psfArray;
 	applicator.get(psfArray);
 	PSF(psfNo.at(rank)).putSlice(psfArray, IPosition(4, 0, 0, 0, 0));	 
 	++gotten;
-	if((*beam_p[psfNo.at(rank)])(0) == Float(-1.0)){
+	if((*beam_p[psfNo.at(rank)])(0) == float(-1.0)){
 	  os << "Model " << thismodel << "PSF formation failed "
 	     <<LogIO::POST ;
 	}
@@ -126,7 +127,7 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
       // make a PSF and fit the beam
 
       Record container_ft;
-      String errorString;
+      std::string errorString;
       se.fTMachine().toRecord(errorString, container_ft);
       applicator.put(container_ft);
       applicator.put(se.associatedMSName());
@@ -147,10 +148,10 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
  
     while (!allDone) {
       applicator.get(beam(psfNo.at(rank)));
-      Array<Float> psfArray;
+      Array<float> psfArray;
       applicator.get(psfArray);
       PSF(psfNo.at(rank)).putSlice(psfArray, IPosition(4, 0, 0, 0, 0));   
-      if((*beam_p[psfNo.at(rank)])(0)== Float(-1.0)){
+      if((*beam_p[psfNo.at(rank)])(0)== float(-1.0)){
 	os << "Model "<< psfNo.at(rank) <<"Beam forming failed "<< LogIO::POST ;
       }
       rank=applicator.nextProcessDone(makepsf,allDone);

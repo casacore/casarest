@@ -30,6 +30,7 @@
 #define SYNTHESIS_PIXONPROCESSOR_H
 
 #include <synthesis/IDL/IDL.h>
+#include <string>
 #include <synthesis/DataSampling/DataSampling.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -69,7 +70,7 @@ public:
 
   PixonProcessor();
 
-  PixonProcessor(ImageInterface<Float>& model);
+  PixonProcessor(ImageInterface<float>& model);
 
   // Copy constructor
   PixonProcessor(const PixonProcessor &other);
@@ -79,21 +80,21 @@ public:
 
   virtual ~PixonProcessor();
 
-  Bool calculate(const DataSampling& dsm, Array<Float>& a);
+  bool calculate(const DataSampling& dsm, Array<float>& a);
   
-  Bool save(const DataSampling& ds, const String& saveName);
+  bool save(const DataSampling& ds, const std::string& saveName);
   
-  Bool standardTest();
+  bool standardTest();
 
 protected:
 
-  String IDLPixonHome;
+  std::string IDLPixonHome;
 
-  String IDLPublicHome;
+  std::string IDLPublicHome;
 
   IDL idl;
 
-  ImageInterface<Float>* model_p;
+  ImageInterface<float>* model_p;
 
   void ok();
 

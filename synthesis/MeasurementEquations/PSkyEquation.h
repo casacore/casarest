@@ -29,6 +29,7 @@
 #define SYNTHESIS_PSKYEQUATION_H
 
 #include <synthesis/MeasurementEquations/SkyEquation.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -85,14 +86,14 @@ public:
                 FTMachine& ift, ComponentFTMachine& cft);
 
    // Parallelized version of the model coherence prediction method
-   virtual  void predict(Bool incremental);
+   virtual  void predict(bool incremental);
 
    // Parallel sum of weights, chi-squared, and first and second 
    // derivative computation, by transforming to the measured data.
-   virtual  void gradientsChiSquared(Bool incremental);
+   virtual  void gradientsChiSquared(bool incremental);
  
    // Parallel solve for the sky model
-   virtual Bool solveSkyModel();
+   virtual bool solveSkyModel();
    
    // A locking function for the underlying MS
    void lock();
@@ -101,7 +102,7 @@ public:
    void unlock();
 
    // Return the name of the underlying MS
-   String associatedMSName();
+   std::string associatedMSName();
 
 private:
 };

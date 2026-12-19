@@ -29,6 +29,7 @@
 #define SYNTHESIS_UVMOD_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -115,15 +116,15 @@ public:
   
   virtual ~UVMod();
 
-  inline Int& nPar() { return nPar_; };
+  inline int& nPar() { return nPar_; };
 
   void setModel(const ComponentType::Shape type, 
-		const Vector<Double> inpar,
-		const Vector<Bool> invary);
+		const Vector<double> inpar,
+		const Vector<bool> invary);
   
-  Bool modelfit(const Int& maxiter, const String file);
+  bool modelfit(const int& maxiter, const std::string file);
 
-  inline Vector<Double>& par()  { return par_; };
+  inline Vector<double>& par()  { return par_; };
 
 protected:
 
@@ -136,10 +137,10 @@ protected:
 
   // Internal solving methods
   void accGradHess();
-  void solveGradHess(const Bool& doCovar=False);
-  Bool updPar();
-  Bool setCompPar();
-  void printPar(const Int& iter);
+  void solveGradHess(const bool& doCovar=false);
+  bool updPar();
+  bool setCompPar();
+  void printPar(const int& iter);
 
   // Access to VisSet
   inline VisSet& vs() { return *vs_; };
@@ -148,13 +149,13 @@ protected:
   inline ComponentList& cl() { return *cl_; };
 
   // Access to SkyComponents by id
-  inline SkyComponent& skycomp(const uInt id) { return cl_->component(id); };
+  inline SkyComponent& skycomp(const unsigned int id) { return cl_->component(id); };
 
   // Access to current VisBuffer
   inline VisBuffer& svb() { return *svb_; };
 
   // Access to fieldId we are fitting for
-  inline Int& fitfld() { return fitfld_; };
+  inline int& fitfld() { return fitfld_; };
   inline MDirection& pc() { return pc_; };
 
   // Accessors to current svb's (differentiated) Residuals
@@ -162,22 +163,22 @@ protected:
   inline Array<DComplex>&   dR() { return dR_; };
 
   // Access to chi2
-  inline Double& chiSq()     { return chiSq_; };
-  inline Double& lastChiSq() { return lastChiSq_; };
-  inline Double& sumWt()     { return sumWt_; };
-  inline Int&    nWt()       { return nWt_; };
-  inline Vector<Bool>& polWt()  { return polWt_; };
+  inline double& chiSq()     { return chiSq_; };
+  inline double& lastChiSq() { return lastChiSq_; };
+  inline double& sumWt()     { return sumWt_; };
+  inline int&    nWt()       { return nWt_; };
+  inline Vector<bool>& polWt()  { return polWt_; };
 
   // Access to parameters, & grad,hess,dp
-  inline Double&         lamb() { return lamb_; };
-  inline Vector<Double>& lastPar()  { return lastPar_; };
-  inline Vector<Double>& grad() { return grad_; };
-  inline Vector<Double>& lastGrad() { return lastGrad_; };
-  inline Matrix<Double>& hess() { return hess_; };
-  inline Matrix<Double>& lastHess() { return lastHess_; };
-  inline Vector<Double>& dpar() { return dpar_; };
-  inline Vector<Bool>&   vary() { return vary_; };
-  inline Int&            nVary() { return nVary_; };
+  inline double&         lamb() { return lamb_; };
+  inline Vector<double>& lastPar()  { return lastPar_; };
+  inline Vector<double>& grad() { return grad_; };
+  inline Vector<double>& lastGrad() { return lastGrad_; };
+  inline Matrix<double>& hess() { return hess_; };
+  inline Matrix<double>& lastHess() { return lastHess_; };
+  inline Vector<double>& dpar() { return dpar_; };
+  inline Vector<bool>&   vary() { return vary_; };
+  inline int&            nVary() { return nVary_; };
 
 
 private:
@@ -192,39 +193,39 @@ private:
   VisBuffer* svb_;
 
   // FieldId in fit
-  Int fitfld_;
+  int fitfld_;
 
   // Phase center w.r.t. which modelfitting is done
   MDirection pc_;
 
   // Total Number of parameters
-  Int nPar_;
+  int nPar_;
 
   // Residual/Differentiation caches
   Cube<DComplex>  R_;
   Array<DComplex> dR_;
 
   // Chi2, sum wts
-  Double chiSq_;
-  Double lastChiSq_;
-  Double sumWt_;
-  Int    nWt_;
+  double chiSq_;
+  double lastChiSq_;
+  double sumWt_;
+  int    nWt_;
 
-  Vector<Bool> polWt_;
+  Vector<bool> polWt_;
 
   // Parameter storage
-  Vector<Double> par_;
-  Vector<Double> lastPar_;
+  Vector<double> par_;
+  Vector<double> lastPar_;
 
   // Gradient, Hessian, par update
-  Double         lamb_;
-  Vector<Double> grad_;
-  Vector<Double> lastGrad_;
-  Matrix<Double> hess_;
-  Matrix<Double> lastHess_;
-  Vector<Double> dpar_;
-  Vector<Bool>   vary_;
-  Int            nVary_;
+  double         lamb_;
+  Vector<double> grad_;
+  Vector<double> lastGrad_;
+  Matrix<double> hess_;
+  Matrix<double> lastHess_;
+  Vector<double> dpar_;
+  Vector<bool>   vary_;
+  int            nVary_;
 
 };
 

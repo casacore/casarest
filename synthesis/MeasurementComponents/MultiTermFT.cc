@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisBuffer.h>
+#include <string>
 #include <msvis/MSVis/VisSet.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -66,12 +67,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 //---------------------------------------------------------------------- 
 //-------------------- constructors and descructors ---------------------- 
 //---------------------------------------------------------------------- 
-  MultiTermFT::MultiTermFT(FTMachine *subftm, String subFTMname, Int nterms, Double reffreq)
+  MultiTermFT::MultiTermFT(FTMachine *subftm, std::string subFTMname, int nterms, double reffreq)
     :FTMachine(), subftm_p(subftm), subFTMname_p(subFTMname), nterms_p(nterms), 
      thisterm_p(0), reffreq_p(reffreq), machineName_p("MultiTermFT")
   {
-    dbg_p=False;
-    dotime_p=False;
+    dbg_p=false;
+    dotime_p=false;
 
     canComputeResiduals_p = subftm_p->canComputeResiduals();
     if(dbg_p) cerr << "MTFT :: constructor" << endl;
@@ -87,7 +88,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 MultiTermFT::MultiTermFT(const RecordInterface& stateRec)
 : FTMachine()
 {
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -105,14 +106,14 @@ MultiTermFT::MultiTermFT(const MultiTermFT& other) : machineName_p("MultiTermFT"
     // Make the new instance of subftm_p here. 
     // Ideally, this should call "clone" of that ftm, so that the if/else stuff can all go away.
     if(other.subFTMname_p=="ft") 
-      { subftm_p = new GridFT(static_cast<const GridFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<GridFT>(static_cast<const GridFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="wproject") 
-      { subftm_p = new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<WProjectFT>(static_cast<const WProjectFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="wbawp") 
-      { subftm_p = new AWProjectWBFT(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
+      { subftm_p = std::make_shared<AWProjectWBFT>(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
      else if(other.subFTMname_p=="nift") 
       { 
-        subftm_p = ((rGridFT*)&(*other.subftm_p))->clone();
+        subftm_p.reset(static_cast<rGridFT&>(*other.subftm_p).clone());
 	//cout << "MTFT : copy constructor : newft->visresampler_p : " << &(*(subftm_p->visResampler_p)) << endl;
       }
     else 
@@ -139,35 +140,35 @@ MultiTermFT::~MultiTermFT()
  // Multiply the imaging weights by Taylor functions - in place
  // This function MUST be called in ascending Taylor-term order
  // NOTE : Add checks to ensure this.
-Bool MultiTermFT::modifyVisWeights(VisBuffer& vb)
+bool MultiTermFT::modifyVisWeights(VisBuffer& vb)
 {
    if( thisterm_p > 0 )
    {
-        Float freq=0.0,mulfactor=1.0;
-        Vector<Double> selfreqlist(vb.frequency());
+        float freq=0.0,mulfactor=1.0;
+        Vector<double> selfreqlist(vb.frequency());
 
-        for (Int row=0; row<vb.nRow(); row++)
-            for (Int chn=0; chn<vb.nChannel(); chn++)
+        for (int row=0; row<vb.nRow(); row++)
+            for (int chn=0; chn<vb.nChannel(); chn++)
             {
                 freq = selfreqlist(IPosition(1,chn));
                 mulfactor = ((freq-reffreq_p)/reffreq_p);
 		(vb.imagingWeight())(chn,row) *= mulfactor;
             }
     }
-    return True;
+    return true;
 }
 
 // Multiply the model visibilities by the Taylor functions - in place.
-Bool MultiTermFT::modifyModelVis(VisBuffer& vb)
+bool MultiTermFT::modifyModelVis(VisBuffer& vb)
 {
     if( thisterm_p > 0 )
     {
-        Float freq=0.0,mulfactor=1.0;
-        Vector<Double> selfreqlist(vb.frequency());
+        float freq=0.0,mulfactor=1.0;
+        Vector<double> selfreqlist(vb.frequency());
 
-        for (uInt pol=0; pol< uInt((vb.modelVisCube()).shape()[0]); pol++)
-            for (uInt chn=0; chn< uInt(vb.nChannel()); chn++)
-                for (uInt row=0; row< uInt(vb.nRow()); row++)
+        for (unsigned int pol=0; pol< static_cast<unsigned int>((vb.modelVisCube()).shape()[0]); pol++)
+            for (unsigned int chn=0; chn< static_cast<unsigned int>(vb.nChannel()); chn++)
+                for (unsigned int row=0; row< static_cast<unsigned int>(vb.nRow()); row++)
                 {
                     freq = selfreqlist(IPosition(1,chn));
                     mulfactor = ((freq-reffreq_p)/reffreq_p);
@@ -175,7 +176,7 @@ Bool MultiTermFT::modifyModelVis(VisBuffer& vb)
                 }
     }
 
-    return True;
+    return true;
 }
 
 
@@ -190,7 +191,7 @@ void MultiTermFT::initializeToVis(ImageInterface<Complex>& iimage,
   time_get=0.0;
 }
 
-void MultiTermFT::get(VisBuffer& vb, Int row)
+void MultiTermFT::get(VisBuffer& vb, int row)
 {
   if(dotime_p) tmr_p.mark();
 
@@ -211,7 +212,7 @@ void MultiTermFT::finalizeToVis()
 //---------------------------------------------------------------------------------------------------
 //----------------------  Calculate Residual Visibilities -------------------------------
 //---------------------------------------------------------------------------------------------------
-  void MultiTermFT::ComputeResiduals(VisBuffer &vb, Bool useCorrected)
+  void MultiTermFT::ComputeResiduals(VisBuffer &vb, bool useCorrected)
 {
   if(dotime_p) tmr_p.mark();
 
@@ -225,7 +226,7 @@ void MultiTermFT::finalizeToVis()
 //----------------------  Gridding --------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------
 void MultiTermFT::initializeToSky(ImageInterface<Complex>& iimage,
-			     Matrix<Float>& weight, const VisBuffer& vb)
+			     Matrix<float>& weight, const VisBuffer& vb)
 {
   if(dbg_p) cerr << "MTFT::initializeToSky for term " << thisterm_p << endl;
 
@@ -234,7 +235,7 @@ void MultiTermFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(dotime_p) {time_put=0.0; time_res=0.0;}
 }
 
-void MultiTermFT::put(VisBuffer& vb, Int row, Bool dopsf, 
+void MultiTermFT::put(VisBuffer& vb, int row, bool dopsf,
 		      FTMachine::Type type) //, const Matrix<Float>& imwght) // Last parameter is ignored.
 {
   if(dotime_p) tmr_p.mark();
@@ -257,14 +258,14 @@ void MultiTermFT::finalizeToSky()
 //---------------------------------------------------------------------------------------------------
 //----------------------------- Obtain Images -----------------------------------------------------
 //---------------------------------------------------------------------------------------------------
-ImageInterface<Complex>& MultiTermFT::getImage(Matrix<Float>& weights, Bool normalize) 
+ImageInterface<Complex>& MultiTermFT::getImage(Matrix<float>& weights, bool normalize)
 {
   if(dbg_p) cerr << "MTFT :: getImage for term " << thisterm_p << endl;
   return subftm_p->getImage(weights,normalize);
 }
 
 //----------------------------------------------------------------------
-void MultiTermFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Float>& weights) 
+void MultiTermFT::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>& weights)
 {
   if(dbg_p) cerr << "MTFT :: getWeightImage for term " << thisterm_p << endl;
   subftm_p->getWeightImage(weightImage, weights);
@@ -272,7 +273,7 @@ void MultiTermFT::getWeightImage(ImageInterface<Float>& weightImage, Matrix<Floa
 
 //----------------------------------------------------------------------
 void MultiTermFT::makeImage(FTMachine::Type type, VisSet& vs,
-		       ImageInterface<Complex>& theImage,  Matrix<Float>& weight) 
+		       ImageInterface<Complex>& theImage,  Matrix<float>& weight)
 {
   if(dbg_p) cerr << "MTFT :: makeImage for term " << thisterm_p << endl;
   subftm_p->makeImage(type, vs, theImage, weight);
@@ -281,10 +282,10 @@ void MultiTermFT::makeImage(FTMachine::Type type, VisSet& vs,
 //---------------------------------------------------------------------------------------------------
 //------------------------ To / From Records ---------------------------------------------------------
 //---------------------------------------------------------------------------------------------------
-Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImage) 
+bool MultiTermFT::toRecord(std::string& error, RecordInterface& outRec, bool withImage)
 {
    if(dbg_p) cerr << "MTFT :: toRecord for term " << thisterm_p << endl;
- Bool retval = True;
+ bool retval = true;
 
   Record subFTContainer;
   subftm_p->toRecord(error, subFTContainer,withImage);
@@ -300,10 +301,10 @@ return retval;
 }
 
 //---------------------------------------------------------------------------------------------------
-Bool MultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
+bool MultiTermFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   if(dbg_p) cerr << "MTFT :: fromRecord for term " << thisterm_p << endl;
-  Bool retval = True;
+  bool retval = true;
 
   Record subFTMRec=inRec.asRecord("subftm");
   retval = (retval || subftm_p->fromRecord(error, subFTMRec));    

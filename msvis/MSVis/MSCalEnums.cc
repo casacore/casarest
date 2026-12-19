@@ -27,14 +27,15 @@
 //----------------------------------------------------------------------------
 
 #include <msvis/MSVis/MSCalEnums.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
 // Static data initialization
-std::map <Int, String> MSCalEnums::theirFieldMap;
-std::map <Int, DataType> MSCalEnums::theirTypeMap;
+std::map <int, std::string> MSCalEnums::theirFieldMap;
+std::map <int, DataType> MSCalEnums::theirTypeMap;
 
 //----------------------------------------------------------------------------
 
@@ -238,7 +239,7 @@ void MSCalEnums::initMaps ()
 
 //----------------------------------------------------------------------------
 
-String MSCalEnums::fieldName (Int enumField)
+std::string MSCalEnums::fieldName (int enumField)
 {
 // Static function to look up the field name:
 // Inputs:
@@ -257,7 +258,7 @@ String MSCalEnums::fieldName (Int enumField)
 
 //----------------------------------------------------------------------------
 
-Block<String> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
+Block<std::string> MSCalEnums::fieldNames (const Vector<int>& enumFields)
 {
 // Static function to look up a set of field names:
 // Inputs:
@@ -268,9 +269,9 @@ Block<String> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 //    Exception if invalid field enumeration.
 //
   // Return the column names
-  uInt nFields = enumFields.nelements();
-  Block<String> names(nFields);
-  for (uInt i=0; i < nFields; i++) {
+  unsigned int nFields = enumFields.nelements();
+  Block<std::string> names(nFields);
+  for (unsigned int i=0; i < nFields; i++) {
     names[i] = fieldName (enumFields(i));
   };
   return names;
@@ -278,7 +279,7 @@ Block<String> MSCalEnums::fieldNames (const Vector<Int>& enumFields)
 
 //----------------------------------------------------------------------------
 
-DataType MSCalEnums::basicType (Int enumField)
+DataType MSCalEnums::basicType (int enumField)
 {
 // Static function to look up the basic field data type:
 // Inputs:

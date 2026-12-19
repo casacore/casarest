@@ -28,6 +28,7 @@
 #define SYNTHESIS_QIMAGER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
@@ -53,22 +54,22 @@ class Qimager
   virtual ~Qimager();
   
   // open all the subtables as userNoReadLock
-  virtual Bool openSubTables();
+  virtual bool openSubTables();
 
 
   // Lock the ms and its subtables
-  virtual Bool lock();
+  virtual bool lock();
 
   // Unlock the ms and its subtables
-  virtual Bool unlock();
+  virtual bool unlock();
 
 
   // Utility function to do channel selection
 
-  virtual Bool selectDataChannel(VisSet& vs, Vector<Int>& spectralwindowids, 
-				 String& dataMode, 
-				 Vector<Int>& dataNchan, 
-				 Vector<Int>& dataStart, Vector<Int>& dataStep,
+  virtual bool selectDataChannel(VisSet& vs, Vector<int>& spectralwindowids,
+				 std::string& dataMode,
+				 Vector<int>& dataNchan,
+				 Vector<int>& dataStart, Vector<int>& dataStep,
 				 MRadialVelocity& mDataStart, 
 				 MRadialVelocity& mDataStep);
 
@@ -92,7 +93,7 @@ class Qimager
   Table sourcetab_p;
   Table syscaltab_p;
   Table weathertab_p;
-  Int lockCounter_p;
+  int lockCounter_p;
 
 
 };

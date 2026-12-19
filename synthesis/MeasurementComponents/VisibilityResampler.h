@@ -62,8 +62,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     virtual VisibilityResamplerBase* clone() 
     {return new VisibilityResampler(*this);}
 
-    virtual void setParams(const Vector<Double>& uvwScale, const Vector<Double>& offset,
-			   const Vector<Double>& dphase)
+    virtual void setParams(const Vector<double>& uvwScale, const Vector<double>& offset,
+			   const Vector<double>& dphase)
     {
       // SynthesisUtils::SETVEC(uvwScale_p, uvwScale); 
       // SynthesisUtils::SETVEC(offset_p, offset);
@@ -73,7 +73,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       dphase_p.reference(dphase);
     };
 
-    virtual void setMaps(const Vector<Int>& chanMap, const Vector<Int>& polMap)
+    virtual void setMaps(const Vector<int>& chanMap, const Vector<int>& polMap)
     {
       // SynthesisUtils::SETVEC(chanMap_p,chanMap);
       // SynthesisUtils::SETVEC(polMap_p,polMap);
@@ -85,7 +85,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     {
       convFuncStore_p = cfs;
     };
-    virtual void setCFMaps(const Vector<Int>& cfMap, const Vector<Int>& conjCFMap) {};
+    virtual void setCFMaps(const Vector<int>& cfMap, const Vector<int>& conjCFMap) {};
     //
     //------------------------------------------------------------------------------
     //
@@ -96,11 +96,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // second one does it on a single precision grid.
     //
     virtual void DataToGrid(Array<DComplex>& griddedData, VBStore& vbs, 
-			    Matrix<Double>& sumwt, const Bool& dopsf)
+			    Matrix<double>& sumwt, const bool& dopsf)
     {DataToGridImpl_p(griddedData, vbs, dopsf, sumwt);}
 
     virtual void DataToGrid(Array<Complex>& griddedData, VBStore& vbs, 
-    			    Matrix<Double>& sumwt, const Bool& dopsf)
+                            Matrix<double>& sumwt, const bool& dopsf)
     {DataToGridImpl_p(griddedData, vbs, dopsf, sumwt);}
 
     //
@@ -120,13 +120,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // These are no-ops for unithreaded samplers.
     //
-    virtual void init(const Bool& doublePrecision) {};
-    virtual void GatherGrids(Array<DComplex>& griddedData, Matrix<Double>& sumwt) {};
-    virtual void GatherGrids(Array<Complex>& griddedData, Matrix<Double>& sumwt) {};
+    virtual void init(const bool& doublePrecision) {};
+    virtual void GatherGrids(Array<DComplex>& griddedData, Matrix<double>& sumwt) {};
+    virtual void GatherGrids(Array<Complex>& griddedData, Matrix<double>& sumwt) {};
     virtual void initializePutBuffers(const Array<DComplex>& griddedData,
-				      const Matrix<Double>& sumwt) {};
+				      const Matrix<double>& sumwt) {};
     virtual void initializePutBuffers(const Array<Complex>& griddedData,
-				      const Matrix<Double>& sumwt) {};
+				      const Matrix<double>& sumwt) {};
 
 
     //
@@ -145,7 +145,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     template <class T>
     void DataToGridImpl_p(Array<T>& griddedData, VBStore& vb,  
-			  const Bool& dopsf, Matrix<Double>& sumwt);
+			  const bool& dopsf, Matrix<double>& sumwt);
 
     // void sgrid(Vector<Double>& pos, Vector<Int>& loc, Vector<Int>& off, 
     // 	       Complex& phasor, const Int& irow, const Matrix<Double>& uvw, 

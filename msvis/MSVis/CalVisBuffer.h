@@ -29,6 +29,7 @@
 #define MSVIS_CALVISBUFFER_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -84,21 +85,21 @@ public:
 
   // Assignment, optionally without copying the data across; with copy=True
   // this is identical to normal assignment operator
-  CalVisBuffer& assign(const VisBuffer& vb, Bool copy=True);
+  CalVisBuffer& assign(const VisBuffer& vb, bool copy=true);
 
   // Update (simple) coord info 
   // (this OVERRIDES VisBuffer::updateCoordInfo(), which does more)
   void updateCoordInfo();
 
   // Apply amp-only or phase-only to data
-  void enforceAPonData(const String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Set the focus channel
   //  (forms references to focus-channel flag/data/model)
-  void setFocusChan(const Int focusChan=-1);
+  void setFocusChan(const int focusChan=-1);
 
   // Size/init/finalize the residuals workspaces
-  void sizeResiduals(const Int& nPar,const Int& nDiff);
+  void sizeResiduals(const int& nPar,const int& nDiff);
   void initResidWithModel();
   void finalizeResiduals();
 
@@ -113,8 +114,8 @@ public:
   //  Cube<Bool>& infocusFlagCube() { return infocusFlagCube_p; }
   //  const Cube<Bool>& infocusFlagCube() const {return this->infocusFlagCube();}
 
-  Matrix<Bool>& infocusFlag() { return infocusFlag_p; }
-  const Matrix<Bool>& infocusFlag() const {return this->infocusFlag();}
+  Matrix<bool>& infocusFlag() { return infocusFlag_p; }
+  const Matrix<bool>& infocusFlag() const {return this->infocusFlag();}
 
   Cube<Complex>& infocusVisCube() { return infocusVisCube_p; }
   const Cube<Complex>& infocusVisCube() const {return this->infocusVisCube();}
@@ -127,8 +128,8 @@ public:
   const Cube<Complex>& residuals() const {return this->residuals();}
 
   // Workspace for flags of the residuals
-  Matrix<Bool>& residFlag() { return residFlag_p; }
-  const Matrix<Bool>& residFlag() const {return this->residFlag();}
+  Matrix<bool>& residFlag() { return residFlag_p; }
+  const Matrix<bool>& residFlag() const {return this->residFlag();}
 
   // Workspace for the differentiated residuals
   Array<Complex>& diffResiduals() { return diffResiduals_p; }
@@ -139,16 +140,16 @@ public:
 private:
 
   // The current in-focus channel
-  Int focusChan_p;
+  int focusChan_p;
 
   // actual storage for the data
   //  Cube<Bool> infocusFlagCube_p;
-  Matrix<Bool> infocusFlag_p;
+  Matrix<bool> infocusFlag_p;
   Cube<Complex> infocusVisCube_p;
   Cube<Complex> infocusModelVisCube_p;
 
   Cube<Complex> residuals_p;
-  Matrix<Bool> residFlag_p;
+  Matrix<bool> residFlag_p;
   Array<Complex> diffResiduals_p;
 };
 

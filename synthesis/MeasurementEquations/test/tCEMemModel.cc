@@ -53,32 +53,32 @@ int main()
   cout << "--------------------------------------" << endl;
   try {
  
-    Int npsf = 256;
-    Int ndirty = 128;
+    int npsf = 256;
+    int ndirty = 128;
     const IPosition arrayShape(1, ndirty);
     const IPosition psfShape(1, npsf);
     
-    TempLattice<Float> psf(psfShape);
+    TempLattice<float> psf(psfShape);
     psf.set(0.0);
     {
       // make (almost) Gaussian beam to test deconvolution
-      LatticeIterator<Float> 
+      LatticeIterator<float>
 	li(psf, LatticeStepper(psf.shape(), psf.niceCursorShape()));
       li.reset();    
 
-      Int ii;
+      int ii;
       for (ii=0; ii< npsf; ii++) {
-	li.rwVectorCursor()(ii) = exp( - square( ((Float)(ii - npsf/2)) / 2.0 ) );
+	li.rwVectorCursor()(ii) = exp( - square( ((float)(ii - npsf/2)) / 2.0 ) );
       }
     }
 
-    TempLattice<Float> prior(arrayShape);
+    TempLattice<float> prior(arrayShape);
     prior.set(0.1);
-    TempLattice<Float> truth(arrayShape);
+    TempLattice<float> truth(arrayShape);
     truth.set(0.0);
     {
       // make the "truth" image
-      LatticeIterator<Float> 
+      LatticeIterator<float>
 	li(truth, LatticeStepper(truth.shape(), truth.niceCursorShape()));
       li.reset(); 
 
@@ -106,12 +106,12 @@ int main()
     }
 
     // Make the dirty image
-    TempLattice<Float> dirty(arrayShape);
+    TempLattice<float> dirty(arrayShape);
     dirty.set(0.0);
-    LatticeConvolver<Float> latConvolver(psf, dirty.shape());
+    LatticeConvolver<float> latConvolver(psf, dirty.shape());
     latConvolver.linear(dirty, truth);
 
-    TempLattice<Float> model(arrayShape);
+    TempLattice<float> model(arrayShape);
     model.set(0.0);
     LatConvEquation convEqn(psf, dirty); 
     
@@ -132,16 +132,16 @@ int main()
     memImage.solve(convEqn);
 
     {
-      RO_LatticeIterator<Float> 
+      RO_LatticeIterator<float>
 	dli(dirty, LatticeStepper(dirty.shape(), dirty.niceCursorShape()));
-      RO_LatticeIterator<Float> 
+      RO_LatticeIterator<float>
 	mli(model, LatticeStepper(model.shape(), model.niceCursorShape()));
-      RO_LatticeIterator<Float> 
+      RO_LatticeIterator<float>
 	tli(truth, LatticeStepper(truth.shape(), truth.niceCursorShape()));
       dli.reset(); 
       mli.reset(); 
       tli.reset(); 
-      uInt i;
+      unsigned int i;
       cout << "Deconvolution Results: " << endl;
       cout << "Pix   Dirty     Deconv     Truth: " << endl;
       for (i=30; i< 80; i++) {

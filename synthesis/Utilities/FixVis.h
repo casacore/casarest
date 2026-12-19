@@ -29,6 +29,7 @@
 #define SYN_FIXVIS_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <msvis/MSVis/MSUVWGenerator.h>
@@ -102,7 +103,7 @@ class FixVis : public FTMachine
 {
 public:
 // Constructor
-  FixVis (MeasurementSet& ms, const String& dataColName=String("all"));
+  FixVis (MeasurementSet& ms, const std::string& dataColName=std::string("all"));
 
 // Assignment (only copies reference to MS, need to reset selection etc)
   FixVis& operator=(FixVis& other);
@@ -111,22 +112,22 @@ public:
   ~FixVis();
 
 // Set the required field Ids and return the # of selected fields.
-  uInt setField(const String& field);
-  uInt setFields(const Vector<Int>& fieldIds);
+  unsigned int setField(const std::string& field);
+  unsigned int setFields(const Vector<int>& fieldIds);
 
   // Specifies new phase tracking centers for fields listed in fieldIds.
   void setPhaseDirs(const Vector<MDirection>& phaseDirs,
-                    const Vector<Int>& fieldIds);
+                    const Vector<int>& fieldIds);
 
   // Specifies distances for each selected field according to distances, which
   // must be in m and the same order as the Vector given to setFields.  Throws
   // an exception if distances.nelements() != nsel_p.
   // Because of the way refocus() works, zeroes are ignored (no refocusing
   // done), but negative distances are accepted!
-  void setDistances(const Vector<Double>& distances);
+  void setDistances(const Vector<double>& distances);
 
   // Calculate the (u, v, w)s and store them in ms_p.
-  Bool calc_uvw(const String& refcode, const Bool reuse=true);
+  bool calc_uvw(const std::string& refcode, const bool reuse=true);
 
   // Convert the UVW column to a new reference frame by rotating the old
   // baselines instead of calculating fresh ones.
@@ -135,25 +136,25 @@ public:
   // For things like rotation, differential aberration correction, etc., when
   // there already is a UVW column, using FTMachine.  Returns true if _any_
   // fields are modified.
-  Bool fixvis(const String& refcode, const String& dataColName);
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
+  bool fixvis(const std::string& refcode, const std::string& dataColName);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) {};
 
 private:
   // Interpret field indices (MSSelection)
-  Vector<Int> getFieldIdx(const String& fields);
+  Vector<int> getFieldIdx(const std::string& fields);
   
   // Returns the number of selected fields, or -1 if a nonnegative entry in
   // FieldIds_p does not match its spot.
-  uInt check_fields();
+  unsigned int check_fields();
 
-  CoordinateSystem getCoords(uInt numInSel);
+  CoordinateSystem getCoords(unsigned int numInSel);
 
   //const ArrayMeasColumn<MDirection>& getPhaseDirs() const;
   //ArrayMeasColumn<MDirection>& getPhaseDirs();
 
   // Makes sure msc_p is ready, and returns false if it fails.
-  Bool ready_msc_p();
+  bool ready_msc_p();
   
   // Convert the directions (phase tracking centers, + DELAY_DIR and
   // REFERENCE_DIR if they start in the same frame) in the FIELD table to
@@ -165,31 +166,31 @@ private:
   // Private worker function for convertFieldDirs().
   void convertFieldCols(MSFieldColumns& msfcs,
                         const MDirection::Ref& newFrame,
-                        const Bool doAll3);
+                        const bool doAll3);
 
   // Calls ready_msc_p() as a side effect.
-  Bool makeSelection(const Int selectedField);
+  bool makeSelection(const int selectedField);
   
   // Does phase tracking center and distance adjustment for mssel_p.
-  void processSelected(uInt numInSel);
+  void processSelected(unsigned int numInSel);
 
   // FTMachine declares a LOT of pure virtual functions which FixVis does not
   // need.  They are declared as no-ops here for now.
-  ImageInterface<Complex>& getImage(Matrix<float>&, Bool) {return *image;}
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool) {return *image;}
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
   {throw(AipsError("normalizeImage::normalizeImage() called"));}
 
   void getWeightImage(ImageInterface<float>&, Matrix<float>&) {}
-  void get(VisBuffer&, Int) {}
+  void get(VisBuffer&, int) {}
 
   // Fixes the visses in vb for row (or all if row == -1).
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False, 
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
            FTMachine::Type type=FTMachine::OBSERVED);
 
-  Bool getRestFreq(Vector<Double>& restFreq, const Int spw, const Int fldID);
+  bool getRestFreq(Vector<double>& restFreq, const int spw, const int fldID);
   void setObsInfo(ObsInfo& obsinfo);
 
   void ok();
@@ -204,7 +205,7 @@ private:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
   
   // Defined here only because FTMachine declares it purely virtual.  DOES NOT
@@ -212,11 +213,11 @@ private:
   void finalizeToSky() {}
 
   // TODO?: trackDir.
-  Bool setImageField(const Int fieldid,
-                     const Bool dotrackDir=false //, const MDirection& trackDir
+  bool setImageField(const int fieldid,
+                     const bool dotrackDir=false //, const MDirection& trackDir
                      );
 
-  Bool lock();
+  bool lock();
   void unlock();
 
   // Log functions and variables
@@ -226,37 +227,37 @@ private:
   // Initialized in ctor.  Make sure the order there matches with the order here.
   MeasurementSet ms_p;			// Input/Output MS
   MSColumns      *msc_p;		// Ptr. to columns of mssel_p.
-  uInt           nsel_p;		// Number of selected fields.
-  uInt           nAllFields_p;	        // The total # of fields in the MS.
-  const uInt       npix_p;              // Not that there are any real pixels.
+  unsigned int           nsel_p;		// Number of selected fields.
+  unsigned int           nAllFields_p;	        // The total # of fields in the MS.
+  const unsigned int       npix_p;              // Not that there are any real pixels.
   const IPosition  cimageShape_p;       // No image will be made, but
   const IPosition  tileShape_p;         // the coords are stored in a fake one.
   const TiledShape tiledShape_p;
-  Bool             antennaSel_p;        // Is selection being done by antenna?
-  Bool             freqFrameValid_p;    // Freq frame is good and valid
+  bool             antennaSel_p;        // Is selection being done by antenna?
+  bool             freqFrameValid_p;    // Freq frame is good and valid
                                         // conversions can be done (or not)
-  Vector<Int>      antennaId_p;         // MSSelection::indexExprStr() doesn't
+  Vector<int>      antennaId_p;         // MSSelection::indexExprStr() doesn't
                                         // work with Vector<uInt>.
-  Vector<String>   antennaSelStr_p;
-  Vector<Double>   distances_p;	        // new distances (m) for each selected
+  Vector<std::string>   antennaSelStr_p;
+  Vector<double>   distances_p;	        // new distances (m) for each selected
                                         // field
   Vector<MS::PredefinedColumns> dataCols_p;
-  uInt             nDataCols_p;
-  uInt             nchan_p;
-  Vector<Int>      spectralwindowids_p;
-  uInt             lockCounter_p;
+  unsigned int             nDataCols_p;
+  unsigned int             nchan_p;
+  Vector<int>      spectralwindowids_p;
+  unsigned int             lockCounter_p;
   
   // Not initialized in ctor.
   MeasurementSet     mssel_p;           // The selected part of ms_p.
   ObsInfo            latestObsInfo_p;  
-  Vector<Int>        DDIds_p;	        // DataDescription Ids to process
-  Vector<Int>        FieldIds_p;        // Field Ids to process
+  Vector<int>        DDIds_p;	        // DataDescription Ids to process
+  Vector<int>        FieldIds_p;        // Field Ids to process
   Vector<MDirection> phaseDirs_p;       // new phase centers for each selected
                                         // field
-  Int                nSpw_p;	        // Number of spws
+  int                nSpw_p;	        // Number of spws
   MPosition          mLocation_p;
-  Bool               doTrackSource_p;
-  Int                fieldid_p;
+  bool               doTrackSource_p;
+  int                fieldid_p;
 };
   
 } //# NAMESPACE CASACORE - END

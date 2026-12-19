@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <msvis/MSVis/SubMS.h>
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -36,21 +37,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // Add optional columns to outTab if present in inTab and possColNames.
   // Returns the number of added columns.
   template<class M>
-  uInt SubMS::addOptionalColumns(const M& inTab, M& outTab, const Bool beLazy)
+  unsigned int SubMS::addOptionalColumns(const M& inTab, M& outTab, const bool beLazy)
   {
-    uInt nAdded = 0;    
+    unsigned int nAdded = 0;
     const TableDesc& inTD = inTab.actualTableDesc();
     
     // Only rely on the # of columns if you are sure that inTab and outTab
     // can't have the same # of columns without having _different_ columns,
     // i.e. use beLazy if outTab.actualTableDesc() is in its default state.
-    uInt nInCol = inTD.ncolumn();
+    unsigned int nInCol = inTD.ncolumn();
     if(!beLazy || nInCol > outTab.actualTableDesc().ncolumn()){
       LogIO os(LogOrigin("SubMS", "addOptionalColumns()"));
 
-      Vector<String> oldColNames = inTD.columnNames();
+      Vector<std::string> oldColNames = inTD.columnNames();
       
-      for(uInt k = 0; k < nInCol; ++k){
+      for(unsigned int k = 0; k < nInCol; ++k){
         if(!outTab.actualTableDesc().isColumn(oldColNames[k])){
           //TableDesc tabDesc;
           try{

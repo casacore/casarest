@@ -24,6 +24,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <numbers>
 #include <casacore/casa/Quanta/QLogical.h>
 #include <components/ComponentModels/Angular2DGaussian.h>
 #include <casacore/casa/Containers/Record.h>
@@ -61,7 +62,7 @@ int main() {
 
 
 
-		Bool except = False;
+		bool except = false;
 		try {
 			// bogus units
 			majAx = Quantity(4, "m");
@@ -70,10 +71,10 @@ int main() {
 		}
 		catch (AipsError x) {
 			cout << "Exception thrown as expected: " << x.getMesg() << endl;
-			except = True;
+			except = true;
 		}
 		AlwaysAssert(except, AipsError);
-		except = False;
+		except = false;
 		try {
 			// major smaller than minor
 			majAx = Quantity(2, "arcsec");
@@ -82,7 +83,7 @@ int main() {
 		}
 		catch (AipsError x) {
 			cout << "Exception thrown as expected: " << x.getMesg() << endl;
-			except = True;
+			except = true;
 		}
 		AlwaysAssert(except, AipsError);
 
@@ -90,15 +91,15 @@ int main() {
 		majAx = Quantity(1, "arcsec");
 		minAx = majAx;
 		beam = Angular2DGaussian(majAx, minAx, pa);
-		AlwaysAssert(beam.getArea("arcsec2") == Quantity(C::pi/4/C::ln2), AipsError);
-		except = False;
+		AlwaysAssert(beam.getArea("arcsec2") == Quantity(std::numbers::pi/4/std::numbers::ln2), AipsError);
+		except = false;
 		try {
 			// bogus units
 			beam.getArea("arcsec");
 		}
 		catch (AipsError x) {
 			cout << "Exception thrown as expected: " << x.getMesg() << endl;
-			except = True;
+			except = true;
 		}
 		AlwaysAssert(except, AipsError);
 
@@ -106,7 +107,7 @@ int main() {
 		Record rec = beam.toRecord();
 		beam2 = Angular2DGaussian::fromRecord(rec);
 		AlwaysAssert(beam == beam2, AipsError);
-		except = False;
+		except = false;
 		try {
 			// bogus record
 			rec.define("bogus", 5);
@@ -115,7 +116,7 @@ int main() {
 		}
 		catch (AipsError x) {
 			cout << "Exception thrown as expected: " << x.getMesg() << endl;
-			except = True;
+			except = true;
 		}
 		AlwaysAssert(except, AipsError);
 		Vector<Quantity> v(3);
@@ -142,14 +143,14 @@ int main() {
 		    	Quantity(0, "deg")
 		    );
 		    Angular2DGaussian model;
-		    Double maj = sqrt(
+		    double maj = sqrt(
 		    	square(source.getMajor(rad))
 		    	- square(beam.getMajor(rad))
 		    );
 		    Quantity majQ(maj, rad);
 		    majQ.convert(source.getMajor().getFullUnit());
 
-		    Double min = sqrt(square(source.getMinor(rad)) -
+		    double min = sqrt(square(source.getMinor(rad)) -
 		                        square(beam.getMinor(rad)));
 		    Quantity minQ(min, rad);
 		    minQ.convert(source.getMinor().getFullUnit());
@@ -157,7 +158,7 @@ int main() {
 		    Quantity paQ(0.0,source.getPA().getFullUnit());
 		    Angular2DGaussian expected(majQ, minQ, paQ);
 
-		    Bool isPoint = beam.deconvolve(model, source);
+		    bool isPoint = beam.deconvolve(model, source);
 		    cout << "Source   = " << source << endl;
 		    cout << "Beam     = " << beam << endl;
 		    cout << "Model    = " << model << endl;
@@ -179,7 +180,7 @@ int main() {
 				Quantity(20, "deg")
 		    );
 
-			Double maj = sqrt(
+			double maj = sqrt(
 				square(
 					source.getMajor(rad))
 					- square(beam.getMajor(rad)
@@ -188,7 +189,7 @@ int main() {
 			Quantity majQ(maj, rad);
 			majQ.convert(source.getMajor().getFullUnit());
 
-			Double min = sqrt(
+			double min = sqrt(
 				square(source.getMinor(rad))
 				- square(beam.getMinor(rad))
 		    );
@@ -199,7 +200,7 @@ int main() {
 			Angular2DGaussian expected(majQ, minQ, paQ);
 			Angular2DGaussian model;
 			model.convert("arcsec", "arcsec", "deg");
-			Bool isPoint = beam.deconvolve(model, source);
+			bool isPoint = beam.deconvolve(model, source);
 			cout << "Source   = " << source << endl;
 			cout << "Beam     = " << beam << endl;
 			cout << "Model    = " << model << endl;
@@ -221,7 +222,7 @@ int main() {
 				Quantity(45, "deg")
 			);
 			Angular2DGaussian model;
-			Bool isPoint = beam.deconvolve(model, source);
+			bool isPoint = beam.deconvolve(model, source);
 			cout << "Source   = " << source << endl;
 			cout << "Beam     = " << beam << endl;
 			cout << "Model    = " << model << endl;
@@ -249,7 +250,7 @@ int main() {
 			);
 			Angular2DGaussian model;
 			model.convert("arcsec", "arcsec", "deg");
-			Bool isPoint = beam.deconvolve(model, source);
+			bool isPoint = beam.deconvolve(model, source);
 			cout << "Source   = " << source << endl;
 			cout << "Beam     = " << beam << endl;
 			cout << "Model    = " << model << endl;

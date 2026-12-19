@@ -127,7 +127,7 @@ public:
   void show();
 
   //Is BeamSquint nonNull?
-  Bool isNonNull();
+  bool isNonNull();
 
   //Return the squint's MDirection scaled to a particular frequency
   MDirection& scale(const Quantity& refFreq);

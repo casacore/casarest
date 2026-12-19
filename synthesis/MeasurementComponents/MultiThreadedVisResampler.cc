@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <synthesis/MeasurementComponents/SynthesisError.h>
+#include <memory>
 #include <synthesis/Utilities/ThreadCoordinator.h>
 //#include <msvis/MSVis/UtilJ.h>
 #include <synthesis/MeasurementComponents/Utils.h>
@@ -41,21 +42,21 @@ namespace casacore{
   template 
   void MultiThreadedVisibilityResampler::DataToGridImpl_p(Array<Complex>& griddedData,  
   						      VBStore& vbs, 
-  						      Matrix<Double>& sumwt,
-  						      const Bool& dopsf);
+                                                      Matrix<double>& sumwt,
+                                                      const bool& dopsf);
   template 
   void MultiThreadedVisibilityResampler::DataToGridImpl_p(Array<DComplex>& griddedData,  
 						      VBStore& vbs, 
-						      Matrix<Double>& sumwt,
-						      const Bool& dopsf);
+						      Matrix<double>& sumwt,
+						      const bool& dopsf);
   //
   //---------------------------------------------------------------------------------------
   //
-  MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const Bool& doublePrecision,
-								     CountedPtr<VisibilityResamplerBase>& visResampler, 
-								     const Int& n):
+  MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const bool& doublePrecision,
+								     std::shared_ptr<VisibilityResamplerBase>& visResampler,
+								     const int& n):
     resamplers_p(), doubleGriddedData_p(), singleGriddedData_p(), sumwt_p(), gridderWorklets_p(), 
-    vbsVec_p(), threadClerk_p(),threadStarted_p(False), visResamplerCtor_p(visResampler), 
+    vbsVec_p(), threadClerk_p(),threadStarted_p(false), visResamplerCtor_p(visResampler),
     whoLoadedVB_p(MThWorkID::NOONE), currentVBS_p(0)
     {
       if (n < 0) nelements_p = SynthesisUtils::getenv(FTMachineNumThreadsEnvVar, n);
@@ -67,10 +68,10 @@ namespace casacore{
   //
   //---------------------------------------------------------------------------------------
   //
-  MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const Bool& doublePrecision,
-								     const Int& n):
+  MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const bool& doublePrecision,
+								     const int& n):
     resamplers_p(), doubleGriddedData_p(), singleGriddedData_p(), sumwt_p(), gridderWorklets_p(), 
-    vbsVec_p(), threadClerk_p(),threadStarted_p(False), visResamplerCtor_p(), 
+    vbsVec_p(), threadClerk_p(),threadStarted_p(false), visResamplerCtor_p(),
     whoLoadedVB_p(MThWorkID::NOONE),currentVBS_p(0)
     {
       if (n < 0) nelements_p = SynthesisUtils::getenv(FTMachineNumThreadsEnvVar, n);
@@ -113,7 +114,7 @@ namespace casacore{
   //
   //---------------------------------------------------------------------------------------
   //
-  void MultiThreadedVisibilityResampler::init(const Bool& doublePrecision)
+  void MultiThreadedVisibilityResampler::init(const bool& doublePrecision)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler","init"));
     doublePrecision_p=doublePrecision;
@@ -130,7 +131,7 @@ namespace casacore{
 	//      threadClerk_p->getToWork(NULL); // Signal the threads to quit
 	threadClerk_p->giveWorkToWorkers(NULL); // Signal the threads to quit
 	threadClerk_p->setNThreads(0);
-	//	if (!threadClerk_p.null()) {delete &(*threadClerk_p);}
+	//	if (threadClerk_p != nullptr) {delete &(*threadClerk_p);}
 	vbsVec_p.resize(0,0);
 	resamplers_p.resize(0);
 	//    for(Int i=0; i<gridderWorklets_p.nelements(); i++) delete &(*gridderWorklets_p[i]);
@@ -152,34 +153,34 @@ namespace casacore{
     //
     // Fill the various containers (allocate buffers)
     //----------------------------------------------------------------
-    if (threadClerk_p.null()) threadClerk_p = new ThreadCoordinator<Int>(nelements());
-    for (Int i=0;i<nelements();i++)
+    if (threadClerk_p == nullptr) threadClerk_p = std::make_shared<ThreadCoordinator<int>>(nelements());
+    for (int i=0;i<nelements();i++)
       {
-	resamplers_p[i] = visResamplerCtor_p->clone();
-	gridderWorklets_p[i] = new ResamplerWorklet();
+	resamplers_p[i].reset(visResamplerCtor_p->clone());
+	gridderWorklets_p[i] = std::make_shared<ResamplerWorklet>();
       }
   }
   //
   //---------------------------------------------------------------------------------------
   //
-  Double MultiThreadedVisibilityResampler::allocateDataBuffers()
+  double MultiThreadedVisibilityResampler::allocateDataBuffers()
   {
-    Int totalMem=0;
-    for (Int i=0;i<nelements();i++)
+    int totalMem=0;
+    for (int i=0;i<nelements();i++)
       {
 	//
 	// *GriddedData and sumwt are the target complex grids
 	// *(for gridding) and accumulating sum-of-weights (also
 	// *during gridding).  These may or may not be shared.
 	//
-	if (doublePrecision_p) doubleGriddedData_p[i] = new Array<DComplex>;
-	else                   singleGriddedData_p[i] = new Array<Complex>;
-	sumwt_p[i] = new Matrix<Double>;
+	if (doublePrecision_p) doubleGriddedData_p[i] = std::make_shared<Array<DComplex>>();
+	else                   singleGriddedData_p[i] = std::make_shared<Array<Complex>>();
+	sumwt_p[i] = std::make_shared<Matrix<double>>();
 	if (!threadStarted_p)
 	  {
 	    if (doublePrecision_p) totalMem += (*doubleGriddedData_p[i]).size()*sizeof(DComplex);
 	    else totalMem += (*singleGriddedData_p[i]).size()*sizeof(Complex);
-	    totalMem += (*sumwt_p[i]).size()*sizeof(Double);
+	    totalMem += (*sumwt_p[i]).size()*sizeof(double);
 	    // (*gridderWorklets_p[i]).initThread(i, threadClerk_p, 
 	    // 				       &(*resamplers_p[i]));
 	    // (*gridderWorklets_p[i]).startThread();
@@ -193,24 +194,24 @@ namespace casacore{
   void MultiThreadedVisibilityResampler::startThreads()
   {
     if (!threadStarted_p)
-      for (Int i=0;i<nelements();i++)
+      for (int i=0;i<nelements();i++)
   	{
 	  (*gridderWorklets_p[i]).initThread(i, threadClerk_p, 
 					     &(*resamplers_p[i]));
 	  (*gridderWorklets_p[i]).startThread();
 	}
-    threadStarted_p=True;
+    threadStarted_p=true;
   }
   //
   //---------------------------------------------------------------------------------------
   //
-  void MultiThreadedVisibilityResampler::allocateBuffers(Bool newDataBuffers)
+  void MultiThreadedVisibilityResampler::allocateBuffers(bool newDataBuffers)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler","allocateBuffers"));
-    Double totalMem=0;
+    double totalMem=0;
     //    if (nelements() > 1)
       {
-	if (visResamplerCtor_p.null())
+	if (visResamplerCtor_p == nullptr)
 	  log_p << "Internal Error: VisResampler Ctor not initialized" << LogIO::EXCEPTION;
 
 	log_p << "Allocating buffers per thread.  No. of threads = " << nelements() << endl;
@@ -255,36 +256,36 @@ namespace casacore{
   //
   //---------------------------------------------------------------------------------------
   //
-  void MultiThreadedVisibilityResampler::setParams(const Vector<Double>& uvwScale, 
-						   const Vector<Double>& offset,
-						   const Vector<Double>& dphase)
-  {for (Int i=0;i < nelements(); i++) resamplers_p[i]->setParams(uvwScale, offset, dphase);}
+  void MultiThreadedVisibilityResampler::setParams(const Vector<double>& uvwScale,
+						   const Vector<double>& offset,
+						   const Vector<double>& dphase)
+  {for (int i=0;i < nelements(); i++) resamplers_p[i]->setParams(uvwScale, offset, dphase);}
   //
   //---------------------------------------------------------------------------------------
   //
-  void MultiThreadedVisibilityResampler::setMaps(const Vector<Int>& chanMap, 
-						 const Vector<Int>& polMap)
-  {for (Int i=0;i < nelements(); i++) resamplers_p[i]->setMaps(chanMap, polMap);};
+  void MultiThreadedVisibilityResampler::setMaps(const Vector<int>& chanMap,
+						 const Vector<int>& polMap)
+  {for (int i=0;i < nelements(); i++) resamplers_p[i]->setMaps(chanMap, polMap);};
   //
   //---------------------------------------------------------------------------------------
   //
-  void MultiThreadedVisibilityResampler::setCFMaps(const Vector<Int>& cfMap, 
-						   const Vector<Int>& conjCFMap)
-  {for (Int i=0;i < nelements(); i++) resamplers_p[i]->setCFMaps(cfMap, conjCFMap);};
+  void MultiThreadedVisibilityResampler::setCFMaps(const Vector<int>& cfMap,
+						   const Vector<int>& conjCFMap)
+  {for (int i=0;i < nelements(); i++) resamplers_p[i]->setCFMaps(cfMap, conjCFMap);};
   //
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::setConvFunc(const CFStore& cfs)
-  {for (Int i=0;i < nelements(); i++) resamplers_p[i]->setConvFunc(cfs);};
+  {for (int i=0;i < nelements(); i++) resamplers_p[i]->setConvFunc(cfs);};
   //
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::scatter(Matrix<VBStore>& vbStores,const VBStore& vbs)
   {
-    Int nRows=vbs.nRow_p, nr,br=0;
-    nr=(Int)(nRows/nelements())+1;
+    int nRows=vbs.nRow_p, nr,br=0;
+    nr=(int)(nRows/nelements())+1;
 
-    for(Int i=0; i < nelements(); i++)
+    for(int i=0; i < nelements(); i++)
       {
 	vbStores(i,currentVBS_p).reference(vbs);
 	vbStores(i,currentVBS_p).beginRow_p = min(br,nRows); 
@@ -296,7 +297,7 @@ namespace casacore{
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::GatherGrids(Array<DComplex>& griddedData,
-						     Matrix<Double>& sumwt)
+						     Matrix<double>& sumwt)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler(Double)","GatherGrids"));
     //    if (nelements() > 1)
@@ -309,7 +310,7 @@ namespace casacore{
 	//   cerr << "Gridded buffer shape = " 
 	//        << (*doubleGriddedData_p[i]).shape() << " " 
 	//        << (*sumwt_p[i]).shape() << endl;
-	for(Int i=0;i<nelements(); i++)
+	for(int i=0;i<nelements(); i++)
 	  {
 	    griddedData += *(doubleGriddedData_p[i]);
 	    sumwt += *(sumwt_p[i]);
@@ -332,13 +333,13 @@ namespace casacore{
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::GatherGrids(Array<Complex>& griddedData,
-						     Matrix<Double>& sumwt)
+						     Matrix<double>& sumwt)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler(Single)","GatherGrids"));
     //    if (nelements() > 1)
       {
 	log_p << "Gathering grids..." << LogIO::POST;
-	for(Int i=0;i<nelements(); i++)
+	for(int i=0;i<nelements(); i++)
 	  {
 	    griddedData += *(singleGriddedData_p[i]);
 	    sumwt += *(sumwt_p[i]);
@@ -349,15 +350,15 @@ namespace casacore{
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::initializePutBuffers(const Array<DComplex>& griddedData,
-							      const Matrix<Double>& sumwt)
+							      const Matrix<double>& sumwt)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler","initializeBuffers"));
     //    if ((nelements() > 1))
       {
     	//	if (threadClerk_p) {delete threadClerk_p; threadClerk_p=NULL;}
-    	Double totalMem=0;
+        double totalMem=0;
     	// if (!threadClerk_p) threadClerk_p = new ThreadCoordinator<Int>(nelements());
-    	for(Int i=0; i<nelements(); i++)
+        for(int i=0; i<nelements(); i++)
     	  {
     	    // Resize and copy The following commented code attempts
 	    // to defeat the problem of false sharing, should it be
@@ -379,7 +380,7 @@ namespace casacore{
 	    if (!threadStarted_p)
 	      {
 		totalMem += (*doubleGriddedData_p[i]).size()*sizeof(DComplex);
-		totalMem += (*sumwt_p[i]).size()*sizeof(Double);
+		totalMem += (*sumwt_p[i]).size()*sizeof(double);
 	      }
     	  }
     	if (!threadStarted_p) 
@@ -397,12 +398,12 @@ namespace casacore{
   //---------------------------------------------------------------------------------------
   //
   void MultiThreadedVisibilityResampler::initializePutBuffers(const Array<Complex>& griddedData,
-							      const Matrix<Double>& sumwt)
+							      const Matrix<double>& sumwt)
   {
     LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler", "initializePutBuffers(Single)"));
     //    if (nelements() > 1)
       {
-	for(Int i=0; i<nelements(); i++)
+	for(int i=0; i<nelements(); i++)
 	  {
 	    (*singleGriddedData_p[i]).assign(griddedData);
 	    (*sumwt_p[i]).assign(sumwt);
@@ -418,8 +419,8 @@ namespace casacore{
   template <class T>
   void MultiThreadedVisibilityResampler::DataToGridImpl_p(Array<T>& griddedData,  
 							  VBStore& vbs, 
-							  Matrix<Double>& sumwt,
-							  const Bool& dopsf)
+							  Matrix<double>& sumwt,
+							  const bool& dopsf)
   {
     //    LogIO log_p(LogOrigin("MultiThreadedVisibilityResampler", "DataToGridImpl_p"));
     if (whoLoadedVB_p == MThWorkID::DATATOGRID)  {/*scatter(vbsVec_p,vbs); */whoLoadedVB_p = MThWorkID::DATATOGRID;}
@@ -431,9 +432,9 @@ namespace casacore{
     // else
       {
 	//	Int workRequestDataToGrid=1;
-	Int workRequestDataToGrid=MThWorkID::DATATOGRID;
+	int workRequestDataToGrid=MThWorkID::DATATOGRID;
 	//	Timers t1=Timers::getTime();
-	for(Int i=0; i < nelements(); i++) 
+	for(int i=0; i < nelements(); i++)
 	  {
 	    vbsVec_p(i,currentVBS_p).dopsf_p = dopsf;
 	    if (doublePrecision_p) 
@@ -445,9 +446,9 @@ namespace casacore{
 		// cerr << &(*gridderWorklets_p[i]) << " "
 		//      << &(*singleGriddedData_p[i]) << " " 
 		//      << &(*sumwt_p[i]) << " " << i << endl;
-		// if(gridderWorklets_p[i].null()) cerr << "worklet null" << endl;
-		// if (singleGriddedData_p[i].null()) cerr << "data null" << endl;
-		// if (sumwt_p[i].null()) cerr << "wt null" << endl;
+		// if(gridderWorklets_p[i] == nullptr) cerr << "worklet null" << endl;
+		// if (singleGriddedData_p[i] == nullptr) cerr << "data null" << endl;
+		// if (sumwt_p[i] == nullptr) cerr << "wt null" << endl;
 		(*gridderWorklets_p[i]).initToSky(&vbsVec_p(i,currentVBS_p), 
 						  &(*singleGriddedData_p[i]),
 						  &(*sumwt_p[i]));
@@ -484,9 +485,9 @@ namespace casacore{
     // else
       {
 	//    	Int workRequestDataToGrid=0;
-    	Int workRequestDataToGrid=MThWorkID::GRIDTODATA;
+        int workRequestDataToGrid=MThWorkID::GRIDTODATA;
 	//	Timers t1=Timers::getTime();
-	for(Int i=0; i < nelements(); i++) 
+	for(int i=0; i < nelements(); i++)
 	  {
 	    (*gridderWorklets_p[i]).initToVis(&vbsVec_p(i,currentVBS_p),&griddedData);
 	  }
@@ -516,8 +517,8 @@ namespace casacore{
     // else
       {
 	//	Int workRequested=2;
-	Int workRequested=MThWorkID::RESIDUALCALC;
-	for (Int i=0; i<nelements(); i++)
+	int workRequested=MThWorkID::RESIDUALCALC;
+	for (int i=0; i<nelements(); i++)
 	  (*gridderWorklets_p[i]).initToVis(&vbsVec_p(i,currentVBS_p),NULL);
 	threadClerk_p->giveWorkToWorkers(&workRequested);
 	threadClerk_p->waitForWorkersToFinishTask();

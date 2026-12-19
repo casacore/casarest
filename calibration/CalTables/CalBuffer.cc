@@ -27,13 +27,14 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalBuffer.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
 CalBuffer::CalBuffer() :
-  connectedToIter_p(False), calMainCol_p(NULL)
+  connectedToIter_p(false), calMainCol_p(NULL)
 {
 // Null constructor
 // Output to private data:
@@ -111,7 +112,7 @@ CalBuffer::CalBuffer() :
 //----------------------------------------------------------------------------
 
 CalBuffer::CalBuffer (CalIterBase& calIter) :
-  connectedToIter_p(True), calMainCol_p(NULL)
+  connectedToIter_p(true), calMainCol_p(NULL)
 {
 // Construct from a calibration table iterator
 // Input:
@@ -242,43 +243,43 @@ void CalBuffer::invalidate()
 //    calHistoryIdOK_p   Bool                 CAL_HISTORY id. cache ok
 //
   // Set all cache flags to false
-  timeOK_p = False;
-  timeMeasOK_p = False;
-  timeEPOK_p = False;
-  intervalOK_p = False;
-  antenna1OK_p = False;
-  feed1OK_p = False;
-  fieldIdOK_p = False;
-  arrayIdOK_p = False;
-  obsIdOK_p = False;
-  scanNoOK_p = False;
-  processorIdOK_p = False;
-  stateIdOK_p = False;
-  phaseIdOK_p = False;
-  pulsarBinOK_p = False;
-  pulsarGateIdOK_p = False;
-  freqGrpOK_p = False;
-  freqGrpNameOK_p = False;
-  fieldNameOK_p = False;
-  fieldCodeOK_p = False;
-  sourceNameOK_p = False;
-  sourceCodeOK_p = False;
-  calGrpOK_p = False;
-  gainOK_p = False;
-  refAntOK_p = False;
-  refFeedOK_p = False;
-  refReceptorOK_p = False;
-  refFreqOK_p = False;
-  measFreqRefOK_p = False;
-  refDirOK_p = False;
-  measDirRefOK_p = False;
-  calDescIdOK_p = False;
-  calHistoryIdOK_p = False;
+  timeOK_p = false;
+  timeMeasOK_p = false;
+  timeEPOK_p = false;
+  intervalOK_p = false;
+  antenna1OK_p = false;
+  feed1OK_p = false;
+  fieldIdOK_p = false;
+  arrayIdOK_p = false;
+  obsIdOK_p = false;
+  scanNoOK_p = false;
+  processorIdOK_p = false;
+  stateIdOK_p = false;
+  phaseIdOK_p = false;
+  pulsarBinOK_p = false;
+  pulsarGateIdOK_p = false;
+  freqGrpOK_p = false;
+  freqGrpNameOK_p = false;
+  fieldNameOK_p = false;
+  fieldCodeOK_p = false;
+  sourceNameOK_p = false;
+  sourceCodeOK_p = false;
+  calGrpOK_p = false;
+  gainOK_p = false;
+  refAntOK_p = false;
+  refFeedOK_p = false;
+  refReceptorOK_p = false;
+  refFreqOK_p = false;
+  measFreqRefOK_p = false;
+  refDirOK_p = false;
+  measDirRefOK_p = false;
+  calDescIdOK_p = false;
+  calHistoryIdOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::time()
+Vector<double>& CalBuffer::time()
 {
 // TIME data field accessor
 // Input from private data:
@@ -289,7 +290,7 @@ Vector<Double>& CalBuffer::time()
   if (connectedToIter_p) {
     if (!timeOK_p) {
       calMainCol_p->time().getColumn (time_p);
-      timeOK_p = True;
+      timeOK_p = true;
     };
   };
   return time_p;
@@ -297,7 +298,7 @@ Vector<Double>& CalBuffer::time()
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::timeEP()
+Vector<double>& CalBuffer::timeEP()
 {
 // TIME_EXTRA_PREC data field accessor
 // Input from private data:
@@ -308,7 +309,7 @@ Vector<Double>& CalBuffer::timeEP()
   if (connectedToIter_p) {
     if (!timeEPOK_p) {
       calMainCol_p->timeEP().getColumn (timeEP_p);
-      timeEPOK_p = True;
+      timeEPOK_p = true;
     };
   };
   return timeEP_p;
@@ -316,7 +317,7 @@ Vector<Double>& CalBuffer::timeEP()
 
 //----------------------------------------------------------------------------
 
-Vector<Double>& CalBuffer::interval()
+Vector<double>& CalBuffer::interval()
 {
 // INTERVAL data field accessor
 // Input from private data:
@@ -327,7 +328,7 @@ Vector<Double>& CalBuffer::interval()
   if (connectedToIter_p) {
     if (!intervalOK_p) {
       calMainCol_p->interval().getColumn (interval_p);
-      intervalOK_p = True;
+      intervalOK_p = true;
     };
   };
   return time_p;
@@ -335,7 +336,7 @@ Vector<Double>& CalBuffer::interval()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::antenna1()
+Vector<int>& CalBuffer::antenna1()
 {
 // ANTENNA1 data field accessor
 // Input from private data:
@@ -346,7 +347,7 @@ Vector<Int>& CalBuffer::antenna1()
   if (connectedToIter_p) {
     if (!antenna1OK_p) {
       calMainCol_p->antenna1().getColumn (antenna1_p);
-      antenna1OK_p = True;
+      antenna1OK_p = true;
     };
   };
   return antenna1_p;
@@ -354,7 +355,7 @@ Vector<Int>& CalBuffer::antenna1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::feed1()
+Vector<int>& CalBuffer::feed1()
 {
 // FEED1 data field accessor
 // Input from private data:
@@ -365,7 +366,7 @@ Vector<Int>& CalBuffer::feed1()
   if (connectedToIter_p) {
     if (!feed1OK_p) {
       calMainCol_p->feed1().getColumn (feed1_p);
-      feed1OK_p = True;
+      feed1OK_p = true;
     };
   };
   return feed1_p;
@@ -373,7 +374,7 @@ Vector<Int>& CalBuffer::feed1()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::fieldId()
+Vector<int>& CalBuffer::fieldId()
 {
 // FIELD_ID data field accessor
 // Input from private data:
@@ -384,7 +385,7 @@ Vector<Int>& CalBuffer::fieldId()
   if (connectedToIter_p) {
     if (!fieldIdOK_p) {
       calMainCol_p->fieldId().getColumn (fieldId_p);
-      fieldIdOK_p = True;
+      fieldIdOK_p = true;
     };
   };
   return fieldId_p;
@@ -392,7 +393,7 @@ Vector<Int>& CalBuffer::fieldId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::arrayId()
+Vector<int>& CalBuffer::arrayId()
 {
 // ARRAY_ID data field accessor
 // Input from private data:
@@ -403,7 +404,7 @@ Vector<Int>& CalBuffer::arrayId()
   if (connectedToIter_p) {
     if (!arrayIdOK_p) {
       calMainCol_p->arrayId().getColumn (arrayId_p);
-      arrayIdOK_p = True;
+      arrayIdOK_p = true;
     };
   };
   return arrayId_p;
@@ -411,7 +412,7 @@ Vector<Int>& CalBuffer::arrayId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::obsId()
+Vector<int>& CalBuffer::obsId()
 {
 // OBSERVATION_ID data field accessor
 // Input from private data:
@@ -422,7 +423,7 @@ Vector<Int>& CalBuffer::obsId()
   if (connectedToIter_p) {
     if (!obsIdOK_p) {
       calMainCol_p->obsId().getColumn (obsId_p);
-      obsIdOK_p = True;
+      obsIdOK_p = true;
     };
   };
   return obsId_p;
@@ -430,7 +431,7 @@ Vector<Int>& CalBuffer::obsId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::scanNo()
+Vector<int>& CalBuffer::scanNo()
 {
 // SCAN_NUMBER data field accessor
 // Input from private data:
@@ -441,7 +442,7 @@ Vector<Int>& CalBuffer::scanNo()
   if (connectedToIter_p) {
     if (!scanNoOK_p) {
       calMainCol_p->scanNo().getColumn (scanNo_p);
-      scanNoOK_p = True;
+      scanNoOK_p = true;
     };
   };
   return scanNo_p;
@@ -449,7 +450,7 @@ Vector<Int>& CalBuffer::scanNo()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::processorId()
+Vector<int>& CalBuffer::processorId()
 {
 // PROCESSOR_ID data field accessor
 // Input from private data:
@@ -460,7 +461,7 @@ Vector<Int>& CalBuffer::processorId()
   if (connectedToIter_p) {
     if (!processorIdOK_p) {
       calMainCol_p->processorId().getColumn (processorId_p);
-      processorIdOK_p = True;
+      processorIdOK_p = true;
     };
   };
   return processorId_p;
@@ -468,7 +469,7 @@ Vector<Int>& CalBuffer::processorId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::stateId()
+Vector<int>& CalBuffer::stateId()
 {
 // STATE_ID data field accessor
 // Input from private data:
@@ -479,7 +480,7 @@ Vector<Int>& CalBuffer::stateId()
   if (connectedToIter_p) {
     if (!stateIdOK_p) {
       calMainCol_p->stateId().getColumn (stateId_p);
-      stateIdOK_p = True;
+      stateIdOK_p = true;
     };
   };
   return stateId_p;
@@ -487,7 +488,7 @@ Vector<Int>& CalBuffer::stateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::phaseId()
+Vector<int>& CalBuffer::phaseId()
 {
 // PHASE_ID data field accessor
 // Input from private data:
@@ -498,7 +499,7 @@ Vector<Int>& CalBuffer::phaseId()
   if (connectedToIter_p) {
     if (!phaseIdOK_p) {
       calMainCol_p->phaseId().getColumn (phaseId_p);
-      phaseIdOK_p = True;
+      phaseIdOK_p = true;
     };
   };
   return phaseId_p;
@@ -506,7 +507,7 @@ Vector<Int>& CalBuffer::phaseId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::pulsarBin()
+Vector<int>& CalBuffer::pulsarBin()
 {
 // PULSAR_BIN data field accessor
 // Input from private data:
@@ -517,7 +518,7 @@ Vector<Int>& CalBuffer::pulsarBin()
   if (connectedToIter_p) {
     if (!pulsarBinOK_p) {
       calMainCol_p->pulsarBin().getColumn (pulsarBin_p);
-      pulsarBinOK_p = True;
+      pulsarBinOK_p = true;
     };
   };
   return pulsarBin_p;
@@ -525,7 +526,7 @@ Vector<Int>& CalBuffer::pulsarBin()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::pulsarGateId()
+Vector<int>& CalBuffer::pulsarGateId()
 {
 // PULSAR_GATE_ID data field accessor
 // Input from private data:
@@ -536,7 +537,7 @@ Vector<Int>& CalBuffer::pulsarGateId()
   if (connectedToIter_p) {
     if (!pulsarGateIdOK_p) {
       calMainCol_p->pulsarGateId().getColumn (pulsarGateId_p);
-      pulsarGateIdOK_p = True;
+      pulsarGateIdOK_p = true;
     };
   };
   return pulsarGateId_p;
@@ -544,7 +545,7 @@ Vector<Int>& CalBuffer::pulsarGateId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::freqGrp()
+Vector<int>& CalBuffer::freqGrp()
 {
 // FREQ_GROUP data field accessor
 // Input from private data:
@@ -555,7 +556,7 @@ Vector<Int>& CalBuffer::freqGrp()
   if (connectedToIter_p) {
     if (!freqGrpOK_p) {
       calMainCol_p->freqGrp().getColumn (freqGrp_p);
-      freqGrpOK_p = True;
+      freqGrpOK_p = true;
     };
   };
   return freqGrp_p;
@@ -563,7 +564,7 @@ Vector<Int>& CalBuffer::freqGrp()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::freqGrpName()
+Vector<std::string>& CalBuffer::freqGrpName()
 {
 // FREQ_GROUP_NAME data field accessor
 // Input from private data:
@@ -574,7 +575,7 @@ Vector<String>& CalBuffer::freqGrpName()
   if (connectedToIter_p) {
     if (!freqGrpNameOK_p) {
       calMainCol_p->freqGrpName().getColumn (freqGrpName_p);
-      freqGrpNameOK_p = True;
+      freqGrpNameOK_p = true;
     };
   };
   return freqGrpName_p;
@@ -582,7 +583,7 @@ Vector<String>& CalBuffer::freqGrpName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::fieldName()
+Vector<std::string>& CalBuffer::fieldName()
 {
 // FIELD_NAME data field accessor
 // Input from private data:
@@ -593,7 +594,7 @@ Vector<String>& CalBuffer::fieldName()
   if (connectedToIter_p) {
     if (!fieldNameOK_p) {
       calMainCol_p->fieldName().getColumn (fieldName_p);
-      fieldNameOK_p = True;
+      fieldNameOK_p = true;
     };
   };
   return fieldName_p;
@@ -601,7 +602,7 @@ Vector<String>& CalBuffer::fieldName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::fieldCode()
+Vector<std::string>& CalBuffer::fieldCode()
 {
 // FIELD_CODE data field accessor
 // Input from private data:
@@ -612,7 +613,7 @@ Vector<String>& CalBuffer::fieldCode()
   if (connectedToIter_p) {
     if (!fieldCodeOK_p) {
       calMainCol_p->fieldCode().getColumn (fieldCode_p);
-      fieldCodeOK_p = True;
+      fieldCodeOK_p = true;
     };
   };
   return fieldCode_p;
@@ -620,7 +621,7 @@ Vector<String>& CalBuffer::fieldCode()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::sourceCode()
+Vector<std::string>& CalBuffer::sourceCode()
 {
 // FIELD_CODE data field accessor
 // Input from private data:
@@ -631,7 +632,7 @@ Vector<String>& CalBuffer::sourceCode()
   if (connectedToIter_p) {
     if (!sourceCodeOK_p) {
       calMainCol_p->sourceCode().getColumn (sourceCode_p);
-      sourceCodeOK_p = True;
+      sourceCodeOK_p = true;
     };
   };
   return sourceCode_p;
@@ -639,7 +640,7 @@ Vector<String>& CalBuffer::sourceCode()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calGrp()
+Vector<int>& CalBuffer::calGrp()
 {
 // CALIBRATION_GROUP data field accessor
 // Input from private data:
@@ -650,7 +651,7 @@ Vector<Int>& CalBuffer::calGrp()
   if (connectedToIter_p) {
     if (!calGrpOK_p) {
       calMainCol_p->calGrp().getColumn (calGrp_p);
-      calGrpOK_p = True;
+      calGrpOK_p = true;
     };
   };
   return calGrp_p;
@@ -669,7 +670,7 @@ Array<Complex>& CalBuffer::gain()
   if (connectedToIter_p) {
     if (!gainOK_p) {
       calMainCol_p->gain().getColumn (gain_p);
-      gainOK_p = True;
+      gainOK_p = true;
     };
   };
   return gain_p;
@@ -677,7 +678,7 @@ Array<Complex>& CalBuffer::gain()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refAnt()
+Array<int>& CalBuffer::refAnt()
 {
 // REF_ANT data field accessor
 // Input from private data:
@@ -688,7 +689,7 @@ Array<Int>& CalBuffer::refAnt()
   if (connectedToIter_p) {
     if (!refAntOK_p) {
       calMainCol_p->refAnt().getColumn (refAnt_p);
-      refAntOK_p = True;
+      refAntOK_p = true;
     };
   };
   return refAnt_p;
@@ -696,7 +697,7 @@ Array<Int>& CalBuffer::refAnt()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refFeed()
+Array<int>& CalBuffer::refFeed()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -707,7 +708,7 @@ Array<Int>& CalBuffer::refFeed()
   if (connectedToIter_p) {
     if (!refFeedOK_p) {
       calMainCol_p->refFeed().getColumn (refFeed_p);
-      refFeedOK_p = True;
+      refFeedOK_p = true;
     };
   };
   return refFeed_p;
@@ -715,7 +716,7 @@ Array<Int>& CalBuffer::refFeed()
 
 //----------------------------------------------------------------------------
 
-Array<Int>& CalBuffer::refReceptor()
+Array<int>& CalBuffer::refReceptor()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -726,7 +727,7 @@ Array<Int>& CalBuffer::refReceptor()
   if (connectedToIter_p) {
     if (!refReceptorOK_p) {
       calMainCol_p->refReceptor().getColumn (refReceptor_p);
-      refReceptorOK_p = True;
+      refReceptorOK_p = true;
     };
   };
   return refReceptor_p;
@@ -734,7 +735,7 @@ Array<Int>& CalBuffer::refReceptor()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& CalBuffer::refFreq()
+Array<double>& CalBuffer::refFreq()
 {
 // REF_FREQUENCY data field accessor
 // Input from private data:
@@ -745,7 +746,7 @@ Array<Double>& CalBuffer::refFreq()
   if (connectedToIter_p) {
     if (!refFreqOK_p) {
       calMainCol_p->refFreq().getColumn (refFreq_p);
-      refFreqOK_p = True;
+      refFreqOK_p = true;
     };
   };
   return refFreq_p;
@@ -753,7 +754,7 @@ Array<Double>& CalBuffer::refFreq()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::measFreqRef()
+Vector<int>& CalBuffer::measFreqRef()
 {
 // REF_FEED data field accessor
 // Input from private data:
@@ -764,7 +765,7 @@ Vector<Int>& CalBuffer::measFreqRef()
   if (connectedToIter_p) {
     if (!measFreqRefOK_p) {
       calMainCol_p->measFreqRef().getColumn (measFreqRef_p);
-      measFreqRefOK_p = True;
+      measFreqRefOK_p = true;
     };
   };
   return measFreqRef_p;
@@ -772,7 +773,7 @@ Vector<Int>& CalBuffer::measFreqRef()
 
 //----------------------------------------------------------------------------
 
-Array<Double>& CalBuffer::refDir()
+Array<double>& CalBuffer::refDir()
 {
 // REF_DIRECTION data field accessor
 // Input from private data:
@@ -783,7 +784,7 @@ Array<Double>& CalBuffer::refDir()
   if (connectedToIter_p) {
     if (!refDirOK_p) {
       calMainCol_p->refDir().getColumn (refDir_p);
-      refDirOK_p = True;
+      refDirOK_p = true;
     };
   };
   return refDir_p;
@@ -791,7 +792,7 @@ Array<Double>& CalBuffer::refDir()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::measDirRef()
+Vector<int>& CalBuffer::measDirRef()
 {
 // REF_DIRECTION data field accessor
 // Input from private data:
@@ -802,7 +803,7 @@ Vector<Int>& CalBuffer::measDirRef()
   if (connectedToIter_p) {
     if (!measDirRefOK_p) {
       calMainCol_p->measDirRef().getColumn (measDirRef_p);
-      measDirRefOK_p = True;
+      measDirRefOK_p = true;
     };
   };
   return measDirRef_p;
@@ -810,7 +811,7 @@ Vector<Int>& CalBuffer::measDirRef()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calDescId()
+Vector<int>& CalBuffer::calDescId()
 {
 // CAL_DESC_ID data field accessor
 // Input from private data:
@@ -821,7 +822,7 @@ Vector<Int>& CalBuffer::calDescId()
   if (connectedToIter_p) {
     if (!calDescIdOK_p) {
       calMainCol_p->calDescId().getColumn (calDescId_p);
-      calDescIdOK_p = True;
+      calDescIdOK_p = true;
     };
   };
   return calDescId_p;
@@ -829,7 +830,7 @@ Vector<Int>& CalBuffer::calDescId()
 
 //----------------------------------------------------------------------------
 
-Vector<Int>& CalBuffer::calHistoryId()
+Vector<int>& CalBuffer::calHistoryId()
 {
 // CAL_HISTORY_ID data field accessor
 // Input from private data:
@@ -840,7 +841,7 @@ Vector<Int>& CalBuffer::calHistoryId()
   if (connectedToIter_p) {
     if (!calHistoryIdOK_p) {
       calMainCol_p->calHistoryId().getColumn (calHistoryId_p);
-      calHistoryIdOK_p = True;
+      calHistoryIdOK_p = true;
     };
   };
   return calHistoryId_p;

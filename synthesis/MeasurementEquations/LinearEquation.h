@@ -112,20 +112,20 @@ public:
 
   // This function evaluates the Equation for the specified model.
   // It returns False if the result could not be computed.
-  virtual Bool evaluate(Range & result, 
+  virtual bool evaluate(Range & result,
 			const LinearModel<Domain>& model) = 0;
 
   // evaluate residual
-  virtual Bool residual(Domain & answer,
+  virtual bool residual(Domain & answer,
 			const LinearModel<Domain> & model) = 0;
   
   // Same as above, but also calculates Chi^2
-  virtual Bool residual(Domain & answer, Float & chisq,
+  virtual bool residual(Domain & answer, float & chisq,
 			const LinearModel<Domain> & model) = 0;
 
   // Same as above, but also calculates Chi^2
   // considering a mask
-  virtual Bool residual(Domain & answer, Float & chisq,
+  virtual bool residual(Domain & answer, float & chisq,
 			Domain & mask,
 			const LinearModel<Domain> & model) = 0;
 

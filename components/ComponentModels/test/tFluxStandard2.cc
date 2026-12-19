@@ -25,6 +25,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
@@ -50,9 +51,9 @@
 int main(int argc, char* argv[])
 {
   // Parse argument(s), if any.
-  Bool require_ephems = true;
+  bool require_ephems = true;
   if(argc > 1){
-    const String arg(argv[1]);
+    const std::string arg(argv[1]);
 
     if(arg == "y"){
       require_ephems = true;
@@ -61,7 +62,7 @@ int main(int argc, char* argv[])
       require_ephems = false;
     }
     else{
-      Int retval = 1;    // Exit with fail val unless user _asked_ for help.
+      int retval = 1;    // Exit with fail val unless user _asked_ for help.
 
       cout << argv[0] << ": Test program for Solar System FluxStandards.\n"
 	   << "\nUse:\n\t" << argv[0] << " [[-h|--help]|y|n]\n"
@@ -77,12 +78,12 @@ int main(int argc, char* argv[])
       return retval;
     }
   }
-  Double reltol = 1.0e-5;
+  double reltol = 1.0e-5;
   
   try {
-    String fluxScaleName;
-    Bool matchedScale=False;
-    Vector<Double> fluxUsed(4);
+    std::string fluxScaleName;
+    bool matchedScale=false;
+    Vector<double> fluxUsed(4);
 
     // Test the (sub)mm FD calibration models.
     FluxStandard::FluxScale fluxScaleEnum;
@@ -92,36 +93,36 @@ int main(int argc, char* argv[])
     cout << "Found the Butler-JPL-Horizons 2010 flux density scale." << endl;
     FluxStandard fs(fluxScaleEnum);
 
-    const uInt nspws = 2;
+    const unsigned int nspws = 2;
     Vector<Vector<MFrequency> > spws(nspws);
     spws[0].resize(1);
     spws[1].resize(1);
     spws[0][0] = MFrequency(Quantity(115.0, "GHz"));
     spws[1][0] = MFrequency(Quantity(345.0, "GHz"));
-    Vector<Vector<Flux<Double> > > returnFluxes(nspws), returnFluxErrs(nspws);
+    Vector<Vector<Flux<double> > > returnFluxes(nspws), returnFluxErrs(nspws);
     returnFluxes[0].resize(1);
     returnFluxes[1].resize(1);
     returnFluxErrs[0].resize(1);
     returnFluxErrs[1].resize(1);
-    Vector<String> tempCLs(nspws);
+    Vector<std::string> tempCLs(nspws);
     
-    const uInt nSSobjs = 11;
-    Vector<String> objnames(nSSobjs);
+    const unsigned int nSSobjs = 11;
+    Vector<std::string> objnames(nSSobjs);
 
     // Expected flux densities (Jy)  They will be used in a relative
     // comparison, so they cannot be 0.0.
-    Vector<Vector<Float> > expfds(nSSobjs);
+    Vector<Vector<float> > expfds(nSSobjs);
 
     // Expected angular diameters (radians).  They will be used in a relative
     // comparison, so they cannot be 0.0.
-    Vector<Float> expads(nSSobjs);
+    Vector<float> expads(nSSobjs);
 
     // The expected quantities must be for this time.  The .1 will force
     // interpolation in nearly all cases.
-    const Double mjd = 56000.1;
+    const double mjd = 56000.1;
     const MEpoch mtime(MVEpoch(Quantity(mjd, "d")), MEpoch::Ref(MEpoch::UTC));
 
-    for(uInt i = 0; i < nSSobjs; ++i)
+    for(unsigned int i = 0; i < nSSobjs; ++i)
       expfds[i].resize(2);
 
     // These expected values will of course need updating when the models are
@@ -192,8 +193,8 @@ int main(int argc, char* argv[])
     const Unit hertz("Hz");
 
     cout << "AIPSROOT: " << Aipsrc::aipsRoot() << endl;
-    String horpath;
-    Bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
+    std::string horpath;
+    bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
     if(foundStd){
       cout << "Aipsrc found an ephemeris directory: " << horpath << endl;
     }
@@ -217,7 +218,7 @@ int main(int argc, char* argv[])
     }
 
     // Test 1 frequency per spw.
-    for(uInt i = 0; i < nSSobjs; ++i){
+    for(unsigned int i = 0; i < nSSobjs; ++i){
       if(fs.computeCL(objnames[i], spws, mtime, fieldDir,
 		      returnFluxes, returnFluxErrs, tempCLs, 
 		      "setjy_")){  // Unfortunately ".setjy" -> "setjy".
@@ -225,7 +226,7 @@ int main(int argc, char* argv[])
 	AlwaysAssert(Table::isReadable(tempCLs[0]), AipsError);
 	cout << "\tPassed component list existence test." << endl;
 
-        for(uInt spwInd = 0; spwInd < spws.nelements(); ++spwInd){
+        for(unsigned int spwInd = 0; spwInd < spws.nelements(); ++spwInd){
 	  if(spwInd == 0){
 	    // cl should be temporary so tempCLs[0] can be deleted below
 	    ComponentList cl(tempCLs[0]);
@@ -286,7 +287,7 @@ int main(int argc, char* argv[])
                      AipsError);
         cout << "\tPassed TabularSpectrum angular diameter test." << endl;
 
-        for(uInt freqInd = 0; freqInd < onespw[0].nelements(); ++freqInd){
+        for(unsigned int freqInd = 0; freqInd < onespw[0].nelements(); ++freqInd){
           // Read this as fluxUsed = returnFlux.value();
           returnFluxes[0][freqInd].value(fluxUsed);
 

@@ -29,6 +29,7 @@
 #define COMPONENTS_FLUXCALCVQS_H
 
 #include <components/ComponentModels/FluxStandard.h>
+#include <string>
 #include <components/ComponentModels/FluxStdSrcs.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/OS/Path.h>
@@ -90,8 +91,8 @@ class FluxCalcVQS: public FluxStdSrcs
 public:
 
   typedef FluxCalcVQS FCVQS;
-  typedef RigidVector<String, 4> RVS4;
-  typedef RigidVector<String, 5> RVS5;
+  typedef RigidVector<std::string, 4> RVS4;
+  typedef RigidVector<std::string, 5> RVS5;
 
   // Source identifiers.
   /****
@@ -111,18 +112,18 @@ public:
   ***/
   virtual ~FluxCalcVQS();
 
-  virtual Bool operator()(Flux<Double>& value, Flux<Double>& error,
-                          const MFrequency& mfreq, const Bool updatecoeffs) = 0;
-  Bool operator()(Vector<Flux<Double> >& values,
-                  Vector<Flux<Double> >& errors,
+  virtual bool operator()(Flux<double>& value, Flux<double>& error,
+                          const MFrequency& mfreq, const bool updatecoeffs) = 0;
+  bool operator()(Vector<Flux<double> >& values,
+                  Vector<Flux<double> >& errors,
                   const Vector<MFrequency>& mfreqs);
   
   //for time variable case with interpolation method 
-  Bool operator()(Vector<Flux<Double> >& values,
-                  Vector<Flux<Double> >& errors,
+  bool operator()(Vector<Flux<double> >& values,
+                  Vector<Flux<double> >& errors,
                   const Vector<MFrequency>& mfreqs, 
                   const MEpoch& mtime,
-                  const String& interpmethod);
+                  const std::string& interpmethod);
 
   // If a FS::Source enum matches srcName, returns the enum.
   // Otherwise, FCQS::UNKNOWN_SOURCE.
@@ -130,7 +131,7 @@ public:
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual Bool setSource(const String& sourceName, const MDirection& sourceDir);
+  virtual bool setSource(const std::string& sourceName, const MDirection& sourceDir);
 
   FCVQS::Source getSrcEnum();
 
@@ -140,14 +141,14 @@ public:
   // Read the coefficient data table
   void readQSCoeffsTable(const Path& fileName);
   // Interpolate for time variable source
-  void interpolate(const String& interpmethod);
+  void interpolate(const std::string& interpmethod);
   // Set the coefficients from one epoch where i is row number in the original data table  
-  void setSourceCoeffsfromVec(uInt& i);
+  void setSourceCoeffsfromVec(unsigned int& i);
   // Get currently set coefficients
-  RigidVector<Vector<Float>,2 >  getCurrentCoeffs() {return tvcoeffs_p;}
+  RigidVector<Vector<float>,2 >  getCurrentCoeffs() {return tvcoeffs_p;}
 
   //keep track if it is non-time var source for Perley-Butler2013
-  void isTimeVar(Bool istimevar); 
+  void isTimeVar(bool istimevar);
 
 protected:
   FluxCalcVQS();   // Initializes names_p.
@@ -162,19 +163,19 @@ private:
   //std::map<FCQS::Source, MDirection> directions_p;
 
   // get interpolate method enum
-  Interpolate1D<Double,Float>::Method getInterpMethod_p(const String& interpmethod);
+  Interpolate1D<double,float>::Method getInterpMethod_p(const std::string& interpmethod);
 
   //convert epochs in year.frac to mjds
-  void convertYearFracToMjd(const Vector<Double>& yearfrac, Vector<Double>& mjds);
+  void convertYearFracToMjd(const Vector<double>& yearfrac, Vector<double>& mjds);
 
-  Vector<Double> epochvec_p;
-  Matrix<Float> coeffsmat_p;
-  Matrix<Float> coefferrsmat_p;
-  Vector<Float> fluxes_p;
+  Vector<double> epochvec_p;
+  Matrix<float> coeffsmat_p;
+  Matrix<float> coefferrsmat_p;
+  Vector<float> fluxes_p;
   //Vector<Float> tvcoeffs_p;
-  RigidVector<Vector<Float>,2> tvcoeffs_p;
+  RigidVector<Vector<float>,2> tvcoeffs_p;
   Table Table_p;
-  Bool istimevar_p;
+  bool istimevar_p;
   //virtual Bool setCoeffs() = 0;
   //
 };

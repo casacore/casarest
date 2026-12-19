@@ -63,7 +63,7 @@ void plotSpectrum(const SpectralModel& modelSpectrum) {
   }
   MFrequency::Ref obsRef(MFrequency::GEO, obsFrame);
   cout << "Frequency\t scale\n";
-  for (uInt i = 0; i < 11; i++) {
+  for (unsigned int i = 0; i < 11; i++) {
     cout << setprecision(7) << sampleFreq.get("GHz")
 	 << "\t\t " << modelSpectrum.sample(MFrequency(sampleFreq, obsRef))
 	 << endl;

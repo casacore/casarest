@@ -29,6 +29,7 @@
 #define MSVIS_VISBUFFGROUPACC_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <msvis/MSVis/VisBuffAccumulator.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -78,10 +79,10 @@ class VisBuffGroupAcc
 {
 public:
   // Construct from the number of antennas, spws, fields, the averaging interval and the pre-normalization flag
-  VisBuffGroupAcc (const Int& nAnt, 
-		   const Int& nSpw, 
-		   const Int& nFld,
-		   const Double& subinterval);
+  VisBuffGroupAcc (const int& nAnt,
+		   const int& nSpw,
+		   const int& nFld,
+		   const double& subinterval);
 
   // Null destructor
   ~VisBuffGroupAcc();
@@ -93,27 +94,27 @@ public:
   void finalizeAverage();
 
   // Make data amp- or phase-only
-  void enforceAPonData(const String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Optionally set cross-hands weights to zero, so they are 
   //   not used (e.g., for solving) subsequently, but remain
   //   present in case a general calibration (like P for linears)
   //   is applied that will mix them with the parallel hands
-  void enforceSolveCorrWeights(const Bool phandonly=False);
+  void enforceSolveCorrWeights(const bool phandonly=false);
 
   // How many separate VisBuffers are contained herein?
-  Int nBuf() const {return nBuf_p;}
+  int nBuf() const {return nBuf_p;}
 
-  Int nAnt() const {return nAnt_p;}
-  Int nSpw() const {return nSpw_p;}
-  Int nFld() const {return nFld_p;}
+  int nAnt() const {return nAnt_p;}
+  int nSpw() const {return nSpw_p;}
+  int nFld() const {return nFld_p;}
 
   // The global timestamp
-  Double& globalTimeStamp() { return globalTimeStamp_p; };
+  double& globalTimeStamp() { return globalTimeStamp_p; };
 
   // Return reference to the indexed VisBuffer
-  CalVisBuffer& operator()(const Int& buf);
-  CalVisBuffer& operator()(const Int& spw, const Int& fld);
+  CalVisBuffer& operator()(const int& buf);
+  CalVisBuffer& operator()(const int& spw, const int& fld);
 
   // Return a map from row numbers in the VisBuffer returned by the above
   // operator()s to row numbers in the corresponding input VisBuffer.  Only
@@ -123,9 +124,9 @@ public:
   // antennas and the metadata you want also matches).  hurl controls whether
   // an exception will be thrown if the number of VisBuffers that went into the
   // output of operator() != 1.  Unfilled rows point to -1.
-  const Vector<Int>& outToInRow(const Int buf, const Bool hurl=true) const;
-  const Vector<Int>& outToInRow(const Int spw, const Int fld,
-                                const Bool hurl=true) const;
+  const Vector<int>& outToInRow(const int buf, const bool hurl=true) const;
+  const Vector<int>& outToInRow(const int spw, const int fld,
+                                const bool hurl=true) const;
 private:
 
   // Prohibit in-public null constructor, copy constructor and assignment
@@ -134,22 +135,22 @@ private:
   VisBuffGroupAcc (const VisBuffGroupAcc&);
 
   // Number of antennas, spw, fld, buffers
-  Int nAnt_p, nSpw_p, nFld_p, nBuf_p;
+  int nAnt_p, nSpw_p, nFld_p, nBuf_p;
 
   // Averaging interval
-  Double subinterval_p;
+  double subinterval_p;
 
   // Pre-normalization flag
-  Bool prenorm_p;
+  bool prenorm_p;
 
   // Per-interval timestamp averaging
-  Double globalTimeStamp_p;
+  double globalTimeStamp_p;
 
   // Averaging buffer  (length = nSpw_p x nFld_p)
-  PtrBlock<VisBuffAccumulator*> VBA_p;
+  Block<VisBuffAccumulator*> VBA_p;
   
   // Map spw,fld to the buffer id
-  Matrix<Int> spwfldids_p;
+  Matrix<int> spwfldids_p;
 
 };
 

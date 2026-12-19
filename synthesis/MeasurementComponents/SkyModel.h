@@ -30,6 +30,7 @@
 #define SYNTHESIS_SKYMODEL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <synthesis/MeasurementEquations/Iterate.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -140,22 +141,22 @@ public:
   SkyModel() : itsAlgorithm(""), itsSubAlgorithm(""), imageRegion_p(0) { }  
 
   // Number of models contained
-  virtual Int numberOfModels() = 0;
+  virtual int numberOfModels() = 0;
 
   // MFS : Number of taylor terms per model
-  virtual Int numberOfTaylorTerms() = 0;
+  virtual int numberOfTaylorTerms() = 0;
 
   // MFS : Reference Frequency
-  virtual Double getReferenceFrequency() = 0;
+  virtual double getReferenceFrequency() = 0;
 
   // MFS : Index of Taylor term in array of nmodels x ntaylorterms
-  virtual Int getTaylorIndex(Int index=0) = 0;
+  virtual int getTaylorIndex(int index=0) = 0;
 
   // Is this SkyModel solveable?
-  virtual Bool isSolveable(Int model=0) = 0;
+  virtual bool isSolveable(int model=0) = 0;
 
   // Is there a flux scale image associated with this model?
-  virtual Bool doFluxScale(Int model=0) = 0;
+  virtual bool doFluxScale(int model=0) = 0;
 
   // Initialize for gradient search
   virtual void initializeGradients() = 0;
@@ -167,59 +168,59 @@ public:
   virtual ComponentList& componentList() = 0;
 
   // Return the component list
-  virtual Bool hasComponentList() = 0;
+  virtual bool hasComponentList() = 0;
 
   // Image interface for this model (Stokes representation)
-  virtual ImageInterface<Float>& image(Int model=0) = 0;
+  virtual ImageInterface<float>& image(int model=0) = 0;
 
   // Increment in the image
-  virtual ImageInterface<Float>& deltaImage(Int model=0) = 0;
+  virtual ImageInterface<float>& deltaImage(int model=0) = 0;
 
   // Complex image (needed for e.g. RR,RL,LR,LL)
-  virtual ImageInterface<Complex>& cImage(Int model=0) = 0;
+  virtual ImageInterface<Complex>& cImage(int model=0) = 0;
 
   // Complex XFR
-  virtual ImageInterface<Complex>& XFR(Int model=0, Int numXFR=0) = 0;
-  virtual Bool hasXFR(Int model=0) = 0;
+  virtual ImageInterface<Complex>& XFR(int model=0, int numXFR=0) = 0;
+  virtual bool hasXFR(int model=0) = 0;
 
   // PSF 
-  virtual ImageInterface<Float>& PSF(Int model=0) = 0;
+  virtual ImageInterface<float>& PSF(int model=0) = 0;
 
   // Gradient of chi-squared wrt pixels
-  virtual ImageInterface<Float>& gS(Int model=0) = 0;
+  virtual ImageInterface<float>& gS(int model=0) = 0;
 
   // Grad Grad chi-squared wrt pixels (diagonal elements only)
-  virtual ImageInterface<Float>& ggS(Int model=0) = 0;
+  virtual ImageInterface<float>& ggS(int model=0) = 0;
 
   // FluxScale image:   image * fluxScale => true brightness distribution
-  virtual ImageInterface<Float>& fluxScale(Int model=0) = 0;
+  virtual ImageInterface<float>& fluxScale(int model=0) = 0;
   
   // Work image
-  virtual ImageInterface<Float>& work(Int model=0) = 0;
+  virtual ImageInterface<float>& work(int model=0) = 0;
 
   // Add to Sum weights, Chi-Squared
-  virtual void addStatistics(Float sumwt, Float chisq) = 0;
+  virtual void addStatistics(float sumwt, float chisq) = 0;
 
   // Weight per model (channels, polarizations)
-  virtual Matrix<Float>& weight(Int model=0) = 0;
+  virtual Matrix<float>& weight(int model=0) = 0;
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& se) = 0;
+  virtual bool solve (SkyEquation& se) = 0;
 
   // Is this model empty
-  virtual Bool isEmpty(Int model=0) = 0;
+  virtual bool isEmpty(int model=0) = 0;
 
   //set Algorithm (e.g clean, mem, nnls)
-  void setAlgorithm(const String& alg) {itsAlgorithm = alg;}
+  void setAlgorithm(const std::string& alg) {itsAlgorithm = alg;}
     
   // get  Algorithm
-  const String getAlgorithm() { return itsAlgorithm; }
+  const std::string getAlgorithm() { return itsAlgorithm; }
 
   // set Sub Algorithm
-  void setSubAlgorithm(const String& alg) { itsSubAlgorithm = alg; }
+  void setSubAlgorithm(const std::string& alg) { itsSubAlgorithm = alg; }
 
   // get Sub Algorithm
-  const String getSubAlgorithm() { return itsSubAlgorithm; }
+  const std::string getSubAlgorithm() { return itsSubAlgorithm; }
 
   // Set the imageregion that will be used for the next XFR generation
   // <group>
@@ -229,8 +230,8 @@ public:
   // </group>
   
 protected:
-  String itsAlgorithm;
-  String itsSubAlgorithm;
+  std::string itsAlgorithm;
+  std::string itsSubAlgorithm;
   // this ImageRegion is used to suggest the shape for the
   // XFR.  If null, then just use the shape of image(model)
   ImageRegion *imageRegion_p;

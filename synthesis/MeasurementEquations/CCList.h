@@ -91,7 +91,7 @@ public:
   // How many Stokes per flux Block?
   // How many spatial dimensions per position?
   // How many total components to allocate for?
-  CCList(const uInt nPol, const uInt nDim=2, const uInt nComp=0);
+  CCList(const unsigned int nPol, const unsigned int nDim=2, const unsigned int nComp=0);
 
   // copy constructor
   CCList(const CCList & other);
@@ -105,62 +105,62 @@ public:
   // get pointer to the Block<Int> which holds the CC's positions in pixel 
   // coordinates.  Block[nDim()*i] holds ith x, Block[nDim()*i+1] holds ith y
   // <group>
-  Int * positionPtr();
-  const Int * positionPtr() const;
+  int * positionPtr();
+  const int * positionPtr() const;
   // </group>
 
   // get pointer to the whichCC'th component's position
-  Int * pixelPosition(const uInt whichCC);
+  int * pixelPosition(const unsigned int whichCC);
 
   // Get a pointer into the Position Block for the next free
   // clean component.
   // <group>
-  Int * freePositionPtr();
-  const Int * freePositionPtr() const;
+  int * freePositionPtr();
+  const int * freePositionPtr() const;
   // </group>
 
   // get pointer to the Block<Float> which holds the CC's Flux.
   // The flux itself is a Block, as it may be 1, 2, or 4 Stokes.
   // Block[nPol()*i + iPol] holds the ith component's iPol Stokes.
   // <group>
-  Float * fluxPtr();
-  const Float * fluxPtr() const;
+  float * fluxPtr();
+  const float * fluxPtr() const;
   // </group>
 
   // get pointer to the whichCC'th component's flux
-  Float * pixelFlux(const uInt whichCC);
+  float * pixelFlux(const unsigned int whichCC);
 
   // Get a pointer into the Flux Block for the next free
   // clean component.
   // <group>
-  Float * freeFluxPtr();
-  const Float * freeFluxPtr() const;
+  float * freeFluxPtr();
+  const float * freeFluxPtr() const;
   // </group>
 
   // How many polarizations?
-  uInt nPol() const;
+  unsigned int nPol() const;
 
   // How many dimentions?
-  uInt nDim() const;
+  unsigned int nDim() const;
 
   // How many components have been filled into the list?
   // <group>
-  uInt nComp() const;
-  uInt & nComp();
+  unsigned int nComp() const;
+  unsigned int & nComp();
   // </group>
 
   // How many components have been allocated for this list?
-  uInt maxComp() const;
+  unsigned int maxComp() const;
 
   // We have free space for how many more components?
-  uInt freeComp() const;
+  unsigned int freeComp() const;
 
   // Make the list bigger or smaller
-  void resize(const uInt nComp);
+  void resize(const unsigned int nComp);
 
   // add a Component; if not enough space, resize the storage blocks
   // to 2*maxComp()+1
-  void addComp(const Block<Float> & flux, const Block<Int> & position);
+  void addComp(const Block<float> & flux, const Block<int> & position);
 
   // Sort components to be organized by tile number.
   // If the position and Flux blocks have free space at the end, it gets cut off.
@@ -172,7 +172,7 @@ public:
   // after a partial operation, and ok() fails; to turn off ok() checking,
   // set  itsSuspendOKCheck = True and remember to reset it to False
   // when the state-changing operation is complete.
-  Bool ok() const;
+  bool ok() const;
 private:
 
   // turn OFF error checking via "ok()"
@@ -181,31 +181,31 @@ private:
   // turn ON error checking vua "ok()"
   void reactivateOKCheck();
 
-  uInt itsPol;
-  uInt itsDim;
-  uInt itsComp; 
-  Block<Float> itsFlux;
-  Block<Int> itsPos;
-  Bool itsSuspendOKCheck;
+  unsigned int itsPol;
+  unsigned int itsDim;
+  unsigned int itsComp;
+  Block<float> itsFlux;
+  Block<int> itsPos;
+  bool itsSuspendOKCheck;
 };
 
 
-inline uInt CCList::nPol() const {
+inline unsigned int CCList::nPol() const {
   DebugAssert(ok(), AipsError);
   return itsPol;
 };
 
-inline uInt CCList::nDim() const {
+inline unsigned int CCList::nDim() const {
   DebugAssert(ok(), AipsError);
   return itsDim;
 };
 
-inline uInt CCList::nComp() const {
+inline unsigned int CCList::nComp() const {
   DebugAssert(ok(), AipsError);
   return itsComp;
 };
 
-inline uInt & CCList::nComp() {
+inline unsigned int & CCList::nComp() {
   DebugAssert(ok(), AipsError);
   return itsComp;
 };

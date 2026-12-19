@@ -25,6 +25,8 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/MatrixMath.h>
@@ -51,7 +53,6 @@
 #include <casacore/casa/Utilities/GenSort.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/Fallible.h>
 
 #include <casacore/casa/BasicSL/Constants.h>
 
@@ -63,18 +64,18 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
  
-Bool MatrixCleaner::validatePsf(const Matrix<Float> & psf)
+bool MatrixCleaner::validatePsf(const Matrix<float> & psf)
 {
   LogIO os(LogOrigin("MatrixCleaner", "validatePsf()", WHERE));
   
   // Find the peak of the raw Psf
   AlwaysAssert(psf.shape().product() != 0, AipsError);
-  Float maxPsf=0;
+  float maxPsf=0;
   itsPositionPeakPsf=IPosition(psf.shape().nelements(), 0);
   findMaxAbs(psf, maxPsf, itsPositionPeakPsf);
   os << "Peak of PSF = " << maxPsf << " at " << itsPositionPeakPsf
      << LogIO::POST;
-  return True;
+  return true;
 }
   
  
@@ -82,48 +83,48 @@ MatrixCleaner::MatrixCleaner():
   itsScaleSizes(0),
   itsMaximumResidual(0.0),
   itsStrengthOptimum(0.0),
-  itsChoose(True),
-  itsDoSpeedup(False),
-  itsIgnoreCenterBox(False),
+  itsChoose(true),
+  itsDoSpeedup(false),
+  itsIgnoreCenterBox(false),
   itsSmallScaleBias(0.6),
-  itsStopAtLargeScaleNegative(False),
+  itsStopAtLargeScaleNegative(false),
   itsStopPointMode(-1),
-  itsDidStopPointMode(False),
-  itsJustStarting(True),
+  itsDidStopPointMode(false),
+  itsJustStarting(true),
   itsMaskThreshold(0.9),
   psfShape_p(0),
-  noClean_p(False)
+  noClean_p(false)
 {
-  itsMemoryMB=Double(HostInfo::memoryTotal()/1024)/16.0;
+  itsMemoryMB=double(HostInfo::memoryTotal()/1024)/16.0;
   itsScales.resize(0);
   itsScaleXfrs.resize(0);
   itsDirtyConvScales.resize(0);
   itsPsfConvScales.resize(0);
   itsScaleMasks.resize(0);
-  itsScalesValid = False;
+  itsScalesValid = false;
   itsStartingIter = 0;
   itsFracThreshold=Quantity(0.0, "%");
 }
 
  
 
-MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
-				  const Matrix<Float> &dirty):
+MatrixCleaner::MatrixCleaner(const Matrix<float> & psf,
+				  const Matrix<float> &dirty):
   itsScaleSizes(0),
   itsMaximumResidual(0.0),
   itsStrengthOptimum(0.),
-  itsChoose(True),
-  itsDoSpeedup(False),
-  itsIgnoreCenterBox(False),
+  itsChoose(true),
+  itsDoSpeedup(false),
+  itsIgnoreCenterBox(false),
   itsSmallScaleBias(0.6),
-  itsStopAtLargeScaleNegative(False),
+  itsStopAtLargeScaleNegative(false),
   itsStopPointMode(-1),
-  itsDidStopPointMode(False),
-  itsJustStarting(True),
-  noClean_p(False)
+  itsDidStopPointMode(false),
+  itsJustStarting(true),
+  noClean_p(false)
 {
   AlwaysAssert(validatePsf(psf), AipsError);
-  psfShape_p.resize(0, False);
+  psfShape_p.resize(0, false);
   psfShape_p=psf.shape();
   // Check that everything is the same dimension and that none of the
   // dimensions is zero length.
@@ -138,9 +139,9 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
 
   // Ah, but when we are doing a mosaic, its actually worse than this!
   // So, we pass it in
-  itsMemoryMB=Double(HostInfo::memoryTotal()/1024)/16.0;
+  itsMemoryMB=double(HostInfo::memoryTotal()/1024)/16.0;
 
-  itsDirty.reset(new Matrix<Float>(dirty.shape()));
+  itsDirty.reset(new Matrix<float>(dirty.shape()));
   itsDirty->assign(dirty);
   setPsf(psf);
   itsScales.resize(0);
@@ -148,18 +149,18 @@ MatrixCleaner::MatrixCleaner(const Matrix<Float> & psf,
   itsDirtyConvScales.resize(0);
   itsPsfConvScales.resize(0);
   itsScaleMasks.resize(0);
-  itsScalesValid = False;
+  itsScalesValid = false;
   itsStartingIter = 0;
   itsFracThreshold=Quantity(0.0, "%");
 }
 
 
-void MatrixCleaner::setPsf(const Matrix<Float>& psf){
+void MatrixCleaner::setPsf(const Matrix<float>& psf){
   itsXfr.reset(new Matrix<Complex>());
   AlwaysAssert(validatePsf(psf), AipsError);
-  psfShape_p.resize(0, False);
+  psfShape_p.resize(0, false);
   psfShape_p=psf.shape();
-  FFTServer<Float,Complex> fft(psf.shape()); 
+  FFTServer<float,Complex> fft(psf.shape());
   fft.fft0(*itsXfr, psf);
   //cout << "shapes " << itsXfr->shape() << " psf " << psf.shape() << endl;
 }
@@ -191,7 +192,7 @@ MatrixCleaner & MatrixCleaner::operator=(const MatrixCleaner & other) {
     itsJustStarting = other.itsJustStarting;
     itsStrengthOptimum = other.itsStrengthOptimum;
     itsMaskThreshold = other.itsMaskThreshold;
-    psfShape_p.resize(0, False);
+    psfShape_p.resize(0, false);
     psfShape_p=other.psfShape_p;
     noClean_p=other.noClean_p;
   }
@@ -207,16 +208,16 @@ MatrixCleaner::~MatrixCleaner()
 
 void MatrixCleaner::makeDirtyScales(){
 
-  if(!itsScalesValid || itsNscales < 1 || !itsDirty || (itsNscales != Int(itsScaleXfrs.nelements())) )
+  if(!itsScalesValid || itsNscales < 1 || !itsDirty || (itsNscales != int(itsScaleXfrs.nelements())) )
     return;
 
   if( (psfShape_p) != (itsDirty->shape()))
     throw(AipsError("PSF and Dirty array are not of the same shape"));
   Matrix<Complex> dirtyFT;
-  FFTServer<Float,Complex> fft(itsDirty->shape());
+  FFTServer<float,Complex> fft(itsDirty->shape());
   fft.fft0(dirtyFT, *itsDirty);
-  itsDirtyConvScales.resize(itsNscales, True);
-  Int scale=0;
+  itsDirtyConvScales.resize(itsNscales, true);
+  int scale=0;
   //Having problem with fftw and omp
   // #pragma omp parallel default(shared) private(scale) firstprivate(fft)
   {
@@ -227,15 +228,15 @@ void MatrixCleaner::makeDirtyScales(){
       // Dirty * scale
       //      cout << "scale " << scale << " itsScaleptr " << &(itsScaleXfrs[scale]) << "\n"<< endl;
       
-      itsDirtyConvScales[scale]=Matrix<Float>(itsDirty->shape());
+      itsDirtyConvScales[scale]=Matrix<float>(itsDirty->shape());
       cWork=((dirtyFT)*(itsScaleXfrs[scale]));
-      fft.fft0((itsDirtyConvScales[scale]), cWork, False);
-      fft.flip((itsDirtyConvScales[scale]), False, False);
+      fft.fft0((itsDirtyConvScales[scale]), cWork, false);
+      fft.flip((itsDirtyConvScales[scale]), false, false);
     }
   }
   
 } 
-void MatrixCleaner::update(const Matrix<Float> &dirty)
+void MatrixCleaner::update(const Matrix<float> &dirty)
 {
   itsDirty->assign(dirty);
 
@@ -250,17 +251,17 @@ void MatrixCleaner::update(const Matrix<Float> &dirty)
 
 
 // add a mask image
-void MatrixCleaner::setMask(Matrix<Float> & mask, const Float& maskThreshold) 
+void MatrixCleaner::setMask(Matrix<float> & mask, const float& maskThreshold)
 {
   itsMaskThreshold = maskThreshold;
   IPosition maskShape = mask.shape();
 
   //cerr << "Mask Shape " << mask.shape() << endl;
   // This is not needed after the first steps
-  itsMask.reset(new Matrix<Float>(mask.shape()));
+  itsMask.reset(new Matrix<float>(mask.shape()));
   itsMask->assign(mask);
   if(max(*itsMask) < itsMaskThreshold)
-    noClean_p=True;
+    noClean_p=true;
 
 
   if (itsScalesValid) {
@@ -269,18 +270,18 @@ void MatrixCleaner::setMask(Matrix<Float> & mask, const Float& maskThreshold)
 
 }
 
-Bool MatrixCleaner::setcontrol(CleanEnums::CleanType cleanType,
-				   const Int niter,
-				   const Float gain,
+bool MatrixCleaner::setcontrol(CleanEnums::CleanType cleanType,
+				   const int niter,
+				   const float gain,
 				   const Quantity& threshold)
 {
   return setcontrol(cleanType, niter, gain, threshold, Quantity(0.0, "%"));
 }
 
 // Set up the control parameters
-Bool MatrixCleaner::setcontrol(CleanEnums::CleanType cleanType,
-				   const Int niter,
-				   const Float gain,
+bool MatrixCleaner::setcontrol(CleanEnums::CleanType cleanType,
+				   const int niter,
+				   const float gain,
 				   const Quantity& aThreshold,
 				   const Quantity& fThreshold)
 {
@@ -289,29 +290,29 @@ Bool MatrixCleaner::setcontrol(CleanEnums::CleanType cleanType,
   itsGain=gain;
   itsThreshold=aThreshold;
   itsFracThreshold=fThreshold;
-  return True;
+  return true;
 }
 
 // Set up speedup parameters
-void MatrixCleaner::speedup(const Float nDouble)
+void MatrixCleaner::speedup(const float nDouble)
 {
-  itsDoSpeedup=True;
+  itsDoSpeedup=true;
   itsNDouble = nDouble;
 };
 
 
 
 // Do the clean as set up
-Int MatrixCleaner::clean(Matrix<Float>& model,
-			      Bool showProgress)
+int MatrixCleaner::clean(Matrix<float>& model,
+			      bool showProgress)
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
 
   LogIO os(LogOrigin("MatrixCleaner", "clean()", WHERE));
 
-  Float tmpMaximumResidual=0.0;
+  float tmpMaximumResidual=0.0;
 
-  Int nScalesToClean=itsNscales;
+  int nScalesToClean=itsNscales;
   if (itsCleanType==CleanEnums::HOGBOM) {
     os << LogIO::NORMAL1 << "Hogbom clean algorithm" << LogIO::POST;
     nScalesToClean=1;
@@ -325,8 +326,8 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     }
   }
 
-  Int scale;
-  Vector<Float> scaleBias(nScalesToClean);
+  int scale;
+  Vector<float> scaleBias(nScalesToClean);
   if (nScalesToClean > 1) {
     os << LogIO::NORMAL1 << "Scale biases =";
     for (scale=0;scale<nScalesToClean;scale++) {
@@ -343,8 +344,8 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
   AlwaysAssert(itsScalesValid, AipsError);
 
   // Find the peaks of the convolved Psfs
-  Vector<Float> maxPsfConvScales(nScalesToClean);
-  Int naxes=model.shape().nelements();
+  Vector<float> maxPsfConvScales(nScalesToClean);
+  int naxes=model.shape().nelements();
   #pragma omp parallel default(shared) private(scale)
   { 
     #pragma omp for 
@@ -387,18 +388,18 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     }
 
     
-    Int nx=model.shape()(0);
-    Int ny=model.shape()(1);
+    int nx=model.shape()(0);
+    int ny=model.shape()(1);
     
     
     AlwaysAssert(itsMask->shape()(0)==nx, AipsError);
     AlwaysAssert(itsMask->shape()(1)==ny, AipsError);    
-    Int xbeg=nx-1;
-    Int ybeg=ny-1;
-    Int xend=0;
-    Int yend=0;
-    for (Int iy=0;iy<ny;iy++) {
-      for (Int ix=0;ix<nx;ix++) {
+    int xbeg=nx-1;
+    int ybeg=ny-1;
+    int xend=0;
+    int yend=0;
+    for (int iy=0;iy<ny;iy++) {
+      for (int ix=0;ix<nx;ix++) {
 	if((*itsMask)(ix,iy)>0.000001) {
 	  xbeg=min(xbeg,ix);
 	  ybeg=min(ybeg,iy);
@@ -433,7 +434,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     }
     else {
       os << "Cleaning inner quarter of the image" << LogIO::POST;
-      for (Int i=0;i<Int(model.shape().nelements());i++) {
+      for (int i=0;i<int(model.shape().nelements());i++) {
 	blcDirty(i)=model.shape()(i)/4;
 	trcDirty(i)=blcDirty(i)+model.shape()(i)/2-1;
 	if(trcDirty(i)<0) trcDirty(i)=1;
@@ -442,28 +443,28 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
   }
   LCBox centerBox(blcDirty, trcDirty, model.shape());
 
-  Block<Matrix<Float> > scaleMaskSubs;
+  Block<Matrix<float> > scaleMaskSubs;
   if (itsMask)  {
     scaleMaskSubs.resize(itsNscales);
-    for (Int is=0; is < itsNscales; is++) {
+    for (int is=0; is < itsNscales; is++) {
       scaleMaskSubs[is] = ((itsScaleMasks[is]))(blcDirty, trcDirty);
     }
   }
 
   // Start the iteration
-  Vector<Float> maxima(nScalesToClean);
+  Vector<float> maxima(nScalesToClean);
   Block<IPosition> posMaximum(nScalesToClean);
-  Vector<Float> totalFluxScale(nScalesToClean); totalFluxScale=0.0;
-  Float totalFlux=0.0;
-  Int converged=0;
-  Int stopPointModeCounter = 0;
-  Int optimumScale=0;
+  Vector<float> totalFluxScale(nScalesToClean); totalFluxScale=0.0;
+  float totalFlux=0.0;
+  int converged=0;
+  int stopPointModeCounter = 0;
+  int optimumScale=0;
   itsStrengthOptimum=0.0;
   IPosition positionOptimum(model.shape().nelements(), 0);
   os << "Starting iteration"<< LogIO::POST;
 
   itsIteration = itsStartingIter;
-  for (Int ii=itsStartingIter; ii < itsMaxNiter; ii++) {
+  for (int ii=itsStartingIter; ii < itsMaxNiter; ii++) {
     itsIteration++;
     // Find the peak residual
     itsStrengthOptimum = 0.0;
@@ -474,7 +475,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       #pragma omp  for 
       for (scale=0; scale<nScalesToClean; scale++) {
 	// Find absolute maximum for the dirty image
-	Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blcDirty,trcDirty);
+	Matrix<float> dirtySub=(itsDirtyConvScales[scale])(blcDirty,trcDirty);
 	maxima(scale)=0;
 	posMaximum[scale]=IPosition(model.shape().nelements(), 0);
 	
@@ -545,7 +546,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 	os << "Cleaned " << stopPointModeCounter << 
 	  " consecutive components from the smallest scale, stopping prematurely"
 	   << LogIO::POST;
-	itsDidStopPointMode = True;
+	itsDidStopPointMode = true;
 	converged = -1;
 	break;
       }
@@ -589,14 +590,14 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       }
     }
 
-    Float scaleFactor;
+    float scaleFactor;
     scaleFactor=itsGain*itsStrengthOptimum;
 
     // Continuing: subtract the peak that we found from all dirty images
     // Define a subregion so that that the peak is centered
     IPosition support(model.shape());
-    support(0)=max(Int(itsScaleSizes(itsNscales-1)+0.5), support(0));
-    support(1)=max(Int(itsScaleSizes(itsNscales-1)+0.5), support(1));
+    support(0)=max(int(itsScaleSizes(itsNscales-1)+0.5), support(0));
+    support(1)=max(int(itsScaleSizes(itsNscales-1)+0.5), support(1));
 
     IPosition inc(model.shape().nelements(), 1);
     //cout << "support " << support.asVector()  << endl;
@@ -624,8 +625,8 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     //    LCBox subRegion(blc, trc, model.shape());
     //  LCBox subRegionPsf(blcPsf, trcPsf, model.shape());
     
-    Matrix<Float> modelSub=model(blc, trc);
-    Matrix<Float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
+    Matrix<float> modelSub=model(blc, trc);
+    Matrix<float> scaleSub=(itsScales[optimumScale])(blcPsf,trcPsf);
     
  
     // Now do the addition of this scale to the model image....
@@ -636,9 +637,9 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
       #pragma omp  for 			
       for (scale=0;scale<nScalesToClean;scale++) {
       
-	Matrix<Float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
+	Matrix<float> dirtySub=(itsDirtyConvScales[scale])(blc,trc);
 	//AlwaysAssert(itsPsfConvScales[index(scale,optimumScale)], AipsError);
-	Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
+	Matrix<float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
 	dirtySub -= scaleFactor*psfSub;
 	    
       }
@@ -670,15 +671,15 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 
 
 
-Bool MatrixCleaner::findMaxAbs(const Matrix<Float>& lattice,
-					  Float& maxAbs,
+bool MatrixCleaner::findMaxAbs(const Matrix<float>& lattice,
+					  float& maxAbs,
 					  IPosition& posMaxAbs)
 {
 
   posMaxAbs = IPosition(lattice.shape().nelements(), 0);
   maxAbs=0.0;
 
-  Float minVal;
+  float minVal;
   IPosition posmin(lattice.shape().nelements(), 0);
   minMax(minVal, maxAbs, posmin, posMaxAbs, lattice);
   //cout << "min " << minVal << "  " << maxAbs << "   " << max(lattice) << endl;
@@ -686,22 +687,22 @@ Bool MatrixCleaner::findMaxAbs(const Matrix<Float>& lattice,
     maxAbs=minVal;
     posMaxAbs=posmin;
   }
-  return True;
+  return true;
 }
 
 
 
 
 
-Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
-					      const Matrix<Float>& mask,
-					      Float& maxAbs,
+bool MatrixCleaner::findMaxAbsMask(const Matrix<float>& lattice,
+					      const Matrix<float>& mask,
+					      float& maxAbs,
 					      IPosition& posMaxAbs)
 {
 
   posMaxAbs = IPosition(lattice.shape().nelements(), 0);
   maxAbs=0.0;
-  Float minVal;
+  float minVal;
   IPosition posmin(lattice.shape().nelements(), 0);
   minMaxMasked(minVal, maxAbs, posmin, posMaxAbs, lattice, mask);
   if(abs(minVal) > abs(maxAbs)){
@@ -709,12 +710,12 @@ Bool MatrixCleaner::findMaxAbsMask(const Matrix<Float>& lattice,
     posMaxAbs=posmin;
   }
  
-  return True;
+  return true;
 }
 
 
 
-Bool MatrixCleaner::setscales(const Int nscales, const Float scaleInc)
+bool MatrixCleaner::setscales(const int nscales, const float scaleInc)
 {
   LogIO os(LogOrigin("deconvolver", "setscales()", WHERE));
 
@@ -725,15 +726,15 @@ Bool MatrixCleaner::setscales(const Int nscales, const Float scaleInc)
     itsNscales=5;
   }
   
-  Vector<Float> scaleSizes(itsNscales);
+  Vector<float> scaleSizes(itsNscales);
   
   // Validate scales
   os << "Creating " << itsNscales << " scales" << LogIO::POST;
   scaleSizes(0) = 0.00001 * scaleInc;
   os << "scale 1 = 0.0 arcsec" << LogIO::POST;
-  for (Int scale=1; scale<itsNscales;scale++) {
+  for (int scale=1; scale<itsNscales;scale++) {
     scaleSizes(scale) =
-      scaleInc * pow(10.0, (Float(scale)-2.0)/2.0);
+      scaleInc * pow(10.0, (float(scale)-2.0)/2.0);
     os << "scale " << scale+1 << " = " << scaleSizes(scale)
        << " arcsec" << LogIO::POST;
   }
@@ -743,9 +744,9 @@ Bool MatrixCleaner::setscales(const Int nscales, const Float scaleInc)
 }
 
 
-void MatrixCleaner::setDirty(const Matrix<Float>& dirty){
+void MatrixCleaner::setDirty(const Matrix<float>& dirty){
 
-  itsDirty.reset(new Matrix<Float>(dirty.shape()));
+  itsDirty.reset(new Matrix<float>(dirty.shape()));
   itsDirty->assign(dirty);
   
   
@@ -755,7 +756,7 @@ void MatrixCleaner::setDirty(const Matrix<Float>& dirty){
 //Define the scales without doing anything else
 // user will call make makePsfScales and makeDirtyScales like an adult in the know
 
-void MatrixCleaner::defineScales(const Vector<Float>& scaleSizes){
+void MatrixCleaner::defineScales(const Vector<float>& scaleSizes){
   if(itsScales.nelements()>0) {
     destroyScales();
   }
@@ -764,8 +765,8 @@ void MatrixCleaner::defineScales(const Vector<Float>& scaleSizes){
   itsNscales=scaleSizes.nelements();
   itsScaleSizes.resize(itsNscales);
   itsScaleSizes=scaleSizes;  // make a copy that we can call our own
-  GenSort<Float>::sort(itsScaleSizes);
-  itsScalesValid=False;
+  GenSort<float>::sort(itsScaleSizes);
+  itsScalesValid=false;
 }
 
 void MatrixCleaner::makePsfScales(){
@@ -775,13 +776,13 @@ void MatrixCleaner::makePsfScales(){
   if(!itsXfr)
     throw(AipsError("Psf is not defined"));
   destroyScales();
-  itsScales.resize(itsNscales, True);
-  itsScaleXfrs.resize(itsNscales, True);
-  itsPsfConvScales.resize((itsNscales+1)*(itsNscales+1), True);
-  FFTServer<Float,Complex> fft(psfShape_p);
-  Int scale=0;
+  itsScales.resize(itsNscales, true);
+  itsScaleXfrs.resize(itsNscales, true);
+  itsPsfConvScales.resize((itsNscales+1)*(itsNscales+1), true);
+  FFTServer<float,Complex> fft(psfShape_p);
+  int scale=0;
   for(scale=0; scale<itsNscales;scale++) {
-    itsScales[scale] = Matrix<Float>(psfShape_p);
+    itsScales[scale] = Matrix<float>(psfShape_p);
     makeScale(itsScales[scale], itsScaleSizes(scale));
     itsScaleXfrs[scale] = Matrix<Complex> ();
     fft.fft0(itsScaleXfrs[scale], itsScales[scale]);
@@ -791,51 +792,51 @@ void MatrixCleaner::makePsfScales(){
   for (scale=0; scale<itsNscales;scale++) {
     os << "Calculating convolutions for scale " << scale << LogIO::POST;
     //PSF * scale
-    itsPsfConvScales[scale] = Matrix<Float>(psfShape_p);
+    itsPsfConvScales[scale] = Matrix<float>(psfShape_p);
     cWork=((*itsXfr)*(itsScaleXfrs[scale]));
     //cout << "shape "  << cWork.shape() << "   " << itsPsfConvScales[scale].shape() << endl;
 
-    fft.fft0((itsPsfConvScales[scale]), cWork, False);
-    fft.flip(itsPsfConvScales[scale], False, False);
+    fft.fft0((itsPsfConvScales[scale]), cWork, false);
+    fft.flip(itsPsfConvScales[scale], false, false);
     
     //cout << "psf scale " << scale << " " << max(itsPsfConvScales[scale]) << " " << min(itsPsfConvScales[scale]) << endl;
 
-    for (Int otherscale=scale;otherscale<itsNscales;otherscale++) {
+    for (int otherscale=scale;otherscale<itsNscales;otherscale++) {
       
-      AlwaysAssert(index(scale, otherscale)<Int(itsPsfConvScales.nelements()),
+      AlwaysAssert(index(scale, otherscale)<int(itsPsfConvScales.nelements()),
 		   AipsError);
       
       // PSF *  scale * otherscale
-      itsPsfConvScales[index(scale,otherscale)] =Matrix<Float>(psfShape_p);
+      itsPsfConvScales[index(scale,otherscale)] =Matrix<float>(psfShape_p);
       cWork=((*itsXfr)*conj(itsScaleXfrs[scale])*(itsScaleXfrs[otherscale]));
-      fft.fft0(itsPsfConvScales[index(scale,otherscale)], cWork, False);
+      fft.fft0(itsPsfConvScales[index(scale,otherscale)], cWork, false);
       //For some reason this complex->real fft  does not need a flip ...may be because conj(a)*a is real
       //fft.flip(*itsPsfConvScales[index(scale,otherscale)], False, False);
     }
   }
   
-  itsScalesValid=True;
+  itsScalesValid=true;
 
 }
 
 // We calculate all the scales and the corresponding convolutions
 // and cross convolutions.
 
-Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
+bool MatrixCleaner::setscales(const Vector<float>& scaleSizes)
 {
   LogIO os(LogOrigin("MatrixCleaner", "setscales()", WHERE));
 
-  Int scale;
+  int scale;
 
   defineScales(scaleSizes);
 
   // Residual, psf, and mask, plus cross terms
   // e.g. for 5 scales this is 45. for 6 it is 60.
-  Int nImages=3*itsNscales+itsNscales*(itsNscales+1);
+  int nImages=3*itsNscales+itsNscales*(itsNscales+1);
   os << "Expect to use "  << nImages << " scratch images" << LogIO::POST;
 
   // Now we can update the size of memory allocated
-  itsMemoryMB=0.5*Double(HostInfo::memoryTotal()/1024)/Double(nImages);
+  itsMemoryMB=0.5*double(HostInfo::memoryTotal()/1024)/double(nImages);
   os << "Maximum memory allocated per image "  << itsMemoryMB << "MB" << LogIO::POST;
 
   itsDirtyConvScales.resize(itsNscales);
@@ -853,7 +854,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
 
   AlwaysAssert(static_cast<bool>(itsDirty), AipsError);
 
-  FFTServer<Float,Complex> fft(itsDirty->shape());
+  FFTServer<float,Complex> fft(itsDirty->shape());
 
   Matrix<Complex> dirtyFT;
   fft.fft0(dirtyFT, *itsDirty);
@@ -865,7 +866,7 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
     for (scale=0; scale<itsNscales;scale++) {
       os << "Calculating scale image and Fourier transform for scale " << scale << LogIO::POST;
       //cout << "Calculating scale image and Fourier transform for scale " << scale << endl;
-      itsScales[scale] = Matrix<Float>(itsDirty->shape());
+      itsScales[scale] = Matrix<float>(itsDirty->shape());
       //AlwaysAssert(itsScales[scale], AipsError);
       // First make the scale
       makeScale(itsScales[scale], scaleSizes(scale));
@@ -880,17 +881,17 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
     os << "Calculating convolutions for scale " << scale << LogIO::POST;
     
     // PSF * scale
-     itsPsfConvScales[scale] = Matrix<Float>(itsDirty->shape());
+     itsPsfConvScales[scale] = Matrix<float>(itsDirty->shape());
 
     cWork=((*itsXfr)*(itsScaleXfrs[scale]));
 
-    fft.fft0((itsPsfConvScales[scale]), cWork, False);
-    fft.flip(itsPsfConvScales[scale], False, False);
+    fft.fft0((itsPsfConvScales[scale]), cWork, false);
+    fft.flip(itsPsfConvScales[scale], false, false);
     
-    itsDirtyConvScales[scale] = Matrix<Float>(itsDirty->shape());
+    itsDirtyConvScales[scale] = Matrix<float>(itsDirty->shape());
     cWork=((dirtyFT)*(itsScaleXfrs[scale]));
-    fft.fft0(itsDirtyConvScales[scale], cWork, False);
-    fft.flip(itsDirtyConvScales[scale], False, False);
+    fft.fft0(itsDirtyConvScales[scale], cWork, false);
+    fft.flip(itsDirtyConvScales[scale], false, false);
     ///////////
     /*
     {
@@ -904,66 +905,66 @@ Bool MatrixCleaner::setscales(const Vector<Float>& scaleSizes)
       CoordinateSystem csys;
       csys.addCoordinate(tab1);
       csys.addCoordinate(tab2);
-      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+String::toString(scale));
+      PagedImage<Float> limage(itsPsfConvScales[scale].shape(), csys, "psfconvscale_"+casacore::ValueToString(scale));
       limage.put(itsPsfConvScales[scale]);
     }
     */
       ///////////
 
-    for (Int otherscale=scale;otherscale<itsNscales;otherscale++) {
+    for (int otherscale=scale;otherscale<itsNscales;otherscale++) {
       
-      AlwaysAssert(index(scale, otherscale)<Int(itsPsfConvScales.nelements()),
+      AlwaysAssert(index(scale, otherscale)<int(itsPsfConvScales.nelements()),
 		   AipsError);
       
       // PSF *  scale * otherscale
-       itsPsfConvScales[index(scale,otherscale)] =Matrix<Float>(itsDirty->shape());
+       itsPsfConvScales[index(scale,otherscale)] =Matrix<float>(itsDirty->shape());
       cWork=((*itsXfr)*conj(itsScaleXfrs[scale])*(itsScaleXfrs[otherscale]));
-      fft.fft0(itsPsfConvScales[index(scale,otherscale)], cWork, False);
+      fft.fft0(itsPsfConvScales[index(scale,otherscale)], cWork, false);
       //fft.flip(*itsPsfConvScales[index(scale,otherscale)], False, False);
     }
   }
 
-  itsScalesValid=True;
+  itsScalesValid=true;
 
   if (itsMask) {
     makeScaleMasks();
   }
 
-  return True;
+  return true;
 }
   
 // Make a single scale size image
-void MatrixCleaner::makeScale(Matrix<Float>& iscale, const Float& scaleSize) 
+void MatrixCleaner::makeScale(Matrix<float>& iscale, const float& scaleSize)
 {
   
-  Int nx=iscale.shape()(0);
-  Int ny=iscale.shape()(1);
+  int nx=iscale.shape()(0);
+  int ny=iscale.shape()(1);
   //Matrix<Float> iscale(nx, ny);
   iscale=0.0;
   
-  Double refi=nx/2;
-  Double refj=ny/2;
+  double refi=nx/2;
+  double refj=ny/2;
   
   if(scaleSize==0.0) {
-    iscale(Int(refi), Int(refj)) = 1.0;
+    iscale(int(refi), int(refj)) = 1.0;
   }
   else {
     AlwaysAssert(scaleSize>0.0,AipsError);
 
-    Int mini = max( 0, (Int)(refi-scaleSize));
-    Int maxi = min(nx-1, (Int)(refi+scaleSize));
-    Int minj = max( 0, (Int)(refj-scaleSize));
-    Int maxj = min(ny-1, (Int)(refj+scaleSize));
+    int mini = max( 0, (int)(refi-scaleSize));
+    int maxi = min(nx-1, (int)(refi+scaleSize));
+    int minj = max( 0, (int)(refj-scaleSize));
+    int maxj = min(ny-1, (int)(refj+scaleSize));
 
-    Float ypart=0.0;
-    Float volume=0.0;
-    Float rad2=0.0;
-    Float rad=0.0;
+    float ypart=0.0;
+    float volume=0.0;
+    float rad2=0.0;
+    float rad=0.0;
 
-    for (Int j=minj;j<=maxj;j++) {
-      ypart = square( (refj - (Double)(j)) / scaleSize );
-      for (Int i=mini;i<=maxi;i++) {
-	rad2 =  ypart + square( (refi - (Double)(i)) / scaleSize );
+    for (int j=minj;j<=maxj;j++) {
+      ypart = square( (refj - (double)(j)) / scaleSize );
+      for (int i=mini;i<=maxi;i++) {
+	rad2 =  ypart + square( (refi - (double)(i)) / scaleSize );
 	if (rad2 < 1.0) {
 	  if (rad2 <= 0.0) {
 	    rad = 0.0;
@@ -983,17 +984,17 @@ void MatrixCleaner::makeScale(Matrix<Float>& iscale, const Float& scaleSize)
 }
 
 // Calculate the spheroidal function
-Float MatrixCleaner::spheroidal(Float nu) {
+float MatrixCleaner::spheroidal(float nu) {
   
   if (nu <= 0) {
     return 1.0;
   } else if (nu >= 1.0) {
     return 0.0;
   } else {
-    uInt np = 5;
-    uInt nq = 3;
-    Matrix<Float> p(np, 2);
-    Matrix<Float> q(nq, 2);
+    unsigned int np = 5;
+    unsigned int nq = 3;
+    Matrix<float> p(np, 2);
+    Matrix<float> q(nq, 2);
     p(0,0) = 8.203343e-2;
     p(1,0) = -3.644705e-1;
     p(2,0) =  6.278660e-1;
@@ -1010,8 +1011,8 @@ Float MatrixCleaner::spheroidal(Float nu) {
     q(0,1) = 1.0000000e0;
     q(1,1) = 9.599102e-1;
     q(2,1) = 2.918724e-1;
-    uInt part = 0;
-    Float nuend = 0.0;
+    unsigned int part = 0;
+    float nuend = 0.0;
     if (nu >= 0.0 && nu < 0.75) {
       part = 0;
       nuend = 0.75;
@@ -1020,15 +1021,15 @@ Float MatrixCleaner::spheroidal(Float nu) {
       nuend = 1.0;
     }
 
-    Float top = p(0,part);
-    Float delnusq = pow(nu,2.0) - pow(nuend,2.0);
-    uInt k;
+    float top = p(0,part);
+    float delnusq = pow(nu,2.0) - pow(nuend,2.0);
+    unsigned int k;
     for (k=1; k<np; k++) {
-      top += p(k, part) * pow(delnusq, (Float)k);
+      top += p(k, part) * pow(delnusq, (float)k);
     }
-    Float bot = q(0, part);
+    float bot = q(0, part);
     for (k=1; k<nq; k++) {
-      bot += q(k,part) * pow(delnusq, (Float)k);
+      bot += q(k,part) * pow(delnusq, (float)k);
     }
     
     if (bot != 0.0) {
@@ -1041,7 +1042,7 @@ Float MatrixCleaner::spheroidal(Float nu) {
 
 
 // Calculate index into PsfConvScales
-Int MatrixCleaner::index(const Int scale, const Int otherscale) {
+int MatrixCleaner::index(const int scale, const int otherscale) {
   if(otherscale>scale) {
     return scale + itsNscales*(otherscale+1);
   }
@@ -1051,50 +1052,50 @@ Int MatrixCleaner::index(const Int scale, const Int otherscale) {
 }
   
 
-Bool MatrixCleaner::destroyScales()
+bool MatrixCleaner::destroyScales()
 {
-  if(!itsScalesValid) return True;
-  for(uInt scale=0; scale<itsScales.nelements();scale++) {
+  if(!itsScalesValid) return true;
+  for(unsigned int scale=0; scale<itsScales.nelements();scale++) {
     //if(itsScales[scale]) delete itsScales[scale];
     itsScales[scale].resize();
   }
-  for(uInt scale=0; scale<itsScaleXfrs.nelements();scale++) {
+  for(unsigned int scale=0; scale<itsScaleXfrs.nelements();scale++) {
     //if(itsScaleXfrs[scale]) delete itsScaleXfrs[scale];
     itsScaleXfrs[scale].resize();
   }
-  for(uInt scale=0; scale<itsDirtyConvScales.nelements();scale++) {
+  for(unsigned int scale=0; scale<itsDirtyConvScales.nelements();scale++) {
     //if(itsDirtyConvScales[scale]) delete itsDirtyConvScales[scale];
     itsDirtyConvScales[scale].resize();
   }
-  for(uInt scale=0; scale<itsPsfConvScales.nelements();scale++) {
+  for(unsigned int scale=0; scale<itsPsfConvScales.nelements();scale++) {
     //if(itsPsfConvScales[scale]) delete itsPsfConvScales[scale];
     itsPsfConvScales[scale].resize();
   }
   destroyMasks();
-  itsScales.resize(0, True);
-  itsDirtyConvScales.resize(0,True);
-  itsPsfConvScales.resize(0, True);
-  itsScalesValid=False;
-  return True;
+  itsScales.resize(0, true);
+  itsDirtyConvScales.resize(0,true);
+  itsPsfConvScales.resize(0, true);
+  itsScalesValid=false;
+  return true;
 }
 
 
 
-Bool MatrixCleaner::destroyMasks()
+bool MatrixCleaner::destroyMasks()
 {
-  for(uInt scale=0; scale<itsScaleMasks.nelements();scale++) {
+  for(unsigned int scale=0; scale<itsScaleMasks.nelements();scale++) {
     //if(itsScaleMasks[scale]) delete itsScaleMasks[scale];
     itsScaleMasks[scale].resize();
   }
   itsScaleMasks.resize(0);
-  return True;
+  return true;
 };
 
 void MatrixCleaner::unsetMask()
 {
   destroyMasks();
   itsMask.reset();
-  noClean_p=False;
+  noClean_p=false;
 }
 
 
@@ -1104,10 +1105,10 @@ void MatrixCleaner::unsetMask()
 // with only 1.0 or 0.0 values, and assuming the Scale images have
 // a finite extent equal to +/- itsScaleSizes(scale)
 
-Bool MatrixCleaner::makeScaleMasks()
+bool MatrixCleaner::makeScaleMasks()
 {
   LogIO os(LogOrigin("MatrixCleaner", "makeScaleMasks()", WHERE));
-  Int scale;
+  int scale;
 
   
   if(!itsScalesValid) {
@@ -1119,15 +1120,15 @@ Bool MatrixCleaner::makeScaleMasks()
   destroyMasks();
 
   if(!itsMask || noClean_p)
-    return False;
+    return false;
 
   AlwaysAssert((itsMask->shape() == psfShape_p), AipsError);
   //cout << "itsmask " << itsMask->shape() << endl;
-  FFTServer<Float,Complex> fft(itsMask->shape());
+  FFTServer<float,Complex> fft(itsMask->shape());
 
   Matrix<Complex> maskFT;
   fft.fft0(maskFT, *itsMask);
-  itsScaleMasks.resize(itsNscales, True);
+  itsScaleMasks.resize(itsNscales, true);
   // Now we can do all the convolutions
   Matrix<Complex> cWork;
   for (scale=0; scale<itsNscales;scale++) {
@@ -1137,18 +1138,18 @@ Bool MatrixCleaner::makeScaleMasks()
     // Mask * scale
      // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
     // if thresholding is not used, just extract the real part of the complex mask
-    itsScaleMasks[scale] = Matrix<Float>(itsMask->shape());
+    itsScaleMasks[scale] = Matrix<float>(itsMask->shape());
     cWork=((maskFT)*(itsScaleXfrs[scale]));
-    fft.fft0(itsScaleMasks[scale], cWork, False);
-    fft.flip(itsScaleMasks[scale], False, False);
-    for (Int j=0 ; j < (itsMask->shape())(1); ++j){
-      for (Int k =0 ; k < (itsMask->shape())(0); ++k){
+    fft.fft0(itsScaleMasks[scale], cWork, false);
+    fft.flip(itsScaleMasks[scale], false, false);
+    for (int j=0 ; j < (itsMask->shape())(1); ++j){
+      for (int k =0 ; k < (itsMask->shape())(0); ++k){
 	if(itsMaskThreshold > 0){
 	  (itsScaleMasks[scale])(k,j) =  (itsScaleMasks[scale])(k,j) > itsMaskThreshold ? 1.0 : 0.0;
 	}
       }
     }
-    Float mysum = sum(itsScaleMasks[scale] );
+    float mysum = sum(itsScaleMasks[scale] );
     if (mysum <= 0.1) {
       os << LogIO::WARN << "Ignoring scale " << scale << 
 	" since it is too large to fit within the mask" << LogIO::POST;
@@ -1156,20 +1157,20 @@ Bool MatrixCleaner::makeScaleMasks()
     
   }
 
-  return True;
+  return true;
 }
 
 
 
 
 
-Float MatrixCleaner::threshold() const
+float MatrixCleaner::threshold() const
 {
   if (! itsDoSpeedup) {
     return max(itsFracThreshold.get("%").getValue() * itsMaximumResidual /100.0,
 	       itsThreshold.get("Jy").getValue());
   } else {
-    const Float factor = exp( (Float)( itsIteration - itsStartingIter )/ itsNDouble )
+    const float factor = exp( (float)( itsIteration - itsStartingIter )/ itsNDouble )
       / 2.7182818;
     return factor * max(itsFracThreshold.get("%").getValue() * itsMaximumResidual /100.0,
 		       itsThreshold.get("Jy").getValue());
@@ -1189,8 +1190,8 @@ void MatrixCleaner::makeBoxesSameSize(IPosition& blc1, IPosition& trc1,
   if (shape1 == shape2) {
       return;
   }
-  for (uInt i=0;i<shape1.nelements();++i) {
-       Int minLength = shape1[i];
+  for (unsigned int i=0;i<shape1.nelements();++i) {
+       int minLength = shape1[i];
        if (shape2[i]<minLength) {
            minLength = shape2[i];
        }
@@ -1200,8 +1201,8 @@ void MatrixCleaner::makeBoxesSameSize(IPosition& blc1, IPosition& trc1,
            // the same by making this number even
            //--minLength; // this code is a mistake and should be removed
        //}
-       const Int increment1 = shape1[i] - minLength;
-       const Int increment2 = shape2[i] - minLength;
+       const int increment1 = shape1[i] - minLength;
+       const int increment2 = shape2[i] - minLength;
        blc1[i] += increment1/2;
        trc1[i] -= increment1/2 + (increment1 % 2 != 0 ? 1 : 0);
        blc2[i] += increment2/2;

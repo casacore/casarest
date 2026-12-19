@@ -110,13 +110,13 @@ public:
   virtual ~ComponentFTMachine();
 
   // Get actual coherence : this is the only virtual method
-  virtual void get(VisBuffer& vb, SkyComponent& component, Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, SkyComponent& component, int row=-1) = 0;
   // Get actual coherence : this is the other only virtual method
-  virtual void get(VisBuffer& vb, const ComponentList& componentList, Int row=-1) = 0;
+  virtual void get(VisBuffer& vb, const ComponentList& componentList, int row=-1) = 0;
 
   // Rotate the uvw from the observed phase center to the
   // desired phase center.
-  void rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+  void rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
 		 const VisBuffer& vb, const MDirection& mDesired);
 
 protected:

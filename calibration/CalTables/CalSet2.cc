@@ -25,6 +25,8 @@
 //#
 
 #include <calibration/CalTables/CalSet.h>
+#include <numbers>
+#include <string>
 
 #include <casacore/casa/Arrays.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -40,32 +42,32 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 void smooth(CalSet<Complex>& cs,
-	    const String& smtype,
-	    const Double& smtime,
-	    Vector<Int> selfields) {
+	    const std::string& smtype,
+	    const double& smtime,
+	    Vector<int> selfields) {
 
   // half-width
-  Double thw(smtime/2.0);
+  double thw(smtime/2.0);
 
   // Workspace
-  Vector<Double> times;
-  Vector<Int> fields;
-  Vector<Int> slotidx;
+  Vector<double> times;
+  Vector<int> fields;
+  Vector<int> slotidx;
   Vector<Complex> p;
-  Vector<Bool> pOK, newpOK;
-  Vector<Float> amp;
-  Vector<Float> pha;
-  Vector<Bool> mask;
-  Float newamp(0.0), newpha(0.0);
+  Vector<bool> pOK, newpOK;
+  Vector<float> amp;
+  Vector<float> pha;
+  Vector<bool> mask;
+  float newamp(0.0), newpha(0.0);
 
   IPosition blc(4,0,0,0,0);
   IPosition trc(4,0,0,0,0);
   IPosition vec(1,0);
   
   // For each spw
-  for (Int ispw=0;ispw<cs.nSpw();++ispw) {
+  for (int ispw=0;ispw<cs.nSpw();++ispw) {
     
-    Int nSlot=cs.nTime(ispw);
+    int nSlot=cs.nTime(ispw);
     
     // Only if more than one slot in this spw
     if (nSlot>1) {
@@ -80,33 +82,33 @@ void smooth(CalSet<Complex>& cs,
       newpOK.resize(nSlot);
 
       // Discern how many fields we must do
-      Int nFld=selfields.nelements();
+      int nFld=selfields.nelements();
       // Do all fields present, if none explicitly specificed
       if (nFld==0) {
 	selfields=fields;
 	nFld=genSort(selfields,Sort::Ascending,
                      (Sort::QuickSort | Sort::NoDuplicates));
-	selfields.resize(nFld,True);
+	selfields.resize(nFld,true);
       }
 
       // Arrange to mask/index each field
-      PtrBlock<Vector<Bool>*> fldmask(nSlot,NULL);
-      PtrBlock<Vector<Int>*> fldidx(nSlot,NULL);
-      for (Int ifld=0;ifld<nFld;++ifld) {
-	fldmask[ifld] = new Vector<Bool>;
+      Block<Vector<bool>*> fldmask(nSlot,NULL);
+      Block<Vector<int>*> fldidx(nSlot,NULL);
+      for (int ifld=0;ifld<nFld;++ifld) {
+	fldmask[ifld] = new Vector<bool>;
 	(*fldmask[ifld]) = (fields==selfields(ifld));
-	fldidx[ifld] = new Vector<Int>;
+	fldidx[ifld] = new Vector<int>;
 	(*fldidx[ifld]) = slotidx((*fldmask[ifld])).getCompressedArray();
       }	
 
       // For each elem (ant or baseline)
-      for (Int ielem=0;ielem<cs.nElem();++ielem) {
+      for (int ielem=0;ielem<cs.nElem();++ielem) {
 	blc(2)=trc(2)=ielem;
 	// For each channel
 	for (int ichan=0;ichan<cs.nChan(ispw);++ichan) {
 	  blc(1)=trc(1)=ichan;
 	  // For each param (pol)
-	  for (Int ipar=0;ipar<cs.nPar();++ipar) {
+	  for (int ipar=0;ipar<cs.nPar();++ipar) {
 	    blc(0)=trc(0)=ipar;
 	    
 	    // Reference slices of par/parOK
@@ -134,32 +136,32 @@ void smooth(CalSet<Complex>& cs,
 	    phase(pha,p);
 
 	    // Filter each field separately
-	    for (Int ifld=0;ifld<nFld;++ifld) {
+	    for (int ifld=0;ifld<nFld;++ifld) {
 	    
-	      Vector<Int> idx;
+	      Vector<int> idx;
 	      idx.reference(*fldidx[ifld]);
 
 	      // If more than one slot for this field
-	      Int nidx=idx.nelements();
+	      int nidx=idx.nelements();
 	      if (nidx>1) {
 	    
 		// Remove any phase cycles
 		// (TBD: improve this algorithm?)
-		Float phdif(0.0);
-		for (Int i=1;i<nidx;++i) {
+		float phdif(0.0);
+		for (int i=1;i<nidx;++i) {
 		  phdif=pha(idx(i))-pha(idx(i-1));
-		  if (phdif > C::pi) {
-		    pha(idx(i)) -= (2*C::pi);
+		  if (phdif > std::numbers::pi) {
+		    pha(idx(i)) -= (2*std::numbers::pi);
 		    //		    cout << " **************cycle+++++++++++" << endl;
 		  }
-		  else if (phdif < -C::pi) {
-		    pha(idx(i)) += (2*C::pi);
+		  else if (phdif < -std::numbers::pi) {
+		    pha(idx(i)) += (2*std::numbers::pi);
 		    //		    cout << " **************cycle-----------" << endl;
 		  }
 		}
 
-		Vector<Bool> mask;
-		for (Int i=0;i<nidx;++i) {
+		Vector<bool> mask;
+		for (int i=0;i<nidx;++i) {
 		  // Make mask
 		  mask = (*fldmask[ifld]);
 		  mask = (mask && pOK);
@@ -181,14 +183,14 @@ void smooth(CalSet<Complex>& cs,
 		      newpha = mean(pha(mask));
 		    }
 		    else if (smtype=="median") {
-		      newamp = median(amp(mask),False);
-		      newpha = median(pha(mask),False);
+		      newamp = median(amp(mask),false);
+		      newpha = median(pha(mask),false);
 		    }
 		    p(idx(i)) = Complex(cos(newpha),sin(newpha))*newamp;
-		    newpOK(idx(i))=True;
+		    newpOK(idx(i))=true;
 		  }
 		  else 
-		    newpOK(idx(i))=False;
+		    newpOK(idx(i))=false;
 		
 		} // i
 	      } // nidx>1
@@ -200,7 +202,7 @@ void smooth(CalSet<Complex>& cs,
       } // ielem
 
       // Delete the PtrBlocks
-      for (Int ifld=0;ifld<nFld;++ifld) {
+      for (int ifld=0;ifld<nFld;++ifld) {
 	delete fldmask[ifld];
 	delete fldidx[ifld];
       }

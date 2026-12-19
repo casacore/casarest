@@ -82,7 +82,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 class PabloIO
 {
 public:
-   static void init(Int, Char **, Int tracenode = 0);
+   static void init(int, char **, int tracenode = 0);
    static void terminate();
 
 };

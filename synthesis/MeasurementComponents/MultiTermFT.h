@@ -30,6 +30,8 @@
 #define SYNTHESIS_MULTITERMFT_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -53,7 +55,7 @@ class MultiTermFT : public FTMachine {
 public:
 
   // Construct using an existing FT-Machine 
-  MultiTermFT(FTMachine *subftm, String subFTMname, Int nterms=1, Double reffreq=0.0);
+  MultiTermFT(FTMachine *subftm, std::string subFTMname, int nterms=1, double reffreq=0.0);
 
   // Construct from a Record containing the MultiTermFT state
   MultiTermFT(const RecordInterface& stateRec);
@@ -76,78 +78,78 @@ public:
   void finalizeToVis();
 
   // Called at the start of gridding : subftm->initializeToSky()
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,  const VisBuffer& vb);
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,  const VisBuffer& vb);
 
   // Called at the end of gridding : subftm->finalizeToSky()
   void finalizeToSky();
 
   // Do the degridding via subftm->get() and modify model-visibilities by Taylor-weights
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
   // Modify imaging weights with Taylor-weights and do gridding via subftm->put()
-  void put(VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Have a const version for compatibility with other FTMs.. Throw an exception if called.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED)
   {throw(AipsError("MultiTermFT::put called with a const vb. This FTM needs to modify the vb."));};
 
   // Calculate residual visibilities if possible.
   // The purpose is to allow rGridFT to make this multi-threaded
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected); 
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected);
 
   // Make an image : subftm->makeImage()
   void makeImage(FTMachine::Type type,
 		 VisSet& vs,
 		 ImageInterface<Complex>& image,
-		 Matrix<Float>& weight);
+		 Matrix<float>& weight);
   
   // Get the final image: do the Fourier transform grid-correct, then 
   // optionally normalize by the summed weights
   // Note : Post-gridding residual-image divisions by PBs will go here.
   //           For now, it just calls subftm->getImage()
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
 
   // Place-holder for possible use with AWProject and AWProjectWB FTMs
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
     {throw(AipsError("MultiTermFT::normalizeImage() is not implemented"));}
 
   // Get the final weights image - this will hold PB2
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Save and restore the MultiTermFT to and from a record
-  virtual Bool toRecord(String& error, RecordInterface& outRec, Bool withImage=False);
-  virtual Bool fromRecord(String& error, const RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, RecordInterface& outRec, bool withImage=false);
+  virtual bool fromRecord(std::string& error, const RecordInterface& inRec);
 
   // Various small inline functions
-  virtual Bool isFourier() {return True;}
-  virtual void setNoPadding(Bool nopad){subftm_p->setNoPadding(nopad);};
-  virtual String name(){return machineName_p;};
-  virtual void setMiscInfo(const Int qualifier){thisterm_p=qualifier;};
+  virtual bool isFourier() {return true;}
+  virtual void setNoPadding(bool nopad){subftm_p->setNoPadding(nopad);};
+  virtual std::string name(){return machineName_p;};
+  virtual void setMiscInfo(const int qualifier){thisterm_p=qualifier;};
 
 protected:
 
   // Multiply Imaging weights by Taylor-function weights - during "put"
-  Bool modifyVisWeights(VisBuffer& vb);
+  bool modifyVisWeights(VisBuffer& vb);
   // Multiply model visibilities by Taylor-function weights - during "get"
-  Bool modifyModelVis(VisBuffer &vb);
+  bool modifyModelVis(VisBuffer &vb);
 
-  String machineName_p;
+  std::string machineName_p;
 
   //// New MTFT specific internal parameters and functions
-  String  subFTMname_p;
-  Int nterms_p;
-  Int thisterm_p;
-  Double reffreq_p;
-  CountedPtr<FTMachine> subftm_p;
+  std::string  subFTMname_p;
+  int nterms_p;
+  int thisterm_p;
+  double reffreq_p;
+  std::shared_ptr<FTMachine> subftm_p;
 
-  Bool dbg_p,dotime_p;
+  bool dbg_p,dotime_p;
   Timer tmr_p;
-  Double time_get, time_put, time_res;
+  double time_get, time_put, time_res;
 };
 
 } //# NAMESPACE CASACORE - END

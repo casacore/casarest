@@ -27,6 +27,9 @@
 
 //# Includes
 #include <components/SpectralComponents/PCFSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/scimath/Functionals/Gaussian1D.h>
@@ -43,13 +46,13 @@ PCFSpectralElement::PCFSpectralElement()
 
 PCFSpectralElement::PCFSpectralElement(
 	SpectralElement::Types type
-) : SpectralElement(type, Vector<Double>(3, 1)) {
+) : SpectralElement(type, Vector<double>(3, 1)) {
 	_initFunction();
 	setCenter(0);
 }
 
 PCFSpectralElement::PCFSpectralElement(
-	SpectralElement::Types type, const Vector<Double>& param
+	SpectralElement::Types type, const Vector<double>& param
 ) : SpectralElement(type, param) {
 	if (param.size() != 3) {
 		throw AipsError(
@@ -67,9 +70,9 @@ PCFSpectralElement::PCFSpectralElement(
 }
 
 PCFSpectralElement::PCFSpectralElement(
-	SpectralElement::Types type, Double amp,
-	Double center, Double width
-) : SpectralElement(type, Vector<Double>(3)) {
+	SpectralElement::Types type, double amp,
+	double center, double width
+) : SpectralElement(type, Vector<double>(3)) {
 	_initFunction();
 	setAmpl(amp);
 	setCenter(center);
@@ -81,105 +84,105 @@ PCFSpectralElement::PCFSpectralElement(const PCFSpectralElement& other)
 
 PCFSpectralElement::~PCFSpectralElement() {}
 
-Double PCFSpectralElement::getAmpl() const {
+double PCFSpectralElement::getAmpl() const {
   return get()[AMP];
 }
 
-Double PCFSpectralElement::getCenter() const {
+double PCFSpectralElement::getCenter() const {
   return get()[CENTER];
 }
 
-Double PCFSpectralElement::getWidth() const {
+double PCFSpectralElement::getWidth() const {
 	return get()[WIDTH];
 }
 
-Double PCFSpectralElement::getAmplErr() const {
+double PCFSpectralElement::getAmplErr() const {
 	return getError()[AMP];
 }
 
-Double PCFSpectralElement::getCenterErr() const {
+double PCFSpectralElement::getCenterErr() const {
 	return getError()[CENTER];
 }
 
-Double PCFSpectralElement::getWidthErr() const {
+double PCFSpectralElement::getWidthErr() const {
 	return getError()[WIDTH];
 }
 
-void PCFSpectralElement::setAmpl(const Double ampl) {
+void PCFSpectralElement::setAmpl(const double ampl) {
 	if (ampl == 0) {
 		throw AipsError("PCF amplitude cannot equal 0");
 	}
-	Vector<Double> p = get();
+	Vector<double> p = get();
 	p(0) = ampl;
 	_set(p);
-	Vector<Double> err = getError();
+	Vector<double> err = getError();
 	err[AMP] = 0;
 	setError(err);
 } 
 
-void PCFSpectralElement::setCenter(const Double center) {
-	Vector<Double> p = get();
+void PCFSpectralElement::setCenter(const double center) {
+	Vector<double> p = get();
 	p[1] = center;
 	_set(p);
-	Vector<Double> err = getError();
+	Vector<double> err = getError();
 	err[CENTER] = 0;
 	setError(err);
 }
 
-void PCFSpectralElement::setWidth(const Double width) {
+void PCFSpectralElement::setWidth(const double width) {
 
-	Vector<Double> p = get();
+	Vector<double> p = get();
 	p[2] = width > 0 ? width : -width;
 	_set(p);
-	Vector<Double> err = getError();
+	Vector<double> err = getError();
 	err[WIDTH] = 0;
 	setError(err);
 }
-void PCFSpectralElement::fixAmpl(const Bool isFixed) {
-	Vector<Bool> myFixed = fixed();
+void PCFSpectralElement::fixAmpl(const bool isFixed) {
+	Vector<bool> myFixed = fixed();
 	myFixed[AMP] = isFixed;
 	fix(myFixed);
 }
 
-void PCFSpectralElement::fixCenter(const Bool isFixed) {
-	Vector<Bool> myFixed = fixed();
+void PCFSpectralElement::fixCenter(const bool isFixed) {
+	Vector<bool> myFixed = fixed();
 	myFixed[CENTER] = isFixed;
 	fix(myFixed);
 }
 
-void PCFSpectralElement::fixWidth(const Bool isFixed) {
-	Vector<Bool> myFixed = fixed();
+void PCFSpectralElement::fixWidth(const bool isFixed) {
+	Vector<bool> myFixed = fixed();
 	myFixed[WIDTH] = isFixed;
 	fix(myFixed);
 }
 
-void PCFSpectralElement::fixByString(const String& s) {
-	String fix(s);
-	fix.downcase();
-	if (fix.contains("p")) {
-		fixAmpl(True);
+void PCFSpectralElement::fixByString(const std::string& s) {
+	std::string fix(s);
+	casacore::ToLowerCaseInPlace(fix);
+	if ((fix.find("p") != std::string::npos)) {
+		fixAmpl(true);
 	}
-	if (fix.contains("c")) {
-		fixCenter(True);
+	if ((fix.find("c") != std::string::npos)) {
+		fixCenter(true);
 	}
-	if (fix.contains("f")) {
-		fixWidth(True);
+	if ((fix.find("f") != std::string::npos)) {
+		fixWidth(true);
 	}
 }
 
-Bool PCFSpectralElement::fixedAmpl() const {
+bool PCFSpectralElement::fixedAmpl() const {
 	return fixed()[AMP];
 }
 
-Bool PCFSpectralElement::fixedCenter() const {
+bool PCFSpectralElement::fixedCenter() const {
 	return fixed()[CENTER];
 }
 
-Bool PCFSpectralElement::fixedWidth() const {
+bool PCFSpectralElement::fixedWidth() const {
 	return fixed()[WIDTH];
 }
 
-void PCFSpectralElement::set(const Vector<Double>& params) {
+void PCFSpectralElement::set(const Vector<double>& params) {
 	if (params.nelements() != 3) {
 		throw AipsError(
 			"PCFSpectralElement: PCF must have "
@@ -189,16 +192,16 @@ void PCFSpectralElement::set(const Vector<Double>& params) {
 	if (params[AMP] == 0) {
 		throw AipsError("PCF amplitude cannot equal 0");
 	}
-	Vector<Double> p = params.copy();
+	Vector<double> p = params.copy();
 	if (p[WIDTH] < 0) {
 		p[WIDTH] *= -1;
 	}
  	_set(p);
 }
 
-Double PCFSpectralElement::getIntegralErr() const {
-	Double damp = getAmplErr()/getAmpl();
-	Double dwidth = getWidthErr()/getWidth();
+double PCFSpectralElement::getIntegralErr() const {
+	double damp = getAmplErr()/getAmpl();
+	double dwidth = getWidthErr()/getWidth();
 	return sqrt(damp*damp + dwidth*dwidth) * getIntegral();
 }
 
@@ -206,8 +209,8 @@ void PCFSpectralElement::_initFunction() {
 	// Just need something we can instantiate, subclasses should set their
 	// own functions in their constructors
 	_setFunction(
-		CountedPtr<Function<Double> >(
-			new Gaussian1D<Double>()
+		std::shared_ptr<Function<double> >(
+			new Gaussian1D<double>()
 		)
 	);
 }

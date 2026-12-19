@@ -39,8 +39,8 @@ TimeVarVisJonesMBuf::TimeVarVisJonesMBuf() : VisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-TimeVarVisJonesMBuf::TimeVarVisJonesMBuf (const Vector<Int>& calIndices,
-					  const Block<Vector<Int> >& 
+TimeVarVisJonesMBuf::TimeVarVisJonesMBuf (const Vector<int>& calIndices,
+					  const Block<Vector<int> >&
 					  indexValues) : 
   VisJonesMBuf (calIndices, indexValues)
 {
@@ -68,8 +68,8 @@ PJonesMBuf::PJonesMBuf() : TimeVarVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-PJonesMBuf::PJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+PJonesMBuf::PJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) :
   TimeVarVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values
@@ -98,8 +98,8 @@ CJonesMBuf::CJonesMBuf() : TimeVarVisJonesMBuf()
 
 //----------------------------------------------------------------------------
 
-CJonesMBuf::CJonesMBuf (const Vector<Int>& calIndices,
-			const Block<Vector<Int> >& indexValues) : 
+CJonesMBuf::CJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues) :
   TimeVarVisJonesMBuf (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values

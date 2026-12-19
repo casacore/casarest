@@ -45,10 +45,10 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 void SimpleComponentGridMachine::get(VisBuffer& vb,  SkyComponent& component,
-				     Int row)
+				     int row)
 {
   // If row is -1 then we pass through all rows
-  uInt startRow, endRow;
+  unsigned int startRow, endRow;
   if (row < 0) {
     startRow = 0;
     endRow = vb.nRow() - 1;
@@ -56,21 +56,21 @@ void SimpleComponentGridMachine::get(VisBuffer& vb,  SkyComponent& component,
     startRow = row;
     endRow = row;
   }
-  const uInt nRow = endRow - startRow + 1;
+  const unsigned int nRow = endRow - startRow + 1;
 
-  const uInt npol=vb.visCube().shape()(0);
-  const uInt nChan=vb.visCube().shape()(1);
+  const unsigned int npol=vb.visCube().shape()(0);
+  const unsigned int nChan=vb.visCube().shape()(1);
   const IPosition blc(3, 0, 0, startRow);
   const IPosition trc(3, npol-1, nChan-1, endRow);
   const IPosition inc(3, 1);
   Cube<Complex> modelData = vb.modelVisCube()(blc, trc, inc);
-  Vector<Double> xyPos(2);
+  Vector<double> xyPos(2);
   Vector<Complex> visibility(4);
-  const Vector<Double> & frequency = vb.frequency();
+  const Vector<double> & frequency = vb.frequency();
 
   // Find the offsets in polarization. 
-  Int startPol, offPol;
-  Vector<Int> corrType(vb.corrType());
+  int startPol, offPol;
+  Vector<int> corrType(vb.corrType());
   startPol=corrType(0);
   if((startPol>4)&&(startPol<9)) {
     offPol=5;
@@ -82,26 +82,26 @@ void SimpleComponentGridMachine::get(VisBuffer& vb,  SkyComponent& component,
     offPol=startPol;
   }
 
-  Bool constantSpectrum = False;
+  bool constantSpectrum = false;
   if (component.spectrum().type() == ComponentType::CONSTANT_SPECTRUM) {
-    constantSpectrum = True;
+    constantSpectrum = true;
   }
-  Bool pointShape = False;
+  bool pointShape = false;
   if (component.shape().type() == ComponentType::POINT) {
-    pointShape = True;
+    pointShape = true;
   }
 
   // Loop over all rows
-  Vector<Double> uvValue(3);
+  Vector<double> uvValue(3);
   uvValue=0.0;
-  for (uInt r = 0; r < nRow; r++) {
-    for (uInt chn = 0; chn < nChan; chn++) {
+  for (unsigned int r = 0; r < nRow; r++) {
+    for (unsigned int chn = 0; chn < nChan; chn++) {
       if (chn == 0 || !(pointShape && constantSpectrum)) {
 	Vector<DComplex> fluxValue = 
 	  component.visibility(uvValue, frequency(chn)).value();
 	convertArray(visibility, fluxValue);
       }
-      for (uInt pol=0; pol < npol; pol++) {
+      for (unsigned int pol=0; pol < npol; pol++) {
 	modelData(pol, chn, r) = visibility(corrType(pol)-offPol);
       }
     }
@@ -113,7 +113,7 @@ void SimpleComponentGridMachine::get(VisBuffer& vb,  SkyComponent& component,
 
 
 void SimpleComponentGridMachine::get(VisBuffer& vb, const ComponentList& compList,
-				     Int row)
+				     int row)
 {
 
   // Unlike the SimpleComponentFTMachine, we don't have overhead
@@ -121,8 +121,8 @@ void SimpleComponentGridMachine::get(VisBuffer& vb, const ComponentList& compLis
   // inheritance structure, so we just loop through
   // and call the get(SkyComponent).
 
- uInt ncomponents=compList.nelements();
-  for (uInt icomp=0;icomp<ncomponents;icomp++) {
+ unsigned int ncomponents=compList.nelements();
+  for (unsigned int icomp=0;icomp<ncomponents;icomp++) {
     SkyComponent component=compList.component(icomp).copy();
     get(vb,  component, row);
   }

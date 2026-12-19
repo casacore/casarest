@@ -41,7 +41,7 @@ template<class T> class TempImage;
 
 typedef SquareMatrix<Complex,2> mjJones2;
 typedef SquareMatrix<Complex,4> mjJones4;
-typedef SquareMatrix<Float,2> mjJones2F;
+typedef SquareMatrix<float,2> mjJones2F;
 
 // <summary> 2-D Image Primary Beam Model </summary>
 
@@ -116,9 +116,9 @@ public:
   PBMath2DImage();
 
   // Instantiation from arguments; only an image is needed
-  PBMath2DImage(ImageInterface<Float>& reJonesImage);
-  PBMath2DImage(ImageInterface<Float>& reJonesImage,
-		ImageInterface<Float>& imJonesImage);
+  PBMath2DImage(ImageInterface<float>& reJonesImage);
+  PBMath2DImage(ImageInterface<float>& reJonesImage,
+		ImageInterface<float>& imJonesImage);
 
   // Copy constructor
   // PBMath2DGImage(const PBMath2DImage& other);
@@ -133,7 +133,7 @@ public:
   PBMathInterface::PBClass whichPBClass() { return PBMathInterface::IMAGE; }  
   
   // Summarize the construction data for this primary beam
-  void summary(Int nValues=0);
+  void summary(int nValues=0);
 
 protected:
 
@@ -142,18 +142,18 @@ protected:
 				 const MDirection& sp,
 				 const Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 Bool inverse,
-				 Bool conjugate,
-				 Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-				 Float cutoff,
-				 Bool forward); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+				 float cutoff,
+				 bool forward);
 
-  virtual ImageInterface<Float>& apply(const ImageInterface<Float>& in,
-			       ImageInterface<Float>& out,
+  virtual ImageInterface<float>& apply(const ImageInterface<float>& in,
+			       ImageInterface<float>& out,
 			       const MDirection& sp,
 			       const Quantity parAngle,	      
 			       const BeamSquint::SquintType doSquint,
-			       Float cutoff, Int ipower);
+			       float cutoff, int ipower);
 
   virtual SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
@@ -161,22 +161,22 @@ protected:
 		      const Quantity frequency,	      
 		      const Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      Bool inverse,
-		      Bool conjugate,
-		      Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      Float cutoff,
-		      Bool forward); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff,
+		      bool forward);
 
-  virtual Int support(const CoordinateSystem& cs);
+  virtual int support(const CoordinateSystem& cs);
 
 
 
 private:    
 
   // Check for congruency
-  void checkJonesCongruent(ImageInterface<Float>& reJones,
-			   ImageInterface<Float>& imJones);
-  void checkImageCongruent(ImageInterface<Float>& image);
+  void checkJonesCongruent(ImageInterface<float>& reJones,
+			   ImageInterface<float>& imJones);
+  void checkImageCongruent(ImageInterface<float>& image);
 
 
   // Update the Jones Matrix
@@ -186,41 +186,41 @@ private:
 		   const Quantity& paAngle);
 
   // Complex to Complex
-  void applyJones(const Array<Float>* reJones,
-		  const Array<Float>* imJones,
+  void applyJones(const Array<float>* reJones,
+		  const Array<float>* imJones,
 		  const Array<Complex>& in,
 		  Array<Complex>& out,
-		  Vector<Int>& polmap,
-		  Bool inverse,
-		  Bool conjugate,
-		  Int ipower,  // ie, 1=VP, 2=PB
-		  Float cutoff,
-		  Bool circular=True,
-		  Bool forward=True);
+		  Vector<int>& polmap,
+		  bool inverse,
+		  bool conjugate,
+		  int ipower,  // ie, 1=VP, 2=PB
+		  float cutoff,
+		  bool circular=true,
+		  bool forward=true);
 
 
   // Float to Float
-  void applyJones(const Array<Float>* reJones,
-		  const Array<Float>* imJones,
-		  const Array<Float>& in,
-		  Array<Float>& out,
-		  Vector<Int>& polmap,
-		  Float cutoff,
-		  Bool circular=True);
+  void applyJones(const Array<float>* reJones,
+		  const Array<float>* imJones,
+		  const Array<float>& in,
+		  Array<float>& out,
+		  Vector<int>& polmap,
+		  float cutoff,
+		  bool circular=true);
 
 
-  TempImage<Float>* reJonesImage_p;
-  TempImage<Float>* reRegridJonesImage_p;
-  TempImage<Float>* imJonesImage_p;
-  TempImage<Float>* imRegridJonesImage_p;
+  TempImage<float>* reJonesImage_p;
+  TempImage<float>* reRegridJonesImage_p;
+  TempImage<float>* imJonesImage_p;
+  TempImage<float>* imRegridJonesImage_p;
 
-  Vector<Double>* incrementsReJones_p;
-  Vector<Double>* incrementsImJones_p;
+  Vector<double>* incrementsReJones_p;
+  Vector<double>* incrementsImJones_p;
 
-  Vector<Double>* referencePixelReJones_p;
-  Vector<Double>* referencePixelImJones_p;
+  Vector<double>* referencePixelReJones_p;
+  Vector<double>* referencePixelImJones_p;
 
-  Float pa_p;
+  float pa_p;
 };
 
 

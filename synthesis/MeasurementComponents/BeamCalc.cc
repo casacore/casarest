@@ -29,6 +29,7 @@
 //#include <stdio.h>
 //#include <complex.h>
 #include <casacore/casa/math.h>
+#include <string>
 //#include <stdlib.h>
 //#include <string.h>
 #include <synthesis/MeasurementComponents/BeamCalcConstants.h>
@@ -40,35 +41,35 @@
 namespace casacore{
   /* normalizes a "vector" of 3 Doubles in the vector sense */
   
-  static inline void norm3(Double *v)
+  static inline void norm3(double *v)
   {
-    Double s;
+    double s;
     s = sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
     v[0] /= s;
     v[1] /= s;
     v[2] /= s;
   }
   
-  calcAntenna *newAntenna(Double sub_h, Double feed_x, Double feed_y, Double feed_z,
-		      Double ftaper, Double thmax, const char *geomfile)
+  calcAntenna *newAntenna(double sub_h, double feed_x, double feed_y, double feed_z,
+		      double ftaper, double thmax, const char *geomfile)
   {
     calcAntenna *a;
-    Int i;
-    Double d, r, m, z;
+    int i;
+    double d, r, m, z;
     FILE *in;
     const char *sep=" ";
     char *aipsPath = strtok(getenv("CASAPATH"),sep);
     if (aipsPath == NULL)
       throw(SynthesisError("CASAPATH not found."));
 
-    String fullFileName(aipsPath);
+    std::string fullFileName(aipsPath);
     fullFileName = fullFileName + "/data/nrao/VLA/" + geomfile;
 
     in = fopen(fullFileName.c_str(), "r");
 
     if(!in)
       {
-	String msg = "File " + fullFileName 
+	std::string msg = "File " + fullFileName
 	  + " not found.\n   Did you forget to install package data repository?\n";
 	throw(SynthesisError(msg));
       }
@@ -144,19 +145,19 @@ namespace casacore{
     free(a);
   }
   
-  void Antennasetfreq(calcAntenna *a, Double freq)
+  void Antennasetfreq(calcAntenna *a, double freq)
   {
-    Int i;
+    int i;
     
     a->freq = freq;
     a->lambda = NS_METER/freq;
     for(i = 0; i < 3; i++) a->k[i] = -2.0*M_PI*a->dir[i]/a->lambda;
   }
   
-  void Antennasetdir(calcAntenna *a, const Double *dir)
+  void Antennasetdir(calcAntenna *a, const double *dir)
   {
-    Double hmag;
-    Int i;
+    double hmag;
+    int i;
     
     if(dir)
       {
@@ -192,8 +193,8 @@ namespace casacore{
   /* sets feeddir after pathology is considered */
   void alignfeed(calcAntenna *a, const Pathology *p)
   {
-    Int i, j;
-    Double f[3], s0[3], s[3], d[3], m=0.0;
+    int i, j;
+    double f[3], s0[3], s[3], d[3], m=0.0;
     
     for(i = 0; i < 3; i++) f[i] = a->feed[i] + p->feedshift[i];
     for(i = 0; i < 3; i++) s0[i] = -p->subrotpoint[i];
@@ -211,10 +212,10 @@ namespace casacore{
     for(i = 0; i < 3; i++) a->feeddir[i] = d[i]/m;
   }
   
-  void getfeedbasis(const calcAntenna *a, Double B[3][3])
+  void getfeedbasis(const calcAntenna *a, double B[3][3])
   {
-    Int i;
-    Double *dir, *vhat, *hhat;
+    int i;
+    double *dir, *vhat, *hhat;
     
     hhat = B[0];
     vhat = B[1];
@@ -244,22 +245,22 @@ namespace casacore{
   
   void Efield(const calcAntenna *a, const Complex *pol, Complex *E)
   {
-    Double B[3][3];
-    Double *hhat, *vhat;
+    double B[3][3];
+    double *hhat, *vhat;
     
     getfeedbasis(a, B);
     hhat = B[0];
     vhat = B[1];
 
-    for(Int i = 0; i < 3; i++)
+    for(int i = 0; i < 3; i++)
       E[i] = Complex(hhat[i],0) * pol[0] + Complex(vhat[i],0) * pol[1];
   }
   
-  Int Antennasetfeedpattern(calcAntenna *a, const char *filename, Double scale)
+  int Antennasetfeedpattern(calcAntenna *a, const char *filename, double scale)
   {
 #if 0
-    Int i, N, Nmax;
-    Double x, delta;
+    int i, N, Nmax;
+    double x, delta;
     VecArray pat;
     
     a->feedpatterndelta = 0.0;
@@ -309,12 +310,12 @@ namespace casacore{
   calcAntenna *newAntennafromApertureCalcParams(struct ApertureCalcParams *ap)
   {
     calcAntenna *a;
-    Double dir[3] = {0.0, 0.0, 1.0};
-    Double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
-    char geomfile[128], *feedfile;
+    double dir[3] = {0.0, 0.0, 1.0};
+    double sub_h, feed_x, feed_y, feed_z, thmax, ftaper;
+    char *feedfile;
     struct BeamCalcGeometry *geom;
-    Int i;
-    Double x, freq, df;
+    int i;
+    double x, freq, df;
     
     geom = &BeamCalcGeometryDefaults[ap->band];
     
@@ -336,9 +337,9 @@ namespace casacore{
     	ftaper += geom->taperpoly[0]*x;
 	x *= df;
     }
-    sprintf(geomfile, "%s.surface", geom->name);
+    const std::string geomfile = std::string(geom->name) + ".surface";
     
-    a = newAntenna(sub_h, feed_x, feed_y, feed_z, ftaper, thmax, geomfile);
+    a = newAntenna(sub_h, feed_x, feed_y, feed_z, ftaper, thmax, geomfile.c_str());
     if(!a) return 0;
     
     strcpy(a->name, geom->name);
@@ -373,12 +374,12 @@ namespace casacore{
     return a;
   }
   
-  Int dishvalue(const calcAntenna *a, Double r, Double *z, Double *m)
+  int dishvalue(const calcAntenna *a, double r, double *z, double *m)
   {
-    Double ma, mb, mc, zav, A, B, C, D;
-    Double x, d, dd;
-    Double s = 1.0;
-    Int n;
+    double ma, mb, mc, zav, A, B, C, D;
+    double x, d, dd;
+    double s = 1.0;
+    int n;
     
     if(r == 0)
       {
@@ -395,7 +396,7 @@ namespace casacore{
     d = a->deltar;
     dd = d*d;
     
-    n = (Int)floor(r/d + 0.5);	/* the middle point */
+    n = (int)floor(r/d + 0.5);	/* the middle point */
     if(n > a->ngeom-2) n = a->ngeom-2;
     
     x = r - n*d;
@@ -430,12 +431,12 @@ namespace casacore{
   /* Returns position of subreflector piece (x, y, z) and
    * its normal (u, v, w)
    */
-  Int subfromdish(const calcAntenna *a, Double x, Double y, Double *subpoint)
+  int subfromdish(const calcAntenna *a, double x, double y, double *subpoint)
   {
-    Double r, z, m, u, v, w;
-    Double dx, dy, dz, dl, t;
-    Double n[3], sf[3], sd[3];
-    Int i;
+    double r, z, m, u, v, w;
+    double dx, dy, dz, dl, t;
+    double n[3], sf[3], sd[3];
+    int i;
     
     r = sqrt(x*x + y*y);
     
@@ -485,12 +486,12 @@ namespace casacore{
     return 1;
   }
   
-  Int dishfromsub(const calcAntenna *a, Double x, Double y, Double *dishpoint)
+  int dishfromsub(const calcAntenna *a, double x, double y, double *dishpoint)
   {
-    Double x1, y1, dx, dy, mx, my, r, d;
-    const Double eps = 0.001;
-    Int iter, niter=500;
-    Double sub[5][6];
+    double x1, y1, dx, dy, mx, my, r, d;
+    const double eps = 0.001;
+    int iter, niter=500;
+    double sub[5][6];
     
     x1 = x;
     y1 = y;
@@ -554,10 +555,10 @@ namespace casacore{
 	   a->pfeeddir[0], a->pfeeddir[1], a->pfeeddir[2]); 
   }
   
-  Ray *newRay(const Double *sub)
+  Ray *newRay(const double *sub)
   {
     Ray *ray;
-    Int i;
+    int i;
     
     ray = (Ray *)malloc(sizeof(Ray));
     for(i = 0; i < 6; i++) ray->sub[i] = sub[i];
@@ -573,7 +574,7 @@ namespace casacore{
   Pathology *newPathology()
   {
     Pathology *P;
-    Int i, j;
+    int i, j;
     
     P = (Pathology *)malloc(sizeof(Pathology));
     
@@ -604,21 +605,21 @@ namespace casacore{
     if(P) free(P);
   }
   
-  static void normvec(const Double *a, const Double *b, Double *c)
+  static void normvec(const double *a, const double *b, double *c)
   {
-    Int i;
-    Double r;
+    int i;
+    double r;
     for(i = 0; i < 3; i++) c[i] = a[i] - b[i];
     r = sqrt(c[0]*c[0] + c[1]*c[1] + c[2]*c[2]);
     for(i = 0; i < 3; i++) c[i] /= r;
   }
   
-  Double dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+  double dAdOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 		  const Ray *ray3, const Pathology *p)
   {
-    Double A, Omega;
-    Double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
-    Int i;
+    double A, Omega;
+    double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
+    int i;
     
     /* Area in aperture is in a plane z = const */
     A = 0.5*fabs(
@@ -646,12 +647,12 @@ namespace casacore{
     return A/Omega;
   }
   
-  Double dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
+  double dOmega(const calcAntenna *a, const Ray *ray1, const Ray *ray2,
 		const Ray *ray3, const Pathology *p)
   {
-    Double Omega;
-    Double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
-    Int i;
+    double Omega;
+    double n1[3], n2[3], n3[3], f[3], ci, cj, ck;
+    int i;
     
     for(i = 0; i < 3; i++) f[i] = a->feed[i] + p->feedshift[i];
     
@@ -674,10 +675,10 @@ namespace casacore{
     return Omega;
   }
   
-  Double Raylen(const Ray *ray)
+  double Raylen(const Ray *ray)
   {
-    Double len, d[3];
-    Int i;
+    double len, d[3];
+    int i;
     
     /* feed to subreflector */
     for(i = 0; i < 3; i++) d[i] = ray->feed[i] - ray->sub[i];
@@ -694,11 +695,11 @@ namespace casacore{
     return len;
   }
   
-  void Pathologize(Double *sub, const Pathology *p)
+  void Pathologize(double *sub, const Pathology *p)
   {
-    Int i;
-    Int j;
-    Double tmp[6];
+    int i;
+    int j;
+    double tmp[6];
     
     for(i = 0; i < 3; i++) sub[i] -= p->subrotpoint[i];
     
@@ -718,8 +719,8 @@ namespace casacore{
   
   void applyPathology(Pathology *P, calcAntenna *a)
   {
-    Double dx[3];
-    Int i, j;
+    double dx[3];
+    int i, j;
     
     if(P->focus != 0.0)
       {
@@ -738,12 +739,12 @@ namespace casacore{
   }
   
   
-  void intersectdish(const calcAntenna *a, const Double *sub, const Double *unitdir,
-		     Double *dish, Int niter)
+  void intersectdish(const calcAntenna *a, const double *sub, const double *unitdir,
+		     double *dish, int niter)
   {
-    Double A, B, C, t, m, r;
-    Double x[3], n[3];
-    Int i, iter;
+    double A, B, C, t, m, r;
+    double x[3], n[3];
+    int i, iter;
     
     /* First intersect with ideal paraboloid */
     A = a->bestparabola*(unitdir[0]*unitdir[0] + unitdir[1]*unitdir[1]);
@@ -780,11 +781,11 @@ namespace casacore{
       }
   }
   
-  void intersectaperture(const calcAntenna *a, const Double *dish, 
-			 const Double *unitdir, Double *aper)
+  void intersectaperture(const calcAntenna *a, const double *dish,
+			 const double *unitdir, double *aper)
   {
-    Double t;
-    Int i;
+    double t;
+    int i;
     
     t = (a->zedge-dish[2])/unitdir[2];
     for(i = 0; i < 3; i++) aper[i] = dish[i] + t*unitdir[i];
@@ -794,20 +795,20 @@ namespace casacore{
   }
   
   /* gain in power */
-  Double feedfunc(const calcAntenna *a, Double theta)
+  double feedfunc(const calcAntenna *a, double theta)
   {
-    Double stheta;
+    double stheta;
     
     stheta = sin(theta);
     return exp(2.0*(-0.083)*a->fa2pi*a->fa2pi*stheta*stheta);
   }
   
   /* gain in power */
-  Double feedgain(const calcAntenna *a, const Ray *ray, const Pathology *p)
+  double feedgain(const calcAntenna *a, const Ray *ray, const Pathology *p)
   {
-    Double costheta = 0.0;
-    Double v[3];
-    Int i;
+    double costheta = 0.0;
+    double v[3];
+    int i;
     
     for(i = 0; i < 3; i++) v[i] = ray->sub[i] - ray->feed[i];
     norm3(v);
@@ -817,13 +818,13 @@ namespace casacore{
     return exp(2.0*(-0.083)*a->fa2pi*a->fa2pi*(1.0-costheta*costheta));
   }
   
-  Ray *trace(const calcAntenna *a, Double x, Double y, const Pathology *p)
+  Ray *trace(const calcAntenna *a, double x, double y, const Pathology *p)
   {
     Ray *ray;
-    Double idealsub[12];
-    Double fu[3], du[3], au[3], ndotf=0.0, ndotd=0.0;
-    Int i;
-    const Int niter = 7;
+    double idealsub[12];
+    double fu[3], du[3], au[3], ndotf=0.0, ndotd=0.0;
+    int i;
+    const int niter = 7;
     
     subfromdish(a, x, y, idealsub);
     
@@ -864,9 +865,9 @@ namespace casacore{
   void tracepol(Complex *E0, const Ray *ray, Complex *E1)
   {
     Complex fac;
-    Double v1[3], v2[3], v3[3];
-    Double r[3];
-    Int i;
+    double v1[3], v2[3], v3[3];
+    double r[3];
+    int i;
     
     for(i = 0; i < 3; i++)
       {
@@ -890,7 +891,7 @@ namespace casacore{
     for(i = 0; i < 3; i++) E1[i] = Complex(r[i],0)*fac*2.0 - E1[i];
   }
   
-  Int legplanewaveblock(const calcAntenna *a, Double x, Double y)
+  int legplanewaveblock(const calcAntenna *a, double x, double y)
   {
     /* outside the leg foot area, the blockage is spherical wave */
     if(x*x + y*y > a->legfoot*a->legfoot) return 0;
@@ -899,8 +900,8 @@ namespace casacore{
     
     if(strcmp(a->name, "VLBA") == 0) 
       {
-	const Double s=1.457937;
-	const Double c=1.369094;
+	const double s=1.457937;
+	const double c=1.369094;
 	if(fabs(s*x+c*y) < -a->legwidth) return 1;
 	if(fabs(s*x-c*y) < -a->legwidth) return 1;
       }
@@ -918,20 +919,20 @@ namespace casacore{
     return 0;
   }
   
-  Int legplanewaveblock2(const calcAntenna *a, const Ray *ray)
+  int legplanewaveblock2(const calcAntenna *a, const Ray *ray)
   {
-    Int i, n;
-    Double dr2;
-    Double theta, phi;
-    Double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
-    Double D2, N[3], ll, rr;
-    const Double thetaplus[4] = 
+    int i, n;
+    double dr2;
+    double theta, phi;
+    double r0[3], dr[3], l0[3], l1[3], dl[3], D[3];
+    double D2, N[3], ll, rr;
+    const double thetaplus[4] =
       {0, M_PI/2.0, M_PI, 3.0*M_PI/2.0};
-    const Double thetacross[4] = 
+    const double thetacross[4] =
       {0.25*M_PI, 0.75*M_PI, 1.25*M_PI, 1.75*M_PI};
-    const Double thetavlba[4] =
+    const double thetavlba[4] =
       {0.816817, 2.3247756, 3.9584096, 5.466368};
-    const Double *thetalut;
+    const double *thetalut;
     
     if(a->legwidth == 0.0) return 0;
     
@@ -978,20 +979,20 @@ namespace casacore{
     return 0;
   }
   
-  Int legsphericalwaveblock(const calcAntenna *a, const Ray *ray)
+  int legsphericalwaveblock(const calcAntenna *a, const Ray *ray)
   {
-    Int i, n;
-    Double dr2;
-    Double theta, phi;
-    Double r0[3], dr[3], l0[3], l1[3], dl[3], D[3]; 
-    Double D2, N[3], ll, rr;
-    const Double thetaplus[4] = 
+    int i, n;
+    double dr2;
+    double theta, phi;
+    double r0[3], dr[3], l0[3], l1[3], dl[3], D[3];
+    double D2, N[3], ll, rr;
+    const double thetaplus[4] =
       {0, M_PI/2.0, M_PI, 3.0*M_PI/2.0};
-    const Double thetacross[4] = 
+    const double thetacross[4] =
       {0.25*M_PI, 0.75*M_PI, 1.25*M_PI, 1.75*M_PI};
-    const Double thetavlba[4] =
+    const double thetavlba[4] =
       {0.816817, 2.3247756, 3.9584096, 5.466368};
-    const Double *thetalut;
+    const double *thetalut;
     
     if(a->legwidth == 0.0) return 0;
     
@@ -1042,24 +1043,24 @@ namespace casacore{
   /* The meat of the calculation */
   
   
-  Int calculateAperture(struct ApertureCalcParams *ap)
+  int calculateAperture(struct ApertureCalcParams *ap)
   {
     Complex fp, Exr, Eyr, Exl, Eyl;
     Complex Er[3], El[3];
     Complex Pr[2], Pl[2]; 
     Complex E1[3], q[2];
-    Double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
+    double dx, dy, x0, y0, x, y, r2, Rhole, Rant, R2, H2, eps;
     Complex rr, rl, lr, ll, tmp;
-    Double L0, L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
-    Double sp, cp;
+    double L0, L, amp, dP, dA, dO, x1, y1, dx1, dy1, dx2, dy2, phase;
+    double sp, cp;
     Ray *ray, *rayx, *rayy;
-    Double B[3][3];
+    double B[3][3];
     calcAntenna *a;
     Pathology *p;
-    Int nx, ny, os;
-    Int iter, niter=6;
-    Int i, j, index;
-    Double pac, pas; /* parallactic angle cosine / sine */
+    int nx, ny, os;
+    int iter, niter=6;
+    int i, j, index;
+    double pac, pas; /* parallactic angle cosine / sine */
     Complex Iota; Iota=Complex(0,1);
     
     a = newAntennafromApertureCalcParams(ap);
@@ -1230,8 +1231,8 @@ namespace casacore{
 	    //	    pos(0)=(Int)((j/os) - (antRadius/dy/os) + shape(0)/2 - 0.5);
 	    //	    pos(1)=(Int)((i/os) - (antRadius/dx/os) + shape(1)/2 - 0.5);
 	    // Following 2 lines go with the PIX tag in VLACalc...
-	    pos(0)=(Int)((j/os));
-	    pos(1)=(Int)((i/os));
+	    pos(0)=(int)((j/os));
+	    pos(1)=(int)((i/os));
 	    pos(3)=0;
 	
 	    pos(2)=0;tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+rr,pos);

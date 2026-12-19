@@ -29,6 +29,7 @@
 #define MSVIS_VISIBILITYITERATOR_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -148,7 +149,7 @@ public:
 
   private:
 
-      Bool oldEnabledState_p;
+      bool oldEnabledState_p;
       ROVisibilityIterator * roVisibilityIterator_p;
   };
 
@@ -170,22 +171,22 @@ public:
   // be requested.  At present the channel group iteration will always occur
   // before the interval iteration.
   ROVisibilityIterator(const MeasurementSet& ms, 
-		       const Block<Int>& sortColumns,
-		       Double timeInterval=0);
+		       const Block<int>& sortColumns,
+		       double timeInterval=0);
 
   // Same as above, but with the option of using the raw order of ms
   // (addDefaultSortCols=false).
   ROVisibilityIterator(const MeasurementSet& ms, 
-		       const Block<Int>& sortColumns, const Bool addDefaultSortCols, 
-		       Double timeInterval=0);
+		       const Block<int>& sortColumns, const bool addDefaultSortCols,
+		       double timeInterval=0);
  
   // Same as previous constructors, but with multiple MSs to iterate over.
   ROVisibilityIterator(const Block<MeasurementSet>& mss,
-		       const Block<Int>& sortColumns, 
-		       Double timeInterval=0);
+		       const Block<int>& sortColumns,
+		       double timeInterval=0);
   ROVisibilityIterator(const Block<MeasurementSet>& mss,
-                       const Block<Int>& sortColumns, const Bool addDefaultSortCols, 
-                       Double timeInterval=0);
+                       const Block<int>& sortColumns, const bool addDefaultSortCols,
+                       double timeInterval=0);
 
 
   // Copy construct. This calls the assigment operator.
@@ -199,9 +200,9 @@ public:
   
   // Members
   
-  Bool isAsyncEnabled () const;
+  bool isAsyncEnabled () const;
 
-  virtual Bool isWritable () const { return False;}
+  virtual bool isWritable () const { return false;}
 
   // Reset iterator to origin/start of data (of current chunk)
   virtual void origin();
@@ -211,7 +212,7 @@ public:
   // Set or reset the time interval (in seconds) to use for iteration.
   // You should call originChunks() to reset the iteration after 
   // calling this.
-  virtual void setInterval(Double timeInterval)
+  virtual void setInterval(double timeInterval)
   { msIter_p.setInterval(timeInterval);}
 
   // Set the 'blocking' size for returning data.
@@ -219,24 +220,24 @@ public:
   // is what is currently required for the calibration software. With blocking
   // set, up to nRows can be returned in one go. The chunk 
   // size determines the actual maximum.
-  virtual void setRowBlocking(Int nRows=0);
+  virtual void setRowBlocking(int nRows=0);
 
   // Return False if no more data (in current chunk)
-  virtual Bool more() const;
+  virtual bool more() const;
 
   // Advance iterator through data
   virtual ROVisibilityIterator & operator++(int);
   virtual ROVisibilityIterator & operator++();
 
   // Return False if no more 'Chunks' of data left
-  virtual Bool moreChunks() const
+  virtual bool moreChunks() const
   { return msIter_p.more();}
 
   // Check if ms has change since last iteration
-  virtual Bool newMS() const
+  virtual bool newMS() const
     { return msIter_p.newMS();}
 
-  virtual Int msId() const
+  virtual int msId() const
     { return msIter_p.msId();}
 
   virtual VisBuffer * getVisBuffer ();
@@ -249,21 +250,21 @@ public:
   virtual ROVisibilityIterator& nextChunk();
 
   // Return antenna1
-  virtual Vector<Int>& antenna1(Vector<Int>& ant1) const;
+  virtual Vector<int>& antenna1(Vector<int>& ant1) const;
 
   // Return antenna2
-  virtual Vector<Int>& antenna2(Vector<Int>& ant2) const;
+  virtual Vector<int>& antenna2(Vector<int>& ant2) const;
 
   // Return feed1
-  virtual Vector<Int>& feed1(Vector<Int>& fd1) const;
+  virtual Vector<int>& feed1(Vector<int>& fd1) const;
 
   // Return feed2
-  virtual Vector<Int>& feed2(Vector<Int>& fd2) const;
+  virtual Vector<int>& feed2(Vector<int>& fd2) const;
 
   // Return channel numbers in selected VisSet spectrum
   // (i.e. disregarding possible selection on the iterator, but
   //  including the selection set when creating the VisSet)
-  virtual Vector<Int>& channel(Vector<Int>& chan) const;
+  virtual Vector<int>& channel(Vector<int>& chan) const;
 
   // Return feed configuration matrix for specified antenna
   virtual Vector<SquareMatrix<Complex,2> >& 
@@ -275,145 +276,145 @@ public:
   // Note: the method is intended to provide an access to MSIter::receptorAngles
   // for VisBuffer in the multi-feed case. It may be worth to change the
   // interface of feed_pa to return the information for all feeds.
-  virtual const Cube<Double>& receptorAngles() const;
+  virtual const Cube<double>& receptorAngles() const;
 
   // return a string mount identifier for each antenna
-  virtual const Vector<String>& antennaMounts() const;
+  virtual const Vector<std::string>& antennaMounts() const;
 
   // Return a cube containing pairs of coordinate offsets for each
   // receptor of each feed (values are in radians, coordinate system is fixed
   // with antenna and is the same one as used to define the BEAM_OFFSET 
   // parameter in the feed table). The cube axes are receptor, antenna, feed.
-  virtual const Cube<RigidVector<Double, 2> >& getBeamOffsets() const;
+  virtual const Cube<RigidVector<double, 2> >& getBeamOffsets() const;
 
   // True if all elements of the cube returned by getBeamOffsets are zero
-  virtual Bool allBeamOffsetsZero() const;
+  virtual bool allBeamOffsetsZero() const;
 
   // Return feed parallactic angles Vector(nant) (1 feed/ant)
-  virtual Vector<Float> feed_pa(Double time) const;
-  static Vector<Float> feed_paCalculate(Double time, MSDerivedValues & msd,
-  									    Int nAntennas, const MEpoch & mEpoch0,
-									    const Vector<Float> & receptor0Angle);
+  virtual Vector<float> feed_pa(double time) const;
+  static Vector<float> feed_paCalculate(double time, MSDerivedValues & msd,
+                                                                            int nAntennas, const MEpoch & mEpoch0,
+									    const Vector<float> & receptor0Angle);
 
   // Return nominal parallactic angle at specified time
   // (does not include feed position angle offset--see feed_pa)
   // A global value for all antennas (e.g., small array)
-  virtual const Float& parang0(Double time) const;
-  static Float parang0Calculate (Double time, MSDerivedValues & msd, const MEpoch & epoch0);
+  virtual const float& parang0(double time) const;
+  static float parang0Calculate (double time, MSDerivedValues & msd, const MEpoch & epoch0);
 
   // Per antenna:
-  virtual Vector<Float> parang(Double time) const;
-  static Vector<Float> parangCalculate (Double time, MSDerivedValues & msd,
+  virtual Vector<float> parang(double time) const;
+  static Vector<float> parangCalculate (double time, MSDerivedValues & msd,
 		                                int nAntennas, const MEpoch mEpoch0);
 
   // Return the antenna AZ/EL Vector(nant) 
-  virtual MDirection azel0(Double time) const;
-  static void azel0Calculate (Double time, MSDerivedValues & msd,
+  virtual MDirection azel0(double time) const;
+  static void azel0Calculate (double time, MSDerivedValues & msd,
 		                      MDirection & azel0, const MEpoch & mEpoch0);
 
-  virtual Vector<MDirection> azel(Double time) const;
-  static void azelCalculate (Double time, MSDerivedValues & msd, Vector<MDirection> & azel,
-		                     Int nAnt, const MEpoch & mEpoch0);
+  virtual Vector<MDirection> azel(double time) const;
+  static void azelCalculate (double time, MSDerivedValues & msd, Vector<MDirection> & azel,
+		                     int nAnt, const MEpoch & mEpoch0);
 
 
   // Return the hour angle for the specified time
-  virtual Double hourang(Double time) const;
-  static Double hourangCalculate (Double time, MSDerivedValues & msd, const MEpoch & mEpoch0);
+  virtual double hourang(double time) const;
+  static double hourangCalculate (double time, MSDerivedValues & msd, const MEpoch & mEpoch0);
 
   // Return the current FieldId
-  virtual Int fieldId() const
+  virtual int fieldId() const
     { return msIter_p.fieldId(); }
 
   // Return the current ArrayId
-  virtual Int arrayId() const
+  virtual int arrayId() const
     { return msIter_p.arrayId(); }
 
   // Return the current Field Name
-  virtual String fieldName() const
+  virtual std::string fieldName() const
     { return msIter_p.fieldName(); }
 
   // Return the current Source Name
-  virtual String sourceName() const
+  virtual std::string sourceName() const
     { return msIter_p.sourceName(); }
 
   // Return flag for each polarization, channel and row
-  virtual Cube<Bool>& flag(Cube<Bool>& flags) const;
+  virtual Cube<bool>& flag(Cube<bool>& flags) const;
 
   // Return flag for each channel & row
-  virtual Matrix<Bool>& flag(Matrix<Bool>& flags) const;
+  virtual Matrix<bool>& flag(Matrix<bool>& flags) const;
 
   // Return flags for each polarization, channel, category, and row.
-  Array<Bool>& flagCategory(Array<Bool>& flagCategories) const;
+  Array<bool>& flagCategory(Array<bool>& flagCategories) const;
 
   // Return row flag
-  virtual Vector<Bool>& flagRow(Vector<Bool>& rowflags) const;
+  virtual Vector<bool>& flagRow(Vector<bool>& rowflags) const;
 
   // Return scan number
-  virtual Vector<Int>& scan(Vector<Int>& scans) const;
+  virtual Vector<int>& scan(Vector<int>& scans) const;
 
   // Return the OBSERVATION_IDs
-  Vector<Int>& observationId(Vector<Int>& obsids) const;
+  Vector<int>& observationId(Vector<int>& obsids) const;
 
   // Return the PROCESSOR_IDs
-  Vector<Int>& processorId(Vector<Int>& procids) const;
+  Vector<int>& processorId(Vector<int>& procids) const;
 
   // Return the STATE_IDs
-  Vector<Int>& stateId(Vector<Int>& stateids) const;
+  Vector<int>& stateId(Vector<int>& stateids) const;
 
   // Return current frequencies (in Hz, acc. to the MS def'n v.2)
-  virtual Vector<Double>& frequency(Vector<Double>& freq) const;
+  virtual Vector<double>& frequency(Vector<double>& freq) const;
 
   // Return frequencies  (in Hz, acc. to the MS def'n v.2) in selected velocity frame,
   // returns the same as frequency() if there is no vel selection active.
-  virtual Vector<Double>& lsrFrequency(Vector<Double>& freq) const;
+  virtual Vector<double>& lsrFrequency(Vector<double>& freq) const;
 
   // Return the current phase center as an MDirection
   virtual const MDirection& phaseCenter() const
   {return msIter_p.phaseCenter(); }
 
   // Return frame for polarization (returns PolFrame enum)
-  virtual Int polFrame() const
+  virtual int polFrame() const
   { return msIter_p.polFrame(); }
 
   // Return the correlation type (returns Stokes enums)
-  virtual Vector<Int>& corrType(Vector<Int>& corrTypes) const;
+  virtual Vector<int>& corrType(Vector<int>& corrTypes) const;
 
   // Return sigma
-  virtual Vector<Float>& sigma(Vector<Float>& sig) const;
+  virtual Vector<float>& sigma(Vector<float>& sig) const;
 
   // Return sigma matrix (pol-dep)
-  virtual Matrix<Float>& sigmaMat(Matrix<Float>& sigmat) const;
+  virtual Matrix<float>& sigmaMat(Matrix<float>& sigmat) const;
 
   // Return current SpectralWindow
-  virtual Int spectralWindow() const
+  virtual int spectralWindow() const
   { return msIter_p.spectralWindowId(); }
 
   // Return current Polarization Id
-  virtual Int polarizationId() const
+  virtual int polarizationId() const
   { return msIter_p.polarizationId(); }
 
   // Return current DataDescription Id
-  virtual Int dataDescriptionId() const
+  virtual int dataDescriptionId() const
   { return msIter_p.dataDescriptionId(); }
 
   // Return MJD midpoint of interval.
-  virtual Vector<Double>& time(Vector<Double>& t) const;
+  virtual Vector<double>& time(Vector<double>& t) const;
 
   // Return MJD centroid of interval.
-  Vector<Double>& timeCentroid(Vector<Double>& t) const;
+  Vector<double>& timeCentroid(Vector<double>& t) const;
 
   // Return nominal time interval
-  virtual Vector<Double>& timeInterval(Vector<Double>& ti) const;
+  virtual Vector<double>& timeInterval(Vector<double>& ti) const;
 
   // Return actual time interval
-  virtual Vector<Double>& exposure(Vector<Double>& expo) const;
+  virtual Vector<double>& exposure(Vector<double>& expo) const;
 
   // Return the visibilities as found in the MS, Cube(npol,nchan,nrow).
   virtual Cube<Complex>& visibility(Cube<Complex>& vis,
 				    DataColumn whichOne) const;
 
   // Return FLOAT_DATA as a Cube(npol, nchan, nrow) if found in the MS.
-  virtual Cube<Float>& floatData(Cube<Float>& fcube) const;
+  virtual Cube<float>& floatData(Cube<float>& fcube) const;
 
   // Return the visibility 4-vector of polarizations for each channel.
   // If the MS doesn't contain all polarizations, it is assumed it
@@ -425,49 +426,49 @@ public:
   virtual IPosition visibilityShape() const;
 
   // Return u,v and w (in meters)
-  virtual Vector<RigidVector<Double,3> >& uvw(Vector<RigidVector<Double,3> >& uvwvec) const;
-  virtual Matrix<Double>& uvwMat(Matrix<Double>& uvwmat) const;
+  virtual Vector<RigidVector<double,3> >& uvw(Vector<RigidVector<double,3> >& uvwvec) const;
+  virtual Matrix<double>& uvwMat(Matrix<double>& uvwmat) const;
 
   // Return weight
-  virtual Vector<Float>& weight(Vector<Float>& wt) const;
+  virtual Vector<float>& weight(Vector<float>& wt) const;
 
   // Returns the nPol_p x curNumRow_p weight matrix
-  virtual Matrix<Float>& weightMat(Matrix<Float>& wtmat) const;
+  virtual Matrix<float>& weightMat(Matrix<float>& wtmat) const;
 
   // Determine whether WEIGHT_SPECTRUM exists.
-  Bool existsWeightSpectrum();
+  bool existsWeightSpectrum();
 
   // Return weightspectrum (a weight for each channel)
-  virtual Cube<Float>& weightSpectrum(Cube<Float>& wtsp) const;
+  virtual Cube<float>& weightSpectrum(Cube<float>& wtsp) const;
 
   // Return imaging weight (a weight for each channel)
-  virtual Matrix<Float>& imagingWeight(Matrix<Float>& wt) const;
+  virtual Matrix<float>& imagingWeight(Matrix<float>& wt) const;
 
   // Return True if FieldId/Source has changed since last iteration
-  virtual Bool newFieldId() const
+  virtual bool newFieldId() const
   { return (curStartRow_p==0 && msIter_p.newField()); }
 
   // Return True if arrayID has changed since last iteration
-  virtual Bool newArrayId() const
+  virtual bool newArrayId() const
   { return (curStartRow_p==0 && msIter_p.newArray()); }
 
   // Return True if SpectralWindow has changed since last iteration
-  virtual Bool newSpectralWindow() const
+  virtual bool newSpectralWindow() const
   { return (curStartRow_p==0 && msIter_p.newSpectralWindow()); }
 
   // Return the index of the first channel of the current channel group 
   // in the total (selected) spectrum.
-  virtual Int channelIndex() const;
+  virtual int channelIndex() const;
 
   // Return the width of the current group of channels, i.e.,
   // the number of channels returned by visibility() and frequency().
-  virtual Int channelGroupSize() const;
+  virtual int channelGroupSize() const;
   
   // Return the number of correlations in the current iteration
-  virtual Int nCorr() const {return nPol_p; };
+  virtual int nCorr() const {return nPol_p; };
 
   // Return the number of rows in the current iteration
-  virtual Int nRow() const;
+  virtual int nRow() const;
 
   // Return the row ids as from the original root table. This is useful 
   // to find correspondance between a given row in this iteration to the 
@@ -475,10 +476,10 @@ public:
   virtual Vector<rownr_t>& rowIds(Vector<rownr_t>& rowids) const; 
 
   // Return the numbers of rows in the current chunk
-  virtual Int nRowChunk() const;
+  virtual int nRowChunk() const;
 
   // Return the number of sub-intervals in the current chunk
-  virtual Int nSubInterval() const;
+  virtual int nSubInterval() const;
 
   // Call to use the slurp i/o method for all scalar columns. This
   // will set the BucketCache cache size to the full column length
@@ -506,51 +507,51 @@ public:
   // applied for the others (ok for non-rel velocities with RADIO defn), 
   // set precise to True to do a full conversion for each output channel.(NYI)
   virtual ROVisibilityIterator& 
-  selectVelocity(Int nChan, 
+  selectVelocity(int nChan,
 		 const MVRadialVelocity& vStart, const MVRadialVelocity& vInc,
 		 MRadialVelocity::Types rvType = MRadialVelocity::LSR,
-		 MDoppler::Types dType = MDoppler::RADIO, Bool precise=False);
+		 MDoppler::Types dType = MDoppler::RADIO, bool precise=false);
 
   // Select the velocity interpolation scheme.
   // At present the choice is limited to : nearest and linear, linear
   // is the default. 
   // TODO: add cubic, spline and possibly FFT
-  virtual ROVisibilityIterator& velInterpolation(const String& type);
+  virtual ROVisibilityIterator& velInterpolation(const std::string& type);
 
   // Channel selection - only the selected channels will be returned by the
   // access functions. The default spectralWindow is the current one (or 0)
   // This allows selection of the input channels, producing
   // nGroup groups of width output channels. Default is to return all channels
   // in a single group.
-  virtual ROVisibilityIterator& selectChannel(Int nGroup=1, Int start=0, Int width=0, 
-				      Int increment=1, Int spectralWindow=-1);
+  virtual ROVisibilityIterator& selectChannel(int nGroup=1, int start=0, int width=0,
+				      int increment=1, int spectralWindow=-1);
 
   //Same as above except when multiple ms's are to be accessed
 
-  virtual ROVisibilityIterator& selectChannel(Block< Vector<Int> >& blockNGroup,
-				      Block< Vector<Int> >& blockStart,
-				      Block< Vector<Int> >& blockWidth,
-				      Block< Vector<Int> >& blockIncr,
-				      Block< Vector<Int> >& blockSpw);
+  virtual ROVisibilityIterator& selectChannel(Block< Vector<int> >& blockNGroup,
+				      Block< Vector<int> >& blockStart,
+				      Block< Vector<int> >& blockWidth,
+				      Block< Vector<int> >& blockIncr,
+				      Block< Vector<int> >& blockSpw);
 
 
   //get the channel selection ...the block over the number of ms's associated
   // with this iterator
-  virtual void getChannelSelection(Block< Vector<Int> >& blockNGroup,
-			   Block< Vector<Int> >& blockStart,
-			   Block< Vector<Int> >& blockWidth,
-			   Block< Vector<Int> >& blockIncr,
-			   Block< Vector<Int> >& blockSpw);
+  virtual void getChannelSelection(Block< Vector<int> >& blockNGroup,
+			   Block< Vector<int> >& blockStart,
+			   Block< Vector<int> >& blockWidth,
+			   Block< Vector<int> >& blockIncr,
+			   Block< Vector<int> >& blockSpw);
 
   // Get the spw, start  and nchan for all the ms's is this Visiter that 
   // match the frequecy "freqstart-freqStep" and "freqEnd+freqStep" range
   // Can help in doing channel selection above..
 
-  virtual void getSpwInFreqRange(Block<Vector<Int> >& spw, 
-			 Block<Vector<Int> >& start, 
-			 Block<Vector<Int> >& nchan, 
-			 Double freqStart, Double freqEnd, 
-			 Double freqStep);
+  virtual void getSpwInFreqRange(Block<Vector<int> >& spw,
+			 Block<Vector<int> >& start,
+			 Block<Vector<int> >& nchan,
+			 double freqStart, double freqEnd,
+			 double freqStep);
 
   // Attach a VisBuffer object.
   // Note that while more than one VisBuffer may be attached, only the
@@ -570,49 +571,49 @@ public:
   // get back the selected spectral windows and spectral channels for
   // current ms 
 
-  virtual void allSelectedSpectralWindows(Vector<Int>& spws, Vector<Int>& nvischan);
+  virtual void allSelectedSpectralWindows(Vector<int>& spws, Vector<int>& nvischan);
 
   // Convert the frequency from the observe frame to lsr frame.
   // Returns True in convert if given spw was not observed 
   // in the LSRK frame
-  virtual void lsrFrequency(const Int& spw, Vector<Double>& freq, Bool& convert);
+  virtual void lsrFrequency(const int& spw, Vector<double>& freq, bool& convert);
   //assign a VisImagingWeight object to this iterator
   virtual void useImagingWeight(const VisImagingWeight& imWgt);
   //return number  of Ant 
-  virtual Int numberAnt();
+  virtual int numberAnt();
   //Return number of rows in all selected ms's
-  virtual Int numberCoh();
+  virtual int numberCoh();
 
   // Return number of spws, polids, ddids
-  virtual Int numberSpw();
-  virtual Int numberPol();
-  virtual Int numberDDId();
+  virtual int numberSpw();
+  virtual int numberPol();
+  virtual int numberDDId();
 
-  ArrayColumn <Double> & getChannelFrequency () const;
-  Block<Int> getChannelGroupNumber () const;
-  Block<Int> getChannelIncrement () const;
-  Block<Int> getChannelStart () const;
-  Block<Int> getChannelWidth () const;
-  Int getDataDescriptionId () const;
+  ArrayColumn <double> & getChannelFrequency () const;
+  Block<int> getChannelGroupNumber () const;
+  Block<int> getChannelIncrement () const;
+  Block<int> getChannelStart () const;
+  Block<int> getChannelWidth () const;
+  int getDataDescriptionId () const;
   const MeasurementSet & getMeasurementSet() const;;
-  Int getMeasurementSetId() const;
-  Int getNAntennas () const;
+  int getMeasurementSetId() const;
+  int getNAntennas () const;
   MEpoch getMEpoch () const;
   MFrequency::Types getObservatoryFrequencyType () const; //???
   MPosition getObservatoryPosition () const;
   MDirection getPhaseCenter () const;
-  Vector<Float> getReceptor0Angle ();
+  Vector<float> getReceptor0Angle ();
   Vector<rownr_t> getRowIds () const;
 
-  static void lsrFrequency (const Int& spw,
-                            Vector<Double>& freq,
-                            Bool & convert,
-                            const Block<Int> & chanStart,
-                            const Block<Int> & chanWidth,
-                            const Block<Int> & chanInc,
-                            const Block<Int> & numChanGroup,
-                            const ArrayColumn <Double> & chanFreqs,
-                            const ScalarColumn<Int> & obsMFreqTypes,
+  static void lsrFrequency (const int& spw,
+                            Vector<double>& freq,
+                            bool & convert,
+                            const Block<int> & chanStart,
+                            const Block<int> & chanWidth,
+                            const Block<int> & chanInc,
+                            const Block<int> & numChanGroup,
+                            const ArrayColumn <double> & chanFreqs,
+                            const ScalarColumn<int> & obsMFreqTypes,
                             const MEpoch & ep,
                             const MPosition & obsPos,
                             const MDirection & dir);
@@ -628,17 +629,17 @@ protected:
   virtual void setState();
   // get the TOPO frequencies from the selected velocities and the obs. vel.
   virtual void getTopoFreqs();
-  virtual void getTopoFreqs(Vector<Double> & lsrFreq, Vector<Double> & selFreq); // for async i/o
+  virtual void getTopoFreqs(Vector<double> & lsrFreq, Vector<double> & selFreq); // for async i/o
 
-  virtual void getLsrInfo (Block<Int> & channelStart,
-                           Block<Int> & channelWidth,
-                           Block<Int> & channelIncrement,
-                           Block<Int> & channelGroupNumber,
-                           const ArrayColumn <Double> * & chanFreqs,
-                           const ScalarColumn<Int> * & obsMFreqTypes,
+  virtual void getLsrInfo (Block<int> & channelStart,
+                           Block<int> & channelWidth,
+                           Block<int> & channelIncrement,
+                           Block<int> & channelGroupNumber,
+                           const ArrayColumn <double> * & chanFreqs,
+                           const ScalarColumn<int> * & obsMFreqTypes,
                            MPosition & observatoryPositon,
                            MDirection & phaseCenter,
-                           Bool & velocitySelecton) const;
+                           bool & velocitySelecton) const;
 
   vector<const MeasurementSet *> getMeasurementSets () const;
 
@@ -665,14 +666,14 @@ protected:
   virtual void getDataColumn(DataColumn whichOne, Cube<Complex>& data) const;
 
   // get FLOAT_DATA as real Floats.
-  virtual void getFloatDataColumn(const Slicer& slicer, Cube<Float>& data) const;
-  virtual void getFloatDataColumn(Cube<Float>& data) const;
+  virtual void getFloatDataColumn(const Slicer& slicer, Cube<float>& data) const;
+  virtual void getFloatDataColumn(Cube<float>& data) const;
 
   //constructor helpers
   virtual void initsinglems(const MeasurementSet & mss);
   virtual void initmultims(const Block<MeasurementSet>& mss);
 
-  virtual void originChunks(Bool forceRewind);
+  virtual void originChunks(bool forceRewind);
 
   //Re-Do the channel selection in multi ms case 
   virtual void doChannelSelection();
@@ -688,32 +689,32 @@ protected:
   // cache extra tiles.
   virtual void setTileCache();
   //Check if spw is in selected SPW for actual ms
-  virtual Bool isInSelectedSPW(const Int& spw);
+  virtual bool isInSelectedSPW(const int& spw);
 
   // Updates, if necessary, rowIds_p member for the current chunk
   virtual void update_rowIds() const;
 
-  void setAsyncEnabled (Bool enable);
+  void setAsyncEnabled (bool enable);
 
   template<class T>
-    void getColScalar(const ScalarColumn<T> &column, Vector<T> &array, Bool resize) const;
+    void getColScalar(const ScalarColumn<T> &column, Vector<T> &array, bool resize) const;
 
   template<class T>
-    void getColArray(const ArrayColumn<T> &column, Array<T> &array, Bool resize) const;
+    void getColArray(const ArrayColumn<T> &column, Array<T> &array, bool resize) const;
 
   // column access functions, can be overridden in derived classes
-  virtual void getCol(const ScalarColumn<Bool> &column, Vector<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ScalarColumn<Int> &column, Vector<Int> &array, Bool resize = False) const;
-  virtual void getCol(const ScalarColumn<Double> &column, Vector<Double> &array, Bool resize = False) const;
+  virtual void getCol(const ScalarColumn<bool> &column, Vector<bool> &array, bool resize = false) const;
+  virtual void getCol(const ScalarColumn<int> &column, Vector<int> &array, bool resize = false) const;
+  virtual void getCol(const ScalarColumn<double> &column, Vector<double> &array, bool resize = false) const;
 
-  virtual void getCol(const ArrayColumn<Bool> &column, Array<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Float> &column, Array<Float> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Double> &column, Array<Double> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, Bool resize = False) const;
+  virtual void getCol(const ArrayColumn<bool> &column, Array<bool> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<float> &column, Array<float> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<double> &column, Array<double> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<Complex> &column, Array<Complex> &array, bool resize = false) const;
 
-  virtual void getCol(const ArrayColumn<Bool> &column, const Slicer &slicer, Array<Bool> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Float> &column, const Slicer &slicer, Array<Float> &array, Bool resize = False) const;
-  virtual void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, Bool resize = False) const;
+  virtual void getCol(const ArrayColumn<bool> &column, const Slicer &slicer, Array<bool> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<float> &column, const Slicer &slicer, Array<float> &array, bool resize = false) const;
+  virtual void getCol(const ArrayColumn<Complex> &column, const Slicer &slicer, Array<Complex> &array, bool resize = false) const;
 
   //  virtual void getCol(const String &colName, Array<Double> &array,
   //                      Array<Double> &all, Bool resize = False) const;
@@ -730,21 +731,21 @@ protected:
   ROVisibilityIterator* This;
   MSIter msIter_p;
   RefRows selRows_p; // currently selected rows from msIter_p.table()
-  Int curChanGroup_p, curNumChanGroup_p, channelGroupSize_p, 
+  int curChanGroup_p, curNumChanGroup_p, channelGroupSize_p,
       curTableNumRow_p, curStartRow_p, curEndRow_p,
       nChan_p, nPol_p, nRowBlocking_p;
-  uInt curNumRow_p;
-  Bool more_p, newChanGroup_p, initialized_p, msIterAtOrigin_p, stateOk_p;
+  unsigned int curNumRow_p;
+  bool more_p, newChanGroup_p, initialized_p, msIterAtOrigin_p, stateOk_p;
 
   // channel selection
-  Block<Int> numChanGroup_p, chanStart_p, chanWidth_p, chanInc_p,
+  Block<int> numChanGroup_p, chanStart_p, chanWidth_p, chanInc_p,
     preselectedChanStart_p,preselectednChan_p;
   
-  Bool isMultiMS_p;
-  Block< Vector<Int> >blockNumChanGroup_p, blockChanStart_p;
-  Block< Vector<Int> > blockChanWidth_p, blockChanInc_p;
-  Block<Vector<Int> > blockSpw_p;
-  Int msCounter_p;
+  bool isMultiMS_p;
+  Block< Vector<int> >blockNumChanGroup_p, blockChanStart_p;
+  Block< Vector<int> > blockChanWidth_p, blockChanInc_p;
+  Block<Vector<int> > blockSpw_p;
+  int msCounter_p;
   // Stack of VisBuffer objects
   std::stack<VisBuffer *> vbStack_p;
   vector<const MeasurementSet *> measurementSets_p; // [use]
@@ -752,106 +753,106 @@ protected:
   //cache for access functions
   Slicer slicer_p;
   Slicer weightSlicer_p;
-  Bool useSlicer_p;
-  Vector<Double> time_p;
-  Vector<Double> timeInterval_p;
-  Vector<Double> frequency_p;
-  Bool freqCacheOK_p, flagOK_p, weightSpOK_p;
-  Block<Bool> visOK_p;
-  Bool floatDataCubeOK_p;
-  Cube<Bool> flagCube_p;
+  bool useSlicer_p;
+  Vector<double> time_p;
+  Vector<double> timeInterval_p;
+  Vector<double> frequency_p;
+  bool freqCacheOK_p, flagOK_p, weightSpOK_p;
+  Block<bool> visOK_p;
+  bool floatDataCubeOK_p;
+  Cube<bool> flagCube_p;
   Cube<Complex> visCube_p;
-  Cube<Float> floatDataCube_p;
-  mutable Matrix<Double> uvwMat_p;
-  Matrix<Float> imagingWeight_p;
-  Vector<Float> feedpa_p;
+  Cube<float> floatDataCube_p;
+  mutable Matrix<double> uvwMat_p;
+  Matrix<float> imagingWeight_p;
+  Vector<float> feedpa_p;
 
-  Float parang0_p;
-  Vector<Float> parang_p;
+  float parang0_p;
+  Vector<float> parang_p;
   MDirection azel0_p;
   Vector<MDirection> azel_p;
-  Double hourang_p;
+  double hourang_p;
 
-  Bool floatDataFound_p;
+  bool floatDataFound_p;
 
   // Does the current MS have a valid WEIGHT_SPECTRUM?
-  Bool msHasWtSp_p;     // make mutable so existsWeightSpectrum() can be const?
+  bool msHasWtSp_p;     // make mutable so existsWeightSpectrum() can be const?
 
   // for PA/AZEL calculations
   MSDerivedValues msd_p;
-  Double lastfeedpaUT_p, lastazelUT_p;
-  Int nAnt_p;
+  double lastfeedpaUT_p, lastazelUT_p;
+  int nAnt_p;
 
   // for velocity selection and conversion
-  Bool velSelection_p, vPrecise_p;
-  Int nVelChan_p;
+  bool velSelection_p, vPrecise_p;
+  int nVelChan_p;
   MVRadialVelocity vStart_p;
   MVRadialVelocity vInc_p;
   MDoppler::Convert cFromBETA_p;
   MDoppler::Types vDef_p;
-  Vector<Double> selFreq_p;
-  Vector<Double> lsrFreq_p;
-  String vInterpolation_p;
+  Vector<double> selFreq_p;
+  Vector<double> lsrFreq_p;
+  std::string vInterpolation_p;
 
   mutable Vector<rownr_t> rowIds_p;
 
-  ScalarColumn<Int> colAntenna1, colAntenna2;
-  ScalarColumn<Int> colFeed1, colFeed2;
-  ScalarColumn<Double> colTime;
-  ScalarColumn<Double> colTimeCentroid;
-  ScalarColumn<Double> colTimeInterval;
-  ScalarColumn<Double> colExposure;
-  ArrayColumn<Float> colWeight;
-  ArrayColumn<Float> colWeightSpectrum;
+  ScalarColumn<int> colAntenna1, colAntenna2;
+  ScalarColumn<int> colFeed1, colFeed2;
+  ScalarColumn<double> colTime;
+  ScalarColumn<double> colTimeCentroid;
+  ScalarColumn<double> colTimeInterval;
+  ScalarColumn<double> colExposure;
+  ArrayColumn<float> colWeight;
+  ArrayColumn<float> colWeightSpectrum;
   ArrayColumn<Complex> colVis;
-  ArrayColumn<Float> colFloatVis;
+  ArrayColumn<float> colFloatVis;
   ArrayColumn<Complex> colModelVis;
   ArrayColumn<Complex> colCorrVis;
-  ArrayColumn<Float> colSigma;
-  ArrayColumn<Bool> colFlag;
-  ArrayColumn<Bool> colFlagCategory;
-  ScalarColumn<Bool> colFlagRow;
-  ScalarColumn<Int> colObservation;
-  ScalarColumn<Int> colProcessor;
-  ScalarColumn<Int> colScan;
-  ScalarColumn<Int> colState;
-  ArrayColumn<Double> colUVW;
+  ArrayColumn<float> colSigma;
+  ArrayColumn<bool> colFlag;
+  ArrayColumn<bool> colFlagCategory;
+  ScalarColumn<bool> colFlagRow;
+  ScalarColumn<int> colObservation;
+  ScalarColumn<int> colProcessor;
+  ScalarColumn<int> colScan;
+  ScalarColumn<int> colState;
+  ArrayColumn<double> colUVW;
 
   //object to calculate imaging weight
   VisImagingWeight imwgt_p;
 
-  Bool asyncEnabled_p; // Allows lower-level code to make an async "copy" of this VI.
+  bool asyncEnabled_p; // Allows lower-level code to make an async "copy" of this VI.
 };
 
-inline Bool ROVisibilityIterator::more() const { return more_p;}
+inline bool ROVisibilityIterator::more() const { return more_p;}
 
 inline Vector<SquareMatrix<Complex,2> >& 
 ROVisibilityIterator::CJones(Vector<SquareMatrix<Complex,2> >& cjones) const 
 {cjones.resize(msIter_p.CJones().nelements());return cjones=msIter_p.CJones();}
 
-inline const Cube<Double>& ROVisibilityIterator::receptorAngles() const
+inline const Cube<double>& ROVisibilityIterator::receptorAngles() const
 {return msIter_p.receptorAngles();}
 
-inline const Vector<String>& ROVisibilityIterator::antennaMounts() const
+inline const Vector<std::string>& ROVisibilityIterator::antennaMounts() const
 {return msIter_p.antennaMounts();}
 
-inline const Cube<RigidVector<Double, 2> >& 
+inline const Cube<RigidVector<double, 2> >&
        ROVisibilityIterator::getBeamOffsets() const
 {return msIter_p.getBeamOffsets();}
 
-inline Bool ROVisibilityIterator::allBeamOffsetsZero() const
+inline bool ROVisibilityIterator::allBeamOffsetsZero() const
 {return msIter_p.allBeamOffsetsZero();}
 
-inline Int ROVisibilityIterator::channelGroupSize() const
+inline int ROVisibilityIterator::channelGroupSize() const
 { return velSelection_p ? nVelChan_p : chanWidth_p[msIter_p.spectralWindowId()]; }
-inline Int ROVisibilityIterator::channelIndex() const
+inline int ROVisibilityIterator::channelIndex() const
 { return chanInc_p[msIter_p.spectralWindowId()]*curChanGroup_p; }
-inline Int ROVisibilityIterator::nRow() const
+inline int ROVisibilityIterator::nRow() const
 { return curNumRow_p;}
-inline Int ROVisibilityIterator::nRowChunk() const
+inline int ROVisibilityIterator::nRowChunk() const
 { return msIter_p.table().nrow();}                                            
 inline ROVisibilityIterator& 
-ROVisibilityIterator::velInterpolation(const String& type)
+ROVisibilityIterator::velInterpolation(const std::string& type)
 { vInterpolation_p=type; return *this;}
 inline IPosition ROVisibilityIterator::visibilityShape() const
 {return IPosition(3,nPol_p,channelGroupSize(),curNumRow_p);}
@@ -913,18 +914,18 @@ public:
   // Note: The VisibilityIterator is not initialized correctly by default, you
   // need to call origin() before using it to iterate.
   VisibilityIterator();
-  VisibilityIterator(MeasurementSet & ms, const Block<Int>& sortColumns, 
-       Double timeInterval=0);
-  VisibilityIterator(MeasurementSet & ms, const Block<Int>& sortColumns, 
-		     const Bool addDefaultSortCols,
-		     Double timeInterval=0);
+  VisibilityIterator(MeasurementSet & ms, const Block<int>& sortColumns,
+       double timeInterval=0);
+  VisibilityIterator(MeasurementSet & ms, const Block<int>& sortColumns,
+		     const bool addDefaultSortCols,
+		     double timeInterval=0);
   // Same as previous constructor, but with multiple MSs to iterate over.
   VisibilityIterator(Block<MeasurementSet>& mss,
-		       const Block<Int>& sortColumns, 
-		       Double timeInterval=0);
+		       const Block<int>& sortColumns,
+		       double timeInterval=0);
   VisibilityIterator(Block<MeasurementSet>& mss,
-		     const Block<Int>& sortColumns, const Bool addDefaultSortCols, 
-		       Double timeInterval=0);
+		     const Block<int>& sortColumns, const bool addDefaultSortCols,
+		       double timeInterval=0);
 
   VisibilityIterator(const VisibilityIterator & MSI);
 
@@ -936,7 +937,7 @@ public:
   
   // Members
   
-  virtual Bool isWritable () const { return True;}
+  virtual bool isWritable () const { return true;}
 
   // Advance iterator through data
   VisibilityIterator & operator++(int);
@@ -946,16 +947,16 @@ public:
   // This will flag all channels in the original data that contributed to
   // the output channel in the case of channel averaging.
   // All polarizations have the same flag value.
-  void setFlag(const Matrix<Bool>& flag);
+  void setFlag(const Matrix<bool>& flag);
 
   // Set/modify the flags in the data.
   // This sets the flags as found in the MS, Cube(npol,nchan,nrow),
   // where nrow is the number of rows in the current iteration (given by
   // nRow()).
-  void setFlag(const Cube<Bool>& flag);
+  void setFlag(const Cube<bool>& flag);
 
   // Set/modify the flag row column; dimension Vector(nrow)
-  void setFlagRow(const Vector<Bool>& rowflags);
+  void setFlagRow(const Vector<bool>& rowflags);
 
   // Set/modify the visibilities.
   // This is possibly only for a 'reference' MS which has a new DATA column.
@@ -970,28 +971,28 @@ public:
   void setVis(const Cube<Complex>& vis, DataColumn whichOne);
 
   // Set the visibility and flags, and interpolate from velocities if needed
-  void setVisAndFlag(const Cube<Complex>& vis, const Cube<Bool>& flag,
+  void setVisAndFlag(const Cube<Complex>& vis, const Cube<bool>& flag,
 		     DataColumn whichOne);
 
   // Set/modify the weights
-  void setWeight(const Vector<Float>& wt);
+  void setWeight(const Vector<float>& wt);
 
   // Set/modify the weightMat
-  void setWeightMat(const Matrix<Float>& wtmat);
+  void setWeightMat(const Matrix<float>& wtmat);
 
   // Set/modify the weightSpectrum
-  void setWeightSpectrum(const Cube<Float>& wtsp);
+  void setWeightSpectrum(const Cube<float>& wtsp);
 
   // Set/modify the Sigma
-  void setSigma(const Vector<Float>& sig);
+  void setSigma(const Vector<float>& sig);
 
   // Set/modify the ncorr x nrow SigmaMat.
-  void setSigmaMat(const Matrix<Float>& sigmat);
+  void setSigmaMat(const Matrix<float>& sigmat);
 protected:
   virtual void attachColumns(const Table &t);
   void setInterpolatedVisFlag(const Cube<Complex>& vis, 
-			      const Cube<Bool>& flag);
-  void setInterpolatedWeight(const Matrix<Float>& wt); 
+			      const Cube<bool>& flag);
+  void setInterpolatedWeight(const Matrix<float>& wt);
   // Write the data column (observed, model or corrected);
   // deals with Float or Complex observed data (DATA and FLOAT_DATA).
   void putDataColumn(DataColumn whichOne, const Slicer& slicer, 
@@ -999,27 +1000,27 @@ protected:
   void putDataColumn(DataColumn whichOne, const Cube<Complex>& data);
 
   // column access functions, can be overridden in derived classes
-  virtual void putCol(ScalarColumn<Bool> &column, const Vector<Bool> &array);
-  virtual void putCol(ArrayColumn<Bool> &column, const Array<Bool> &array);
-  virtual void putCol(ArrayColumn<Float> &column, const Array<Float> &array);
+  virtual void putCol(ScalarColumn<bool> &column, const Vector<bool> &array);
+  virtual void putCol(ArrayColumn<bool> &column, const Array<bool> &array);
+  virtual void putCol(ArrayColumn<float> &column, const Array<float> &array);
   virtual void putCol(ArrayColumn<Complex> &column, const Array<Complex> &array);
 
-  virtual void putCol(ArrayColumn<Bool> &column, const Slicer &slicer, const Array<Bool> &array);
-  virtual void putCol(ArrayColumn<Float> &column, const Slicer &slicer, const Array<Float> &array);
+  virtual void putCol(ArrayColumn<bool> &column, const Slicer &slicer, const Array<bool> &array);
+  virtual void putCol(ArrayColumn<float> &column, const Slicer &slicer, const Array<float> &array);
   virtual void putCol(ArrayColumn<Complex> &column, const Slicer &slicer, const Array<Complex> &array);
 
   // non-virtual, no reason to template this function because Bool is the only type needed
-  void putColScalar(ScalarColumn<Bool> &column, const Vector<Bool> &array);
+  void putColScalar(ScalarColumn<bool> &column, const Vector<bool> &array);
 
   ArrayColumn<Complex> RWcolVis;
-  ArrayColumn<Float> RWcolFloatVis;
+  ArrayColumn<float> RWcolFloatVis;
   ArrayColumn<Complex> RWcolModelVis;
   ArrayColumn<Complex> RWcolCorrVis;
-  ArrayColumn<Float> RWcolWeight;
-  ArrayColumn<Float> RWcolWeightSpectrum;
-  ArrayColumn<Float> RWcolSigma;
-  ArrayColumn<Bool> RWcolFlag;
-  ScalarColumn<Bool> RWcolFlagRow;
+  ArrayColumn<float> RWcolWeight;
+  ArrayColumn<float> RWcolWeightSpectrum;
+  ArrayColumn<float> RWcolSigma;
+  ArrayColumn<bool> RWcolFlag;
+  ScalarColumn<bool> RWcolFlagRow;
 
 };
 

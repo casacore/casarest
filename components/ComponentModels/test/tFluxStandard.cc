@@ -25,6 +25,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
 //#include <components/ComponentModels/FluxCalcQS.h>
@@ -43,17 +44,17 @@
 #include <casacore/casa/namespace.h>
 int main() {
   try {
-    String fluxScaleName;
-    Bool matchedScale=False;
+    std::string fluxScaleName;
+    bool matchedScale=false;
 
-    Vector<String> qsScNames(5);          Vector<FluxStandard::FluxScale> qsScEnums(5);
+    Vector<std::string> qsScNames(5);          Vector<FluxStandard::FluxScale> qsScEnums(5);
     qsScNames[0] = "Perley-Butler 2010";  qsScEnums[0] = FluxStandard::PERLEY_BUTLER_2010;
     qsScNames[1] = "Baars";               qsScEnums[1] = FluxStandard::BAARS;
     qsScNames[2] = "Perley-Taylor 99";    qsScEnums[2] = FluxStandard::PERLEY_TAYLOR_99;
     qsScNames[3] = "Perley-Taylor 95";    qsScEnums[3] = FluxStandard::PERLEY_TAYLOR_95;
     qsScNames[4] = "Perley 90";           qsScEnums[4] = FluxStandard::PERLEY_90;
 
-    Vector<String> srcNames(2);
+    Vector<std::string> srcNames(2);
     srcNames[0] = "3C147";
     //srcNames[1] = "1934-638";    
     srcNames[1] = "PKS J1939-6342";    
@@ -65,10 +66,10 @@ int main() {
     MEpoch mtime(Quantity(56293.0,"d"));
 
     // Expected flux densities for qsScNames with srcNames at freqs.
-    Vector<Vector<Vector<Float> > > expfds(5);
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    Vector<Vector<Vector<float> > > expfds(5);
+    for(int scNum = qsScNames.nelements(); scNum--;){
       expfds[scNum].resize(2);
-      for(Int srcInd = srcNames.nelements(); srcInd--;)
+      for(int srcInd = srcNames.nelements(); srcInd--;)
         expfds[scNum][srcInd].resize(2);
     }
     expfds[0][0][0] = 16.8847173;       // Perley-Butler 2010, 3C147, 2.0 GHz
@@ -94,9 +95,9 @@ int main() {
 
     // dummy direction  
     MDirection srcDir(MVDirection(Quantity(0.0,"rad"),Quantity(0.0,"rad")), MDirection::J2000);
-    Vector<Double> fluxUsed(4);
+    Vector<double> fluxUsed(4);
 
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    for(int scNum = qsScNames.nelements(); scNum--;){
       FluxStandard::FluxScale fluxScaleEnum;
       matchedScale = FluxStandard::matchStandard(qsScNames[scNum], fluxScaleEnum,
                                                  fluxScaleName);
@@ -107,11 +108,11 @@ int main() {
            << qsScNames[scNum] << ") test" << endl;
 
       FluxStandard fluxStd(fluxScaleEnum);
-      Flux<Double> returnFlux, returnFluxErr;
+      Flux<double> returnFlux, returnFluxErr;
       
-      for(Int srcInd = srcNames.nelements(); srcInd--;){
-        for(Int freqInd = freqs.nelements(); freqInd--;){
-          Bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
+      for(int srcInd = srcNames.nelements(); srcInd--;){
+        for(int freqInd = freqs.nelements(); freqInd--;){
+          bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
                                           mtime,
                                           returnFlux, returnFluxErr);
           AlwaysAssert(foundStd, AipsError);

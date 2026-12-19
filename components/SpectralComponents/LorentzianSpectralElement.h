@@ -70,11 +70,11 @@ public:
 	//   <li> AipsError if fwhm == 0.0 or amp == 0.0
 	// </thrown>
 	LorentzianSpectralElement(
-		const Double ampl, const Double center,
-		const Double fwhm
+		const double ampl, const double center,
+		const double fwhm
 	);
 
-	LorentzianSpectralElement(const Vector<Double>& param);
+	LorentzianSpectralElement(const Vector<double>& param);
 
 	// Copy constructor (deep copy)
 	LorentzianSpectralElement(const LorentzianSpectralElement& other);
@@ -86,14 +86,14 @@ public:
 	// Assignment (copy semantics)
 	LorentzianSpectralElement& operator=(const LorentzianSpectralElement& other);
 
-	void setFWHM(Double fwhm) { setWidth(fwhm); }
+	void setFWHM(double fwhm) { setWidth(fwhm); }
 
-	Double getFWHM() const { return getWidth(); }
+	double getFWHM() const { return getWidth(); }
 
-	Double getFWHMErr() const { return getWidthErr(); }
+	double getFWHMErr() const { return getWidthErr(); }
 
 	// get the integral of the function
-	Double getIntegral() const;
+	double getIntegral() const;
 
 private:
 	// has amp = 1, center = 0, and fwhm = 1

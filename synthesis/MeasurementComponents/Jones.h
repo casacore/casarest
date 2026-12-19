@@ -51,11 +51,11 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::General; };
-  inline virtual Int typesize() const { return 4; };
+  inline virtual int typesize() const { return 4; };
   
   // Synchronize with leading element in external array
   inline void sync(Complex& mat) { j0_=&mat; origin(); };
-  inline void sync(Complex& mat, Bool& ok) { j0_=&mat; ok0_=&ok; origin(); };
+  inline void sync(Complex& mat, bool& ok) { j0_=&mat; ok0_=&ok; origin(); };
   
   // Reset to origin
   inline void origin() {j_=j0_; ok_=ok0_;};
@@ -65,7 +65,7 @@ public:
   inline void operator++(int) { j_+=typesize(); if (ok_) ok_+=typesize();};
 
   // Advance step matrices forward (according to typesize)
-  inline void advance(const Int& step) { j_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
+  inline void advance(const int& step) { j_+=(step*typesize()); if (ok_) ok_+=(step*typesize());};
 
   // In-place invert
   virtual void invert();
@@ -75,11 +75,11 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector 
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // print it out
   friend ostream& operator<<(ostream& os, const Jones& mat);
@@ -100,11 +100,11 @@ protected:
 
   // Pointer to origin
   Complex *j0_;
-  Bool *ok0_;
+  bool *ok0_;
   
   // Moving pointer
   Complex *j_, *ji_;
-  Bool *ok_, *oki_;
+  bool *ok_, *oki_;
 
   // Complex unity
   const Complex cOne_;
@@ -132,7 +132,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::GenLinear; };
-  inline virtual Int typesize() const { return 2; };
+  inline virtual int typesize() const { return 2; };
 
   // In-place invert
   virtual void invert();
@@ -142,11 +142,11 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Give access to Mueller formation methods
   friend class MuellerDiag;
@@ -177,7 +177,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::Diagonal; };
-  inline virtual Int typesize() const { return 2; };
+  inline virtual int typesize() const { return 2; };
 
   // In-place invert
   virtual void invert();
@@ -187,11 +187,11 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Give access to Mueller formation methods
   friend class MuellerDiag;
@@ -222,7 +222,7 @@ public:
   
   // Return type id
   inline virtual JonesType type() const { return Jones::Scalar; };
-  inline virtual Int typesize() const { return 1; };
+  inline virtual int typesize() const { return 1; };
 
   // In-place invert
   virtual void invert();
@@ -232,11 +232,11 @@ public:
 
   // Apply rightward to a VisVector
   virtual void applyRight(VisVector& v) const;
-  virtual void applyRight(VisVector& v, Bool& vflag) const;
+  virtual void applyRight(VisVector& v, bool& vflag) const;
 
   // Apply leftward (transposed) to a VisVector
   virtual void applyLeft(VisVector& v) const;
-  virtual void applyLeft(VisVector& v, Bool& vflag) const;
+  virtual void applyLeft(VisVector& v, bool& vflag) const;
 
   // Give access to Mueller formation methods
   friend class MuellerScal;
@@ -261,13 +261,13 @@ Jones* createJones(const Jones::JonesType& jtype);
 
 // Apply a pair of Jones to a VisVector:
 void apply(const Jones& j1, VisVector& v, const Jones& j2);
-void apply(const Jones& j1, VisVector& v, const Jones& j2, Bool& vflag);
+void apply(const Jones& j1, VisVector& v, const Jones& j2, bool& vflag);
 
 // Return enum from integer
-Jones::JonesType jonesType(const Int& n);
+Jones::JonesType jonesType(const int& n);
 
 // Return parameter count from 
-inline Int jonesNPar(const Jones::JonesType& jtype) {
+inline int jonesNPar(const Jones::JonesType& jtype) {
   switch (jtype) {
   case Jones::General:
     return 4;

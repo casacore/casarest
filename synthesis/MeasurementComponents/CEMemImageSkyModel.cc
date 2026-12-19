@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CEMemImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/casa/OS/File.h>
@@ -60,18 +61,18 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 CEMemImageSkyModel::
-CEMemImageSkyModel(Float sigma, 
-		   Float targetFlux,
-		   Bool constrainFlux,
-		   const Vector<String>& priors,
-		   const String& entropy)
+CEMemImageSkyModel(float sigma,
+		   float targetFlux,
+		   bool constrainFlux,
+		   const Vector<std::string>& priors,
+		   const std::string& entropy)
  : 
   itsSigma(sigma),
   itsTargetFlux(targetFlux),
   itsConstrainFlux(constrainFlux),
   itsPrior(priors),
   itsEntropy(entropy),
-  itsInitializeModel(True),
+  itsInitializeModel(true),
   itsProgress(0)
 {
 };
@@ -81,7 +82,7 @@ CEMemImageSkyModel::~CEMemImageSkyModel()
 }
 
 // Mem solver
-Bool CEMemImageSkyModel::solve(SkyEquation& se) {
+bool CEMemImageSkyModel::solve(SkyEquation& se) {
 
   LogIO os(LogOrigin("CEMemImageSkyModel","solve",WHERE));
   
@@ -96,26 +97,26 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
   //Make the PSF
   makeApproxPSFs(se);
   
-  Int nx=image(0).shape()(0);
-  Int ny=image(0).shape()(1);
-  Int npol=image(0).shape()(2);
-  Int nchan=image(0).shape()(3);
+  int nx=image(0).shape()(0);
+  int ny=image(0).shape()(1);
+  int npol=image(0).shape()(2);
+  int nchan=image(0).shape()(3);
   
-  PagedImage<Float>* priorImagePtr;
+  PagedImage<float>* priorImagePtr;
   priorImagePtr=0;
   if(itsPrior.nelements()>0) {
     if(Table::isReadable(itsPrior(0)))
-      priorImagePtr=new PagedImage<Float>(itsPrior(0));
+      priorImagePtr=new PagedImage<float>(itsPrior(0));
   }
 
   AlwaysAssert((npol==1)||(npol==2)||(npol==4), AipsError);
   
   // Now read the mask and determine the bounding box
-  Int xbeg=nx/4;
-  Int ybeg=ny/4;
+  int xbeg=nx/4;
+  int ybeg=ny/4;
   
-  Int xend=xbeg+nx/2-1;
-  Int yend=ybeg+ny/2-1;
+  int xend=xbeg+nx/2-1;
+  int yend=ybeg+ny/2-1;
   
   if(hasMask(0)) {
     AlwaysAssert(mask(0).shape()(0)==nx, AipsError);
@@ -124,14 +125,14 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
     LatticeStepper mls(mask(0).shape(),
 		       IPosition(4, nx, ny, 1, 1),
 		       IPosition(4, 0, 1, 3, 2));
-    RO_LatticeIterator<Float> maskli(mask(0), mls);
+    RO_LatticeIterator<float> maskli(mask(0), mls);
     maskli.reset();
     xbeg=nx-1;
     ybeg=ny-1;
     xend=0;
     yend=0;
-    for (Int iy=0;iy<ny;iy++) {
-      for (Int ix=0;ix<nx;ix++) {
+    for (int iy=0;iy<ny;iy++) {
+      for (int ix=0;ix<nx;ix++) {
 	if(maskli.matrixCursor()(ix,iy)>0.000001) {
 	  xbeg=min(xbeg,ix);
 	  ybeg=min(ybeg,iy);
@@ -155,15 +156,15 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
   }
 
   // Mask logic used here: one mask for all Stokes, for all Channels
-  SubLattice<Float>* mask_sl_p = 0;  
+  SubLattice<float>* mask_sl_p = 0;
   if (hasMask(0) & (xend > xbeg) && (yend > ybeg) ) {
     LCBox maskbox (IPosition(4, xbeg, ybeg, 0, 0), 
 		   IPosition(4, xend, yend, 0, 0), mask(0).shape());
-    mask_sl_p = new SubLattice<Float> (mask(0), maskbox, False);
+    mask_sl_p = new SubLattice<float> (mask(0), maskbox, false);
   }
 
 
-  for (Int ichan=0; ichan < nchan; ichan++) {
+  for (int ichan=0; ichan < nchan; ichan++) {
     LCBox imagebox(IPosition(4, xbeg, ybeg, 0, ichan), 
 		   IPosition(4, xend, yend, npol-1, ichan),
 		   image(0).shape());
@@ -171,15 +172,15 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
 		 IPosition(4, nx-1, ny-1, 0, ichan),
 		 PSF(0).shape());
     
-    SubLattice<Float>  psf_sl (PSF(0), psfbox, False);
-    SubLattice<Float>  residual_sl (residual(0), imagebox, True);
-    SubLattice<Float>  model_sl (image(0), imagebox, True);
+    SubLattice<float>  psf_sl (PSF(0), psfbox, false);
+    SubLattice<float>  residual_sl (residual(0), imagebox, true);
+    SubLattice<float>  model_sl (image(0), imagebox, true);
 
-    TempLattice<Float> dirty_sl( residual_sl.shape());
+    TempLattice<float> dirty_sl( residual_sl.shape());
     dirty_sl.copyData(residual_sl);
 
-    ResidualEquation<Lattice<Float> > * eqn_p;
-    Float psfmax;
+    ResidualEquation<Lattice<float> > * eqn_p;
+    float psfmax;
     {
       LatticeExprNode node = max(psf_sl);
       psfmax = node.getFloat();
@@ -193,7 +194,7 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
       eqn_p = new LatConvEquation (psf_sl, dirty_sl);
 
       IncEntropy * myEnt_p;
-      String entString = entropy();
+      std::string entString = entropy();
       if(entString=="entropy") {
 	os << "Deconvolving image using maximum entropy algorithm"
 	   << LogIO::POST;
@@ -206,16 +207,16 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
 	os << " Known MEM entropies: entropy | emptiness " << LogIO::POST;
 	os << LogIO::SEVERE << "Unknown MEM entropy: " << entString
 	   << LogIO::POST;
-	return False;
+	return false;
       }
 
-      TempLattice<Float> zero (model_sl.shape());
+      TempLattice<float> zero (model_sl.shape());
       zero.set(0.0);
 
       IncCEMemModel memer(*myEnt_p,  zero, model_sl, numberIterations(),
 			  sigma(),
 			  targetFlux(), constrainFlux(),
-			  initializeModel(), False );
+			  initializeModel(), false );
 
       if(priorImagePtr!=0) {
 	memer.setPrior(*priorImagePtr);
@@ -243,7 +244,7 @@ Bool CEMemImageSkyModel::solve(SkyEquation& se) {
   }
   if (priorImagePtr) delete priorImagePtr; priorImagePtr=0;
   if (mask_sl_p)  delete mask_sl_p; mask_sl_p=0;
-  return(True);
+  return(true);
 };
 
 

@@ -41,18 +41,18 @@
 #include <casacore/casa/namespace.h>
 int main()
 {
-  Bool anyFailures = False;
+  bool anyFailures = false;
   {
-    Bool failed = False;
-    const uInt moddims = 1, modSize = 6; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 1, psfSize = 4;
+    bool failed = false;
+    const unsigned int moddims = 1, modSize = 6;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 1, psfSize = 4;
     // Create a psf 
-    Array<Float> psf(IPosition(psfdims, psfSize));
+    Array<float> psf(IPosition(psfdims, psfSize));
     psf = 0.01;
     IPosition psfOrigin(psfdims,psfSize/2);
     psf(psfOrigin) = 1;
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf(psfOrigin) = 0.5; 
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -61,15 +61,15 @@ int main()
     }
     // cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    Array<Float> model(IPosition(moddims, modSize));
+    Array<float> model(IPosition(moddims, modSize));
     model = 0;
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(&gen, 0, modSize-1);
       IPosition pos(moddims, 0); 
-      for (Int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
-	for (uInt k = 0; k < moddims; k++) {
+      for (int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
+	for (unsigned int k = 0; k < moddims; k++) {
 	  pos(k) = rnd.asInt();
 	}
 	model(pos) = rnd();
@@ -77,37 +77,37 @@ int main()
     }
     // cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    Array<Float> dirty(IPosition(dirtydims, dirtySize));
+    Array<float> dirty(IPosition(dirtydims, dirtySize));
     {
-      Convolver<Float> conv(psf, model.shape());
+      Convolver<float> conv(psf, model.shape());
       conv.linearConv(dirty, model);
     }
     // cout << "Dirty:" << dirty << endl;
     // Create a convolution equation
     ConvolutionEquation ConvEqn(psf, dirty);
     // Now create an array model using the already existing model
-    ArrayModel<Float> myModel(model);
+    ArrayModel<float> myModel(model);
     // let it do some evaluating
-    Array<Float> result;
+    Array<float> result;
     ConvEqn.evaluate(result, myModel);
     // cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result, dirty, Double(1E-5)) == False){
+    if (allNearAbs(result, dirty, double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout << " the 1D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      Array<Float> residual;
+      Array<float> residual;
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      Array<Float> zero(residual.shape());
+      Array<float> zero(residual.shape());
       zero = 0;
-      if (allNearAbs(residual, zero, Double(1E-5)) == False){
+      if (allNearAbs(residual, zero, double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
@@ -115,38 +115,38 @@ int main()
     }
     // test out residual with chisq
     if (!failed){
-      Float chisq;
-      Array<Float> residual;
+      float chisq;
+      Array<float> residual;
       ConvEqn.residual(residual, chisq, myModel);
       //      cout << "Residual:" << residual << endl;
-      Array<Float> zero(residual.shape());
+      Array<float> zero(residual.shape());
       zero = 0;
       if (abs(chisq) > 1e-5){
 	cout << "Failed on residual chisq";
-	failed = True;
+	failed = true;
       }
-      if (allNearAbs(residual, zero, Double(1E-5)) == False){
+      if (allNearAbs(residual, zero, double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       if (!failed) {
 	cout << "Passed";
 	cout << " the 1D test (residual with chis2)" << endl;
       }
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
   }
-  if (anyFailures == False) {
-    Bool failed = False;
-    const uInt moddims = 2, modSize = 6; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 1, psfSize = 12;
+  if (anyFailures == false) {
+    bool failed = false;
+    const unsigned int moddims = 2, modSize = 6;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 1, psfSize = 12;
     // Create a psf 
-    Array<Float> psf(IPosition(psfdims, psfSize));
+    Array<float> psf(IPosition(psfdims, psfSize));
     psf = 0.01;
     IPosition psfOrigin(psfdims,psfSize/2);
     psf(psfOrigin) = 1;
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf(psfOrigin) = 0.5; 
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -155,15 +155,15 @@ int main()
     }
     // cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    Array<Float> model(IPosition(moddims, modSize));
+    Array<float> model(IPosition(moddims, modSize));
     model = 0;
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(&gen, 0, modSize-1);
       IPosition pos(moddims, 0);
-      for (Int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
-	for (uInt k = 0; k < moddims; k++){
+      for (int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
+	for (unsigned int k = 0; k < moddims; k++){
 	  pos(k) = rnd.asInt();
 	}
 	model(pos) = rnd();
@@ -171,55 +171,55 @@ int main()
     }
     //    cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    Array<Float> dirty(IPosition(dirtydims, dirtySize));
+    Array<float> dirty(IPosition(dirtydims, dirtySize));
     {
-      Convolver<Float> conv(psf, model.shape());
+      Convolver<float> conv(psf, model.shape());
       conv.linearConv(dirty, model);
     }
     //    cout << "Dirty:" << dirty << endl;
     // Create a convolution equation
     ConvolutionEquation ConvEqn(psf, dirty);
     // Now create an array model using the already existing model
-    ArrayModel<Float> myModel(model);
+    ArrayModel<float> myModel(model);
     // let it do some evaluating
-    Array<Float> result;
+    Array<float> result;
     ConvEqn.evaluate(result, myModel);
     //    cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result, dirty, Double(1E-5)) == False){
+    if (allNearAbs(result, dirty, double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout <<  " the multiple 1D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      Array<Float> residual;
+      Array<float> residual;
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      Array<Float> zero(residual.shape());
+      Array<float> zero(residual.shape());
       zero = 0;
-      if (allNearAbs(residual, zero, Double(1E-5)) == False){
+      if (allNearAbs(residual, zero, double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
       cout << " the multiple 1D test (residual)" << endl;
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
   }
-  if (anyFailures == False) {
-    Bool failed = False;
-    const uInt moddims = 2, modSize = 6; 
-    const uInt dirtydims = moddims, dirtySize = modSize;
-    const uInt psfdims = 2, psfSize = 6;
+  if (anyFailures == false) {
+    bool failed = false;
+    const unsigned int moddims = 2, modSize = 6;
+    const unsigned int dirtydims = moddims, dirtySize = modSize;
+    const unsigned int psfdims = 2, psfSize = 6;
     // Create a psf 
-    Array<Float> psf(IPosition(psfdims, psfSize));
+    Array<float> psf(IPosition(psfdims, psfSize));
     psf = 0.01;
     IPosition psfOrigin(psfdims,psfSize/2);
     psf(psfOrigin) = 1;
-    for (uInt i = 0; i < psfdims; i++){
+    for (unsigned int i = 0; i < psfdims; i++){
       psfOrigin(i)++; 
       psf(psfOrigin) = 0.5; 
       psfOrigin(i)--; psfOrigin(i)--; 
@@ -228,15 +228,15 @@ int main()
     }
     //    cout << "Psf:" << psf << endl; 
     // Create a model Image (using randomly place point sources)
-    Array<Float> model(IPosition(moddims, modSize));
+    Array<float> model(IPosition(moddims, modSize));
     model = 0;
     {
       Time now;
       MLCG gen(now.seconds(), now.seconds()); 
       DiscreteUniform rnd(&gen, 0, modSize-1);
       IPosition pos(moddims, 0);
-      for (Int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
-	for (uInt k = 0; k < moddims; k++){
+      for (int j = 0; j < pow((int) modSize, (int) moddims)/5; j++){
+	for (unsigned int k = 0; k < moddims; k++){
 	  pos(k) = rnd.asInt();
 	}
 	model(pos) = rnd();
@@ -244,43 +244,43 @@ int main()
     }
     //    cout << "Model:" << model << endl; 
     // Create the dirty image (by convolving the psf with the model)
-    Array<Float> dirty(IPosition(dirtydims, dirtySize));
+    Array<float> dirty(IPosition(dirtydims, dirtySize));
     {
-      Convolver<Float> conv(psf, model.shape());
+      Convolver<float> conv(psf, model.shape());
       conv.linearConv(dirty, model);
     }
     //    cout << "Dirty:" << dirty << endl;
     // Create a convolution equation
     ConvolutionEquation ConvEqn(psf, dirty);
     // Now create an array model using the already existing model
-    ArrayModel<Float> myModel(model);
+    ArrayModel<float> myModel(model);
     // let it do some evaluating
-    Array<Float> result;
+    Array<float> result;
     ConvEqn.evaluate( result, myModel);
     //    cout << "Evaluate:" << result << endl;
-    if (allNearAbs(result, dirty, Double(1E-5)) == False){
+    if (allNearAbs(result, dirty, double(1E-5)) == false){
       cout << "Failed";
-      failed = True;
+      failed = true;
     }
     else
       cout << "Passed";
     cout << " the 2D test (evaluate)" << endl;
     // lets it calculate the residual (it should be exactly zero)
     if (!failed){
-      Array<Float> residual;
+      Array<float> residual;
       ConvEqn.residual(residual, myModel);
       //      cout << "Residual:" << residual << endl;
-      Array<Float> zero(residual.shape());
+      Array<float> zero(residual.shape());
       zero = 0;
-      if (allNearAbs(residual, zero, Double(1E-5)) == False){
+      if (allNearAbs(residual, zero, double(1E-5)) == false){
 	cout << "Failed";
-	failed = True;
+	failed = true;
       }
       else
 	cout << "Passed";
       cout << " the 2D test (residual)" << endl;
     }
-    if (failed) anyFailures = True;
+    if (failed) anyFailures = true;
   }
   if (anyFailures) 
     return 1;

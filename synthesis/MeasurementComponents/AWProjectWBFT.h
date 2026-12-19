@@ -32,6 +32,9 @@
 #define MAGICPAVALUE -999.0
 
 #include <synthesis/MeasurementComponents/AWProjectFT.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
+#include <memory>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
@@ -47,16 +50,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // most cases).  
     // <group>
     //
-    AWProjectWBFT(Int nFacets, Long cachesize,
-		  CountedPtr<CFCache>& cfcache,
-		  CountedPtr<ConvolutionFunction>& cf,
-		  CountedPtr<VisibilityResamplerBase>& visResampler,
-		  Bool applyPointingOffset=True,
-		  Bool doPBCorr=True,
-		  Int tilesize=16, 
-		  Float paSteps=5.0, 
-		  Float pbLimit=5e-2,
-		  Bool usezero=False);
+    AWProjectWBFT(int nFacets, long cachesize,
+		  std::shared_ptr<CFCache>& cfcache,
+		  std::shared_ptr<ConvolutionFunction>& cf,
+		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
+		  bool applyPointingOffset=true,
+		  bool doPBCorr=true,
+		  int tilesize=16,
+		  float paSteps=5.0,
+		  float pbLimit=5e-2,
+		  bool usezero=false);
     // </group>
     
     // Construct from a Record containing the AWProjectWBFT state
@@ -70,13 +73,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     ~AWProjectWBFT() {};
 
-    virtual String name() {return "AWProjectWBFT";};
+    virtual std::string name() {return "AWProjectWBFT";};
 
 
-    Int findPointingOffsets(const VisBuffer& vb, Array<Float> &l_off, Array<Float> &m_off,
-			    Bool Evaluate);
+    int findPointingOffsets(const VisBuffer& vb, Array<float> &l_off, Array<float> &m_off,
+			    bool Evaluate);
     void normalizeAvgPB();
-    void normalizeAvgPB(ImageInterface<Complex>& inImage, ImageInterface<Float>& outImage) 
+    void normalizeAvgPB(ImageInterface<Complex>& inImage, ImageInterface<float>& outImage)
     {throw(AipsError("AWPWBFT::normalizeAvgPB(Complex,Float)"));}
 
     //
@@ -95,7 +98,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     virtual void makeSensitivityImage(const VisBuffer& vb, 
 				      const ImageInterface<Complex>& imageTemplate,
-				      ImageInterface<Float>& sensitivityImage);
+				      ImageInterface<float>& sensitivityImage);
     //
     // In AWProjectWBFT and its derivatives, sensitivity image is
     // computed by accumulating weight functions (images) during the
@@ -107,13 +110,13 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // normalization (by pixel volume) is also done.
     //
     virtual void makeSensitivityImage(Lattice<Complex>& wtImage,
-				      ImageInterface<Float>& sensitivityImage,
-				      const Matrix<Float>& sumWt=Matrix<Float>(),
-				      const Bool& doFFTNorm=True);
+				      ImageInterface<float>& sensitivityImage,
+				      const Matrix<float>& sumWt=Matrix<float>(),
+				      const bool& doFFTNorm=true);
     virtual void makeSensitivitySqImage(Lattice<Complex>& wtImage,
 					ImageInterface<Complex>& sensitivitySqImage,
-					const Matrix<Float>& sumWt=Matrix<Float>(),
-					const Bool& doFFTNorm=True);
+					const Matrix<float>& sumWt=Matrix<float>(),
+					const bool& doFFTNorm=true);
 
     //
     // Method used to make normalized image from gridded visibilites.
@@ -123,7 +126,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // normalizeImage() which uses the sensitivty image computed by
     // makeSensitivtyImage().
     //
-    virtual ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+    virtual ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
     //
     // Method used to convert the pixel value of the PB image, passed
     // as pbPixValue, to a value used for PB-normalization.
@@ -133,96 +136,96 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // value is typically the user-defined parameter in the private
     // member variable pbLimit_p).
     //
-    inline virtual Float pbFunc(const Float& pbPixValue, const Float& pbLimit) 
-    {Float tt=sqrt(pbPixValue);return  (abs(tt) >= pbLimit)?tt:1.0;};
+    inline virtual float pbFunc(const float& pbPixValue, const float& pbLimit)
+    {float tt=sqrt(pbPixValue);return  (abs(tt) >= pbLimit)?tt:1.0;};
 
     virtual void finalizeToSky();
-    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+    virtual void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 				 const VisBuffer& vb);
 
     void setObservatoryLocation(const MPosition& mLocation) {mLocation_p=mLocation;};
 
-    virtual Bool verifyShapes(IPosition shape0, IPosition shape1)
-    {(void)shape0; (void)shape1;return False;};
+    virtual bool verifyShapes(IPosition shape0, IPosition shape1)
+    {(void)shape0; (void)shape1;return false;};
 
     //
     // Returns True if accumulation during gridding to compute the
     // average PB must be done.
     //
-    virtual Bool computeAvgPB(const Double& actualPA, const Double& lastPAUsedForWtImg) 
-    {return (avgPBReady_p==False);};
+    virtual bool computeAvgPB(const double& actualPA, const double& lastPAUsedForWtImg)
+    {return (avgPBReady_p==false);};
 
     // virtual void setMiscInfo(const Int qualifier)
     // {sensitivityPatternQualifier_p=qualifier;}
-    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+String::toString(qualifier_p)+"_";};
+    //    {qualifier_p = qualifier;taylorQualifier_p = "_MFS_"+casacore::ValueToString(qualifier_p)+"_";};
 
     //  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
   protected:
     void ftWeightImage(Lattice<Complex>& wtImage, 
-		       const Matrix<Float>& sumWt,
-		       const Bool& doFFTNorm);
+		       const Matrix<float>& sumWt,
+		       const bool& doFFTNorm);
 
     virtual void resampleDataToGrid(Array<Complex>& griddedData,VBStore& vbs, 
-				    const VisBuffer& vb, Bool& dopsf);
+				    const VisBuffer& vb, bool& dopsf);
     //    virtual void resampleGridToData(VBStore& vbs, const VisBuffer& vb);
 
-    Bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
+    bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
 
   private:
-    Vector<Int> fieldIds_p;
+    Vector<int> fieldIds_p;
     TempImage<Complex> griddedWeights;
-    Float pbNorm;
+    float pbNorm;
     //
     // These ugly methods (ugly due to their flirtation with FORTRAN) should go!
     //
-    virtual void runFortranGet(Matrix<Double>& uvw,Vector<Double>& dphase,
+    virtual void runFortranGet(Matrix<double>& uvw,Vector<double>& dphase,
 			       Cube<Complex>& visdata,
 			       IPosition& s,
-			       Int& Conj,
-			       Cube<Int>& flags,Vector<Int>& rowFlags,
-			       Int& rownr,Vector<Double>& actualOffset,
+			       int& Conj,
+			       Cube<int>& flags,Vector<int>& rowFlags,
+			       int& rownr,Vector<double>& actualOffset,
 			       Array<Complex>* dataPtr,
-			       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-			       VisBuffer& vb,Int& Nant_p, Int& scanNo,
-			       Double& sigma,
-			       Array<Float>& raoffsets,
-			       Array<Float>& decoffsets,
-			       Double area,
-			       Int& doGrad,Int paIndex);
-    virtual void runFortranPut(Matrix<Double>& uvw,Vector<Double>& dphase,
+			       int& aNx, int& aNy, int& npol, int& nchan,
+			       VisBuffer& vb,int& Nant_p, int& scanNo,
+			       double& sigma,
+			       Array<float>& raoffsets,
+			       Array<float>& decoffsets,
+			       double area,
+			       int& doGrad,int paIndex);
+    virtual void runFortranPut(Matrix<double>& uvw,Vector<double>& dphase,
 			       const Complex& visdata_p,
 			       IPosition& s,
-			       Int& Conj,
-			       Cube<Int>& flags,Vector<Int>& rowFlags,
-			       const Matrix<Float>& weight,
-			       Int& rownr,Vector<Double>& actualOffset,
+			       int& Conj,
+			       Cube<int>& flags,Vector<int>& rowFlags,
+			       const Matrix<float>& weight,
+			       int& rownr,Vector<double>& actualOffset,
 			       Array<Complex>& dataPtr,
-			       Int& aNx, Int& aNy, Int& npol, Int& nchan,
-			       const VisBuffer& vb,Int& Nant_p, Int& scanNo,
-			       Double& sigma,
-			       Array<Float>& raoffsets,
-			       Array<Float>& decoffsets,
-			       Matrix<Double>& sumWeight,
-			       Double& area,
-			       Int& doGrad,
-			       Int& doPSF,Int paIndex);
-    virtual void runFortranGetGrad(Matrix<Double>& uvw,Vector<Double>& dphase,
+			       int& aNx, int& aNy, int& npol, int& nchan,
+			       const VisBuffer& vb,int& Nant_p, int& scanNo,
+			       double& sigma,
+			       Array<float>& raoffsets,
+			       Array<float>& decoffsets,
+			       Matrix<double>& sumWeight,
+			       double& area,
+			       int& doGrad,
+			       int& doPSF,int paIndex);
+    virtual void runFortranGetGrad(Matrix<double>& uvw,Vector<double>& dphase,
 				   Cube<Complex>& visdata,
 				   IPosition& s,
 				   Cube<Complex>& gradVisAzData,
 				   Cube<Complex>& gradVisElData,
-				   Int& Conj,
-				   Cube<Int>& flags,Vector<Int>& rowFlags,
-				   Int& rownr,Vector<Double>& actualOffset,
+				   int& Conj,
+				   Cube<int>& flags,Vector<int>& rowFlags,
+				   int& rownr,Vector<double>& actualOffset,
 				   Array<Complex>* dataPtr,
-				   Int& aNx, Int& aNy, Int& npol, Int& nchan,
-				   VisBuffer& vb,Int& Nant_p, Int& scanNo,
-				   Double& sigma,
-				   Array<Float>& l_off,
-				   Array<Float>& m_off,
-				   Double area,
-				   Int& doGrad,
-				   Int paIndex);
+				   int& aNx, int& aNy, int& npol, int& nchan,
+				   VisBuffer& vb,int& Nant_p, int& scanNo,
+				   double& sigma,
+				   Array<float>& l_off,
+				   Array<float>& m_off,
+				   double area,
+				   int& doGrad,
+				   int paIndex);
   };
 } //# NAMESPACE CASACORE - END
 

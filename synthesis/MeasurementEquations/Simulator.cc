@@ -26,6 +26,9 @@
 //# $Id$
 
 #include <stdexcept>
+#include <numbers>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -45,7 +48,6 @@
 
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/Fallible.h>
 
 #include <casacore/casa/BasicSL/Constants.h>
 
@@ -99,7 +101,7 @@
 
 
 Simulator::Simulator(): 
-  msname_p(String("")), ms_p(0), mssel_p(0), vs_p(0), 
+  msname_p(std::string("")), ms_p(0), mssel_p(0), vs_p(0),
   seed_p(11111),
   ac_p(0), distance_p(0), ve_p(), vc_p(),vp_p(0), gvp_p(0), 
   nSpw(0),
@@ -111,7 +113,7 @@ Simulator::Simulator():
 }
 
 
-Simulator::Simulator(String& msname) 
+Simulator::Simulator(std::string& msname)
   : msname_p(msname), ms_p(0), mssel_p(0), vs_p(0), seed_p(11111), 
     ac_p(0), distance_p(0),ve_p(), vc_p(), vp_p(0), gvp_p(0), 
     nSpw(0),
@@ -168,7 +170,7 @@ Simulator::Simulator(MeasurementSet &theMs)
   if (!sim_p->getSpWindows(nSpw,spWindowName_p,nChan_p,startFreq_p,freqInc_p,stokesString_p))
     os << "Can't find spectral window information for loaded MS" << LogIO::WARN;
   freqRes_p.resize(nSpw);
-  for (uInt i=0;i<nSpw;++i)
+  for (unsigned int i=0;i<nSpw;++i)
     freqRes_p[i]=freqInc_p[i];
   if (!sim_p->getFields(nField,sourceName_p,sourceDirection_p,calCode_p))
     os << "Can't find Field/Source information for loaded MS" << LogIO::WARN;
@@ -176,7 +178,7 @@ Simulator::Simulator(MeasurementSet &theMs)
   if (!sim_p->getFeedMode(feedMode_p))
     os << "Can't find Feed information for loaded MS" << LogIO::WARN;
   else
-    feedsHaveBeenSet=True;
+    feedsHaveBeenSet=true;
 
 }
 
@@ -285,7 +287,7 @@ void Simulator::defaults()
   images_p = 0;
   nmodels_p = 1;
   // info for configurations
-  areStationCoordsSet_p = False;
+  areStationCoordsSet_p = false;
   telescope_p = "UNSET";
   nmodels_p = 0;
 
@@ -315,23 +317,23 @@ void Simulator::defaults()
   // feeds
   feedMode_p = "perfect R L";
   nFeeds_p = 1;
-  feedsHaveBeenSet = False;
-  feedsInitialized = False;
+  feedsHaveBeenSet = false;
+  feedsInitialized = false;
 
   // times
   integrationTime_p = Quantity(10.0, "s");
-  useHourAngle_p=True;
+  useHourAngle_p=true;
   refTime_p = MEpoch(Quantity(0.0, "s"), MEpoch::UTC);
-  timesHaveBeenSet_p=False;
+  timesHaveBeenSet_p=false;
 
   // VP stuff
-  doVP_p=False;
-  doDefaultVP_p = True;
+  doVP_p=false;
+  doDefaultVP_p = true;
 
 };
 
 
-Bool Simulator::close()
+bool Simulator::close()
 {
   LogIO os(LogOrigin("Simulator", "close()", WHERE));
   os << "Closing MeasurementSet and detaching from Simulator"
@@ -351,10 +353,10 @@ Bool Simulator::close()
   if(ft_p) delete ft_p; ft_p = 0;
   if(cft_p) delete cft_p; cft_p = 0;
 
-  return True;
+  return true;
 }
 
-Bool Simulator::resetviscal() {
+bool Simulator::resetviscal() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
 
@@ -364,22 +366,22 @@ Bool Simulator::resetviscal() {
     if(ac_p) delete ac_p; ac_p=0;
 
     // Delete all VisCals
-    for (uInt i=0;i<vc_p.nelements();++i)
+    for (unsigned int i=0;i<vc_p.nelements();++i)
       if (vc_p[i]) delete vc_p[i];
-    vc_p.resize(0,True);
+    vc_p.resize(0,true);
 
     // reset the VisEquation (by sending an empty vc_p)
     ve_p.setapply(vc_p);
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
-Bool Simulator::resetimcal() {
+bool Simulator::resetimcal() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
 
@@ -393,13 +395,13 @@ Bool Simulator::resetimcal() {
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
-Bool Simulator::reset() {
+bool Simulator::reset() {
   LogIO os(LogOrigin("Simulator", "reset()", WHERE));
   try {
     
@@ -411,13 +413,13 @@ Bool Simulator::reset() {
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
-String Simulator::name() const
+std::string Simulator::name() const
 {
   if (detached()) {
     return "none";
@@ -425,39 +427,39 @@ String Simulator::name() const
   return msname_p;
 }
 
-String Simulator::state()
+std::string Simulator::state()
 {
   ostringstream os;
   os << "Need to write the state() method!" << LogIO::POST;
   if(doVP_p) {
     os << "  Primary beam correction is enabled" << endl;
   }
-  return String(os);
+  return os.str();
 }
 
-Bool Simulator::summary()
+bool Simulator::summary()
 {
   LogIO os(LogOrigin("Simulator", "summary()", WHERE));
   createSummary(os);
   predictSummary(os);
   corruptSummary(os);
 
-  return True;
+  return true;
 }
 
 
-Bool Simulator::createSummary(LogIO& os) 
+bool Simulator::createSummary(LogIO& os)
 {
-  Bool configResult = configSummary(os);
-  Bool fieldResult = fieldSummary(os);
-  Bool windowResult = spWindowSummary(os);
-  Bool feedResult = feedSummary(os);
+  bool configResult = configSummary(os);
+  bool fieldResult = fieldSummary(os);
+  bool windowResult = spWindowSummary(os);
+  bool feedResult = feedSummary(os);
 
   if (!configResult && !fieldResult && !windowResult && !feedResult) {
     os << "=======================================" << LogIO::POST;
     os << "No create-type information has been set" << LogIO::POST;
     os << "=======================================" << LogIO::POST;
-    return False;
+    return false;
   } else {
     // user has set at least ONE, so we report on each
     if (!configResult) {
@@ -475,20 +477,20 @@ Bool Simulator::createSummary(LogIO& os)
     }
     os << "======================================================================" << LogIO::POST;
   }
-  return True;
+  return true;
 }
 
 
 
-Bool Simulator::configSummary(LogIO& os)
+bool Simulator::configSummary(LogIO& os)
 {
   if ( ! areStationCoordsSet_p ) {
-    return False;
+    return false;
   } else {
     os << "----------------------------------------------------------------------" << LogIO::POST;
     os << "Generating (u,v,w) using this configuration: " << LogIO::POST;
     os << "   x     y     z     diam     mount     station " << LogIO::POST;
-    for (uInt i=0; i< x_p.nelements(); i++) {
+    for (unsigned int i=0; i< x_p.nelements(); i++) {
       os << x_p(i)
 	 << "  " << y_p(i)
 	 << "  " << z_p(i)
@@ -501,13 +503,13 @@ Bool Simulator::configSummary(LogIO& os)
     os << " RefLocation = " << 
       mRefLocation_p.getAngle("deg").getValue("deg") << LogIO::POST;
   }
-  return True;
+  return true;
 
 }
 
 
 
-Bool Simulator::fieldSummary(LogIO& os)
+bool Simulator::fieldSummary(LogIO& os)
 {
   os << "----------------------------------------------------------------------" << LogIO::POST;
   os << " Field information: " << LogIO::POST;
@@ -515,20 +517,20 @@ Bool Simulator::fieldSummary(LogIO& os)
     os << "NO Field window information set" << LogIO::POST;
   else 
     os << " Name  direction  calcode" << LogIO::POST; 
-  for (Int i=0;i<nField;i++) 
+  for (int i=0;i<nField;i++)
     os << sourceName_p[i] 
        << "  " << formatDirection(sourceDirection_p[i])
        << "  " << calCode_p[i]
        << LogIO::POST;
-  return True;
+  return true;
 }
 
 
 
-Bool Simulator::timeSummary(LogIO& os)
+bool Simulator::timeSummary(LogIO& os)
 {
   if(integrationTime_p.getValue("s") <= 0.0) {
-    return False;
+    return false;
   } else {
     os << "----------------------------------------------------------------------" << LogIO::POST;
     os << " Time information: " << LogIO::POST;
@@ -537,12 +539,12 @@ Bool Simulator::timeSummary(LogIO& os)
     os << " reference time = " << MVTime(refTime_p.get("s").getValue("d")).string()
        << LogIO::POST;
   }
-  return True;
+  return true;
 }
 
 
 
-Bool Simulator::spWindowSummary(LogIO& os)
+bool Simulator::spWindowSummary(LogIO& os)
 {
   os << "----------------------------------------------------------------------" << LogIO::POST;
   os << " Spectral Windows information: " << LogIO::POST;
@@ -550,7 +552,7 @@ Bool Simulator::spWindowSummary(LogIO& os)
     os << "NO Spectral window information set" << LogIO::POST;
   else 
     os << " Name  nchan  freq[GHz]  freqInc[MHz]  freqRes[MHz]  stokes" << LogIO::POST;
-  for (Int i=0;i<nSpw;i++) 
+  for (int i=0;i<nSpw;i++)
     os << spWindowName_p[i] 	 
        << "  " << nChan_p[i]
        << "  " << startFreq_p[i].getValue("GHz")
@@ -558,64 +560,64 @@ Bool Simulator::spWindowSummary(LogIO& os)
        << "  " << freqRes_p[i].getValue("MHz")
        << "  " << stokesString_p[i]
        << LogIO::POST;
-  return True;
+  return true;
 }
 
 
-Bool Simulator::feedSummary(LogIO& os)
+bool Simulator::feedSummary(LogIO& os)
 {
   if (!feedsHaveBeenSet) {
-    return False;
+    return false;
   } else {
     os << "----------------------------------------------------------------------" << LogIO::POST;
     os << " Feed information: " << LogIO::POST;
     os << feedMode_p << LogIO::POST;
   }
-  return True;
+  return true;
 }
 
 
-Bool Simulator::predictSummary(LogIO& os)
+bool Simulator::predictSummary(LogIO& os)
 {
-  Bool vpResult = vpSummary(os);
-  Bool optionsResult = optionsSummary(os);
+  bool vpResult = vpSummary(os);
+  bool optionsResult = optionsSummary(os);
 
   // keep compiler happy
   if (!vpResult && !optionsResult) {}
-  return True;
+  return true;
 }
 
 
-Bool Simulator::vpSummary(LogIO& os)
+bool Simulator::vpSummary(LogIO& os)
 {
   if (vp_p) {
     vp_p->summary();
-    return True;
+    return true;
   } else {
-    return False;
+    return false;
   }
 }
 
 
-Bool Simulator::optionsSummary(LogIO& os)
+bool Simulator::optionsSummary(LogIO& os)
 {
-  return True;
+  return true;
 }
  
 
-Bool Simulator::corruptSummary(LogIO& os)
+bool Simulator::corruptSummary(LogIO& os)
 {
   if (vc_p.nelements()<1 && !ac_p) {
     os << "===========================================" << LogIO::POST;
     os << "No corrupting-type information has been set" << LogIO::POST;
     os << "===========================================" << LogIO::POST;
-    return False;
+    return false;
   }
   else {
     os << "Visibilities will be CORRUPTED with the following terms:" << LogIO::POST;
 
-    Int napp(vc_p.nelements());
-    for (Int iapp=0;iapp<napp;++iapp)
+    int napp(vc_p.nelements());
+    for (int iapp=0;iapp<napp;++iapp)
       os << LogIO::NORMAL << ".   "
 	 << vc_p[iapp]->siminfo()
 	 << LogIO::POST;
@@ -624,19 +626,19 @@ Bool Simulator::corruptSummary(LogIO& os)
     noiseSummary(os);  
 
   }
-  return True;
+  return true;
 }
 
 
-Bool Simulator::noiseSummary(LogIO& os)
+bool Simulator::noiseSummary(LogIO& os)
 {
   if (!ac_p) {
-   return False;
+   return false;
   } else {
     os << "Thermal noise corruption activated" << LogIO::POST;
     os << "Thermal noise mode: " << noisemode_p << LogIO::POST;
   }
-  return True;
+  return true;
 }
 
 
@@ -655,8 +657,8 @@ Bool Simulator::noiseSummary(LogIO& os)
 //       SETUP OBSERVATION
 
 
-Bool Simulator::settimes(const Quantity& integrationTime, 
-			 const Bool      useHourAngle,
+bool Simulator::settimes(const Quantity& integrationTime,
+			 const bool      useHourAngle,
 			 const MEpoch&   refTime)
 {
   
@@ -675,36 +677,36 @@ Bool Simulator::settimes(const Quantity& integrationTime,
 
     sim_p->settimes(integrationTime, useHourAngle, refTime);
     
-    timesHaveBeenSet_p=True;
+    timesHaveBeenSet_p=true;
     
-    return True;
+    return true;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
   
 }
 
 
 
-Bool Simulator::setseed(const Int seed) {
+bool Simulator::setseed(const int seed) {
   seed_p = seed;
-  return True;
+  return true;
 }
 
 
 
-Bool Simulator::setconfig(const String& telname,
-			     const Vector<Double>& x, 
-			     const Vector<Double>& y, 
-			     const Vector<Double>& z,
-			     const Vector<Double>& dishDiameter,
-			     const Vector<Double>& offset,
-			     const Vector<String>& mount,
-			     const Vector<String>& antName,
-			     const Vector<String>& padName,
-			     const String& coordsystem,
+bool Simulator::setconfig(const std::string& telname,
+			     const Vector<double>& x,
+			     const Vector<double>& y,
+			     const Vector<double>& z,
+			     const Vector<double>& dishDiameter,
+			     const Vector<double>& offset,
+			     const Vector<std::string>& mount,
+			     const Vector<std::string>& antName,
+			     const Vector<std::string>& padName,
+			     const std::string& coordsystem,
 			     const MPosition& mRefLocation) 
 {
 
@@ -728,7 +730,7 @@ Bool Simulator::setconfig(const String& telname,
   coordsystem_p = coordsystem;
   mRefLocation_p = mRefLocation;
 
-  uInt nn = x_p.nelements();
+  unsigned int nn = x_p.nelements();
 
   if (diam_p.nelements() == 1) {
     diam_p.resize(nn);
@@ -773,42 +775,42 @@ Bool Simulator::setconfig(const String& telname,
   AlwaysAssert( (nn == offset_p.nelements())  , AipsError);
   AlwaysAssert( (nn == mount_p.nelements())  , AipsError);
 
-  areStationCoordsSet_p = True;
+  areStationCoordsSet_p = true;
   
   sim_p->initAnt(telescope_p, x_p, y_p, z_p, diam_p, offset_p, mount_p, antName_p, padName_p,
 		 coordsystem_p, mRefLocation_p);
   
-  return True;  
+  return true;
 }
 
 
 
-Bool Simulator::getconfig() {
+bool Simulator::getconfig() {
   // get it from NewMSSimulator
-  Matrix<Double> xyz_p;
-  Int nAnt;
+  Matrix<double> xyz_p;
+  int nAnt;
   if (sim_p->getAnt(telescope_p, nAnt, &xyz_p, diam_p, offset_p, mount_p, antName_p, padName_p, 
 		    coordsystem_p, mRefLocation_p)) {
     x_p.resize(nAnt);
     y_p.resize(nAnt);
     z_p.resize(nAnt);
-    for (Int i=0;i<nAnt;i++) {
+    for (int i=0;i<nAnt;i++) {
       x_p(i)=xyz_p(0,i);
       y_p(i)=xyz_p(1,i);
       z_p(i)=xyz_p(2,i);
     }
-    areStationCoordsSet_p = True;
-    return True;
+    areStationCoordsSet_p = true;
+    return true;
   } else {
-    return False;
+    return false;
   }
 }
 
 
 
-Bool Simulator::setfield(const String& sourceName,           
+bool Simulator::setfield(const std::string& sourceName,
 			 const MDirection& sourceDirection,  
-			 const String& calCode,
+			 const std::string& calCode,
 			 const Quantity& distance)
 {
   LogIO os(LogOrigin("Simulator", "setfield()"));
@@ -816,44 +818,44 @@ Bool Simulator::setfield(const String& sourceName,
     
     if (sourceName == "") {
       os << LogIO::SEVERE << "must provide a source name" << LogIO::POST;  
-      return False;
+      return false;
     }
 
     nField++;    
 
     if (prtlev()>2) os << "nField = " << nField << LogIO::POST;  
 
-    distance_p.resize(nField,True);
+    distance_p.resize(nField,true);
     distance_p[nField-1]=distance;
-    sourceName_p.resize(nField,True);
+    sourceName_p.resize(nField,true);
     sourceName_p[nField-1]=sourceName;
-    sourceDirection_p.resize(nField,True);
+    sourceDirection_p.resize(nField,true);
     sourceDirection_p[nField-1]=sourceDirection;
-    calCode_p.resize(nField,True);
+    calCode_p.resize(nField,true);
     calCode_p[nField-1]=calCode;
 
     sim_p->initFields(sourceName, sourceDirection, calCode);
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 };
 
 
 
 
-Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, const MDirection& fieldcenter, const Int xmosp, const Int ymosp, const Quantity& mosspacing, const Quantity& distance)
+bool Simulator::setmosaicfield(const std::string& sourcename, const std::string& calcode, const MDirection& fieldcenter, const int xmosp, const int ymosp, const Quantity& mosspacing, const Quantity& distance)
 {
 
-        Int nx = xmosp;
-        Int ny = ymosp;          
-        Double roffset = mosspacing.getValue("rad");
-        Double newraval, newdecval;
-        uInt k=0;
-        for (Int i=0; i< nx; ++i) {
-          for(Int j=0; j < ny; ++j) {
+        int nx = xmosp;
+        int ny = ymosp;
+        double roffset = mosspacing.getValue("rad");
+        double newraval, newdecval;
+        unsigned int k=0;
+        for (int i=0; i< nx; ++i) {
+          for(int j=0; j < ny; ++j) {
             if((nx/2)!=floor(nx/2)) { // odd number of fields in x direction(ra)
               newraval = fieldcenter.getAngle().getValue("rad")(0) + 
 		(i-ceil(nx/2.0))*roffset/cos(fieldcenter.getAngle().getValue("rad")(1));
@@ -870,19 +872,19 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
               newdecval = fieldcenter.getAngle().getValue("rad")(1) + 
 		((j-ceil(ny/2.0)) - 0.5)*roffset;
             }
-            if(newraval >2.0*C::pi) {
-              newraval = newraval - 2.0*C::pi;
+            if(newraval >2.0*std::numbers::pi) {
+              newraval = newraval - 2.0*std::numbers::pi;
             }
-	    Int sign;
-            if(abs(newdecval) >C::pi/2) {
+	    int sign;
+            if(abs(newdecval) >std::numbers::pi/2) {
               if(newdecval<0) {
                  sign = -1;
               }
               else {
 		sign = 1;
               }
-              newdecval =  sign*(C::pi - abs(newdecval));
-              newraval = abs(C::pi - newraval); 
+              newdecval =  sign*(std::numbers::pi - abs(newdecval));
+              newraval = abs(std::numbers::pi - newraval);
             } 
             Quantity newdirra(newraval, "rad");
             Quantity newdirdec(newdecval, "rad");
@@ -892,48 +894,48 @@ Bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 	    oos << sourcename << "_" << k ;
   
 
-           setfield(String(oos), newdir, calcode, distance); 
+           setfield(oos.str(), newdir, calcode, distance);
     
             ++k;
           }
 	}
 
 
-	return True;
+	return true;
 }
 
 
 
-Bool Simulator::setspwindow(const String& spwName,           
+bool Simulator::setspwindow(const std::string& spwName,
 			    const Quantity& freq,
 			    const Quantity& deltafreq,
 			    const Quantity& freqresolution,
-			    const Int nChan,
-			    const String& stokes) 
+			    const int nChan,
+			    const std::string& stokes)
 
 {
   LogIO os(LogOrigin("Simulator", "setspwindow()"));
   try {
     if (nChan == 0) {
       os << LogIO::SEVERE << "must provide nchannels" << LogIO::POST;  
-      return False;
+      return false;
     }
 
     nSpw++;    
 #ifdef RI_DEBUG
     os << "nspw = " << nSpw << LogIO::POST;  
 #endif
-    spWindowName_p.resize(nSpw,True);
+    spWindowName_p.resize(nSpw,true);
     spWindowName_p[nSpw-1] = spwName;   
-    nChan_p.resize(nSpw,True);
+    nChan_p.resize(nSpw,true);
     nChan_p[nSpw-1] = nChan;
-    startFreq_p.resize(nSpw,True);
+    startFreq_p.resize(nSpw,true);
     startFreq_p[nSpw-1] = freq;
-    freqInc_p.resize(nSpw,True);
+    freqInc_p.resize(nSpw,true);
     freqInc_p[nSpw-1] = deltafreq;
-    freqRes_p.resize(nSpw,True);
+    freqRes_p.resize(nSpw,true);
     freqRes_p[nSpw-1] = freqresolution;        
-    stokesString_p.resize(nSpw,True);
+    stokesString_p.resize(nSpw,true);
     stokesString_p[nSpw-1] = stokes;   
 
 #ifdef RI_DEBUG
@@ -946,16 +948,16 @@ Bool Simulator::setspwindow(const String& spwName,
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 };
 
 
-Bool Simulator::setfeed(const String& mode,
-			   const Vector<Double>& x,
-			   const Vector<Double>& y,
-			   const Vector<String>& pol)
+bool Simulator::setfeed(const std::string& mode,
+			   const Vector<double>& x,
+			   const Vector<double>& y,
+			   const Vector<std::string>& pol)
 {
   LogIO os(LogOrigin("Simulator", "setfeed()"));
   
@@ -963,27 +965,27 @@ Bool Simulator::setfeed(const String& mode,
     os << LogIO::SEVERE << 
       "Currently, only perfect R L or perfect X Y feeds or list are recognized" 
        << LogIO::POST;
-    return False;
+    return false;
   }
   sim_p->initFeeds(feedMode_p, x, y, pol);
 
   feedMode_p = mode;
   nFeeds_p = x.nelements();
-  feedsHaveBeenSet = True;
+  feedsHaveBeenSet = true;
 
-  return True;
+  return true;
 };
 
 
 
 
-Bool Simulator::setvp(const Bool dovp,
-			 const Bool doDefaultVPs,
-			 const String& vpTable,
-			 const Bool doSquint,
+bool Simulator::setvp(const bool dovp,
+			 const bool doDefaultVPs,
+			 const std::string& vpTable,
+			 const bool doSquint,
 			 const Quantity &parAngleInc,
 			 const Quantity &skyPosThreshold,
-			 const Float &pbLimit)
+			 const float &pbLimit)
 {
   LogIO os(LogOrigin("Simulatore", "setvp()"));
   
@@ -1012,7 +1014,7 @@ Bool Simulator::setvp(const Bool dovp,
        << parAngleInc_p.getValue("deg") << " degrees"  << LogIO::POST;
   }
   pbLimit_p = pbLimit;
-  return True;
+  return true;
 };
 
 
@@ -1033,26 +1035,26 @@ Bool Simulator::setvp(const Bool dovp,
 
 // NEW NOISE WITH ANoise
 
-Bool Simulator::setnoise(const String& mode, 
-			 const String& caltable, // if blank, not stored
+bool Simulator::setnoise(const std::string& mode,
+			 const std::string& caltable, // if blank, not stored
 			 const Quantity& simplenoise,
 			 // ATM calculation
 			 const Quantity& pground,
-			 const Float relhum,
+			 const float relhum,
 			 const Quantity& altitude,
 			 const Quantity& waterheight,
 			 const Quantity& pwv,
 			 // OR user-specified tau and tatmos 
-			 const Float tatmos=250.0, 
-			 const Float tau=0.1,
+			 const float tatmos=250.0,
+			 const float tau=0.1,
 			 // antenna parameters used for either option
-			 const Float antefficiency=0.80,
-			 const Float spillefficiency=0.85,
-			 const Float correfficiency=0.85,
-			 const Float trx=150.0, 
-			 const Float tground=270.0, 
-			 const Float tcmb=2.73, 
-			 const Bool OTF=True
+			 const float antefficiency=0.80,
+			 const float spillefficiency=0.85,
+			 const float correfficiency=0.85,
+			 const float trx=150.0,
+			 const float tground=270.0,
+			 const float tcmb=2.73,
+			 const bool OTF=true
 			 ) {
   
   LogIO os(LogOrigin("Simulator", "setnoise2()", WHERE));
@@ -1095,9 +1097,9 @@ Bool Simulator::setnoise(const String& mode,
 
     // RI todo setnoise2 if tau0 is not defined, use freqdep
 
-    String caltbl=caltable;
+    std::string caltbl=caltable;
     caltbl.trim();
-    string::size_type strlen;
+    std::string::size_type strlen;
     strlen=caltbl.length();
     if (strlen>3) 
       if (caltbl.substr(strlen-3,3)=="cal") {
@@ -1125,20 +1127,20 @@ Bool Simulator::setnoise(const String& mode,
     if (mode=="simplenoise") {
       os << "Using simple noise model with noise level of " << simplenoise.getValue("Jy")
 	 << " Jy" << LogIO::POST;
-      simpar.define ("amplitude", Float(simplenoise.getValue("Jy")) );
+      simpar.define ("amplitude", float(simplenoise.getValue("Jy")) );
       simpar.define ("mode", "simple");
 
     } else if (mode=="tsys-atm" or mode=="tsys-manual") {
       os << "adding noise with unity amplitude" << LogIO::POST;
       // do be scaled in a minute by a Tsys-derived M below
-      simpar.define ("amplitude", Float(1.0) );
+      simpar.define ("amplitude", float(1.0) );
       simpar.define ("mode", mode);
 
     } else {
       throw(AipsError("unsupported mode "+mode+" in setnoise()"));
     }
 
-    Bool saveOnthefly=False;
+    bool saveOnthefly=false;
     if (simpar.isDefined("onthefly")) {
       saveOnthefly=simpar.asBool("onthefly");
     }
@@ -1159,11 +1161,11 @@ Bool Simulator::setnoise(const String& mode,
 
       if (pwv.getValue("mm")>0.) {
 	if (pwv.getValue("mm")>100.) 
-	  throw(AipsError(" you input PWV="+String(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
+	  throw(AipsError(" you input PWV="+std::string(pwv.getValue("mm"))+"mm. The most common reason for this error is forgetting to set units, which default to meters"));
  
 	simpar.define ("mean_pwv", pwv.getValue("mm"));
       } else {
-	simpar.define ("mean_pwv", Double(1.));
+	simpar.define ("mean_pwv", double(1.));
 	// we want to set it, but it doesn't get used unless ATM is being used
 	if (mode=="tsys-atm") os<<"User has not set PWV, using 1mm"<<LogIO::POST;
       }
@@ -1191,7 +1193,7 @@ Bool Simulator::setnoise(const String& mode,
 	if (pground.getValue("mbar")>100.)
 	  simpar.define ("pground", pground.getValue("mbar"));
 	else {
-	  simpar.define ("pground", Double(560.));
+	  simpar.define ("pground", double(560.));
 	  os<<"User has not set ground pressure, using 560mb"<<LogIO::POST;
 	}
 	if (relhum>0)
@@ -1203,13 +1205,13 @@ Bool Simulator::setnoise(const String& mode,
 	if (altitude.getValue("m")>0.)
 	  simpar.define ("altitude", altitude.getValue("m"));
 	else {
-	  simpar.define ("altitude", Double(5000.));
+	  simpar.define ("altitude", double(5000.));
 	  os<<"User has not set site altitude, using 5000m"<<LogIO::POST;
 	}
 	if (waterheight.getValue("m")>100.)
 	  simpar.define ("waterheight", waterheight.getValue("km"));
 	else {
-	  simpar.define ("waterheight", Double(0.2));
+	  simpar.define ("waterheight", double(0.2));
 	  os<<"User has not set water scale height, using 200m"<<LogIO::POST;
 	}
 	// as a function of frequency  (freqDepPar=True)
@@ -1232,18 +1234,18 @@ Bool Simulator::setnoise(const String& mode,
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
 
 
-Bool Simulator::setgain(const String& mode, 
-			const String& caltable,
+bool Simulator::setgain(const std::string& mode,
+			const std::string& caltable,
 			const Quantity& interval, 
-			const Vector<Double>& amplitude)
+			const Vector<double>& amplitude)
 { 
   LogIO os(LogOrigin("Simulator", "setgain()", WHERE));
 
@@ -1251,7 +1253,7 @@ Bool Simulator::setgain(const String& mode,
         
     if(mode=="table") {      
       os << LogIO::SEVERE << "Cannot yet read from table" << LogIO::POST;
-      return False;
+      return false;
     }
     else {
       // RI TODO Sim::setgain add mode=simple and =normal
@@ -1281,7 +1283,7 @@ Bool Simulator::setgain(const String& mode,
 	  camp=Complex(amplitude[0],amplitude[1]);
 	simpar.define ("camp", camp);
 	os << LogIO::NORMAL << "Gain corruption with complex RMS amplitude = " << camp << LogIO::POST;
-	simpar.define ("amplitude", Double(abs(camp)));
+	simpar.define ("amplitude", double(abs(camp)));
 	//simpar.define ("amplitude", amplitude);
 	simpar.define ("caltable", caltable);
 	simpar.define ("combine", "");
@@ -1296,9 +1298,9 @@ Bool Simulator::setgain(const String& mode,
     }
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
@@ -1307,12 +1309,12 @@ Bool Simulator::setgain(const String& mode,
 
 
 
-Bool Simulator::settrop(const String& mode, 
-			const String& caltable,   // output
-			const Float pwv,
-			const Float deltapwv,
-			const Float beta,
-			const Float windspeed) {
+bool Simulator::settrop(const std::string& mode,
+			const std::string& caltable,   // output
+			const float pwv,
+			const float deltapwv,
+			const float beta,
+			const float windspeed) {
   
   LogIO os(LogOrigin("Simulator", "settrop()", WHERE));
 
@@ -1362,34 +1364,34 @@ Bool Simulator::settrop(const String& mode,
 //      if (tground>100.)
 //	simpar.define ("tground", tground);
 //      else {
-	simpar.define ("tground", Float(270.));
+	simpar.define ("tground", float(270.));
 //	os<<"User has not set ground temperature, using 270K"<<LogIO::POST;
 //      }
 //      if (pground.getValue("mbar")>100.)
 //	simpar.define ("pground", pground.getValue("mbar"));
 //      else {
-	simpar.define ("pground", Double(560.));
+	simpar.define ("pground", double(560.));
 //	os<<"User has not set ground pressure, using 560mb"<<LogIO::POST;
 //      }
 //      if (relhum>0)
 //	simpar.define ("relhum", relhum);
 //      else {
-	simpar.define ("relhum", Float(20.));
+	simpar.define ("relhum", float(20.));
 //	os<<"User has not set ground relative humidity, using 20%"<<LogIO::POST;
 //      }
 //      if (altitude.getValue("m")>0.)
 //	simpar.define ("altitude", altitude.getValue("m"));
 //      else {
-	simpar.define ("altitude", Double(5000.));
+	simpar.define ("altitude", double(5000.));
 //	os<<"User has not set site altitude, using 5000m"<<LogIO::POST;
 //      }
 //      if (waterheight.getValue("m")>100.)
 //	simpar.define ("waterheight", waterheight.getValue("km"));
 //      else {
-	simpar.define ("waterheight", Double(0.2));  // km
+	simpar.define ("waterheight", double(0.2));  // km
 //	os<<"User has not set water scale height, using 2km"<<LogIO::POST;
 //      }
-	simpar.define ("spillefficiency", Float(.85));
+	simpar.define ("spillefficiency", float(.85));
 
       // create the T
       if (!create_corrupt(simpar)) 
@@ -1402,10 +1404,10 @@ Bool Simulator::settrop(const String& mode,
 #ifndef RI_DEBUG
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
 #endif
-  return True;
+  return true;
 }
 
 
@@ -1413,10 +1415,10 @@ Bool Simulator::settrop(const String& mode,
 
 
 
-Bool Simulator::setleakage(const String& mode, const String& table,
+bool Simulator::setleakage(const std::string& mode, const std::string& table,
 			   //const Quantity& interval, 
-			   const Vector<Double>& amplitude,
-			   const Vector<Double>& offset)
+			   const Vector<double>& amplitude,
+			   const Vector<double>& offset)
 {
   
   LogIO os(LogOrigin("Simulator", "setleakage()", WHERE));
@@ -1449,7 +1451,7 @@ Bool Simulator::setleakage(const String& mode, const String& table,
     else 
       camp=Complex(amplitude[0],amplitude[1]);
     simpar.define ("camp", camp);
-    simpar.define ("amplitude", Double(abs(camp)));
+    simpar.define ("amplitude", double(abs(camp)));
     Complex off(0.,0.);
     if (offset.size()==1)
       off=Complex(offset[0],offset[0]);
@@ -1471,10 +1473,10 @@ Bool Simulator::setleakage(const String& mode, const String& table,
 #ifndef RI_DEBUG
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
 #endif
-  return True;
+  return true;
 }
 
 
@@ -1500,16 +1502,16 @@ Bool Simulator::setleakage(const String& mode, const String& table,
 
 // OLD NOISE WITH ACoh
 
-Bool Simulator::oldsetnoise(const String& mode, 
-			    const String& table,
+bool Simulator::oldsetnoise(const std::string& mode,
+			    const std::string& table,
 			    const Quantity& simplenoise,
-			    const Float antefficiency=0.80,
-			    const Float correfficiency=0.85,
-			    const Float spillefficiency=0.85,
-			    const Float tau=0.0,
-			    const Float trx=50.0, 
-			    const Float tatmos=250.0, 
-			    const Float tcmb=2.73) {
+			    const float antefficiency=0.80,
+			    const float correfficiency=0.85,
+			    const float spillefficiency=0.85,
+			    const float tau=0.0,
+			    const float trx=50.0,
+			    const float tatmos=250.0,
+			    const float tcmb=2.73) {
   
   LogIO os(LogOrigin("Simulator", "oldsetnoise()", WHERE));
   try {
@@ -1520,7 +1522,7 @@ Bool Simulator::oldsetnoise(const String& mode,
 
     if(mode=="table") {
       os << LogIO::SEVERE << "Cannot yet read from table" << LogIO::POST;
-      return False;
+      return false;
     }
     else if (mode=="simplenoise") {
       os << "Using simple noise model with noise level of " << simplenoise.getValue("Jy")
@@ -1538,12 +1540,12 @@ Bool Simulator::oldsetnoise(const String& mode,
 			       Quantity(tatmos, "K"), Quantity(tcmb, "K"));
     }
 
-    return True;
+    return true;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
   
 }
 
@@ -1551,7 +1553,7 @@ Bool Simulator::oldsetnoise(const String& mode,
 
 
 
-Bool Simulator::setpa(const String& mode, const String& table,
+bool Simulator::setpa(const std::string& mode, const std::string& table,
 		      const Quantity& interval) {
   
   LogIO os(LogOrigin("Simulator", "setpa()", WHERE));
@@ -1571,20 +1573,20 @@ Bool Simulator::setpa(const String& mode, const String& table,
       os <<"Using parallactic angle correction"<< LogIO::POST;
     }
  */
-    return True;
+    return true;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 };
 
 
 
 
-Bool Simulator::setbandpass(const String& mode, const String& table,
+bool Simulator::setbandpass(const std::string& mode, const std::string& table,
 			    const Quantity& interval,
-			    const Vector<Double>& amplitude) {
+			    const Vector<double>& amplitude) {
   
   LogIO os(LogOrigin("Simulator", "setbandpass()", WHERE));
   
@@ -1606,17 +1608,17 @@ Bool Simulator::setbandpass(const String& mode, const String& table,
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
 
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
 
 
-Bool Simulator::setpointingerror(const String& epJTableName,
-				    const Bool applyPointingOffsets,
-				    const Bool doPBCorrection)
+bool Simulator::setpointingerror(const std::string& epJTableName,
+				    const bool applyPointingOffsets,
+				    const bool doPBCorrection)
 {
   LogIO os(LogOrigin("Simulator", "close()", WHERE));
   epJTableName_p = epJTableName;
@@ -1635,12 +1637,12 @@ Bool Simulator::setpointingerror(const String& epJTableName,
     {
       os << LogIO::SEVERE << "Caught exception: "
 	 << x.getMesg() << LogIO::POST;
-      return False;
+      return false;
     }
 
   applyPointingOffsets_p = applyPointingOffsets;
   doPBCorrection_p = doPBCorrection;
-  return True;
+  return true;
 }
 
 
@@ -1658,7 +1660,7 @@ Bool Simulator::setpointingerror(const String& epJTableName,
 
 
 
-Bool Simulator::create_corrupt(Record& simpar)
+bool Simulator::create_corrupt(Record& simpar)
 {
   LogIO os(LogOrigin("Simulator", "create_corrupt()", WHERE));
   SolvableVisCal *svc(NULL);
@@ -1668,20 +1670,20 @@ Bool Simulator::create_corrupt(Record& simpar)
   try {
     makeVisSet();
     
-    String upType=simpar.asString("type");
-    upType.upcase();
+    std::string upType=simpar.asString("type");
+    casacore::ToUpperCaseInPlace(upType);
     os << LogIO::NORMAL << "Creating "<< upType <<" Calibration structure for data corruption." << LogIO::POST;
     
     svc = createSolvableVisCal(upType,*vs_p);
 
     svc->setPrtlev(prtlev());
 
-    Vector<Double> solTimes;
+    Vector<double> solTimes;
     svc->setSimulate(*vs_p,simpar,solTimes);
     
     // add to the pointer block of VCs:
-    uInt napp=vc_p.nelements();
-    vc_p.resize(napp+1,False,True);
+    unsigned int napp=vc_p.nelements();
+    vc_p.resize(napp+1,false,true);
     vc_p[napp] = (VisCal*) svc;
     // svc=NULL;
     ve_p.setapply(vc_p);
@@ -1690,9 +1692,9 @@ Bool Simulator::create_corrupt(Record& simpar)
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
     if (svc) delete svc;
     throw(AipsError("Error in Simulator::create_corrupt"));
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
 
@@ -1707,15 +1709,15 @@ Bool Simulator::create_corrupt(Record& simpar)
 
 /// this can be used to load any table, just that it has to have the right form
 
-Bool Simulator::setapply(const String& type,
-			 const Double& t,
-			 const String& table,
-			 const String& spw,
-			 const String& field,
-			 const String& interp,
-			 const Bool& calwt,
-			 const Vector<Int>& spwmap,
-			 const Float& opacity)
+bool Simulator::setapply(const std::string& type,
+			 const double& t,
+			 const std::string& table,
+			 const std::string& spw,
+			 const std::string& field,
+			 const std::string& interp,
+			 const bool& calwt,
+			 const Vector<int>& spwmap,
+			 const float& opacity)
 {
   LogIO os(LogOrigin("Simulator", "setapply()", WHERE));
 
@@ -1742,21 +1744,21 @@ Bool Simulator::setapply(const String& type,
     applypar.define ("t", t);
     applypar.define ("table", table);
     applypar.define ("interp", interp);
-    applypar.define ("spw",Vector<Int>());
-    applypar.define ("field",Vector<Int>());
+    applypar.define ("spw",Vector<int>());
+    applypar.define ("field",Vector<int>());
     //    applypar.define ("spw",getSpwIdx(spw));
     //    applypar.define ("field",getFieldIdx(field));
     applypar.define ("calwt",calwt);
     applypar.define ("spwmap",spwmap);
     applypar.define ("opacity", opacity);
     
-    String upType=type;
+    std::string upType=type;
     if (upType=="")
       // Get type from table
       upType = calTableType(table);
 
     // Must be upper case
-    upType.upcase();
+    casacore::ToUpperCaseInPlace(upType);
     
     os << LogIO::NORMAL
        << "Arranging to CORRUPT with:"
@@ -1777,31 +1779,31 @@ Bool Simulator::setapply(const String& type,
        << LogIO::POST;
     if (vc) delete vc;
     throw(AipsError("Error in Simulator::setapply."));
-    return False;
+    return false;
   }
 
   // Creation apparently successful, so add to the apply list
   // TBD: consolidate with above?
   try {
 
-    uInt napp=vc_p.nelements();
-    vc_p.resize(napp+1,False,True);
+    unsigned int napp=vc_p.nelements();
+    vc_p.resize(napp+1,false,true);
     vc_p[napp] = vc;
     vc=NULL;
 
     // Maintain sort of apply list
     ve_p.setapply(vc_p);
 
-    return True;
+    return true;
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg()
        << LogIO::POST;
     if (vc) delete vc;
     throw(AipsError("Error in Simulator::setapply."));
-    return False;
+    return false;
   }
-  return False;
+  return false;
 }
 
 
@@ -1809,7 +1811,7 @@ Bool Simulator::setapply(const String& type,
 
 
 
-Bool Simulator::corrupt() {
+bool Simulator::corrupt() {
 
   // VIS-plane (only) corruption
   
@@ -1828,7 +1830,7 @@ Bool Simulator::corrupt() {
     // Arrange the sort for efficient cal apply (different from sort order 
     // created by makeVisSet) and if there's a vs_p delete it and replace with 
     // this one.  also delete it at the end of this routine
-    Block<Int> columns;
+    Block<int> columns;
     // include scan iteration
     columns.resize(5);
     columns[0]=MS::ARRAY_ID;
@@ -1840,7 +1842,7 @@ Bool Simulator::corrupt() {
     if(vs_p) {
       delete vs_p; vs_p=0;
     }
-    Matrix<Int> noselection;
+    Matrix<int> noselection;
     if(mssel_p) {
       vs_p = new VisSet(*mssel_p,columns,noselection);
     }
@@ -1868,7 +1870,7 @@ Bool Simulator::corrupt() {
     if (vc_p.nelements()>0) {
       os << LogIO::NORMAL << "Doing visibility corruption." 
 	 << LogIO::POST;
-      for (Int i=0;i<vc_p.nelements();i++) {
+      for (int i=0;i<vc_p.nelements();i++) {
 	//	os << vc_p[i]->longTypeName() << endl << vc_p[i]->siminfo() << endl <<
 	//	  "spwok = " << vc_p[i]->spwOK() << LogIO::POST;
 	os << vc_p[i]->siminfo() << "spwok = " << vc_p[i]->spwOK();
@@ -1941,9 +1943,9 @@ Bool Simulator::corrupt() {
     ms_p->unlock();
     if(mssel_p) mssel_p->unlock();
     throw(AipsError(x.what()));
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
@@ -1965,19 +1967,19 @@ Bool Simulator::corrupt() {
 
 
 
-Bool Simulator::observe(const String&   sourcename,
-			const String&   spwname,
+bool Simulator::observe(const std::string&   sourcename,
+			const std::string&   spwname,
 			const Quantity& startTime, 
 			const Quantity& stopTime,
-			const Bool add_observation=True,
-			const Bool state_sig=True,
-			const Bool state_ref=True,
+			const bool add_observation=true,
+			const bool state_sig=true,
+			const bool state_ref=true,
 			const double& state_cal=0.,
 			const double& state_load=0.,
 			const unsigned int state_sub_scan=0,
-			const String& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
-			const String& observername="CASA simulator",
-			const String& projectname="CASA simulation")
+			const std::string& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
+			const std::string& observername="CASA simulator",
+			const std::string& projectname="CASA simulation")
 {
   LogIO os(LogOrigin("Simulator", "observe()", WHERE));
   
@@ -1987,7 +1989,7 @@ Bool Simulator::observe(const String&   sourcename,
     if(!feedsHaveBeenSet && !feedsInitialized) {
       os << "Feeds have not been set - using default " << feedMode_p << LogIO::WARN;
       sim_p->initFeeds(feedMode_p);
-      feedsInitialized = True;
+      feedsInitialized = true;
     }
     if(!timesHaveBeenSet_p) {
       os << "Times have not been set - using defaults " << endl
@@ -2010,28 +2012,28 @@ Bool Simulator::observe(const String&   sourcename,
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
 
 
-Bool Simulator::observemany(const Vector<String>&   sourcenames,
-			    const String&   spwname,
+bool Simulator::observemany(const Vector<std::string>&   sourcenames,
+			    const std::string&   spwname,
 			    const Vector<Quantity>& startTimes, 
 			    const Vector<Quantity>& stopTimes,
 			    const Vector<MDirection>& directions,
-			    const Bool add_observation=True,
-			    const Bool state_sig=True,
-			    const Bool state_ref=True,
+			    const bool add_observation=true,
+			    const bool state_sig=true,
+			    const bool state_ref=true,
 			    const double& state_cal=0.,
 			    const double& state_load=0.,
 			    const unsigned int state_sub_scan=0,
-			    const String& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
-			    const String& observername="CASA simulator",
-			    const String& projectname="CASA simulation")
+			    const std::string& state_obs_mode="OBSERVE_TARGET.ON_SOURCE",
+			    const std::string& observername="CASA simulator",
+			    const std::string& projectname="CASA simulation")
 {
   LogIO os(LogOrigin("Simulator", "observemany()", WHERE));
   
@@ -2041,7 +2043,7 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
     if(!feedsHaveBeenSet && !feedsInitialized) {
       os << "Feeds have not been set - using default " << feedMode_p << LogIO::WARN;
       sim_p->initFeeds(feedMode_p);
-      feedsInitialized = True;
+      feedsInitialized = true;
     }
     if(!timesHaveBeenSet_p) {
       os << "Times have not been set - using defaults " << endl
@@ -2063,9 +2065,9 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
 
@@ -2073,9 +2075,9 @@ Bool Simulator::observemany(const Vector<String>&   sourcenames,
 
 
 
-Bool Simulator::predict(const Vector<String>& modelImage, 
-			   const String& compList,
-			   const Bool incremental) {
+bool Simulator::predict(const Vector<std::string>& modelImage,
+			   const std::string& compList,
+			   const bool incremental) {
   
   LogIO os(LogOrigin("Simulator", "predict()", WHERE));
   
@@ -2100,12 +2102,12 @@ Bool Simulator::predict(const Vector<String>& modelImage,
     if(mssel_p) mssel_p->lock();   
     if (!createSkyEquation( modelImage, compList)) {
       os << LogIO::SEVERE << "Failed to create SkyEquation" << LogIO::POST;
-      return False;
+      return false;
     }
     if (incremental) {
-      se_p->predict(False,MS::MODEL_DATA);  
+      se_p->predict(false,MS::MODEL_DATA);
     } else {
-      se_p->predict(False,MS::DATA);   //20091030 RI changed SE::predict to use DATA
+      se_p->predict(false,MS::DATA);   //20091030 RI changed SE::predict to use DATA
     }
     destroySkyEquation();
 
@@ -2148,13 +2150,13 @@ Bool Simulator::predict(const Vector<String>& modelImage,
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
     ms_p->unlock();     
     if(mssel_p) mssel_p->lock();   
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 
-Bool Simulator::createSkyEquation(const Vector<String>& image,
-				     const String complist)
+bool Simulator::createSkyEquation(const Vector<std::string>& image,
+				     const std::string complist)
 {
 
   LogIO os(LogOrigin("Simulator", "createSkyEquation()", WHERE));
@@ -2170,18 +2172,18 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
       if(!Table::isReadable(complist)) {
 	os << LogIO::SEVERE << "ComponentList " << complist
 	   << " not readable" << LogIO::POST;
-	return False;
+	return false;
       }
-      componentList_p=new ComponentList(complist, True);
+      componentList_p=new ComponentList(complist, true);
       if(componentList_p==0) {
 	os << LogIO::SEVERE << "Cannot create ComponentList from " << complist
 	   << LogIO::POST;
-	return False;
+	return false;
       }
       if(!sm_p->add(*componentList_p)) {
 	os << LogIO::SEVERE << "Cannot add ComponentList " << complist
 	   << " to SkyModel" << LogIO::POST;
-	return False;
+	return false;
       }
     } else {
       componentList_p=0;
@@ -2193,11 +2195,11 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
     if (nmodels_p > 0) {
       images_p.resize(nmodels_p); 
       
-      for (Int model=0;model<Int(nmodels_p);model++) {
+      for (int model=0;model<int(nmodels_p);model++) {
 	if(image(model)=="") {
 	  os << LogIO::SEVERE << "Need a name for model "  << model+1
 	     << LogIO::POST;
-	  return False;
+	  return false;
 	} else {
 	  if(!Table::isReadable(image(model))) {
 	    os << LogIO::SEVERE << image(model) << " is unreadable" << LogIO::POST;
@@ -2205,7 +2207,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	    images_p[model]=0;
 	    os << "About to open model " << model+1 << " named "
 	       << image(model) << LogIO::POST;
-	    images_p[model]=new PagedImage<Float>(image(model));
+	    images_p[model]=new PagedImage<float>(image(model));
 
 	    AlwaysAssert(images_p[model], AipsError);
 	    // RI TODO is this a logic problem with more than one source??
@@ -2219,7 +2221,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	    }
 	    if(sm_p->add(*images_p[model])!=model) {
 	      os << LogIO::SEVERE << "Error adding model " << model+1 << LogIO::POST;
-	      return False;
+	      return false;
 	    }
 	  }
 	}
@@ -2245,7 +2247,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
     if((ftmachine_p=="sd")||(ftmachine_p=="both")||(ftmachine_p=="mosaic")) {
       if(!gvp_p) {
 	os << "Using default primary beams for gridding" << LogIO::POST;
-	gvp_p=new VPSkyJones(*ams, True, parAngleInc_p, squintType_p);
+	gvp_p=new VPSkyJones(*ams, true, parAngleInc_p, squintType_p);
       }
       if(ftmachine_p=="sd") {
 	os << "Single dish gridding " << LogIO::POST;
@@ -2259,7 +2261,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
       else if(ftmachine_p=="mosaic") {
 	os << "Performing Mosaic gridding" << LogIO::POST;
 	// RI TODO need stokesString for current spw - e.g. currSpw()?
-	ft_p = new MosaicFT(gvp_p, mLocation_p, stokesString_p[0], cache_p/2, tile_p, True);
+	ft_p = new MosaicFT(gvp_p, mLocation_p, stokesString_p[0], cache_p/2, tile_p, true);
       }
       else if(ftmachine_p=="both") {
 	os << "Performing single dish gridding with convolution function "
@@ -2286,7 +2288,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	// RI TODO how does this work with more than one field?
 	os << formatDirection(sourceDirection_p[nField-1]) << LogIO::POST;
 	//      ft_p = new WProjectFT(*ams, facets_p, cache_p/2, tile_p, False);
-	ft_p = new WProjectFT(wprojPlanes_p, mLocation_p, cache_p/2, tile_p, False);
+	ft_p = new WProjectFT(wprojPlanes_p, mLocation_p, cache_p/2, tile_p, false);
       }
       else if (ftmachine_p=="pbwproject") {
 	os << "Fourier transfroms will use specified common tangent point and PBs" 
@@ -2367,7 +2369,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
     if(doVP_p) {
       if (doDefaultVP_p) {
 	os << "Using default primary beams for mosaicing (use setvp to change)" << LogIO::POST;
-	vp_p=new VPSkyJones(*ams, True, parAngleInc_p, squintType_p, skyPosThreshold_p);
+	vp_p=new VPSkyJones(*ams, true, parAngleInc_p, squintType_p, skyPosThreshold_p);
       } else {
 	Table vpTable( vpTableStr_p );
 	vp_p=new VPSkyJones(*ams, vpTable, parAngleInc_p, squintType_p);
@@ -2382,9 +2384,9 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
     ms_p->unlock();     
     if(mssel_p) mssel_p->lock();   
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 };
 
 void Simulator::destroySkyEquation() 
@@ -2394,7 +2396,7 @@ void Simulator::destroySkyEquation()
   if(vp_p) delete vp_p; vp_p=0;
   if(componentList_p) delete componentList_p; componentList_p=0;
 
-  for (Int model=0;model<Int(nmodels_p);model++) {
+  for (int model=0;model<int(nmodels_p);model++) {
     if(images_p[model]) delete images_p[model]; images_p[model]=0;
   }
 };
@@ -2412,7 +2414,7 @@ void Simulator::destroySkyEquation()
 
 
 
-Bool Simulator::setlimits(const Double shadowLimit,
+bool Simulator::setlimits(const double shadowLimit,
 			  const Quantity& elevationLimit)
 {
   
@@ -2424,12 +2426,12 @@ Bool Simulator::setlimits(const Double shadowLimit,
     sim_p->setElevationLimit( elevationLimit );
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
       
-Bool Simulator::setauto(const Double autocorrwt) 
+bool Simulator::setauto(const double autocorrwt)
 {
   
   LogIO os(LogOrigin("Simulator", "setauto()", WHERE));
@@ -2440,9 +2442,9 @@ Bool Simulator::setauto(const Double autocorrwt)
 
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg() << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
       
 void Simulator::makeVisSet() {
@@ -2456,7 +2458,7 @@ void Simulator::makeVisSet() {
   sort[2] = MS::ARRAY_ID;
   sort[3] = MS::DATA_DESC_ID;
   sort[4] = MS::TIME;
-  Matrix<Int> noselection;
+  Matrix<int> noselection;
   if(mssel_p) {
     vs_p = new VisSet(*mssel_p,sort,noselection);
   }
@@ -2472,10 +2474,10 @@ void Simulator::makeVisSet() {
 
 
 
-Bool Simulator::setoptions(const String& ftmachine, const Int cache, const Int tile,
-			      const String& gridfunction, const MPosition& mLocation,
-			      const Float padding, const Int facets, const Double maxData,
-			      const Int wprojPlanes)
+bool Simulator::setoptions(const std::string& ftmachine, const int cache, const int tile,
+			      const std::string& gridfunction, const MPosition& mLocation,
+			      const float padding, const int facets, const double maxData,
+			      const int wprojPlanes)
 {
   LogIO os(LogOrigin("Simulator", "setoptions()", WHERE));
   
@@ -2497,16 +2499,16 @@ Bool Simulator::setoptions(const String& ftmachine, const Int cache, const Int t
   if(ft_p) {delete ft_p; ft_p=0;}
   if(cft_p) {delete cft_p; cft_p=0;}
 
-  return True;
+  return true;
 }
 
 
-Bool Simulator::detached() const
+bool Simulator::detached() const
 {
-  return False;
+  return false;
 }
 
-String Simulator::formatDirection(const MDirection& direction) {
+std::string Simulator::formatDirection(const MDirection& direction) {
   MVAngle mvRa=direction.getAngle().getValue()(0);
   MVAngle mvDec=direction.getAngle().getValue()(1);
   ostringstream oss;
@@ -2516,19 +2518,19 @@ String Simulator::formatDirection(const MDirection& direction) {
   oss.width(14);
   oss << mvDec.string(MVAngle::DIG2,8);
   oss << "     " << MDirection::showType(direction.getRefPtr()->getType());
-  return String(oss);
+  return oss.str();
 }
 
-String Simulator::formatTime(const Double time) {
+std::string Simulator::formatTime(const double time) {
   MVTime mvtime(Quantity(time, "s"));
   return mvtime.string(MVTime::DMY,7);
 }
 
 
 
-Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
-			   const Vector<Int>& fieldids,
-			   const String& msSelect)
+bool Simulator::setdata(const Vector<int>& spectralwindowids,
+			   const Vector<int>& fieldids,
+			   const std::string& msSelect)
   
 {
 
@@ -2538,7 +2540,7 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
   if(!ms_p) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::POST;
-    return False;
+    return false;
   }
 
   try {
@@ -2547,16 +2549,16 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
     
    // Map the selected spectral window ids to data description ids
     MSDataDescColumns dataDescCol(ms_p->dataDescription());
-    Vector<Int> ddSpwIds=dataDescCol.spectralWindowId().getColumn();
+    Vector<int> ddSpwIds=dataDescCol.spectralWindowId().getColumn();
 
-    Vector<Int> datadescids(0);
-    for (uInt row=0; row<ddSpwIds.nelements(); row++) {
-      Bool found=False;
-      for (uInt j=0; j<spectralwindowids.nelements(); j++) {
-	if (ddSpwIds(row)==spectralwindowids(j)) found=True;
+    Vector<int> datadescids(0);
+    for (unsigned int row=0; row<ddSpwIds.nelements(); row++) {
+      bool found=false;
+      for (unsigned int j=0; j<spectralwindowids.nelements(); j++) {
+	if (ddSpwIds(row)==spectralwindowids(j)) found=true;
       };
       if (found) {
-	datadescids.resize(datadescids.nelements()+1,True);
+	datadescids.resize(datadescids.nelements()+1,true);
 	datadescids(datadescids.nelements()-1)=row;
       };
     };
@@ -2574,8 +2576,8 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
       // Now we make a condition to do the old FIELD_ID, SPECTRAL_WINDOW_ID
       // selection
       TableExprNode condition;
-      String colf=MS::columnName(MS::FIELD_ID);
-      String cols=MS::columnName(MS::DATA_DESC_ID);
+      std::string colf=MS::columnName(MS::FIELD_ID);
+      std::string cols=MS::columnName(MS::DATA_DESC_ID);
       if(fieldids.nelements()>0&&datadescids.nelements()>0){
 	condition=original.col(colf).in(fieldids)&&original.col(cols).in(datadescids);
         os << "Selecting on field and spectral window ids" << LogIO::POST;
@@ -2610,14 +2612,14 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
       mssel_p=new MeasurementSet(*ms_p);
     }
     {
-      Int len = msSelect.length();
-      Int nspace = msSelect.freq (' ');
-      Bool nullSelect=(msSelect.empty() || nspace==len);
+      int len = msSelect.length();
+      int nspace = msSelect.freq (' ');
+      bool nullSelect=(msSelect.empty() || nspace==len);
       if (!nullSelect) {
 	os << "Now applying selection string " << msSelect << LogIO::POST;
 	MeasurementSet* mssel_p2;
 	// Apply the TAQL selection string, to remake the original MS
-	String parseString="select from $1 where " + msSelect;
+	std::string parseString="select from $1 where " + msSelect;
 	mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p));
 	AlwaysAssert(mssel_p2, AipsError);
 	// Rename the selected MS as */SELECTED_TABLE2
@@ -2653,12 +2655,12 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
     makeVisSet();
     //Now assign the source directions to something selected or sensible
     {
-      Int fieldsel=0;
+      int fieldsel=0;
       if(fieldids.nelements() >0) {
 	fieldsel=fieldids(0);
 	// RI TODO does sim:setdata need this?
 	nField=fieldids.nelements();
-	for (Int i=0;i<nField;i++) {
+	for (int i=0;i<nField;i++) {
 	  // RI TODO check whether index in field column is just i or need
 	  // to search for fieldid  
 	  (vs_p->iter()).msColumns().field().name().get(i,sourceName_p[i]);
@@ -2667,12 +2669,12 @@ Bool Simulator::setdata(const Vector<Int>& spectralwindowids,
 	}       
       }
     }
-    return True;
+    return true;
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg()
        << LogIO::POST;
-    return False;
+    return false;
   } 
-  return True;
+  return true;
 }
 

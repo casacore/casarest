@@ -30,6 +30,7 @@
 #define SYNTHESIS_WBCLEANIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
+#include <string>
 #include <casacore/lattices/Lattices/LatticeIterator.h>
 #if defined(casacore)
 #include <casacore/lattices/LatticeMath/LatticeCleanProgress.h>
@@ -100,84 +101,84 @@ public:
 
   // Create a WBCleanImageSkyModel - default scale size = 1 pixel
   WBCleanImageSkyModel();
-  WBCleanImageSkyModel(const Int ntaylor,const Int nscales,const Double reffreq);
-  WBCleanImageSkyModel(const Int ntaylor,const Vector<Float>& userScaleSizes, const Double reffreq);
+  WBCleanImageSkyModel(const int ntaylor,const int nscales,const double reffreq);
+  WBCleanImageSkyModel(const int ntaylor,const Vector<float>& userScaleSizes, const double reffreq);
 
   // destructor
   ~WBCleanImageSkyModel();
 
   // Solve for this SkyModel
-  Bool solve (SkyEquation& se);
+  bool solve (SkyEquation& se);
   //  Bool copyLatToImInt(TempLattice<Float>& lat, ImageInterface<Float>& im);
   // Bool copyImIntToLat(TempLattice<Float>& lat, ImageInterface<Float>& im);
   
 //  Int nmodels_p; // Number of image models = nfields * ntaylor
-  Int ntaylor_p; // Number of terms in the Taylor expansion to use.
+  int ntaylor_p; // Number of terms in the Taylor expansion to use.
 //  Int nfields_p; // Number of image fields/pointings.
-  Int nscales_p; // Number of scales to use for the multiscale part.
+  int nscales_p; // Number of scales to use for the multiscale part.
   
-  Double refFrequency_p;
+  double refFrequency_p;
 
 //   Int add(ImageInterface<Float>& iimage, const Int maxNumXfr=100);
 //   Bool addResidual(Int thismodel, ImageInterface<Float>& iresidual);
 //   void initializeGradients();
-   Bool solveResiduals(SkyEquation& se, Bool modelToMS=False);
-   Bool makeNewtonRaphsonStep(SkyEquation& se, Bool incremental=False, Bool modelToMS=False);
+   bool solveResiduals(SkyEquation& se, bool modelToMS=false);
+   bool makeNewtonRaphsonStep(SkyEquation& se, bool incremental=false, bool modelToMS=false);
 
-   Int numberOfTaylorTerms(){return ntaylor_p;};
-   Double getReferenceFrequency(){return refFrequency_p;};
+   int numberOfTaylorTerms(){return ntaylor_p;};
+   double getReferenceFrequency(){return refFrequency_p;};
 
    // Major axis for ordering : Taylor
-   Int getModelIndex(uInt model, uInt taylor){return taylor * (nfields_p) + (model);};
-   Int getTaylorIndex(uInt index){return Int(index/nfields_p);};
-   Int getFieldIndex(uInt index){return index%nfields_p;};
+   int getModelIndex(unsigned int model, unsigned int taylor){return taylor * (nfields_p) + (model);};
+   int getTaylorIndex(unsigned int index){return int(index/nfields_p);};
+   int getFieldIndex(unsigned int index){return index%nfields_p;};
 
    // Major axis for ordering : Models
    //inline Int getModelIndex(uInt model, uInt taylor){return model * (ntaylor_p) + (taylor);};
    //inline Int getTaylorIndex(uInt index){return index%ntaylor_p;};
    //inline Int getModelIndex(uInt index){return index/ntaylor_p;};
  
-   Vector<String> imageNames;
+   Vector<std::string> imageNames;
    
 private:
 
   //  PtrBlock<MultiTermLatticeCleaner<Float>* > lc_p;
   Block<MultiTermMatrixCleaner> lc_p;
    
-  Vector<Float> scaleSizes_p; // Vector of scale sizes in pixels.
-  Vector<Float> scaleBias_p; // Vector of scale biases !!
-  Float maxPsf_p;
+  Vector<float> scaleSizes_p; // Vector of scale sizes in pixels.
+  Vector<float> scaleBias_p; // Vector of scale biases !!
+  float maxPsf_p;
 
   IPosition gip,imshape;
-  Bool donePSF_p;
-  Int nx,ny;
+  bool donePSF_p;
+  int nx,ny;
 
-  Int numbermajorcycles_p;
-  Float previous_maxresidual_p;
+  int numbermajorcycles_p;
+  float previous_maxresidual_p;
   
   // Memory to be allocated per TempLattice
-  Double memoryMB_p;
+  double memoryMB_p;
   
   LogIO os;
   
   void initVars();
-  Bool checkParameters();
+  bool checkParameters();
 
   //  Int storeAsImg(String fileName, ImageInterface<Float>& theImg);
   //Int storeTLAsImg(String fileName, TempLattice<Float> &TL, ImageInterface<Float>& theImg);
   //Int storeTLAsImg(String fileName, TempLattice<Complex> &TL, ImageInterface<Float>& theImg);
 
-  Bool resizeWorkArrays(Int length);
+  bool resizeWorkArrays(int length);
   
-  Int makeSpectralPSFs(SkyEquation& se);
+  int makeSpectralPSFs(SkyEquation& se);
    //Int addTo(Lattice<Float>& to, const Lattice<Float>& add, Float multiplier);
-  Int writeResultsToDisk();
-  Float computeFluxLimit(Int model, Float &fractionOfPsf);
+  int writeResultsToDisk();
+  float computeFluxLimit(int model, float &fractionOfPsf);
   
   Timer tmr1,tmr2;
-  Int adbg;
-  Int tdbg;
-  Int ddbg;
+  int adbg;
+  int tdbg;
+  int ddbg;
   // Put in some progress metre here...
   
   

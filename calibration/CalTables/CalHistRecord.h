@@ -30,6 +30,7 @@
 #define CALIBRATION_CALHISTRECORD_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -83,16 +84,16 @@ class CalHistoryRecord
 
    // Field accessors
    // a) define
-   void defineCalParms (const String& calParms);
-   void defineCalTables (const String& calTables);
-   void defineCalSelect (const String& calSelect);
-   void defineCalNotes (const String& calNotes);
+   void defineCalParms (const std::string& calParms);
+   void defineCalTables (const std::string& calTables);
+   void defineCalSelect (const std::string& calSelect);
+   void defineCalNotes (const std::string& calNotes);
      
    // b) get
-   void getCalParms (String& calParms);
-   void getCalTables (String& calTables);
-   void getCalSelect (String& calSelect);
-   void getCalNotes (String& calNotes);
+   void getCalParms (std::string& calParms);
+   void getCalTables (std::string& calTables);
+   void getCalSelect (std::string& calSelect);
+   void getCalNotes (std::string& calNotes);
 
  protected:
    // Add to itsRecord

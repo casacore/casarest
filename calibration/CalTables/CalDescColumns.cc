@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalDescColumns.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -76,7 +77,7 @@ ROCalDescColumns::ROCalDescColumns (const CalTable& calTable)
 void ROCalDescColumns::attach (const CalTable& calTable, 
 			       TableColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -87,7 +88,7 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -104,7 +105,7 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 void ROCalDescColumns::attach (const CalTable& calTable, 
 			       TableMeasColumn& tabCol, 
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -115,7 +116,7 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -130,9 +131,9 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void ROCalDescColumns::attach (const CalTable& calTable, 
-			       ArrayQuantColumn<Double>& tabCol, 
+			       ArrayQuantColumn<double>& tabCol,
 			       MSCalEnums::colDef colEnum, 
-			       const Bool& optional)
+			       const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -144,7 +145,7 @@ void ROCalDescColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -202,7 +203,7 @@ CalDescColumns::CalDescColumns (CalTable& calTable)
 void CalDescColumns::attach (CalTable& calTable, 
 			     TableColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -213,7 +214,7 @@ void CalDescColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -230,7 +231,7 @@ void CalDescColumns::attach (CalTable& calTable,
 void CalDescColumns::attach (CalTable& calTable, 
 			     TableMeasColumn& tabCol, 
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -241,7 +242,7 @@ void CalDescColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -256,9 +257,9 @@ void CalDescColumns::attach (CalTable& calTable,
 //----------------------------------------------------------------------------
 
 void CalDescColumns::attach (CalTable& calTable, 
-			     ArrayQuantColumn<Double>& tabCol, 
+			     ArrayQuantColumn<double>& tabCol,
 			     MSCalEnums::colDef colEnum, 
-			     const Bool& optional)
+			     const bool& optional)
 {
 // Attach a column accessor to the calibration table
 // Input:
@@ -270,7 +271,7 @@ void CalDescColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {

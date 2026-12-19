@@ -27,6 +27,7 @@
 
 
 #include <casacore/casa/BasicSL/Complex.h>
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/measures/Measures/MeasConvert.h>
 
@@ -79,7 +80,7 @@ void MosaicSkyEquation::init()
 
 //----------------------------------------------------------------------
 MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-			 FTMachine& ift, const Float padding)
+			 FTMachine& ift, const float padding)
   :  SkyEquation(sm, vs, ft, ift), padding_p(padding)
 {
   init();
@@ -87,7 +88,7 @@ MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 
 //----------------------------------------------------------------------
 MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, 
-			     const Float padding)
+			     const float padding)
   :  SkyEquation(sm, vs, ft), padding_p(padding)
 {
   init();
@@ -96,7 +97,7 @@ MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 //----------------------------------------------------------------------
 MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 			     FTMachine& ift, ComponentFTMachine& cft, 
-			     const Float padding)
+			     const float padding)
   : SkyEquation(sm, vs, ft, ift, cft), padding_p(padding)
 {
   init();
@@ -104,7 +105,7 @@ MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 
 //----------------------------------------------------------------------
 MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
-			 ComponentFTMachine& cft, const Float padding)
+			 ComponentFTMachine& cft, const float padding)
   : SkyEquation(sm, vs, ft, cft), padding_p(padding)
 {
   init();
@@ -112,8 +113,8 @@ MosaicSkyEquation::MosaicSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft,
 
 //----------------------------------------------------------------------
 MosaicSkyEquation::~MosaicSkyEquation() {
-  for (Int nmod=0; nmod<sm_->numberOfModels(); nmod++) {
-    for (Int nXFR=0; nXFR<maxNumXFR_p; nXFR++) {
+  for (int nmod=0; nmod<sm_->numberOfModels(); nmod++) {
+    for (int nXFR=0; nXFR<maxNumXFR_p; nXFR++) {
       if(imgreg_p[nmod*maxNumXFR_p+nXFR])
         delete imgreg_p[nmod*maxNumXFR_p+nXFR];
     }
@@ -148,14 +149,14 @@ MosaicSkyEquation::MosaicSkyEquation(const MosaicSkyEquation& other)
 // Just use weight of 1.0 for each pointing
 
 //----------------------------------------------------------------------
-void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
+void MosaicSkyEquation::makeApproxPSF(int model, ImageInterface<float>& PSF) {
 
   AlwaysAssert(ok(),AipsError);
   LogIO os(LogOrigin("MosaicSkyEquation", "makeApproxPSF"));
 
   // In this version, we calculate the PSF explicitly so
   // we need to avoid using the shortcut
-  Bool doPSF=False;
+  bool doPSF=false;
   sumwt = 0.0;
   chisq = 0.0;
 
@@ -171,17 +172,17 @@ void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
     IPosition start(4, sm_->image(model).shape()(0)/2,
 		    sm_->image(model).shape()(1)/2, 0, 0);
     IPosition shape(4, 1, 1, 1, sm_->image(model).shape()(3));
-    Array<Float> line(shape);
+    Array<float> line(shape);
     sm_->image(model).set(0.0);
     line=1.0;
     sm_->image(model).putSlice(line, start);
-    initializeGet(vb, -1, model, False);
+    initializeGet(vb, -1, model, false);
     // Loop over all visibilities
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi++) {
 	vb.setModelVisCube(Complex(0.0,0.0));
 	vi.setVis(vb.modelVisCube(),VisibilityIterator::Model);
-	get(vb, model, False);
+	get(vb, model, false);
 	vi.setVis(vb.modelVisCube(),VisibilityIterator::Model);
       }
     }
@@ -217,12 +218,12 @@ void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
     vi.originChunks();
     vi.origin();
     initializePutPSF(vb, model);
-    Int cohDone=0;
+    int cohDone=0;
     
     ostringstream modelName;modelName<<"Model "<<model+1
 				  <<" : making PSF";
-    ProgressMeter pm(0.0, Double(vs_->numberCoh()),
-		     modelName, "", "", "", True);
+    ProgressMeter pm(0.0, double(vs_->numberCoh()),
+		     modelName, "", "", "", true);
     // Loop over the visibilities, putting VisBuffers
     
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
@@ -230,7 +231,7 @@ void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
 	
 	putPSF(vb, model, doPSF);
 	cohDone+=vb.nRow();
-	pm.update(Double(cohDone));
+	pm.update(double(cohDone));
       }
     }
     // Do the transform, apply the SkyJones transformation
@@ -241,10 +242,10 @@ void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
     sm_->finalizeGradients();
 
     LatticeExprNode LEN = max( sm_->gS(model)  );
-    Float psfMax = LEN.getFloat();
+    float psfMax = LEN.getFloat();
 
     if (psfMax > 0.0) {
-      PSF.copyData( (LatticeExpr<Float>) ( sm_->gS(model) / psfMax) );
+      PSF.copyData( (LatticeExpr<float>) ( sm_->gS(model) / psfMax) );
     } else {
       os << LogIO::SEVERE << "Peak of PSF <= 0.0" <<  LogIO::POST;
     }
@@ -252,34 +253,34 @@ void MosaicSkyEquation::makeApproxPSF(Int model, ImageInterface<Float>& PSF) {
 }
 
 
-void MosaicSkyEquation::initializePutPSF(const VisBuffer& vb, Int model) {
+void MosaicSkyEquation::initializePutPSF(const VisBuffer& vb, int model) {
   AlwaysAssert(ok(),AipsError);
 
   sm_->weight(model) = 1.0;
   ift_->initializeToSky(sm_->cImage(model),  sm_->weight(model), vb);
   assertSkyJones(vb, -1);
-  vb_p.assign(vb, False);
+  vb_p.assign(vb, false);
   vb_p.updateCoordInfo();
 
 }
 
-void MosaicSkyEquation::putPSF(const VisBuffer & vb, Int model, Bool dopsf) {
+void MosaicSkyEquation::putPSF(const VisBuffer & vb, int model, bool dopsf) {
 
   AlwaysAssert(ok(),AipsError);
 
-  Bool IFTChanged=changedIFTMachine(vb);
+  bool IFTChanged=changedIFTMachine(vb);
 
   // Check to see if the SkyJones are constant
   // The SkyJones are not constant. We need to find out if there are
   // any changes in this buffer
-  Bool internalChanges=False;  // Does this VB change inside itself?
-  Bool firstOneChanges=False;  // Has this VB changed from the previous one?
+  bool internalChanges=false;  // Does this VB change inside itself?
+  bool firstOneChanges=false;  // Has this VB changed from the previous one?
   changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
   
-  Int nRow=vb.nRow();
+  int nRow=vb.nRow();
   if(internalChanges) {
     // Yes there are changes: go row by row. 
-    for (Int row=0; row<nRow; row++) {
+    for (int row=0; row<nRow; row++) {
       if(IFTChanged||changedSkyJones(vb,row)) {
 	// Need to apply the SkyJones from the previous row
 	// and finish off before starting with this row
@@ -299,22 +300,22 @@ void MosaicSkyEquation::putPSF(const VisBuffer & vb, Int model, Bool dopsf) {
 }
 
 
-void MosaicSkyEquation::finalizePutPSF(const VisBuffer& vb, Int model) {
+void MosaicSkyEquation::finalizePutPSF(const VisBuffer& vb, int model) {
 
   // Actually do the transform. Update weights as we do so.
   ift_->finalizeToSky();
 
   // 1. Now get the (unnormalized) image and add the 
   // weight to the summed weight
-  Matrix<Float> delta;
-  sm_->cImage(model).copyData(ift_->getImage(delta, False));
+  Matrix<float> delta;
+  sm_->cImage(model).copyData(ift_->getImage(delta, false));
   sm_->weight(model) +=delta;
   // 2. Apply the SkyJones and add to grad chisquared
   applySkyJonesInv(vb, -1, sm_->cImage(model), sm_->work(model),
                    sm_->gS(model));
   // 3. If we need it, apply the square of the SkyJones and add
   // this to gradgrad chisquared
-  Matrix<Float> unit_weight;
+  Matrix<float> unit_weight;
   unit_weight.resize(sm_->weight(model).shape());
   unit_weight = 1.0;
   
@@ -339,7 +340,7 @@ void MosaicSkyEquation::incrementGradientsChiSquared() {
   resetSkyJones();
 
   // Loop over all models in SkyModel
-  for (Int model=0;model<sm_->numberOfModels();model++) {
+  for (int model=0;model<sm_->numberOfModels();model++) {
 
     if(sm_->isSolveable(model)) {
 
@@ -349,8 +350,8 @@ void MosaicSkyEquation::incrementGradientsChiSquared() {
 				    <<" : convolution for each pointing";
       ProgressMeter *pmp=0;      
       if (nXFR_p > 1) {
-	pmp = new ProgressMeter(1.0, Double(nXFR_p),
-		       modelName, "", "", "", True);
+	pmp = new ProgressMeter(1.0, double(nXFR_p),
+		       modelName, "", "", "", true);
       }
       scaleDeltaImage(model);
       VisBuffer vb(vi);
@@ -366,7 +367,7 @@ void MosaicSkyEquation::incrementGradientsChiSquared() {
 					  SkyModel::CIRCULAR);
       }
 
-      Int numXFR=0;
+      int numXFR=0;
       vi.originChunks();
       vi.origin();
       initializePutConvolve(vb, model, numXFR);
@@ -374,7 +375,7 @@ void MosaicSkyEquation::incrementGradientsChiSquared() {
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	for (vi.origin(); vi.more(); vi++) {
 	  putConvolve(vb, model, numXFR);
-	  if (pmp) pmp->update(Double(numXFR+1));
+	  if (pmp) pmp->update(double(numXFR+1));
 	}
       }
       // Finish off
@@ -390,11 +391,11 @@ void MosaicSkyEquation::incrementGradientsChiSquared() {
 
 
 
-void MosaicSkyEquation::initializePutXFR(const VisBuffer& vb, Int model,
-                                     Int numXFR) {
+void MosaicSkyEquation::initializePutXFR(const VisBuffer& vb, int model,
+                                     int numXFR) {
   LogIO os(LogOrigin("MosaicSkyEquation", "initializePutXFR"));
   AlwaysAssert(ok(),AipsError);
-  Matrix<Float> weight;
+  Matrix<float> weight;
 
   if (ej_ ){
     setImageRegion( ej_->extent( sm_->image(model), vb, -1, padding_p), model, numXFR);
@@ -409,11 +410,11 @@ void MosaicSkyEquation::initializePutXFR(const VisBuffer& vb, Int model,
   ift_->initializeToSky(sm_->XFR(model, numXFR), weight, vb);
   sm_->unsetImageRegion();
   assertSkyJones(vb, -1);
-  vb_p.assign(vb, False);
+  vb_p.assign(vb, false);
   vb_p.updateCoordInfo();
 };
 
-void MosaicSkyEquation::finalizePutXFR(const VisBuffer& vb, Int model, Int numXFR) 
+void MosaicSkyEquation::finalizePutXFR(const VisBuffer& vb, int model, int numXFR)
 {
   nXFR_p++;
   SkyEquation::finalizePutXFR(vb, model, numXFR);
@@ -422,8 +423,8 @@ void MosaicSkyEquation::finalizePutXFR(const VisBuffer& vb, Int model, Int numXF
 
 
 // Here we do the convolution and transform back
-void MosaicSkyEquation::finalizePutConvolve(const VisBuffer& vb, Int model,
-                                      Int numXFR) 
+void MosaicSkyEquation::finalizePutConvolve(const VisBuffer& vb, int model,
+                                      int numXFR)
 {
   LogIO os(LogOrigin("MosaicSkyEquation", "finalizePutConvolve"));
 
@@ -434,22 +435,22 @@ void MosaicSkyEquation::finalizePutConvolve(const VisBuffer& vb, Int model,
     // SO, as cImage is writable and will contain the result,
     // we need to zero it out in advance of working on it
     
-    SubImage<Float>  subDeltaImage( sm_->deltaImage(model), imageRegion(model, numXFR) );
+    SubImage<float>  subDeltaImage( sm_->deltaImage(model), imageRegion(model, numXFR) );
     sm_->cImage(model).set(0.0);
-    SubImage<Complex> subcImage( sm_->cImage(model), imageRegion(model, numXFR), True);
+    SubImage<Complex> subcImage( sm_->cImage(model), imageRegion(model, numXFR), true);
 
     applySkyJones(vb, -1, subDeltaImage, subcImage);
     LatticeFFT::cfft2d( subcImage );
     LatticeExpr<Complex> latticeExpr(conj(sm_->XFR(model, numXFR)) * subcImage );
     subcImage.copyData(latticeExpr);
-    LatticeFFT::cfft2d(subcImage, False);
+    LatticeFFT::cfft2d(subcImage, false);
   } else {
     
     applySkyJones(vb, -1, sm_->deltaImage(model), sm_->cImage(model));
     LatticeFFT::cfft2d(sm_->cImage(model));
     LatticeExpr<Complex> latticeExpr(conj(sm_->XFR(model, numXFR))*sm_->cImage(model));
     sm_->cImage(model).copyData(latticeExpr);
-    LatticeFFT::cfft2d(sm_->cImage(model), False);
+    LatticeFFT::cfft2d(sm_->cImage(model), false);
   }
   applySkyJonesInv(vb, -1, sm_->cImage(model), sm_->work(model),
                    sm_->gS(model));
@@ -457,19 +458,19 @@ void MosaicSkyEquation::finalizePutConvolve(const VisBuffer& vb, Int model,
 
 
 
-ImageRegion& MosaicSkyEquation::imageRegion(const Int model, const Int numXFR) {
+ImageRegion& MosaicSkyEquation::imageRegion(const int model, const int numXFR) {
   AlwaysAssert( imgreg_p[model * maxNumXFR_p + numXFR],AipsError);
   return *imgreg_p[model * maxNumXFR_p + numXFR];
 }
 
 
-void MosaicSkyEquation::setImageRegion(ImageRegion *imgreg, const Int model, const Int numXFR) 
+void MosaicSkyEquation::setImageRegion(ImageRegion *imgreg, const int model, const int numXFR)
 {
   if (maxNumXFR_p<=numXFR) {
     // set up the PtrBlock    
     imgreg_p.resize(sm_->numberOfModels() * (numXFR+1));
-    for (Int nmod=0; nmod<sm_->numberOfModels(); nmod++) {
-      for (Int nXFR=maxNumXFR_p; nXFR<(numXFR+1); nXFR++) {
+    for (int nmod=0; nmod<sm_->numberOfModels(); nmod++) {
+      for (int nXFR=maxNumXFR_p; nXFR<(numXFR+1); nXFR++) {
         imgreg_p[nmod*(numXFR+1)+nXFR]=0;
       }
     }
@@ -485,8 +486,8 @@ void MosaicSkyEquation::setImageRegion(ImageRegion *imgreg, const Int model, con
 
 
 // Initialize
-void MosaicSkyEquation::initializeGet(const VisBuffer& vb, Int row, Int model,
-                                Bool incremental) {
+void MosaicSkyEquation::initializeGet(const VisBuffer& vb, int row, int model,
+                                bool incremental) {
   AlwaysAssert(ok(),AipsError);
   LogIO os(LogOrigin("MosaicSkyEquation", "initializeGet"));
 
@@ -495,9 +496,9 @@ void MosaicSkyEquation::initializeGet(const VisBuffer& vb, Int row, Int model,
     ImageRegion *myImageRegion =  ej_->extent(sm_->image(model), 
 					      vb, -1, padding_p); 					     
     if(incremental) {
-      fSubIm_p = new SubImage<Float>( sm_->deltaImage(model), *myImageRegion);
+      fSubIm_p = new SubImage<float>( sm_->deltaImage(model), *myImageRegion);
     } else {
-      fSubIm_p = new SubImage<Float>( sm_->image(model), *myImageRegion);
+      fSubIm_p = new SubImage<float>( sm_->image(model), *myImageRegion);
     }
     cSubIm_p = new TempImage<Complex> ( fSubIm_p->shape(), fSubIm_p->coordinates() );
     //    os << "DEBUG: MosaicSkyEquation::initializeGet going from " << sm_->image(model).shape() <<
@@ -542,7 +543,7 @@ void MosaicSkyEquation::finalizeGet(){
 
 
 
-void MosaicSkyEquation::initializePut(const VisBuffer& vb, Int model) {
+void MosaicSkyEquation::initializePut(const VisBuffer& vb, int model) {
   AlwaysAssert(ok(),AipsError);
   LogIO os(LogOrigin("MosaicSkyEquation", "initializePut"));
 
@@ -554,30 +555,30 @@ void MosaicSkyEquation::initializePut(const VisBuffer& vb, Int model) {
   }
   ImageRegion *myImageRegion =  ej_->extent(sm_->image(model), 
 					    vb, -1, padding_p);  
-  cSubIm_p = new SubImage<Complex>(sm_->cImage(model), *myImageRegion, True);
+  cSubIm_p = new SubImage<Complex>(sm_->cImage(model), *myImageRegion, true);
   delete myImageRegion;
 
   ift_->initializeToSky(*cSubIm_p, sm_->weight(model),vb);
   assertSkyJones(vb, -1);
-  vb_p.assign(vb, False);
+  vb_p.assign(vb, false);
   vb_p.updateCoordInfo();
 }
 
 
-void MosaicSkyEquation::finalizePut(const VisBuffer& vb, Int model) {
+void MosaicSkyEquation::finalizePut(const VisBuffer& vb, int model) {
   // Actually do the transform. Update weights as we do so.
   ift_->finalizeToSky();
 
   if(ej_) {
     ImageRegion ir(*ej_->extent(sm_->work(model), vb, -1, padding_p));  
-    SubImage<Float> sgS(sm_->gS(model), ir, True);
-    SubImage<Float> sWork(sm_->work(model), ir, True);
-    SubImage<Float> sggS(sm_->ggS(model), ir, True);
+    SubImage<float> sgS(sm_->gS(model), ir, true);
+    SubImage<float> sWork(sm_->work(model), ir, true);
+    SubImage<float> sggS(sm_->ggS(model), ir, true);
 
     // 1. Now get the (unnormalized) image and add the 
     // weight to the summed weight
-    Matrix<Float> delta;
-    cSubIm_p->copyData(ift_->getImage(delta, False));
+    Matrix<float> delta;
+    cSubIm_p->copyData(ift_->getImage(delta, false));
     sm_->weight(model)+=delta;
     
     // 2. Apply the SkyJones and add to grad chisquared
@@ -592,8 +593,8 @@ void MosaicSkyEquation::finalizePut(const VisBuffer& vb, Int model) {
   else {
     // 1. Now get the (unnormalized) image and add the 
     // weight to the summed weight
-    Matrix<Float> delta;
-    sm_->cImage(model).copyData(ift_->getImage(delta, False));
+    Matrix<float> delta;
+    sm_->cImage(model).copyData(ift_->getImage(delta, false));
     sm_->weight(model)+=delta;
     
     // 2. Apply the SkyJones and add to grad chisquared

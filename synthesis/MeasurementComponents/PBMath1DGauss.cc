@@ -39,9 +39,9 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 PBMath1DGauss::PBMath1DGauss(Quantity halfWidth, Quantity maxRad, Quantity refFreq, 
-			     Bool isThisVP,
+			     bool isThisVP,
 			     BeamSquint squint,
-			     Bool useSymmetricBeam) :
+			     bool useSymmetricBeam) :
   PBMath1D(maxRad, refFreq, isThisVP, squint, useSymmetricBeam),
   halfWidth_p(halfWidth)
 {
@@ -79,28 +79,28 @@ void PBMath1DGauss::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DGauss", "fillPBArray"));
-  Int nSamples=10000;
+  int nSamples=10000;
   vp_p.resize(nSamples); 
 
-  inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
+  inverseIncrementRadius_p=double(nSamples-1)/maximumRadius_p.getValue("'");
   
-  Double fact = sqrt(1.0/log(2.0)) * halfWidth_p.getValue("'");
+  double fact = sqrt(1.0/log(2.0)) * halfWidth_p.getValue("'");
   // square (Math.h) mysteriously comes up as an undefined reference 
-  Double fact2 = fact*fact;
-  Double iir2 = inverseIncrementRadius_p * inverseIncrementRadius_p;
+  double fact2 = fact*fact;
+  double iir2 = inverseIncrementRadius_p * inverseIncrementRadius_p;
   
-  for(Int i=0;i<nSamples;i++) {
+  for(int i=0;i<nSamples;i++) {
     if (isThisVP_p) {
-      vp_p(i) = exp(-(  ((Double)(i*i)) / iir2  / fact2) );
+      vp_p(i) = exp(-(  ((double)(i*i)) / iir2  / fact2) );
     } else {
-      vp_p(i) = sqrt( exp(-(  ((Double)(i*i)) / iir2  / fact2) ) );
+      vp_p(i) = sqrt( exp(-(  ((double)(i*i)) / iir2  / fact2) ) );
     }
   }
 
 };
 
 void
-PBMath1DGauss::summary(Int nValues)
+PBMath1DGauss::summary(int nValues)
 {
   PBMath1D::summary(nValues);
    LogIO os(LogOrigin("PBMath1DGauss", "summary"));

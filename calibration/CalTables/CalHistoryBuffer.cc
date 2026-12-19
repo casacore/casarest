@@ -27,13 +27,14 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalHistoryBuffer.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
 CalHistoryBuffer::CalHistoryBuffer() :
-  connectedToIter_p(False), calHistCol_p(NULL)
+  connectedToIter_p(false), calHistCol_p(NULL)
 {
 // Null constructor
 // Output to private data:
@@ -55,7 +56,7 @@ CalHistoryBuffer::CalHistoryBuffer() :
 //----------------------------------------------------------------------------
 
 CalHistoryBuffer::CalHistoryBuffer (CalIterBase& calIter) :
-  connectedToIter_p(True), calHistCol_p(NULL)
+  connectedToIter_p(true), calHistCol_p(NULL)
 {
 // Construct from a calibration table iterator
 // Input:
@@ -102,15 +103,15 @@ void CalHistoryBuffer::invalidate()
 //    calNotesOK_p       Bool                 Cal. notes cache ok
 //
   // Set all cache flags to false
-  calParmsOK_p = False;
-  calTablesOK_p = False;
-  calSelectOK_p = False;
-  calNotesOK_p = False;
+  calParmsOK_p = false;
+  calTablesOK_p = false;
+  calSelectOK_p = false;
+  calNotesOK_p = false;
 };
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calParms()
+Vector<std::string>& CalHistoryBuffer::calParms()
 {
 // CAL_PARMS data field accessor
 // Input from private data:
@@ -121,7 +122,7 @@ Vector<String>& CalHistoryBuffer::calParms()
   if (connectedToIter()) {
     if (!calParmsOK_p) {
       calHistCol()->calParms().getColumn (calParms_p);
-      calParmsOK_p = True;
+      calParmsOK_p = true;
     };
   };
   return calParms_p;
@@ -129,7 +130,7 @@ Vector<String>& CalHistoryBuffer::calParms()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calTables()
+Vector<std::string>& CalHistoryBuffer::calTables()
 {
 // CAL_TABLES data field accessor
 // Input from private data:
@@ -140,7 +141,7 @@ Vector<String>& CalHistoryBuffer::calTables()
   if (connectedToIter()) {
     if (!calTablesOK_p) {
       calHistCol()->calTables().getColumn (calTables_p);
-      calTablesOK_p = True;
+      calTablesOK_p = true;
     };
   };
   return calTables_p;
@@ -148,7 +149,7 @@ Vector<String>& CalHistoryBuffer::calTables()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calSelect()
+Vector<std::string>& CalHistoryBuffer::calSelect()
 {
 // CAL_SELECT data field accessor
 // Input from private data:
@@ -159,7 +160,7 @@ Vector<String>& CalHistoryBuffer::calSelect()
   if (connectedToIter()) {
     if (!calSelectOK_p) {
       calHistCol()->calSelect().getColumn (calSelect_p);
-      calSelectOK_p = True;
+      calSelectOK_p = true;
     };
   };
   return calSelect_p;
@@ -167,7 +168,7 @@ Vector<String>& CalHistoryBuffer::calSelect()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calNotes()
+Vector<std::string>& CalHistoryBuffer::calNotes()
 {
 // CAL_PARMS data field accessor
 // Input from private data:
@@ -178,7 +179,7 @@ Vector<String>& CalHistoryBuffer::calNotes()
   if (connectedToIter()) {
     if (!calNotesOK_p) {
       calHistCol()->calNotes().getColumn (calNotes_p);
-      calNotesOK_p = True;
+      calNotesOK_p = true;
     };
   };
   return calNotes_p;

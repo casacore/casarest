@@ -52,23 +52,23 @@ namespace casacore
     
   struct ALMAApertureCalcParams
   {
-    Int oversamp;			/* average this many points per cell */
+    int oversamp;			/* average this many points per cell */
     TempImage<Complex> *aperture;	/* Jones planes [Nx,Ny,NStokes,NFreq]*/
-    Double x0, y0;			/* center of cell 0, 0, meters */
-    Double dx, dy;			/* increment in meters */
-    Int nx, ny;			/* calculation plane size in cells */
+    double x0, y0;			/* center of cell 0, 0, meters */
+    double dx, dy;			/* increment in meters */
+    int nx, ny;			/* calculation plane size in cells */
     /* last cell is at coordinates:
        X = x0 + (nx-1)*dx
        Y = y0 + (ny-1)*dy
     */
-    Double pa;			/* Parallactic angle, radians */
-    Double freq;			/* GHz */
+    double pa;			/* Parallactic angle, radians */
+    double freq;			/* GHz */
     enum ALMABeamCalcBandCode band;
   };
   
   extern struct BeamCalcGeometry ALMABeamCalcGeometryDefaults[ALMABeamCalc_NumBandCodes];
   
-  Int ALMACalculateAperture(struct ALMAApertureCalcParams *ap);
+  int ALMACalculateAperture(struct ALMAApertureCalcParams *ap);
 };
 
 #endif

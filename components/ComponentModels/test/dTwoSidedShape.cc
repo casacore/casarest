@@ -26,6 +26,8 @@
 //# $Id: dTwoSidedShape.cc 19933 2007-02-27 05:04:51Z Malte.Marquarding $
 
 #include <casacore/casa/aips.h>
+#include <numbers>
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/DiskShape.h>
@@ -66,11 +68,11 @@ int main() {
 	blob_dir = MDirection(blob_ra, blob_dec, MDirection::J2000);
       }
       {
-	const Flux<Double> flux(6.28, 0.1, 0.15, 0.01);
+	const Flux<double> flux(6.28, 0.1, 0.15, 0.01);
 	const GaussianShape shape(blob_dir,
 				  Quantity(30, "arcmin"), 
 				  Quantity(2000, "mas"), 
-				  Quantity(C::pi_2, "rad"));
+				  Quantity((std::numbers::pi / 2.0), "rad"));
 	const ConstantSpectrum spectrum;
 	SkyComponent component(flux, shape, spectrum);
 	printShape(shape);

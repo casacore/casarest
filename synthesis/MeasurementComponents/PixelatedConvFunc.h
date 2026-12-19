@@ -55,12 +55,12 @@ namespace casacore{
     virtual int getVisParams(const VisBuffer& vb,const CoordinateSystem& skyCoord=CoordinateSystem()) {return 0;};
     virtual void makeConvFunction(const ImageInterface<Complex>& image,
 				  const VisBuffer& vb,
-				  const Int wConvSize,
-				  const Float pa,
+				  const int wConvSize,
+				  const float pa,
 				  CFStore& cfs,
 				  CFStore& cfwts) {};
-    virtual void setPolMap(const Vector<Int>& polMap) {(void)polMap;};
-    virtual void setFeedStokes(const Vector<Int>& feedStokes){(void)feedStokes;};
+    virtual void setPolMap(const Vector<int>& polMap) {(void)polMap;};
+    virtual void setFeedStokes(const Vector<int>& feedStokes){(void)feedStokes;};
     PixelatedConvFunc& operator=(const PixelatedConvFunc& other)
     {
       cerr << "******* PixelatedConvFunc& operator=(PixelatedConvFunc&) called!" << endl;
@@ -71,15 +71,15 @@ namespace casacore{
       cerr << "******* PixelatedConvFunc& operator=(ConvolutionFunction&) called!" << endl;
       return *this;
     }
-    virtual Bool makeAverageResponse(const VisBuffer& vb, 
+    virtual bool makeAverageResponse(const VisBuffer& vb,
 				     const ImageInterface<Complex>& image,
 				     ImageInterface<Complex>& theavgPB,
-				     Bool reset=True)
+				     bool reset=true)
     {throw(AipsError("PixelatedConvFunc::makeAverageRes(Complex) called"));};
     virtual void prepareConvFunction(const VisBuffer& vb, CFStore& cfs) {};
 
   private:
-    Int nDim;
+    int nDim;
     IPosition shape;
     Array<T> cache;
   };

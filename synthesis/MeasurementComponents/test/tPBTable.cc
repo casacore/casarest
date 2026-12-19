@@ -27,6 +27,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/measures/Measures.h>
@@ -85,8 +86,8 @@ main()
     // Build the table description.
     TableDesc td("", "1", TableDesc::Scratch);
     td.comment() = "A test of PB Table";
-    td.addColumn (ScalarColumnDesc<String>("telescope","Which telescope is the PB valide for?"));
-    td.addColumn (ScalarColumnDesc<Int>("antenna","Which antenna is this PB valid for? -1=all"));
+    td.addColumn (ScalarColumnDesc<std::string>("telescope","Which telescope is the PB valide for?"));
+    td.addColumn (ScalarColumnDesc<int>("antenna","Which antenna is this PB valid for? -1=all"));
     td.addColumn (ScalarRecordColumnDesc("pbdescription", "record containing PB description"));
  
     // Now create a new table from the description.
@@ -113,18 +114,18 @@ main()
 
 void buildTable(Table& tab) 
 {
-  ScalarColumn<String> telCol(tab, "telescope");
-  ScalarColumn<Int> antCol(tab, "antenna");
+  ScalarColumn<std::string> telCol(tab, "telescope");
+  ScalarColumn<int> antCol(tab, "antenna");
   ScalarColumn<TableRecord> recCol(tab, "pbdescription");
 
-  uInt ii=0;
+  unsigned int ii=0;
   
   {
-    String telescope("VLA");
-    Int antenna = -1;
+    std::string telescope("VLA");
+    int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "GAUSS");
     {
       Record subrec;                
@@ -169,11 +170,11 @@ void buildTable(Table& tab)
       record.defineRecord(RecordFieldId("squintreffreq"), subrec);
     }
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -186,11 +187,11 @@ void buildTable(Table& tab)
   
   
   {
-    String telescope("GMRT");
-    Int antenna = -1;
+    std::string telescope("GMRT");
+    int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "GAUSS");
     {
       Record subrec;                
@@ -235,11 +236,11 @@ void buildTable(Table& tab)
       record.defineRecord(RecordFieldId("squintreffreq"), subrec);
     }
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -254,19 +255,19 @@ void buildTable(Table& tab)
 
 
   {
-    String telescope("WSRT");
-    Int antenna = -1;
+    std::string telescope("WSRT");
+    int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "WSRT");
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     
@@ -279,19 +280,19 @@ void buildTable(Table& tab)
   
 
   {
-    String telescope("FUTURE TELESCOPE");
-    Int antenna = -1;
+    std::string telescope("FUTURE TELESCOPE");
+    int antenna = -1;
     TableRecord record;
     
-    String error;                   
+    std::string error;
     record.define (RecordFieldId("name"), "COMMONPB");
     record.define (RecordFieldId("commonpb"), "VLA_INVERSE");
     {
-      Bool use=False;
+      bool use=false;
       record.define(RecordFieldId("usesymmetricbeam"), use);
     }
     {
-      Bool is=False;
+      bool is=false;
       record.define(RecordFieldId("isthisvp"), is);
     }
     

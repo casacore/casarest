@@ -26,10 +26,12 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <numbers>
+#include <string>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -85,49 +87,49 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-WProjectFT::WProjectFT( Int nWPlanes, Long icachesize, Int itilesize, 
-			Bool usezero, Bool useDoublePrec)
+WProjectFT::WProjectFT( int nWPlanes, long icachesize, int itilesize,
+			bool usezero, bool useDoublePrec)
   : FTMachine(), padding_p(1.0), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
-    gridder(0), isTiled(False), 
+    gridder(0), isTiled(false),
     maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
     pointingToImage(0), usezero_p(usezero), 
     machineName_p("WProjectFT")
 {
   convSize=0;
-  tangentSpecified_p=False;
+  tangentSpecified_p=false;
   lastIndex_p=0;
   useDoubleGrid_p=useDoublePrec;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
 
 }
-WProjectFT::WProjectFT(Int nWPlanes, 
+WProjectFT::WProjectFT(int nWPlanes,
 		       MPosition mLocation, 
-		       Long icachesize, Int itilesize, 
-		       Bool usezero, Float padding, Bool useDoublePrec)
+		       long icachesize, int itilesize,
+		       bool usezero, float padding, bool useDoublePrec)
   : FTMachine(), padding_p(padding), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
-    gridder(0), isTiled(False),  
+    gridder(0), isTiled(false),
     maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
     pointingToImage(0), usezero_p(usezero),  
     machineName_p("WProjectFT")
 {
   convSize=0;
   savedWScale_p=0.0;
-  tangentSpecified_p=False;
+  tangentSpecified_p=false;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
   useDoubleGrid_p=useDoublePrec;
 }
 WProjectFT::WProjectFT(
-		       Int nWPlanes, MDirection mTangent, 
+		       int nWPlanes, MDirection mTangent,
 		       MPosition mLocation, 
-		       Long icachesize, Int itilesize, 
-		       Bool usezero, Float padding, Bool useDoublePrec)
+		       long icachesize, int itilesize,
+		       bool usezero, float padding, bool useDoublePrec)
   : FTMachine(), padding_p(padding), nWPlanes_p(nWPlanes),
     imageCache(0), cachesize(icachesize), tilesize(itilesize),
-    gridder(0), isTiled(False),  
+    gridder(0), isTiled(false),
     maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
     pointingToImage(0), usezero_p(usezero), 
     machineName_p("WProjectFT")
@@ -135,10 +137,10 @@ WProjectFT::WProjectFT(
   convSize=0;
   savedWScale_p=0.0;
   mTangent_p=mTangent;
-  tangentSpecified_p=True;
+  tangentSpecified_p=true;
   mLocation_p=mLocation;
   lastIndex_p=0;
-  wpConvFunc_p=new WPConvFunc();
+  wpConvFunc_p = std::make_shared<WPConvFunc>();
   useDoubleGrid_p=useDoublePrec;
 }
 
@@ -146,7 +148,7 @@ WProjectFT::WProjectFT(const RecordInterface& stateRec)
   : FTMachine(),machineName_p("WProjectFT")
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create WProjectFT: " + error));
   };
@@ -171,7 +173,7 @@ WProjectFT& WProjectFT::operator=(const WProjectFT& other)
       uvOffset.resize();
       uvScale=other.uvScale;
       uvOffset=other.uvOffset;
-      gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+      gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						     uvScale, uvOffset,
 						     "SF");
     }
@@ -202,7 +204,7 @@ WProjectFT::WProjectFT(const WProjectFT& other) :machineName_p("WProjectFT")
 //----------------------------------------------------------------------
 void WProjectFT::init() {
   if((padding_p*padding_p*image->shape().product())>cachesize) {
-    isTiled=True;
+    isTiled=true;
     nx    = image->shape()(0);
     ny    = image->shape()(1);
     npol  = image->shape()(2);
@@ -210,10 +212,10 @@ void WProjectFT::init() {
   }
   else {
     // We are padding.
-    isTiled=False;
-    CompositeNumber cn(uInt(image->shape()(0)*2));    
-    nx    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(0))-0.5));
-    ny    = cn.nextLargerEven(Int(padding_p*Float(image->shape()(1))-0.5));   
+    isTiled=false;
+    CompositeNumber cn(static_cast<unsigned int>(image->shape()(0)*2));
+    nx    = cn.nextLargerEven(int(padding_p*float(image->shape()(0))-0.5));
+    ny    = cn.nextLargerEven(int(padding_p*float(image->shape()(1))-0.5));
     npol  = image->shape()(2);
     nchan = image->shape()(3);
   }
@@ -225,7 +227,7 @@ void WProjectFT::init() {
   // isTiled=False;
   // }
   //The Tiled version need some fixing: sof or now
-  isTiled=False;
+  isTiled=false;
 
  
   sumWeight.resize(npol, nchan);
@@ -236,10 +238,10 @@ void WProjectFT::init() {
 
   uvScale.resize(3);
   uvScale=0.0;
-  uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
-  uvScale(1)=Float(ny)*image->coordinates().increment()(1); 
+  uvScale(0)=float(nx)*image->coordinates().increment()(0);
+  uvScale(1)=float(ny)*image->coordinates().increment()(1);
   if(savedWScale_p==0.0){
-    uvScale(2)=Float(wConvSize)*abs(image->coordinates().increment()(0));
+    uvScale(2)=float(wConvSize)*abs(image->coordinates().increment()(0));
   }
   else{
     uvScale(2)=savedWScale_p;
@@ -252,7 +254,7 @@ void WProjectFT::init() {
   
 
   if(gridder) delete gridder; gridder=0;
-  gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
+  gridder = new ConvolveGridder<double, Complex>(IPosition(2, nx, ny),
 						 uvScale, uvOffset,
 						 "SF");
 
@@ -262,14 +264,14 @@ void WProjectFT::init() {
   // The tile size should be large enough that the
   // extended convolution function can fit easily
   if(isTiled) {
-    Float tileOverlap=0.5;
+    float tileOverlap=0.5;
     tilesize=min(256,tilesize);
     IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-    Vector<Float> tileOverlapVec(4);
+    Vector<float> tileOverlapVec(4);
     tileOverlapVec=0.0;
     tileOverlapVec(0)=tileOverlap;
     tileOverlapVec(1)=tileOverlap;
-    Int tmpCacheVal=static_cast<Int>(cachesize);
+    int tmpCacheVal=static_cast<int>(cachesize);
     imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
 					   tileOverlapVec,
 					   (tileOverlap>0.0));
@@ -297,11 +299,11 @@ WProjectFT::~WProjectFT() {
 }
 
 
-void WProjectFT::setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc){
+void WProjectFT::setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc){
 
   wpConvFunc_p=pbconvFunc;
 }
-CountedPtr<WPConvFunc>& WProjectFT::getConvFunc(){
+std::shared_ptr<WPConvFunc>& WProjectFT::getConvFunc(){
 
   return wpConvFunc_p;
 }
@@ -348,17 +350,17 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   //  nchan = image->shape()(3);
 
   if(image->shape().product()>cachesize) {
-    isTiled=True;
+    isTiled=true;
   }
   else {
-    isTiled=False;
+    isTiled=false;
   }
 
-  isTiled=False;
+  isTiled=false;
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> > (image, False);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -374,7 +376,7 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
     griddedData(blc, trc) = image->getSlice(start, image->shape());
     
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   
@@ -382,10 +384,10 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   
   logIO() << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
   
-  Int npixCorr=max(nx,ny);
-  Vector<Float> sincConv(npixCorr);
-  for (Int ix=0;ix<npixCorr;ix++) {
-    Float x=C::pi*Float(ix-npixCorr/2)/(Float(npixCorr)*Float(convSampling));
+  int npixCorr=max(nx,ny);
+  Vector<float> sincConv(npixCorr);
+  for (int ix=0;ix<npixCorr;ix++) {
+    float x=std::numbers::pi*float(ix-npixCorr/2)/(float(npixCorr)*float(convSampling));
     if(ix==npixCorr/2) {
       sincConv(ix)=1.0;
     }
@@ -403,9 +405,9 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
   LatticeIterator<Complex> lix(*lattice, lsx);
   for(lix.reset();!lix.atEnd();lix++) {
-    Int iy=lix.position()(1);
+    int iy=lix.position()(1);
     gridder->correctX1D(correction,iy);
-    for (Int ix=0;ix<nx;ix++) {
+    for (int ix=0;ix<nx;ix++) {
       correction(ix)/=(sincConv(ix)*sincConv(iy));
     }
     lix.rwVectorCursor()/=correction;
@@ -440,7 +442,7 @@ void WProjectFT::finalizeToVis()
 // Initialize the FFT to the Sky. Here we have to setup and initialize the
 // grid. 
 void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
-			       Matrix<Float>& weight,
+			       Matrix<float>& weight,
 			       const VisBuffer& vb)
 {
   // image always points to the image
@@ -467,7 +469,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
   // else {
   //  isTiled=False;
   // }
-  isTiled=False;
+  isTiled=false;
   sumWeight=0.0;
   weight.resize(sumWeight.shape());
   weight=0.0;
@@ -478,7 +480,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> > (image, False);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -489,7 +491,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
       griddedData2=DComplex(0.0);
     }
     //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-    arrayLattice = new ArrayLattice<Complex>(griddedData);
+    arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
     lattice=arrayLattice;
   }
   //AlwaysAssert(lattice, AipsError);
@@ -515,7 +517,7 @@ void WProjectFT::finalizeToSky()
 }
 
 Array<Complex>* WProjectFT::getDataPointer(const IPosition& centerLoc2D,
-					 Bool readonly) {
+					 bool readonly) {
   Array<Complex>* result;
   // Is tiled: get tiles and set up offsets
   centerLoc(0)=centerLoc2D(0);
@@ -534,90 +536,90 @@ Array<Complex>* WProjectFT::getDataPointer(const IPosition& centerLoc2D,
 
 extern "C" { 
   //Double precision gridding
-  void gwgrid(const Double*,
-	      Double*,
+  void gwgrid(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      DComplex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*);
+	      int*,
+	      int*,
+	      double*);
   //Single precision gridding
-  void gwproj(const Double*,
-	      Double*,
+  void gwproj(const double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      const Float*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      const float*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Double*);
-  void dwproj(const Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      double*);
+  void dwproj(const double*,
+	      double*,
 	      Complex*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      Int*,
-	      Int*,
-	      Double*,
-	      Double*,
+	      int*,
+	      int*,
+	      const int*,
+	      const int*,
+	      int*,
+	      int*,
+	      double*,
+	      double*,
 	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	      Int*,
-	      Int*,
-	      Int*,
+	      int*,
+	      int*,
+	      int *,
+	      int *,
+	      const double*,
+	      const double*,
+	      int*,
+	      int*,
+	      int*,
+	      int*,
 	      const Complex*,
-	      Int*,
-	      Int*);
+	      int*,
+	      int*);
 }
-void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
+void WProjectFT::put(const VisBuffer& vb, int row, bool dopsf,
 		     FTMachine::Type type)
 {
   
@@ -642,24 +644,24 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
     return;
 
 
-  const Matrix<Float> *imagingweight;
+  const Matrix<float> *imagingweight;
   imagingweight=&(vb.imagingWeight());
 
   if(dopsf) type=FTMachine::PSF;
 
   Cube<Complex> data;
   //Fortran gridder need the flag as ints 
-  Cube<Int> flags;
-  Matrix<Float> elWeight;
+  Cube<int> flags;
+  Matrix<float> elWeight;
   interpolateFrequencyTogrid(vb, *imagingweight,data, flags, elWeight, type);
   
   
-  Bool iswgtCopy;
-  const Float *wgtStorage;
+  bool iswgtCopy;
+  const float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
 
 
-  Bool isCopy;
+  bool isCopy;
   const Complex *datStorage=0;
 
   if(!dopsf)
@@ -667,7 +669,7 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
 
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -683,13 +685,13 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   // when null, this step takes about 50us per uvw point. This
   // is just barely noticeable for Stokes I continuum and
   // irrelevant for other cases.
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -701,26 +703,26 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
 
   
   // Take care of translation of Bools to Integer
-  Int idopsf=0;
+  int idopsf=0;
   if(dopsf) idopsf=1;
   
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
-  rowFlags(vb.flagRow())=True;
+  rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
   
-  Bool del;
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
-  Bool convcopy;
+  bool del;
+  bool uvwcopy;
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
+  bool convcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
-  Vector<Int> s(flags.shape().nelements());
+  Vector<int> s(flags.shape().nelements());
   convertArray(s, flags.shape().asVector());
   if(!useDoubleGrid_p){
     Complex *gridstor=griddedData.getStorage(gridcopy);
@@ -796,12 +798,12 @@ void WProjectFT::put(const VisBuffer& vb, Int row, Bool dopsf,
   elWeight.freeStorage(wgtStorage,iswgtCopy);
 }
 
-void WProjectFT::get(VisBuffer& vb, Int row)
+void WProjectFT::get(VisBuffer& vb, int row)
 {
   
 
   // If row is -1 then we pass through all rows
-  Int startRow, endRow, nRow;
+  int startRow, endRow, nRow;
   if (row==-1) {
     nRow=vb.nRow();
     startRow=0;
@@ -815,13 +817,13 @@ void WProjectFT::get(VisBuffer& vb, Int row)
   }
   
   // Get the uvws in a form that Fortran can use
-  Matrix<Double> uvw(3, vb.uvw().nelements());
+  Matrix<double> uvw(3, vb.uvw().nelements());
   uvw=0.0;
-  Vector<Double> dphase(vb.uvw().nelements());
+  Vector<double> dphase(vb.uvw().nelements());
   dphase=0.0;
   //NEGATING to correct for an image inversion problem
-  for (Int i=startRow;i<=endRow;i++) {
-    for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
+  for (int i=startRow;i<=endRow;i++) {
+    for (int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
     uvw(2,i)=vb.uvw()(i)(2);
   }
   
@@ -851,31 +853,31 @@ void WProjectFT::get(VisBuffer& vb, Int row)
     return;
 
   Cube<Complex> data;
-  Cube<Int> flags;
+  Cube<int> flags;
   getInterpolateArrays(vb, data, flags);
 
   Complex *datStorage;
-  Bool isCopy;
+  bool isCopy;
   datStorage=data.getStorage(isCopy);
 
-  Vector<Int> rowFlags(vb.nRow());
+  Vector<int> rowFlags(vb.nRow());
   rowFlags=0;
-  rowFlags(vb.flagRow())=True;
+  rowFlags(vb.flagRow())=true;
   if(!usezero_p) {
-    for (Int rownr=startRow; rownr<=endRow; rownr++) {
+    for (int rownr=startRow; rownr<=endRow; rownr++) {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
   
 
-  Bool del;
-  Bool uvwcopy; 
-  const Double *uvwstor=uvw.getStorage(uvwcopy);
-  Bool gridcopy;
+  bool del;
+  bool uvwcopy;
+  const double *uvwstor=uvw.getStorage(uvwcopy);
+  bool gridcopy;
   const Complex *gridstor=griddedData.getStorage(gridcopy);
-  Bool convcopy;
+  bool convcopy;
   const Complex *convstor=convFunc.getStorage(convcopy);
-  Vector<Int> s(data.shape().nelements());
+  Vector<int> s(data.shape().nelements());
   convertArray(s,data.shape().asVector());
   dwproj(uvwstor,
 	 dphase.getStorage(del),
@@ -915,8 +917,8 @@ void WProjectFT::get(VisBuffer& vb, Int row)
 
 // Finalize the FFT to the Sky. Here we actually do the FFT and
 // return the resulting image
-ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
-					      Bool normalize) 
+ImageInterface<Complex>& WProjectFT::getImage(Matrix<float>& weights,
+					      bool normalize)
 {
   //AlwaysAssert(lattice, AipsError);
   AlwaysAssert(image, AipsError);
@@ -952,18 +954,18 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
 	    << "Starting FFT and scaling of image" << LogIO::POST;
     
     // x and y transforms
-    LatticeFFT::cfft2d(*lattice,False);
+    LatticeFFT::cfft2d(*lattice,false);
     
     {
-      Int inx = lattice->shape()(0);
-      Int iny = lattice->shape()(1);
+      int inx = lattice->shape()(0);
+      int iny = lattice->shape()(1);
       Vector<Complex> correction(inx);
       correction=Complex(1.0, 0.0);
 
-      Int npixCorr= max(nx,ny);
-      Vector<Float> sincConv(npixCorr);
-      for (Int ix=0;ix<npixCorr;ix++) {
-	Float x=C::pi*Float(ix-npixCorr/2)/(Float(npixCorr)*Float(convSampling));
+      int npixCorr= max(nx,ny);
+      Vector<float> sincConv(npixCorr);
+      for (int ix=0;ix<npixCorr;ix++) {
+	float x=std::numbers::pi*float(ix-npixCorr/2)/(float(npixCorr)*float(convSampling));
 	if(ix==npixCorr/2) {
 	  sincConv(ix)=1.0;
 	}
@@ -977,21 +979,21 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
       LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
       LatticeIterator<Complex> lix(*lattice, lsx);
       for(lix.reset();!lix.atEnd();lix++) {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
+	int pol=lix.position()(2);
+	int chan=lix.position()(3);
 	if(weights(pol, chan)!=0.0) {
-	  Int iy=lix.position()(1);
+	  int iy=lix.position()(1);
 	  gridder->correctX1D(correction,iy);
-	  for (Int ix=0;ix<nx;ix++) {
+	  for (int ix=0;ix<nx;ix++) {
 	    correction(ix)*=sincConv(ix)*sincConv(iy);
 	  }
 	  lix.rwVectorCursor()/=correction;
 	  if(normalize) {
-	    Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
+	    Complex rnorm(float(inx)*float(iny)/weights(pol,chan));
 	    lix.rwCursor()*=rnorm;
 	  }
 	  else {
-	    Complex rnorm(Float(inx)*Float(iny));
+	    Complex rnorm(float(inx)*float(iny));
 	    lix.rwCursor()*=rnorm;
 	  }
 	}
@@ -1019,8 +1021,8 @@ ImageInterface<Complex>& WProjectFT::getImage(Matrix<Float>& weights,
 }
 
 // Get weight image
-void WProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
-			      Matrix<Float>& weights) 
+void WProjectFT::getWeightImage(ImageInterface<float>& weightImage,
+			      Matrix<float>& weights)
 {
   
   logIO() << LogOrigin("WProjectFT", "getWeightImage") << LogIO::NORMAL;
@@ -1030,39 +1032,39 @@ void WProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
   
   const IPosition latticeShape = weightImage.shape();
   
-  Int inx=latticeShape(0);
-  Int iny=latticeShape(1);
+  int inx=latticeShape(0);
+  int iny=latticeShape(1);
   
   IPosition loc(2, 0);
   IPosition cursorShape(4, inx, iny, 1, 1);
   IPosition axisPath(4, 0, 1, 2, 3);
   LatticeStepper lsx(latticeShape, cursorShape, axisPath);
-  LatticeIterator<Float> lix(weightImage, lsx);
+  LatticeIterator<float> lix(weightImage, lsx);
   for(lix.reset();!lix.atEnd();lix++) {
-    Int pol=lix.position()(2);
-    Int chan=lix.position()(3);
+    int pol=lix.position()(2);
+    int chan=lix.position()(3);
     lix.rwCursor()=weights(pol,chan);
   }
 }
 
-Bool WProjectFT::toRecord(String& error, RecordInterface& outRec, 
-			Bool withImage) {
+bool WProjectFT::toRecord(std::string& error, RecordInterface& outRec,
+			bool withImage) {
   
   // Save the current WProjectFT object to an output state record
-  Bool retval = True;
-  Double cacheVal=(Double) cachesize;
+  bool retval = true;
+  double cacheVal=(double) cachesize;
   outRec.define("cache", cacheVal);
   outRec.define("tile", tilesize);
   
-  Vector<Double> phaseValue(2);
-  String phaseUnit;
+  Vector<double> phaseValue(2);
+  std::string phaseUnit;
   phaseValue=mTangent_p.getAngle().getValue();
   phaseUnit= mTangent_p.getAngle().getUnit();
   outRec.define("phasevalue", phaseValue);
   outRec.define("phaseunit", phaseUnit);
   
-  Vector<Double> dirValue(3);
-  String dirUnit;
+  Vector<double> dirValue(3);
+  std::string dirUnit;
   dirValue=mLocation_p.get("m").getValue();
   dirUnit=mLocation_p.get("m").getUnit();
   outRec.define("dirvalue", dirValue);
@@ -1071,8 +1073,8 @@ Bool WProjectFT::toRecord(String& error, RecordInterface& outRec,
   outRec.define("padding", padding_p);
   outRec.define("maxdataval", maxAbsData);
   
-  Vector<Int> center_loc(4), offset_loc(4);
-  for (Int k=0; k<4 ; k++){
+  Vector<int> center_loc(4), offset_loc(4);
+  for (int k=0; k<4 ; k++){
     center_loc(k)=centerLoc(k);
     offset_loc(k)=offsetLoc(k);
   }
@@ -1082,25 +1084,25 @@ Bool WProjectFT::toRecord(String& error, RecordInterface& outRec,
   if(withImage && image){ 
     ImageInterface<Complex>& tempimage(*image);
     Record imageContainer;
-    String error;
+    std::string error;
     retval = (retval || tempimage.toRecord(error, imageContainer));
     outRec.defineRecord("image", imageContainer);
   }
   return retval;
 }
 
-Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
+bool WProjectFT::fromRecord(std::string& error, const RecordInterface& inRec)
 {
-  Bool retval = True;
+  bool retval = true;
   imageCache=0; lattice=0; arrayLattice=0;
-  Double cacheVal;
+  double cacheVal;
   inRec.get("cache", cacheVal);
-  cachesize=(Long) cacheVal;
+  cachesize=(long) cacheVal;
   inRec.get("tile", tilesize);
   
-  Vector<Double> phaseValue(2);
+  Vector<double> phaseValue(2);
   inRec.get("phasevalue",phaseValue);
-  String phaseUnit;
+  std::string phaseUnit;
   inRec.get("phaseunit",phaseUnit);
   Quantity val1(phaseValue(0), phaseUnit);
   Quantity val2(phaseValue(1), phaseUnit); 
@@ -1109,9 +1111,9 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
   mTangent_p=phasecenter;
   // This should be passed down too but the tangent plane is 
   // expected to be specified in all meaningful cases.
-  tangentSpecified_p=True;  
-  Vector<Double> dirValue(3);
-  String dirUnit;
+  tangentSpecified_p=true;
+  Vector<double> dirValue(3);
+  std::string dirUnit;
   inRec.get("dirvalue", dirValue);
   inRec.get("dirunit", dirUnit);
   MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -1121,10 +1123,10 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
   inRec.get("padding", padding_p);
   inRec.get("maxdataval", maxAbsData);
   
-  Vector<Int> center_loc(4), offset_loc(4);
+  Vector<int> center_loc(4), offset_loc(4);
   inRec.get("centerloc", center_loc);
   inRec.get("offsetloc", offset_loc);
-  uInt ndim4 = 4;
+  unsigned int ndim4 = 4;
   centerLoc=IPosition(ndim4, center_loc(0), center_loc(1), center_loc(2), 
 		      center_loc(3));
   offsetLoc=IPosition(ndim4, offset_loc(0), offset_loc(1), offset_loc(2), 
@@ -1135,14 +1137,14 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
     if(!image) { 
       image= new TempImage<Complex>(); 
     };
-    String error;
+    std::string error;
     retval = (retval || image->fromRecord(error, imageAsRec));    
     
     // Might be changing the shape of sumWeight
     init(); 
     
     if(isTiled) {
-      lattice=CountedPtr<Lattice<Complex> > (image, False);
+      lattice=std::shared_ptr<Lattice<Complex> > (image, [](auto*) {});
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice
@@ -1158,7 +1160,7 @@ Bool WProjectFT::fromRecord(String& error, const RecordInterface& inRec)
       griddedData(blc, trc) = image->getSlice(start, image->shape());
       
       //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice = std::make_shared<ArrayLattice<Complex>>(griddedData);
       lattice=arrayLattice;
     }
     
@@ -1179,7 +1181,7 @@ void WProjectFT::ok() {
 void WProjectFT::makeImage(FTMachine::Type type, 
 			 VisSet& vs,
 			 ImageInterface<Complex>& theImage,
-			 Matrix<Float>& weight) {
+			 Matrix<float>& weight) {
   
   
   logIO() << LogOrigin("WProjectFT", "makeImage") << LogIO::NORMAL;
@@ -1216,34 +1218,34 @@ void WProjectFT::makeImage(FTMachine::Type type,
       case FTMachine::RESIDUAL:
 	vb.visCube()=vb.correctedVisCube();
 	vb.visCube()-=vb.modelVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::MODEL:
 	vb.visCube()=vb.modelVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::CORRECTED:
 	vb.visCube()=vb.correctedVisCube();
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       case FTMachine::PSF:
 	vb.visCube()=Complex(1.0,0.0);
-        put(vb, -1, True);
+        put(vb, -1, true);
         break;
       case FTMachine::OBSERVED:
       default:
-        put(vb, -1, False);
+        put(vb, -1, false);
         break;
       }
     }
   }
   finalizeToSky();
   // Normalize by dividing out weights, etc.
-  getImage(weight, True);
+  getImage(weight, true);
 }
 
 
-String WProjectFT::name(){
+std::string WProjectFT::name(){
 
   return machineName_p;
 

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <msvis/MSVis/VisBuffAccumulator.h>
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -38,8 +39,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
   
-VisBuffAccumulator::VisBuffAccumulator(const Int& nAnt, const Double& interval,
-				       const Bool& prenorm) 
+VisBuffAccumulator::VisBuffAccumulator(const int& nAnt, const double& interval,
+				       const bool& prenorm)
   : nAnt_p(nAnt), 
     interval_p(interval), 
     prenorm_p(prenorm),
@@ -91,7 +92,7 @@ void VisBuffAccumulator::reset()
 //    avBuf_p          VisBuffer     Averaging buffer
 //
   tStart_p = 0.0;
-  firstInterval_p = True;
+  firstInterval_p = true;
   nCorr_p = 0;
   nChan_p = 0;
   avrow_p = 0;
@@ -131,7 +132,7 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
 
     // Assign main meta info only
     //    avBuf_p.assign(vb,True);  
-    avBuf_p.assign(vb,False);  
+    avBuf_p.assign(vb,false);
     avBuf_p.updateCoordInfo();  // This is (simplified) CalVisBuffer version!
 
     // Zero row count
@@ -144,24 +145,24 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
 
     // Initialize the first accumulation interval
     //   without copy (nothing accumulated yet)
-    initialize(False);
+    initialize(false);
 
   };
 
   // Iterate through the current VisBuffer
-  Int row = 0;
+  int row = 0;
   while (row < vb.nRow()) {
     // Find the next unflagged time
     while (row < vb.nRow() && vb.flagRow()(row)) {
       row++;
     };
     if (row < vb.nRow()) {
-      Double thisTime = vb.time()(row);
+      double thisTime = vb.time()(row);
 
       // Check for the first accumulation interval
       if (firstInterval_p) {
 	tStart_p = thisTime;
-	firstInterval_p = False;
+	firstInterval_p = false;
       };
 
       // Check for end of the current accumulation interval
@@ -175,28 +176,28 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
 	avrow_p += hashFunction(nAnt_p-1, nAnt_p-1) + 1;
 	// Initialize the next accumulation interval
 	//  (copy prior preavg'd intervals)
-	initialize(True);
+	initialize(true);
       };
 
       // Add the VisBuffer row to the current accumulation
       // 
       // Only accumulate VisBuffers with the same number of channels
-      Int nCorr=vb.corrType().nelements();
+      int nCorr=vb.corrType().nelements();
       if (vb.nChannel() != nChan_p || nCorr != nCorr_p) {
 	throw(AipsError("VisBuffAccumulator: data shape does not conform"));
       };
 
-      Int ant1 = vb.antenna1()(row);
-      Int ant2 = vb.antenna2()(row);
+      int ant1 = vb.antenna1()(row);
+      int ant2 = vb.antenna2()(row);
 
       // Calculate row from antenna numbers with the hash function.
-      Int outrow = avrow_p + hashFunction (ant1, ant2);
+      int outrow = avrow_p + hashFunction (ant1, ant2);
 
       // Record the row in vb that corresponds to outrow in avBuf_p.
       outToInRow_p[outrow] = row;
 
-      Float wt = vb.weight()(row);
-      Vector<Float> wtM(vb.weightMat().column(row));
+      float wt = vb.weight()(row);
+      Vector<float> wtM(vb.weightMat().column(row));
 
       // (Prenormalization removed!)
 
@@ -209,12 +210,12 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
       //       weightSpectrum, or at least accumulate per
       //       channel correctly!)
 
-      Int goodChan(0);
-      for (Int chn=0; chn<vb.nChannel(); chn++) {
+      int goodChan(0);
+      for (int chn=0; chn<vb.nChannel(); chn++) {
 	if (!vb.flag()(chn,row)) {
 	  goodChan++;
-	  avBuf_p.flag()(chn,outrow) = False;
-	  for (Int cor=0;cor<nCorr;cor++) {
+	  avBuf_p.flag()(chn,outrow) = false;
+	  for (int cor=0;cor<nCorr;cor++) {
 	    avBuf_p.visCube()(cor,chn,outrow) += 
 	      (wtM(cor)*vb.visCube()(cor,chn,row));
 	    avBuf_p.modelVisCube()(cor,chn,outrow) += 
@@ -225,21 +226,21 @@ void VisBuffAccumulator::accumulate (const VisBuffer& vb)
 
       // Only if there is any good channels this row
       if (goodChan > 0) {
-	avBuf_p.flagRow()(outrow) = False;
+	avBuf_p.flagRow()(outrow) = false;
 	avBuf_p.weight()(outrow) += wt;
-	for (Int cor=0;cor<nCorr;cor++) 
+	for (int cor=0;cor<nCorr;cor++)
 	  avBuf_p.weightMat()(cor,outrow) += wtM(cor);
 
 	// UVW (vector average, is this right?)
 	// gcc-3.2 needs the multiplication on a separate line; gcc-3.4 can do
 	// it as: avBuf_p.uvw()(outrow) += vb.uvw()(row) * Double(wt);
-	RigidVector<Double,3> wtuvw = vb.uvw()(row) * Double(wt);
+	RigidVector<double,3> wtuvw = vb.uvw()(row) * double(wt);
 	avBuf_p.uvw()(outrow) += wtuvw;
 	
 	// Accumulate global timestamp average for this interval:
 	//   (subtract offset from time here to avoid roundoff problems)
-	aveTime_p += (vb.time()(row)-tStart_p) * Double(wt);
-	aveTimeWt_p += Double(wt);
+	aveTime_p += (vb.time()(row)-tStart_p) * double(wt);
+	aveTimeWt_p += double(wt);
       }
 
       // Increment the row number
@@ -267,7 +268,7 @@ void VisBuffAccumulator::finalizeAverage ()
 
 //----------------------------------------------------------------------------
 
-void VisBuffAccumulator::initialize(const Bool& copydata)
+void VisBuffAccumulator::initialize(const bool& copydata)
 {
 // Initialize the next accumulation interval
 // Output to private data:
@@ -276,12 +277,12 @@ void VisBuffAccumulator::initialize(const Bool& copydata)
 
   if (prtlev()>2) cout << "  VBA::initialize()" << endl;
 
-  Int nRowAdd = hashFunction (nAnt_p-1, nAnt_p-1) + 1;
+  int nRowAdd = hashFunction (nAnt_p-1, nAnt_p-1) + 1;
   avBuf_p.nRow() += nRowAdd;
   avBuf_p.nChannel() = nChan_p;
 
   // Resize and initialize the VisBuffer columns used here
-  Int nRow = avBuf_p.nRow();
+  int nRow = avBuf_p.nRow();
 
   avBuf_p.antenna1().resize(nRow, copydata);
   avBuf_p.antenna2().resize(nRow, copydata);
@@ -305,9 +306,9 @@ void VisBuffAccumulator::initialize(const Bool& copydata)
     outToInRow_p = -1;                   // Unfilled rows point to -1.
 
   // Fill in the antenna numbers for all rows
-  Int row = avrow_p;
-  for (Int ant1=0; ant1 < nAnt_p; ant1++) {
-    for (Int ant2 = ant1; ant2 < nAnt_p; ant2++) {
+  int row = avrow_p;
+  for (int ant1=0; ant1 < nAnt_p; ant1++) {
+    for (int ant2 = ant1; ant2 < nAnt_p; ant2++) {
       avBuf_p.antenna1()(row) = ant1;
       avBuf_p.antenna2()(row) = ant2;
       row++;
@@ -318,16 +319,16 @@ void VisBuffAccumulator::initialize(const Bool& copydata)
   for (row = avrow_p; row < nRow; row++) {
     avBuf_p.time()(row) = 0.0;
     avBuf_p.uvw()(row) = 0.0;
-    for (Int chn = 0; chn < nChan_p; chn++) {
-      avBuf_p.flag()(chn,row) = True;
-      for (Int cor=0; cor < nCorr_p; cor++) {
+    for (int chn = 0; chn < nChan_p; chn++) {
+      avBuf_p.flag()(chn,row) = true;
+      for (int cor=0; cor < nCorr_p; cor++) {
 	avBuf_p.visCube()(cor,chn,row) = Complex(0.0);
 	avBuf_p.modelVisCube()(cor,chn,row) = Complex(0.0);
       }
     };
     avBuf_p.weight()(row) = 0.0f;
     avBuf_p.weightMat().column(row) = 0.0f;
-    avBuf_p.flagRow()(row) = True;
+    avBuf_p.flagRow()(row) = true;
   };
 
   // Init global timestamp
@@ -363,16 +364,16 @@ void VisBuffAccumulator::normalize()
     aveTime_p+=tStart_p;
 
     // Divide by the weights
-    for (Int row=avrow_p; row<avBuf_p.nRow(); row++) {
-      Float wt=avBuf_p.weight()(row);
-      Vector<Float> wtM(avBuf_p.weightMat().column(row));
-      if (wt==0.0f) avBuf_p.flagRow()(row)=True;
+    for (int row=avrow_p; row<avBuf_p.nRow(); row++) {
+      float wt=avBuf_p.weight()(row);
+      Vector<float> wtM(avBuf_p.weightMat().column(row));
+      if (wt==0.0f) avBuf_p.flagRow()(row)=true;
       if (!avBuf_p.flagRow()(row)) {
 	avBuf_p.time()(row)=aveTime_p;
 	avBuf_p.uvw()(row)*=(1.0f/wt);
-	for (Int chn=0; chn<avBuf_p.nChannel(); chn++) {
+	for (int chn=0; chn<avBuf_p.nChannel(); chn++) {
 	  if (!avBuf_p.flag()(chn,row)) {
-	    for (Int cor=0;cor<nCorr_p;cor++) {
+	    for (int cor=0;cor<nCorr_p;cor++) {
 	      if (wtM(cor)>0.0f) {
 		avBuf_p.visCube()(cor,chn,row)*=1.0f/wtM(cor);
 		avBuf_p.modelVisCube()(cor,chn,row)*=1.0f/wtM(cor);
@@ -389,8 +390,8 @@ void VisBuffAccumulator::normalize()
   }
   else {
     // Ensure this interval is entirely flagged
-    for (Int row=avrow_p; row<avBuf_p.nRow(); row++) {
-      avBuf_p.flagRow()(row)=True;
+    for (int row=avrow_p; row<avBuf_p.nRow(); row++) {
+      avBuf_p.flagRow()(row)=true;
       avBuf_p.weight()(row)=0.0f;
       avBuf_p.weightMat().column(row)=0.0f;
     }
@@ -399,7 +400,7 @@ void VisBuffAccumulator::normalize()
 
 //----------------------------------------------------------------------------
 
-Int VisBuffAccumulator::hashFunction (const Int& ant1, const Int& ant2)
+int VisBuffAccumulator::hashFunction (const int& ant1, const int& ant2)
 {
 // Compute row index in an accumulation interval for an
 // interferometer index (ant1, ant2).
@@ -409,14 +410,14 @@ Int VisBuffAccumulator::hashFunction (const Int& ant1, const Int& ant2)
 // Output:
 //    hashFunction    Int             Row offset in current accumulation
 //
-  Int index;
+  int index;
   index = nAnt_p * ant1 - (ant1 * (ant1 - 1)) / 2 + ant2 - ant1;
   return index;
 };
 
 //----------------------------------------------------------------------------
 
-void VisBuffAccumulator::throw_err(const String& origin, const String &msg)
+void VisBuffAccumulator::throw_err(const std::string& origin, const std::string &msg)
 {
   LogOrigin("VisBuffAccumulator", origin);
   throw(AipsError(msg));

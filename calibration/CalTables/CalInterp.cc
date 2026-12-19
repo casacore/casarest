@@ -25,6 +25,8 @@
 //#
 
 #include <calibration/CalTables/CalInterp.h>
+#include <numbers>
+#include <string>
 
 #include <casacore/casa/Arrays.h>
 #include <casacore/scimath/Mathematics/MatrixMathLA.h>
@@ -41,21 +43,21 @@
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 CalInterp::CalInterp(CalSet<Complex>& cs,
-		     const String& timetype,
-		     const String& freqtype) :
+		     const std::string& timetype,
+		     const std::string& freqtype) :
   cs_(&cs),
   timeType_(timetype),
   freqType_(freqtype),
   spwMap_(cs.nSpw(),-1),
-  spwOK_(cs.nSpw(),False),
+  spwOK_(cs.nSpw(),false),
   lastTime_(cs.nSpw(),-1.0e99),
-  finit_(cs.nSpw(),False),
+  finit_(cs.nSpw(),false),
   nFreq_(cs.nSpw(),1),
   solFreq_(cs.nSpw(),NULL),
   datFreq_(cs.nSpw(),NULL),
   currSpw_(-1),
   currSlot_(cs.nSpw(),-1),
-  exactTime_(False),
+  exactTime_(false),
 
   ip4d_(cs.nSpw(),NULL),
   ip3d_(cs.nSpw(),NULL),
@@ -80,7 +82,7 @@ CalInterp::CalInterp(CalSet<Complex>& cs,
   fCC_(cs.nSpw(),NULL),
   fOk_(cs.nSpw(),NULL),
 
-  verbose_(False)
+  verbose_(false)
 
 {
 
@@ -101,20 +103,20 @@ CalInterp::CalInterp(CalSet<Complex>& cs,
     ip3d_[currSpw()] = new IPosition(3,nPar(),nFreq(),nElem());
     ip2d_[currSpw()] = new IPosition(2,nFreq(),nElem());
 
-    tAC_[currSpw()] = new Array<Float>();
-    tOk_[currSpw()] = new Cube<Bool>();
-    tPC_[currSpw()] = new Array<Float>();
+    tAC_[currSpw()] = new Array<float>();
+    tOk_[currSpw()] = new Cube<bool>();
+    tPC_[currSpw()] = new Array<float>();
     tCC_[currSpw()] = new Array<Complex>();
     
-    fAC_[currSpw()] = new Array<Float>();
-    fOk_[currSpw()] = new Cube<Bool>();
-    fPC_[currSpw()] = new Array<Float>();
+    fAC_[currSpw()] = new Array<float>();
+    fOk_[currSpw()] = new Cube<bool>();
+    fPC_[currSpw()] = new Array<float>();
     fCC_[currSpw()] = new Array<Complex>();
     
-    df_[currSpw()]  = new Vector<Double>();
-    fdf_[currSpw()] = new Vector<Double>();
-    ch0_[currSpw()] = new Vector<Int>();
-    ef_[currSpw()]  = new Vector<Bool>();
+    df_[currSpw()]  = new Vector<double>();
+    fdf_[currSpw()] = new Vector<double>();
+    ch0_[currSpw()] = new Vector<int>();
+    ef_[currSpw()]  = new Vector<bool>();
   }
 
   currSpw_=-1;
@@ -131,9 +133,9 @@ CalInterp::~CalInterp() {
 }
 
 
-Bool CalInterp::interpolate(const Double& time,
-			    const Int& spw,
-			    const Vector<Double>& freq) {
+bool CalInterp::interpolate(const double& time,
+			    const int& spw,
+			    const Vector<double>& freq) {
 
   if (verbose_) cout << endl << "CalInterp::interpolate()" << endl;
 
@@ -141,7 +143,7 @@ Bool CalInterp::interpolate(const Double& time,
   //  - catch case where requested spw has no solutions
 
   // Assume no change, for starters
-  Bool newInterp(False);
+  bool newInterp(false);
 
   // If spw has changed, re-map spw
   currSpw()=spw;
@@ -159,25 +161,25 @@ Bool CalInterp::interpolate(const Double& time,
 }
 
 
-Bool CalInterp::interpTime(const Double& time) {
+bool CalInterp::interpTime(const double& time) {
 
   // Interpolate in Time
   if (verbose_) cout << "CalInterp::interpTime()" << endl;
 
-  Bool newTime=False;         // assume no new calculations needed
+  bool newTime=false;         // assume no new calculations needed
 
-  Bool newSlot(False);
+  bool newSlot(false);
   if (time != lastTime() ) {
     lastTime()=time;
 
     // if not "nearest", must recalcuate time interp
-    if ( !nearestT() ) newTime=True;
+    if ( !nearestT() ) newTime=true;
 
     // Find relevant time slot
     newSlot = findSlot(time);
 
     if (newSlot) 
-      newTime = True;
+      newTime = true;
 
     if (!exactTime() && !nearestT())
       updTimeCoeff();
@@ -198,7 +200,7 @@ Bool CalInterp::interpTime(const Double& time) {
   if (newTime) {
     
     if ( nearestT() || exactTime() ) {
-      exactTime_=True;   // Behave as exact
+      exactTime_=true;   // Behave as exact
 
       if (verbose_) cout << "   "
 			 << "FOUND EXACT TIME!" << endl;
@@ -235,7 +237,7 @@ Bool CalInterp::interpTime(const Double& time) {
 
 }
 
-void CalInterp::interpFreq(const Vector<Double>& freq) {
+void CalInterp::interpFreq(const Vector<double>& freq) {
 
   if (verbose_) cout << "CalInterp::interpFreq()" << endl;
 
@@ -246,7 +248,7 @@ void CalInterp::interpFreq(const Vector<Double>& freq) {
     initFreqInterp(freq);
 
     // if all exact freqs, just reference time interp result:
-    if ( allEQ(ef(),True) ) {
+    if ( allEQ(ef(),true) ) {
 
       // un-reference r
       r.resize();
@@ -269,37 +271,37 @@ void CalInterp::interpFreq(const Vector<Double>& freq) {
 
 }
 
-Bool CalInterp::findSlot(const Double& time) {
+bool CalInterp::findSlot(const double& time) {
 
   if (verbose_) cout << "CalInterp::findSlot()" << endl;
 
-  Int slot(-1);
+  int slot(-1);
 
-  Bool newSlot(False);               // Assume no change
+  bool newSlot(false);               // Assume no change
 
   // If only one slot, we've found it
   if (nTime()==1) {
     slot=0;
-    exactTime_=True;
+    exactTime_=true;
 
   // More than one slot, find the right one:
   } else {
 
-    Vector<Double> timelist(csTimes());
+    Vector<double> timelist(csTimes());
 
-    if (exactTime_) newSlot=True;
+    if (exactTime_) newSlot=true;
 
     // Behave as nearest outside absolute range of available calibration   
     //   to avoid wild extrapolation, else search for the correct soln slot
     if (time<timelist(0)) {
       // Before first timestamp, use first slot as nearest one
       slot=0;
-      exactTime_=True;
+      exactTime_=true;
     }
     else if (time>timelist(nTime()-1)) {
       // After last timestamp, use last slot as nearest one
       slot=nTime()-1;
-      exactTime_=True;
+      exactTime_=true;
     }
     else
       // Find index in timelist where time would be:
@@ -314,7 +316,7 @@ Bool CalInterp::findSlot(const Double& time) {
 
       // If nearest, fine-tune slot to actual nearest:
       if ( timeType()=="nearest" ) {
-	exactTime_=True;   // Nearest behaves like exact match
+	exactTime_=true;   // Nearest behaves like exact match
 	if (slot!=nTime()-1 && 
 	    (timelist(slot+1)-time) < (time-timelist(slot)) )
 	  slot++;
@@ -360,11 +362,11 @@ void CalInterp::updTimeCoeff() {
     IPosition lo(4,0,0,0,currSlot()), hi(4,0,0,0,currSlot()+1);
     IPosition ref(4,0,0,0,0), slope(4,1,0,0,0);
 
-    for (Int ielem=0;ielem<nElem();ielem++) {
+    for (int ielem=0;ielem<nElem();ielem++) {
       lo(2)=hi(2)=ref(3)=slope(3)=ielem;
-      for (Int ichan=0;ichan<nChan();ichan++) {
+      for (int ichan=0;ichan<nChan();ichan++) {
 	lo(1)=hi(1)=ref(2)=slope(2)=ichan;
-	for (Int ipar=0;ipar<nPar();ipar++) {
+	for (int ipar=0;ipar<nPar();ipar++) {
 	  lo(0)=hi(0)=ref(1)=slope(1)=ipar;
 
 	  tOk()(ipar,ichan,ielem) = (csParOK()(lo) && csParOK()(hi));
@@ -378,12 +380,12 @@ void CalInterp::updTimeCoeff() {
 	      tPC()(ref) = arg(csPar()(lo));
 	      
 	      // Slope
-	      Float pslope = arg(csPar()(hi)) - tPC()(ref);
+	      float pslope = arg(csPar()(hi)) - tPC()(ref);
 	      // Catch simple phase wraps
-	      if (pslope > C::pi)
-		pslope-=(2*C::pi);
-	      else if (pslope < -C::pi)
-		pslope+=(2*C::pi);
+	      if (pslope > std::numbers::pi)
+		pslope-=(2*std::numbers::pi);
+	      else if (pslope < -std::numbers::pi)
+		pslope+=(2*std::numbers::pi);
 	      tPC()(slope) = pslope;
 	      
 	    } else if (timeType()=="aipslin") {
@@ -411,7 +413,7 @@ void CalInterp::updTimeCoeff() {
 }
 
 
-void CalInterp::interpTimeCalc(const Double& time) {
+void CalInterp::interpTimeCalc(const double& time) {
 
   if (verbose_) cout << "CalInterp::interpTimeCalc()" << endl;
 
@@ -420,7 +422,7 @@ void CalInterp::interpTimeCalc(const Double& time) {
   //  a. Use matrix math instead of loops?  (tOk() usage?)
 
   // Fractional time interval for this timestamp
-  Float dt( Float( (time-t0())/tS() ) );
+  float dt( float( (time-t0())/tS() ) );
 
   // Ensure intermediate results cache is properly sized and ref'd
   if (tA_.nelements()==0) {
@@ -440,13 +442,13 @@ void CalInterp::interpTimeCalc(const Double& time) {
   }
   
   IPosition ref(4,0,0,0,0),slope(4,1,0,0,0);
-  for (Int ielem=ref(3)=slope(3)=0; 
+  for (int ielem=ref(3)=slope(3)=0;
        ielem<nElem();
        ielem++,ref(3)++,slope(3)++) {
-    for (Int ichan=ref(2)=slope(2)=0;
+    for (int ichan=ref(2)=slope(2)=0;
 	 ichan<nChan();
 	 ichan++,ref(2)++,slope(2)++) {
-      for (Int ipar=ref(1)=slope(1)=0;
+      for (int ipar=ref(1)=slope(1)=0;
 	   ipar<nPar();
 	   ipar++,ref(1)++,slope(1)++) {
 	
@@ -457,7 +459,7 @@ void CalInterp::interpTimeCalc(const Double& time) {
 	    tP_(ipar,ichan,ielem) = tPC()(ref) + tPC()(slope)*dt;
 	  } else if (timeType()=="aipslin") {
 	    Complex tCtmp(tCC()(ref) + tCC()(slope)*dt);
-	    Float Amp(abs(tCtmp));
+	    float Amp(abs(tCtmp));
 	    if (Amp>0.0)
 	      tC_(ipar,ichan,ielem) = tCtmp/abs(tCtmp);
 	    else
@@ -487,7 +489,7 @@ void CalInterp::interpTimeCalc(const Double& time) {
 }
 
 
-void CalInterp::initFreqInterp(const Vector<Double> freq) {
+void CalInterp::initFreqInterp(const Vector<double> freq) {
 
   if (verbose_) cout << "CalInterp::initFreqInterp()" << endl;
 
@@ -497,9 +499,9 @@ void CalInterp::initFreqInterp(const Vector<Double> freq) {
   //  (c. # of requested freqs same, but freqs different --- NYI)
 
 
-  if (nFreq() != Int(freq.nelements()) ||
+  if (nFreq() != int(freq.nelements()) ||
       !allEQ(freq,datFreq()) )
-    finit()=False;
+    finit()=false;
 
   if (!finit()) {
 
@@ -510,21 +512,21 @@ void CalInterp::initFreqInterp(const Vector<Double> freq) {
     datFreq() = freq;
 
     ch0().resize(nFreq()); ch0()=-1;
-    ef().resize(nFreq());  ef()=False;
+    ef().resize(nFreq());  ef()=false;
 
     if (nChan()==1) {
       // one-to-many case (e.g., G)
       //  need not support non-trivial freq interpolation
       ch0()=0;
-      ef()=True;
+      ef()=true;
 
     } else {
       // many-to-many case (e.g., B)
       //  support non-trivial freq interpolation if some non-exact freqs
 
       // Fill ref ch indices for each input freq:
-      Int ichan(0);
-      for (Int i=0;i<nFreq();i++) {
+      int ichan(0);
+      for (int i=0;i<nFreq();i++) {
 
 	ichan = binarySearch(ef()(i),csFreq(),freq(i),nChan(),0);
 	
@@ -532,7 +534,7 @@ void CalInterp::initFreqInterp(const Vector<Double> freq) {
 	if (!ef()(i)) {
 	  if ( freqType()=="nearest" ) {
 	    // refer to true nearest, behave as exact match
-	    ef()(i)=True;
+	    ef()(i)=true;
 	    if ( ichan==nChan() || 
 		 (ichan>0 && 
 		  abs(freq(i)-csFreq()(ichan-1))<abs(csFreq()(ichan)-freq(i))) )
@@ -548,13 +550,13 @@ void CalInterp::initFreqInterp(const Vector<Double> freq) {
       }
       
       // Fill in frac freq info if some non-exact freqs
-      if ( !allEQ(ef(),True) ) {
+      if ( !allEQ(ef(),true) ) {
 	
 	df().resize(nFreq());  df()=0.0;
 	fdf().resize(nFreq()); fdf()=0.0;
 
 	// Fill in frac freq info
-	for (Int i=0;i<nFreq()-1;i++) {
+	for (int i=0;i<nFreq()-1;i++) {
 	  if (!ef()(i)) {
 	    df()(i) = freq(i)-csFreq()(ch0()(i));
 	    fdf()(i) = df()(i)/abs( csFreq()(ch0()(i)+1)-csFreq()(ch0()(i)) );
@@ -595,7 +597,7 @@ void CalInterp::calcAPC() {
       tA_ = amplitude(r);
       tC_.resize(nPar(),nChan(),nElem());
       tC_ = r;
-      Array<Float> rp,ip;
+      Array<float> rp,ip;
       rPart(tC_,rp);
       iPart(tC_,ip);
 
@@ -609,7 +611,7 @@ void CalInterp::calcAPC() {
     else if (timeType()=="linear") {
       // a ok, need c
       tC_.resize(nPar(),nChan(),nElem());
-      Array<Float> rp,ip;
+      Array<float> rp,ip;
       rPart(tC_,rp);
       iPart(tC_,ip);
       rp = cos(tP_);
@@ -635,13 +637,13 @@ void CalInterp::updFreqCoeff() {
   // For indexing parameter cache
   IPosition lo(3,0,0,0), hi(3,0,0,0);
   IPosition ref(4,0,0,0,0), slope(4,1,0,0,0);
-  for (Int ielem=0;ielem<nElem();ielem++) {
+  for (int ielem=0;ielem<nElem();ielem++) {
     lo(2)=hi(2)=ref(3)=slope(3)=ielem;
-    for (Int ichan=0;ichan<nChan()-1;ichan++) {
+    for (int ichan=0;ichan<nChan()-1;ichan++) {
       lo(1)=hi(1)=ref(2)=slope(2)=ichan;
       
       if (!ef()(ichan)) {
-	for (Int ipar=0;ipar<nPar();ipar++) {
+	for (int ipar=0;ipar<nPar();ipar++) {
 	  lo(0)=hi(0)=ref(1)=slope(1)=ipar;
 
 	  fOk()(ipar,ichan,ielem) = tOk()(ipar,ichan,ielem) && 
@@ -656,12 +658,12 @@ void CalInterp::updFreqCoeff() {
 	      fPC()(ref) = tP_(lo);
 	      
 	      // Slope
-	      Float pslope = tP_(hi) - tP_(lo);
+	      float pslope = tP_(hi) - tP_(lo);
 	      // Catch/remove simple phase wraps
-	      if (pslope > C::pi)
-		pslope-=(2*C::pi);
-	      else if (pslope < -C::pi)
-		pslope+=(2*C::pi);
+	      if (pslope > std::numbers::pi)
+		pslope-=(2*std::numbers::pi);
+	      else if (pslope < -std::numbers::pi)
+		pslope+=(2*std::numbers::pi);
 	      fPC()(slope) = pslope;
 	      
 	    } else if (freqType()=="aipslin") {
@@ -710,15 +712,15 @@ void CalInterp::interpFreqCalc() {
   }
 
   IPosition ref(4,0,0,0,0),slope(4,1,0,0,0);
-  for (Int ielem=ref(3)=slope(3)=0;
+  for (int ielem=ref(3)=slope(3)=0;
        ielem<nElem();
        ielem++,ref(3)++,slope(3)++) {
-    for (Int ichan=ref(2)=slope(2)=0;
+    for (int ichan=ref(2)=slope(2)=0;
 	 ichan<nFreq();
 	 ichan++,ref(2)++,slope(2)++) {
       // if non-exact channel and otherwise ok, calc interp per par
       if ( !ef()(ichan) ) {
-	for (Int ipar=ref(1)=slope(1)=0;
+	for (int ipar=ref(1)=slope(1)=0;
 	     ipar<nPar();
 	     ipar++,ref(1)++,ref(2)++) {
 	  if (fOk()(ipar,ichan,ielem) ) {
@@ -755,7 +757,7 @@ void CalInterp::finalize() {
       //      cout << "CalInterp::finalize(): pppppp" << endl;
       c.resize(p.shape());
       
-      Array<Float> rp,ip;
+      Array<float> rp,ip;
       rPart(c,rp);
       iPart(c,ip);
       
@@ -766,7 +768,7 @@ void CalInterp::finalize() {
     else if (c.nelements() > 0) {
       
       // just reference c
-      Array<Float> rp,ip;
+      Array<float> rp,ip;
       rPart(c,rp);
       iPart(c,ip);
       rp*=a;
@@ -787,7 +789,7 @@ void CalInterp::finalize() {
 // Deflate in-focus time interpolation coeff cache
 void CalInterp::deflTimeC() {
 
-  for (Int ispw=0; ispw<nSpw(); ispw++) {
+  for (int ispw=0; ispw<nSpw(); ispw++) {
     if (tAC_[ispw]) delete tAC_[ispw];
     if (tOk_[ispw]) delete tOk_[ispw];
     if (tPC_[ispw]) delete tPC_[ispw];
@@ -802,7 +804,7 @@ void CalInterp::deflTimeC() {
 // Deflate in-focus freq interpolation coefficient cache
 void CalInterp::deflFreqC() {
 
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if (fAC_[ispw]) delete fAC_[ispw];
     if (fOk_[ispw]) delete fOk_[ispw];
     if (fPC_[ispw]) delete fPC_[ispw];
@@ -817,7 +819,7 @@ void CalInterp::deflFreqC() {
 // Deflate in-focus freq interpolation abscissa data
 void CalInterp::deflFreqA() {
 
-  for (Int ispw=0;ispw<nSpw();ispw++) {
+  for (int ispw=0;ispw<nSpw();ispw++) {
     if ( ch0_[ispw] ) delete ch0_[ispw];
     if ( ef_[ispw] )  delete ef_[ispw];
     if ( df_[ispw] )  delete df_[ispw];
@@ -829,19 +831,19 @@ void CalInterp::deflFreqA() {
   }
 }
 
-void CalInterp::asFloatArr(const Array<Complex>& in, Array<Float>& out) {
+void CalInterp::asFloatArr(const Array<Complex>& in, Array<float>& out) {
   IPosition ip1(in.shape());
   IPosition ip2(1,2);
   ip2.append(ip1);
-  out.takeStorage(ip2,(Float*)(in.data()),SHARE);
+  out.takeStorage(ip2,(float*)(in.data()),SHARE);
 }
 
 void CalInterp::part(const Array<Complex>& c, 
-		     const Int& which,
-		     Array<Float>& f) {
+		     const int& which,
+		     Array<float>& f) {
 
   IPosition ip1(c.shape());
-  Array<Float> asfl;
+  Array<float> asfl;
   asFloatArr(c,asfl);
   IPosition ip2(asfl.shape());
   IPosition blc(ip2), trc(ip2);
@@ -852,7 +854,7 @@ void CalInterp::part(const Array<Complex>& c,
 
 void CalInterp::setSpwOK() {
 
-  for (Int i=0;i<nSpw();i++)
+  for (int i=0;i<nSpw();i++)
     if (spwMap(i)>-1)
       spwOK_(i) = cs_->spwOK()(spwMap(i));
     else

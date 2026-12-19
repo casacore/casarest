@@ -76,7 +76,7 @@ CalInterpolation& CalInterpolation::operator= (const CalInterpolation& other)
 //    itsDescTable     Table*                Ptr to cal_desc Table object
 //    itsHistoryTable  Table*                Ptr to cal_history Table object
 //
-  Bool identity = (this == &other);
+  bool identity = (this == &other);
   if (!identity) {};
   return *this;
 };

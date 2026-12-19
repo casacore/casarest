@@ -106,7 +106,7 @@ class CalIntpMatch
   // index dimension is one for baseline-based calibration and two 
   // for antenna-based calibration.
   CalIntpMatch (const MatchType& matchType = MATCHING_ANT_SPW,
-		const uInt& indexDim = 2);
+		const unsigned int& indexDim = 2);
 
   // Destructor
   virtual ~CalIntpMatch();
@@ -116,7 +116,7 @@ class CalIntpMatch
   virtual CalIntpMatch& operator= (const CalIntpMatch& other);
 
   // Reset the mapping type
-  void setType (const MatchType& matchType, const uInt& indexDim);
+  void setType (const MatchType& matchType, const unsigned int& indexDim);
 
   // Add a selection mapping (NYI)
   //  void add (const MSSelection& msIndex, const MSSelection& calIndex);
@@ -129,12 +129,12 @@ class CalIntpMatch
 
   // Return the match index for a given visibility buffer 
   // row and offset position (0,1)
-  Int matchIndex (const Int& row, const uInt& pos) 
+  int matchIndex (const int& row, const unsigned int& pos)
     {return vbIndex_p(row,pos);};
 
   // Return the calibration buffer rows (and equivalent row mask) 
   // associated with a given match index
-  Vector<Int> calRows (const Int& matchIndex, LogicalArray& calRowMask);
+  Vector<int> calRows (const int& matchIndex, LogicalArray& calRowMask);
 
  protected:
 
@@ -149,23 +149,23 @@ class CalIntpMatch
   void resetCalIndex();
 
   // Match index keys
-  Int matchOrAddKey (const Record& key);
+  int matchOrAddKey (const Record& key);
 
   // Index map type
   MatchType type_p;
 
   // Index dimension (one for baseline-based calibration and
   // two for antenna-based calibration).
-  Int indexDim_p;
+  int indexDim_p;
 
   // Map index assignment per visibility buffer row
-  Matrix<Int> vbIndex_p;
+  Matrix<int> vbIndex_p;
 
   // Map index assignment per calibration buffer row
-  Block<Vector<Int> > cbIndex_p;
+  Block<Vector<int> > cbIndex_p;
 
   // List of visibility and calibration match keys
-  PtrBlock<Record* > matchKeys_p;
+  Block<Record* > matchKeys_p;
 
   // Pointer to the current VisBuffer
   VisBuffer* vb_p;

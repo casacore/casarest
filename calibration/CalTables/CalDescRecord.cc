@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/CalDescRecord.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/casa/Arrays.h>
 
@@ -82,7 +83,7 @@ void CalDescRecord::addRec (const Record& newRec)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineNumSpw (const Int& numSpw)
+void CalDescRecord::defineNumSpw (const int& numSpw)
 {
 // Define the NUM_SPW field value
 // Input:
@@ -97,7 +98,7 @@ void CalDescRecord::defineNumSpw (const Int& numSpw)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineNumChan (const Array <Int>& numChan)
+void CalDescRecord::defineNumChan (const Array <int>& numChan)
 {
 // Define the NUM_CHAN field value
 // Input:
@@ -112,7 +113,7 @@ void CalDescRecord::defineNumChan (const Array <Int>& numChan)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineNumReceptors (const Int& numReceptors)
+void CalDescRecord::defineNumReceptors (const int& numReceptors)
 {
 // Define the NUM_RECEPTORS field value
 // Input:
@@ -127,7 +128,7 @@ void CalDescRecord::defineNumReceptors (const Int& numReceptors)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineNJones (const Int& nJones)
+void CalDescRecord::defineNJones (const int& nJones)
 {
 // Define the N_JONES field value
 // Input:
@@ -142,7 +143,7 @@ void CalDescRecord::defineNJones (const Int& nJones)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineSpwId (const Array <Int>& spwId)
+void CalDescRecord::defineSpwId (const Array <int>& spwId)
 {
 // Define the SPECTRAL_WINDOW_ID field value
 // Input:
@@ -157,7 +158,7 @@ void CalDescRecord::defineSpwId (const Array <Int>& spwId)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineChanFreq (const Array <Double>& chanFreq)
+void CalDescRecord::defineChanFreq (const Array <double>& chanFreq)
 {
 // Define the CHAN_FREQ field value
 // Input:
@@ -172,7 +173,7 @@ void CalDescRecord::defineChanFreq (const Array <Double>& chanFreq)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineChanWidth (const Array <Double>& chanWidth)
+void CalDescRecord::defineChanWidth (const Array <double>& chanWidth)
 {
 // Define the CHAN_WIDTH field value
 // Input:
@@ -187,7 +188,7 @@ void CalDescRecord::defineChanWidth (const Array <Double>& chanWidth)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineChanRange (const Array <Int>& chanRange)
+void CalDescRecord::defineChanRange (const Array <int>& chanRange)
 {
 // Define the CHAN_RANGE field value
 // Input:
@@ -202,7 +203,7 @@ void CalDescRecord::defineChanRange (const Array <Int>& chanRange)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::definePolznType (const Array <String>& polznType)
+void CalDescRecord::definePolznType (const Array <std::string>& polznType)
 {
 // Define the POLARIZATION_TYPE field value
 // Input:
@@ -217,7 +218,7 @@ void CalDescRecord::definePolznType (const Array <String>& polznType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineJonesType (const String& jonesType)
+void CalDescRecord::defineJonesType (const std::string& jonesType)
 {
 // Define the JONES_TYPE field value
 // Input:
@@ -232,7 +233,7 @@ void CalDescRecord::defineJonesType (const String& jonesType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineMSName (const String& msName)
+void CalDescRecord::defineMSName (const std::string& msName)
 {
 // Define the MS_NAME field value
 // Input:
@@ -247,7 +248,7 @@ void CalDescRecord::defineMSName (const String& msName)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getNumSpw (Int& numSpw)
+void CalDescRecord::getNumSpw (int& numSpw)
 {
 // Get the NUM_SPW field value
 // Output:
@@ -260,7 +261,7 @@ void CalDescRecord::getNumSpw (Int& numSpw)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getNumChan (Array <Int>& numChan)
+void CalDescRecord::getNumChan (Array <int>& numChan)
 {
 // Get the NUM_CHAN field value
 // Output:
@@ -273,7 +274,7 @@ void CalDescRecord::getNumChan (Array <Int>& numChan)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getNumReceptors (Int& numReceptors)
+void CalDescRecord::getNumReceptors (int& numReceptors)
 {
 // Get the NUM_RECEPTORS field value
 // Output:
@@ -286,7 +287,7 @@ void CalDescRecord::getNumReceptors (Int& numReceptors)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getNJones (Int& nJones)
+void CalDescRecord::getNJones (int& nJones)
 {
 // Get the N_JONES field value
 // Output:
@@ -299,7 +300,7 @@ void CalDescRecord::getNJones (Int& nJones)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getSpwId (Array <Int>& spwId)
+void CalDescRecord::getSpwId (Array <int>& spwId)
 {
 // Get the SPECTRAL_WINDOW_ID field value
 // Output:
@@ -312,7 +313,7 @@ void CalDescRecord::getSpwId (Array <Int>& spwId)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getChanFreq (Array <Double>& chanFreq)
+void CalDescRecord::getChanFreq (Array <double>& chanFreq)
 {
 // Get the CHAN_FREQ field value
 // Output:
@@ -325,7 +326,7 @@ void CalDescRecord::getChanFreq (Array <Double>& chanFreq)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getChanWidth (Array <Double>& chanWidth)
+void CalDescRecord::getChanWidth (Array <double>& chanWidth)
 {
 // Get the CHAN_WIDTH field value
 // Output:
@@ -338,7 +339,7 @@ void CalDescRecord::getChanWidth (Array <Double>& chanWidth)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getChanRange (Array <Int>& chanRange)
+void CalDescRecord::getChanRange (Array <int>& chanRange)
 {
 // Get the CHAN_RANGE field value
 // Output:
@@ -351,7 +352,7 @@ void CalDescRecord::getChanRange (Array <Int>& chanRange)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getPolznType (Array <String>& polznType)
+void CalDescRecord::getPolznType (Array <std::string>& polznType)
 {
 // Get the POLARIZATION_TYPE field value
 // Output:
@@ -364,7 +365,7 @@ void CalDescRecord::getPolznType (Array <String>& polznType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getJonesType (String& jonesType)
+void CalDescRecord::getJonesType (std::string& jonesType)
 {
 // Get the JONES_TYPE field value
 // Output:
@@ -377,7 +378,7 @@ void CalDescRecord::getJonesType (String& jonesType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getMSName (String& msName)
+void CalDescRecord::getMSName (std::string& msName)
 {
 // Get the MS_NAME field value
 // Output:

@@ -30,11 +30,12 @@
 #define COMPONENTS_FLUX_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/scimath/Mathematics/NumericTraits.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <components/ComponentModels/ComponentType.h>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
@@ -247,7 +248,7 @@ public:
 
   // This function returns the specified component of the flux values.
   // The polarisation representation and units are in whatever is current.
-  const typename NumericTraits<T>::ConjugateType& value(uInt p) const;
+  const typename NumericTraits<T>::ConjugateType& value(unsigned int p) const;
 
   // This function returns the flux values after converting it to the Stokes
   // representation. The units of the returned Vector are the current units.
@@ -273,7 +274,7 @@ public:
 
   // Return the flux value in a Quantum for the specified Stokes.  Can convert
   // to Jy if requested.  
-  Quantum<T> value (Stokes::StokesTypes stokes, Bool toJy=True);
+  Quantum<T> value (Stokes::StokesTypes stokes, bool toJy=true);
 
   // This function sets the Flux values assuming the supplied value represents
   // the Stokes I flux in the current units. The other Stokes parameters are
@@ -339,18 +340,18 @@ public:
   // RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  Bool fromRecord(String& errorMessage, const RecordInterface& record);
-  Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns True if everything is fine
   // otherwise returns False.
-  Bool ok() const;
+  bool ok() const;
 
   // in addition to Jy, allow these "flux" units. Useful when images have "flux-like"
   // units such as Jy.km/s
-  static void setAllowedUnits(const Vector<String>& allowedUnits);
+  static void setAllowedUnits(const Vector<std::string>& allowedUnits);
 
   // clear all allowed units set by setAllowedUnits
   static void clearAllowedUnits();
@@ -360,7 +361,7 @@ private:
   ComponentType::Polarisation itsPol;
   Unit itsUnit;
   Vector<typename NumericTraits<T>::ConjugateType> itsErr;
-  static Vector<String> _allowedUnits;
+  static Vector<std::string> _allowedUnits;
 };
 
 // <summary>A class that represents the Flux (reference semantics)</summary>
@@ -547,7 +548,7 @@ public:
 
   // This function returns the specified component of the flux values.
   // The polarisation representation and units are in whatever is current.
-  const typename NumericTraits<T>::ConjugateType& value(uInt p) const;
+  const typename NumericTraits<T>::ConjugateType& value(unsigned int p) const;
 
   // This function returns the flux values after converting it to the Stokes
   // representation. The units of the returned Vector are the current units.
@@ -573,7 +574,7 @@ public:
 
   // Return the flux value in a Quantum for the specified Stokes. Can convert
   // to Jy if requested.  
-   Quantum<T> value (Stokes::StokesTypes stokes, Bool toJy=True);
+   Quantum<T> value (Stokes::StokesTypes stokes, bool toJy=true);
 
   // This function sets the Flux values assuming the supplied value represents
   // the Stokes I flux in the current units. The other Stokes parameters are
@@ -639,14 +640,14 @@ public:
   // RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  Bool fromRecord(String& errorMessage, const RecordInterface& record);
-  Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  bool fromRecord(std::string& errorMessage, const RecordInterface& record);
+  bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistent values. Returns True if everything is fine
   // otherwise returns False.
-  Bool ok() const;
+  bool ok() const;
 
   // This function converts between a Vector in Stokes representation and one
   // in Circular representation.
@@ -722,7 +723,7 @@ public:
 		     Vector<typename NumericTraits<T>::ConjugateType>& in);
 
 private:
-  CountedPtr<FluxRep<T> > itsFluxPtr;
+  std::shared_ptr<FluxRep<T> > itsFluxPtr;
 };
 
 

@@ -9,6 +9,8 @@
 #define VISIBILITYPROCESSING_H_
 
 #include <casacore/casa/aips.h>
+#include <string>
+#include <memory>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include "VisBuffer.h"
@@ -41,23 +43,23 @@ public:
 
     enum {Invalid = -1};
 
-    SubChunkIndex (Int chunkNumber = Invalid, Int subChunkNumber = Invalid, Int iteration = Invalid);
+    SubChunkIndex (int chunkNumber = Invalid, int subChunkNumber = Invalid, int iteration = Invalid);
 
-    Bool operator< (const SubChunkIndex & other) const;
-    Bool operator== (const SubChunkIndex & other) const { return ! (* this < other || other < * this);}
-    Bool operator!= (const SubChunkIndex & other) const { return ! (* this == other);}
+    bool operator< (const SubChunkIndex & other) const;
+    bool operator== (const SubChunkIndex & other) const { return ! (* this < other || other < * this);}
+    bool operator!= (const SubChunkIndex & other) const { return ! (* this == other);}
 
-    Int getChunkNumber () const;
-    Int getIteration () const;
-    Int getSubChunkNumber () const;
+    int getChunkNumber () const;
+    int getIteration () const;
+    int getSubChunkNumber () const;
 
-    String toString () const;
+    std::string toString () const;
 
 private:
 
-    Int chunkNumber_p;        // -1 for invalid
-    Int iteration_p;          // -1 for invalid
-    Int subChunkNumber_p;
+    int chunkNumber_p;        // -1 for invalid
+    int iteration_p;          // -1 for invalid
+    int subChunkNumber_p;
 };
 
 class VbPtr {
@@ -67,7 +69,7 @@ class VbPtr {
 public:
 
     VbPtr ();
-    explicit VbPtr (VisBuffer * vb, Bool destroyIt = True);
+    explicit VbPtr (VisBuffer * vb, bool destroyIt = true);
     VbPtr (const VbPtr & other);
     ~VbPtr ();
 
@@ -76,7 +78,7 @@ public:
     VisBuffer * operator-> ();
 
     void clear ();
-    Bool null () const;
+    bool null () const;
 
 //    VisBuffer * get ();
 //    VisBuffer * release ();
@@ -89,11 +91,11 @@ private:
         MutexLocker () {} // no op for now
     };
 
-    typedef CountedPtr <VisBuffer>  CtdPtr;
+    typedef std::shared_ptr<VisBuffer>  CtdPtr;
 
     CtdPtr * vb_p;
 
-    Int getNRefs () const; // for testing only
+    int getNRefs () const; // for testing only
 };
 
 class VpPort {
@@ -106,18 +108,18 @@ public:
     typedef enum {Input = 1, Output = 2, InOutput = Input | Output} Type;
 
     VpPort () : visibilityProcessor_p (NULL) {}
-    VpPort (VisibilityProcessor * vp, const String & name, Type type);
+    VpPort (VisibilityProcessor * vp, const std::string & name, Type type);
     ~VpPort () {}
 
-    Bool operator< (const VpPort & other) const;
-    Bool operator== (const VpPort & other) const;
+    bool operator< (const VpPort & other) const;
+    bool operator== (const VpPort & other) const;
 
-    Bool empty () const;
-    String getFullName () const;
-    String getName () const;
+    bool empty () const;
+    std::string getFullName () const;
+    std::string getName () const;
     Type getType () const;
-    Bool isConnectedInput () const;
-    Bool isConnectedOutput () const;
+    bool isConnectedInput () const;
+    bool isConnectedOutput () const;
     bool isType (Type t) const;
     //String toString() const;
 
@@ -130,9 +132,9 @@ protected:
 
 private:
 
-    Bool connectedInput_p;
-    Bool connectedOutput_p;
-    String name_p;
+    bool connectedInput_p;
+    bool connectedOutput_p;
+    std::string name_p;
     VisibilityProcessor * visibilityProcessor_p; // [use]
     Type type_p;
 
@@ -145,18 +147,18 @@ class VpPorts : public std::vector<VpPort> {
 
 public:
 
-    Bool contains (const String & name) const;
-    Bool contains (const VpPort & port) const;
-    VpPort get (const String & name) const;
+    bool contains (const std::string & name) const;
+    bool contains (const VpPort & port) const;
+    VpPort get (const std::string & name) const;
 
 protected:
 
-    VpPort & getRef (const String & name);
+    VpPort & getRef (const std::string & name);
 
     template <typename Itr>
     static
     Itr
-    find(const String & name, Itr begin, Itr end)
+    find(const std::string & name, Itr begin, Itr end)
     {
         Itr i;
 
@@ -183,11 +185,11 @@ class VpData: public std::map<VpPort, VbPtr> {
 public:
 
     VpData ();
-    VpData (const VpPort & port, VisBuffer *, Bool deleteIt = True);
+    VpData (const VpPort & port, VisBuffer *, bool deleteIt = true);
 
-    void add (const VpPort & port, VisBuffer *, Bool deleteIt = True);
+    void add (const VpPort & port, VisBuffer *, bool deleteIt = true);
     VpData getSelection (const VpPorts &) const;
-    String getNames () const;
+    std::string getNames () const;
 };
 
 
@@ -217,9 +219,9 @@ public:
 
     typedef boost::tuple <ChunkCode, VpData> ProcessingResult;
 
-    VisibilityProcessor (const String & name,
-                         const vector<String> & inputNames,
-                         const vector<String> & outputNames = vector<String>());
+    VisibilityProcessor (const std::string & name,
+                         const vector<std::string> & inputNames,
+                         const vector<std::string> & outputNames = vector<std::string>());
     virtual ~VisibilityProcessor () {}
 
     virtual void chunkStart (const SubChunkIndex &) {}
@@ -227,11 +229,11 @@ public:
                                            VpData & inputData,
                                            const SubChunkIndex & subChunkIndex) = 0;
     const VpContainer * getContainer () const { return NULL;}
-    String getFullName () const;
-    VpPort getInput (const String & name) const;
-    VpPorts getInputs (Bool connectedOnly = False) const;
-    String getName () const;
-    VpPort getOutput (const String & name) const;
+    std::string getFullName () const;
+    VpPort getInput (const std::string & name) const;
+    VpPorts getInputs (bool connectedOnly = false) const;
+    std::string getName () const;
+    VpPort getOutput (const std::string & name) const;
     VpPorts getOutputs () const;
     virtual casacore::asyncio::PrefetchColumns getPrefetchColumns () const;
     virtual void processingStart () {}
@@ -239,14 +241,14 @@ public:
 
 protected:
 
-    VpPorts definePorts (const vector<String> & portNames, VpPort::Type type, const String & typeName);
+    VpPorts definePorts (const vector<std::string> & portNames, VpPort::Type type, const std::string & typeName);
 
 private:
 
     //VisibilityProcessor (Type t);
 
-    VpPort & getInputRef (const String & name);
-    VpPort & getOutputRef (const String & name);
+    VpPort & getInputRef (const std::string & name);
+    VpPort & getOutputRef (const std::string & name);
     void setContainer (const VpContainer *);
 
     // Prevent copying of existing objects
@@ -255,7 +257,7 @@ private:
     VisibilityProcessor & operator=(const VisibilityProcessor & other); // do not define
 
     const VpContainer * container_p; // [use]
-    String name_p;
+    std::string name_p;
 //    Type type_p;
     VpPorts vpInputs_p;
     VpPorts vpOutputs_p;
@@ -265,7 +267,7 @@ class VisibilityProcessorStub : public VisibilityProcessor {
 
 public:
 
-    VisibilityProcessorStub (const String & name)
+    VisibilityProcessorStub (const std::string & name)
     : VisibilityProcessor (name, utilj::Strings(), utilj::Strings())
     {}
 
@@ -285,7 +287,7 @@ class SimpleVp: public VisibilityProcessor {
 
 public:
 
-    SimpleVp (const String & input = "In", const string & output = "");
+    SimpleVp (const std::string & input = "In", const std::string & output = "");
     virtual ~SimpleVp ();
 
     ProcessingResult doProcessing (ProcessingType processintType,
@@ -323,7 +325,7 @@ class VpContainer : public VisibilityProcessor {
 public:
 
     VpContainer (); // create with one input, In and no outputs
-    VpContainer (const vector<String> & inputs, const vector<String> & outputs = vector<String> ());
+    VpContainer (const vector<std::string> & inputs, const vector<std::string> & outputs = vector<std::string> ());
 
     virtual ~VpContainer ();
 
@@ -346,8 +348,8 @@ protected:
 
     iterator begin();
     const_iterator begin() const;
-    Bool contains (const VisibilityProcessor *) const;
-    Bool empty () const;
+    bool contains (const VisibilityProcessor *) const;
+    bool empty () const;
     iterator end();
     const_iterator end() const;
     size_t size() const;
@@ -361,7 +363,7 @@ private:
 
         template <typename In>
         VpSet (In begin, In end) : std::set<VisibilityProcessor *> (begin, end) {}
-        String getNames () const;
+        std::string getNames () const;
     };
 
     Network network_p;
@@ -379,18 +381,18 @@ public:
 
     void process (VisibilityProcessor & processor, ROVisibilityIterator & vi, VpPort inputPort = VpPort ());
 
-    static Int getLogLevel ();
-    static void log (const String & format, ...);
-    static String getAipsRcBase ();
+    static int getLogLevel ();
+    static void log (const std::string & format, ...);
+    static std::string getAipsRcBase ();
 
 private:
 
 
-    static Int logLevel_p;
+    static int logLevel_p;
     static LogIO * logIo_p;
-    static Bool loggingInitialized_p;
+    static bool loggingInitialized_p;
 
-    static Bool initializeLogging ();
+    static bool initializeLogging ();
 
 };
 

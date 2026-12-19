@@ -68,9 +68,9 @@ TableDesc MJonesDesc::defaultAnt2Desc()
 //    defaultAnt2Desc    TableDesc    Default second ant/feed descriptor
 //
   TableDesc td;
-  td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::ANTENNA2),
+  td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::ANTENNA2),
 					ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Int> (MSC::fieldName (MSC::FEED2),
+  td.addColumn (ScalarColumnDesc <int> (MSC::fieldName (MSC::FEED2),
 					ColumnDesc::Direct));
   return td;
 };

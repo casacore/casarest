@@ -32,6 +32,7 @@
 //# Includes
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <casacore/casa/Containers/Record.h>
@@ -98,8 +99,8 @@ class Applicator {
   ~Applicator();
 
   // Initialization (includes parallel transport initialization)
-  void init(Int argc, Char *argv[]);
-  void initThreads(Int argc, Char *argv[]);
+  void init(int argc, char *argv[]);
+  void initThreads(int argc, char *argv[]);
   void initThreads();
 
   // define an Algorithm if we need too;
@@ -107,20 +108,20 @@ class Applicator {
 
   // Status functions to indicate whether this Applicator is
   // executing as a controller or worker process
-  Bool isController();
-  Bool isWorker();
+  bool isController();
+  bool isWorker();
 
   // True if executing serially
-  Bool isSerial() {return serial;};
+  bool isSerial() {return serial;};
 
   // Return the number of processes
-  Int numProcs() {return nProcs;};
+  int numProcs() {return nProcs;};
 
   // Assign the next free worker process to a specified Algorithm
-  Bool nextAvailProcess(Algorithm &a, Int &rank);
+  bool nextAvailProcess(Algorithm &a, int &rank);
 
   // Return the rank of the next process to complete the specified Algorithm
-  Int nextProcessDone(Algorithm &a, Bool &allDone);
+  int nextProcessDone(Algorithm &a, bool &allDone);
 
   // Signal that a worker process is done
   void done();
@@ -129,56 +130,56 @@ class Applicator {
   void apply(Algorithm &a);
 
   // Put and get methods to be executed on the parallel transport layer
-  Int put(const Array<Float> &an) {return comm->put(an);};
-  Int put(const Array<Double> &an) {return comm->put(an);};
-  Int put(const Array<Int> &an) {return comm->put(an);};
-  Int put(const Array<Complex> &an) {return comm->put(an);};
-  Int put(const Array<DComplex> &an) {return comm->put(an);};
-  Int put(const Float &n) {return comm->put(n);};
-  Int put(const Complex &n) {return comm->put(n);};
-  Int put(const DComplex &n) {return comm->put(n);};
-  Int put(const Double &n) {return comm->put(n);};
-  Int put(const Int &n) {return comm->put(n);};
-  Int put(const Bool &b) {return comm->put(b);};
-  Int put(const String &s) {return comm->put(s);};
-  Int put(const Record &r) {return comm->put(r);};
+  int put(const Array<float> &an) {return comm->put(an);};
+  int put(const Array<double> &an) {return comm->put(an);};
+  int put(const Array<int> &an) {return comm->put(an);};
+  int put(const Array<Complex> &an) {return comm->put(an);};
+  int put(const Array<DComplex> &an) {return comm->put(an);};
+  int put(const float &n) {return comm->put(n);};
+  int put(const Complex &n) {return comm->put(n);};
+  int put(const DComplex &n) {return comm->put(n);};
+  int put(const double &n) {return comm->put(n);};
+  int put(const int &n) {return comm->put(n);};
+  int put(const bool &b) {return comm->put(b);};
+  int put(const std::string &s) {return comm->put(s);};
+  int put(const Record &r) {return comm->put(r);};
 
-  Int get(Array<Float> &an) {return comm->get(an);};
-  Int get(Array<Double> &an) {return comm->get(an);};
-  Int get(Array<Complex> &an) {return comm->get(an);};
-  Int get(Array<DComplex> &an) {return comm->get(an);};
-  Int get(Array<Int> &an) {return comm->get(an);};
-  Int get(Float &n) {return comm->get(n);};
-  Int get(Double &n) {return comm->get(n);};
-  Int get(Complex &n) {return comm->get(n);};
-  Int get(DComplex &n) {return comm->get(n);};
-  Int get(Int &n) {return comm->get(n);};
-  Int get(Bool &b) {return comm->get(b);};
-  Int get(String &s) {return comm->get(s);};
-  Int get(Record &r) {return comm->get(r);};
+  int get(Array<float> &an) {return comm->get(an);};
+  int get(Array<double> &an) {return comm->get(an);};
+  int get(Array<Complex> &an) {return comm->get(an);};
+  int get(Array<DComplex> &an) {return comm->get(an);};
+  int get(Array<int> &an) {return comm->get(an);};
+  int get(float &n) {return comm->get(n);};
+  int get(double &n) {return comm->get(n);};
+  int get(Complex &n) {return comm->get(n);};
+  int get(DComplex &n) {return comm->get(n);};
+  int get(int &n) {return comm->get(n);};
+  int get(bool &b) {return comm->get(b);};
+  int get(std::string &s) {return comm->get(s);};
+  int get(Record &r) {return comm->get(r);};
 
  private:
   // Pointer to the parallel transport
   PTransport *comm;
 
   // Map of known algorithm names and id.'s
-  std::map<String, Int> algorithmIds;
-  std::map<Int, Algorithm*> knownAlgorithms;
+  std::map<std::string, int> algorithmIds;
+  std::map<int, Algorithm*> knownAlgorithms;
 
   // ID for the last Algorithm defined.
-  Int LastID;
+  int LastID;
 
   // True if no more processes are free
-  Bool usedAllThreads;
+  bool usedAllThreads;
 
   // True if executing in serial
-  Bool serial;
+  bool serial;
 
   // Number of processes
-  Int nProcs;
+  int nProcs;
 
   // Process status list
-  Vector<Int> procStatus;
+  Vector<int> procStatus;
 
   // Executed by worker process waiting for an assigned task
   void loop();
@@ -188,7 +189,7 @@ class Applicator {
 
   // Utility functions for the current list of processes, and their status
   void setupProcStatus();
-  Int findFreeProc(Bool &lastOne);
+  int findFreeProc(bool &lastOne);
 };
 
 

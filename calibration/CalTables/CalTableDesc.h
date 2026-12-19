@@ -30,6 +30,7 @@
 #define CALIBRATION_CALTABLEDESC_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/Tables/TableDesc.h>
 
@@ -89,7 +90,7 @@ class CalTableDesc
    virtual ~CalTableDesc() {};
 
    // Construct from the Jones table type
-   CalTableDesc (const String& type);
+   CalTableDesc (const std::string& type);
 
    // Return the table descriptors for the main calibration table
    // and the cal_history and cal_desc sub-tables
@@ -110,11 +111,11 @@ class CalTableDesc
    // Method to insert one table descriptor into another after
    // a specified column name.
    TableDesc insertDesc (const TableDesc& tableDesc, const TableDesc& insert,
-			 const String& insertAfter);
+			 const std::string& insertAfter);
 
  private:
    // Generate the default sub-table descriptors
-   TableDesc defaultCalMain (const String& type);
+   TableDesc defaultCalMain (const std::string& type);
    TableDesc defaultCalDesc();
    TableDesc defaultCalHistory();
 

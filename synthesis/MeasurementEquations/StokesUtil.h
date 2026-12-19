@@ -113,10 +113,10 @@ repackStokes(Array<U>& output, const Array<T>& input);
 // Floats with each polarization being the Array of floats multiplied by the
 // corresponding component in the supplied StokesVector.  
 // <group>
-Array<StokesVector> operator* (const Array<Float> & farray, 
+Array<StokesVector> operator* (const Array<float> & farray,
 			       const StokesVector & sv);
 inline Array<StokesVector> operator* (const StokesVector & sv,
-			       const Array<Float> & farray){
+			       const Array<float> & farray){
   return farray*sv;
 }
 // </group>
@@ -124,13 +124,13 @@ inline Array<StokesVector> operator* (const StokesVector & sv,
 // Functions to compare stokesVectors with each other. They are all based on
 // the norm derived using the "length" of the vector in 4-space.
 // <group>
-inline Float abs(const StokesVector& sv){
+inline float abs(const StokesVector& sv){
   return sqrt(innerProduct(sv,sv));
 }
 
-Bool operator>(const StokesVector& left,const StokesVector& right); 
+bool operator>(const StokesVector& left,const StokesVector& right);
 
-inline Bool operator<(const StokesVector& left, const StokesVector& right){
+inline bool operator<(const StokesVector& left, const StokesVector& right){
   return !(left>right);
 }
 
@@ -138,11 +138,11 @@ inline Bool operator<(const StokesVector& left, const StokesVector& right){
 
 // Functions to determine if  one StokesVector is near another
 // <group>
-Bool nearAbs(const StokesVector& val1, const StokesVector& val2, 
-	      Double tol = 1.0e-5);
+bool nearAbs(const StokesVector& val1, const StokesVector& val2,
+	      double tol = 1.0e-5);
 
-Bool near(const StokesVector& val1, const StokesVector& val2, 
-	  Double tol = 1.0e-5);
+bool near(const StokesVector& val1, const StokesVector& val2,
+	  double tol = 1.0e-5);
 // </group>
 
 

@@ -30,10 +30,10 @@
 #define COMPONENTS_SPECTRALELEMENT_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordInterface.h>
-///#include <casacore/casa/Utilities/CountedPtr.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -105,42 +105,42 @@ public:
 	virtual SpectralElement* clone() const = 0;
 
 	// Evaluate the value of the element at x
-	virtual Double operator()(const Double x) const;
+	virtual double operator()(const double x) const;
 
-	Bool operator==(const SpectralElement& other) const;
+	bool operator==(const SpectralElement& other) const;
 
 	// Get parameter n
 	// <thrown>
 	//  <li> AipsError if illegal n
 	// </thrown>
-	virtual Double operator[](const uInt n) const;
+	virtual double operator[](const unsigned int n) const;
 
 	// Get all the types available as String and codes, and number available
-	static const String* allTypes(Int &nall,
+	static const std::string* allTypes(int &nall,
 			const SpectralElement::Types *&typ);
 	// Get a string from the type
-	static const String &fromType(SpectralElement::Types tp);
+	static const std::string &fromType(SpectralElement::Types tp);
 	// Get a type from a (non-case sensitive; minimum match) String
-	static Bool toType(SpectralElement::Types &tp,
-			const String &typName);
+	static bool toType(SpectralElement::Types &tp,
+			const std::string &typName);
 
 	// Get type of this element
 	SpectralElement::Types getType() const { return _type; }
 
 	// Get all parameters
-	void get(Vector<Double>& params) const;
+	void get(Vector<double>& params) const;
 
-	Vector<Double> get() const;
+	Vector<double> get() const;
 
 	// Get error estimates of parameters
-	void getError(Vector<Double> &err) const;
-	Vector<Double> getError() const;
+	void getError(Vector<double> &err) const;
+	Vector<double> getError() const;
 
 	// Get the order (i.e. the number of parameters)
-	uInt getOrder() const { return _params.size(); };
+	unsigned int getOrder() const { return _params.size(); };
 
 	// Set the error fields
-	virtual void setError(const Vector<Double> &err);
+	virtual void setError(const Vector<double> &err);
 
 	// Set fixed parameters (True) or unset them (False)
 	// <thrown>
@@ -148,34 +148,34 @@ public:
 	// </thrown>
 
 	// Fix/unfix all in one go
-	virtual void fix(const Vector<Bool>& fix);
+	virtual void fix(const Vector<bool>& fix);
 
 	// Get the fix state[s]
-	const Vector<Bool> &fixed() const;
+	const Vector<bool> &fixed() const;
 
 	// Save to a record.
-	virtual Bool toRecord(RecordInterface& out) const;
+	virtual bool toRecord(RecordInterface& out) const;
 
 	// set parameters
-	virtual void set(const Vector<Double>& params);
+	virtual void set(const Vector<double>& params);
 
 protected:
 
 	SpectralElement() {}
 
-	SpectralElement(Types type, const Vector<Double>& parms=Vector<Double>(0));
+	SpectralElement(Types type, const Vector<double>& parms=Vector<double>(0));
 
 	SpectralElement(const SpectralElement& other);
 
 	SpectralElement &operator=(const SpectralElement& other);
 
-	void _set(const Vector<Double>& params);
+	void _set(const Vector<double>& params);
 
 	void _setType(const Types type);
 
-	void _setFunction(const CountedPtr<Function<Double, Double> >& f);
+	void _setFunction(const std::shared_ptr<Function<double, double> >& f);
 
-	virtual CountedPtr<Function<Double, Double> > _getFunction() const {
+	virtual std::shared_ptr<Function<double, double> > _getFunction() const {
 		return _function;
 	}
 
@@ -186,22 +186,22 @@ private:
 
 	// The parameters of the function. I.e. the polynomial coefficients;
 	// amplitude, center and sigma of a Gaussian.
-	Vector<Double> _params;
+	Vector<double> _params;
 	// The errors of the parameters
-	Vector<Double> _errors;
+	Vector<double> _errors;
 	// The indication if the parameter has to be fixed (True) or solved (False).
 	// Solved is the default.
-	Vector<Bool> _fixed;
+	Vector<bool> _fixed;
 
-	CountedPtr<Function<Double, Double> > _function;
+	std::shared_ptr<Function<double, double> > _function;
 
 };
 
 ostream &operator<<(ostream& os, const SpectralElement& elem);
 
-Bool near(const SpectralElement& s1, const SpectralElement& s2, const Double tol);
+bool near(const SpectralElement& s1, const SpectralElement& s2, const double tol);
 
-Bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const Double tol);
+bool nearAbs(const SpectralElement& s1, const SpectralElement& s2, const double tol);
 
 
 } //# NAMESPACE CASACORE - END

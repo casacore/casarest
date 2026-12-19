@@ -30,6 +30,7 @@
 #define SYNTHESIS_BEAMSKYJONES_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -114,26 +115,26 @@ public:
   // <group>
   ImageInterface<Complex>& apply(const ImageInterface<Complex>& in,
 				 ImageInterface<Complex>& out,
-				 const VisBuffer& vb, Int row,
-				 Bool forward=True);
-  ImageInterface<Float>& apply(const ImageInterface<Float>& in,
-				     ImageInterface<Float>& out,
-				     const VisBuffer& vb, Int row);
+				 const VisBuffer& vb, int row,
+				 bool forward=true);
+  ImageInterface<float>& apply(const ImageInterface<float>& in,
+				     ImageInterface<float>& out,
+				     const VisBuffer& vb, int row);
 
-  ImageInterface<Float>& applySquare(const ImageInterface<Float>& in,
-				     ImageInterface<Float>& out,
-				     const VisBuffer& vb, Int row);
+  ImageInterface<float>& applySquare(const ImageInterface<float>& in,
+				     ImageInterface<float>& out,
+				     const VisBuffer& vb, int row);
   // </group>
 
   // Apply Jones matrix to a sky component (and adjoint)  
   // <group>
   SkyComponent& apply(SkyComponent& in,
 		      SkyComponent& out,
-		      const VisBuffer& vb, Int row,
-		      Bool forward = True);
+		      const VisBuffer& vb, int row,
+		      bool forward = true);
   SkyComponent& applySquare(SkyComponent& in,
 			    SkyComponent& out,
-			    const VisBuffer& vb, Int row);
+			    const VisBuffer& vb, int row);
   // </group>
 
   // Understand if things have changed since last PB application
@@ -144,11 +145,11 @@ public:
 
   // Has this operator changed since the last Application?
   // (or more properly, since the last update() ) 
-  virtual Bool changed(const VisBuffer& vb, Int row);
+  virtual bool changed(const VisBuffer& vb, int row);
 
   // Does the operator change in this visbuffer or since the last call?
   // May not be useful -- check it out:  m.a.h. Dec 30 1999
-  virtual Bool change(const VisBuffer& vb);
+  virtual bool change(const VisBuffer& vb);
 
   // Does this operator changed in this VisBuffer,
   // starting with row1?
@@ -157,13 +158,13 @@ public:
   // NOTE: need to first call changed(const VisBuffer& vb, Int row) and
   // shield the user from the case where the fieldID has changed
   // (which only changes in blocks)
-  virtual Bool changedBuffer(const VisBuffer& vb, Int row1, Int& row2);
+  virtual bool changedBuffer(const VisBuffer& vb, int row1, int& row2);
 
   // Update the FieldID, Telescope, pointingDirection, Parallactic angle info
-  void update(const VisBuffer& vb, Int row);
+  void update(const VisBuffer& vb, int row);
 
   // if (changed) {update()}
-  virtual void assure (const VisBuffer& vb, Int row);
+  virtual void assure (const VisBuffer& vb, int row);
   // </group>
 
   // Return the type of this Jones matrix (actual type of derived class).
@@ -172,14 +173,14 @@ public:
   // Apply gradient
   virtual ImageInterface<Complex>& 
   applyGradient(ImageInterface<Complex>& result, const VisBuffer& vb,
-		Int row);
+		int row);
 
   virtual SkyComponent&
   applyGradient(SkyComponent& result, const VisBuffer& vb,
-		Int row);
+		int row);
 
   // Is this solveable?
-  virtual Bool isSolveable() {return False;};
+  virtual bool isSolveable() {return false;};
 
   // Initialize for gradient search
   virtual void initializeGradients();
@@ -188,12 +189,12 @@ public:
   virtual void finalizeGradients();
  
   // Add to Gradient Chisq
-  virtual void addGradients(const VisBuffer& vb, Int row, const Float sumwt, 
-			    const Float chisq, const Matrix<Complex>& c, 
-			    const Matrix<Float>& f);
+  virtual void addGradients(const VisBuffer& vb, int row, const float sumwt,
+			    const float chisq, const Matrix<Complex>& c,
+			    const Matrix<float>& f);
  
   // Solve
-  virtual Bool solve (SkyEquation& se);
+  virtual bool solve (SkyEquation& se);
   
   // Manage the PBMath objects
   // <group>
@@ -204,8 +205,8 @@ public:
   //
   // Note. It would be nice to change the interface and make antennaID
   // and feedID the second and the third parameter, respectively.
-  void setPBMath(const String &telescope, PBMath &myPBmath,
-                 const Int &antennaID = -1, const Int &feedID = -1);
+  void setPBMath(const std::string &telescope, PBMath &myPBmath,
+                 const int &antennaID = -1, const int &feedID = -1);
   
   // get the PBMath object; returns False if that one doesn't exist,
   // True if it does exist and is OK
@@ -213,22 +214,22 @@ public:
   // for all telescope/antenna/feed combinations
   // Not sure why we need such a low-level method declared as public,
   // retained to preserve old interface
-  Bool getPBMath(uInt whichAnt, PBMath &myPBMath) const;
+  bool getPBMath(unsigned int whichAnt, PBMath &myPBMath) const;
   
   // get the PBMath object; returns False if that one doesn't exist,
   // True if it does exist and is OK
   // antennaID and feedID default to -1 to preserve the old interface
   // TODO: change the interface and make antennaID and feedID the
   // second and third parameter respectively to have a better looking code
-  Bool getPBMath(const String &telescope, PBMath &myPBMath,
-                 const Int &antennaID = -1, const Int &feedID = -1) const;
+  bool getPBMath(const std::string &telescope, PBMath &myPBMath,
+                 const int &antennaID = -1, const int &feedID = -1) const;
 
   Quantity getPAIncrement() {return Quantity(parallacticAngleIncrement_p,"rad");}
 
   Quantity getSkyPositionThreshold() {return Quantity(skyPositionThreshold_p,"rad");}
   
   // Return true if all antennas share a common VP
-  Bool isHomogeneous() const;
+  bool isHomogeneous() const;
   //</group>
   
   // Get the ImageRegion of the primary beam on an Image for a given pointing
@@ -243,46 +244,46 @@ public:
   // present in the input image.
   ImageRegion*  extent (const ImageInterface<Complex>& im, 
 			const VisBuffer& vb,  
-			const Int irow=-1,			
-			const Float fPad=1.2,  
-			const Int iChan=0, 
+			const int irow=-1,
+			const float fPad=1.2,
+			const int iChan=0,
 			const SkyJones::SizeType sizeType=SkyJones::COMPOSITE);
 
-  ImageRegion*  extent (const ImageInterface<Float>& im, 
-			const VisBuffer& vb,  const Int irow=-1,
-			const Float fPad=1.2,  const Int iChan=0, 
+  ImageRegion*  extent (const ImageInterface<float>& im,
+			const VisBuffer& vb,  const int irow=-1,
+			const float fPad=1.2,  const int iChan=0,
 			const SkyJones::SizeType sizeType=SkyJones::COMPOSITE);
 
   // summarize the PBMaths contained here.
   // n = -1 => terse table
   // n =  0 => table plus constructor values
   // n =  m => plot m samples of the PB profile
-  virtual void summary(Int n=0);
+  virtual void summary(int n=0);
 
   //Get an idea of the support of the PB in number of pixels
-  virtual Int support(const VisBuffer& vb, const CoordinateSystem& cs);
+  virtual int support(const VisBuffer& vb, const CoordinateSystem& cs);
 
 private:  
 
   MeasurementSet* ms_p;
 
-  String telescope_p;
+  std::string telescope_p;
 
-  Int lastFieldId_p;
+  int lastFieldId_p;
 
-  Int lastArrayId_p;
+  int lastArrayId_p;
 
-  Int lastMSId_p;
+  int lastMSId_p;
 
   BeamSquint::SquintType doSquint_p;
 
-  Double  parallacticAngleIncrement_p; // a parallactic angle threshold
+  double  parallacticAngleIncrement_p; // a parallactic angle threshold
                         // beyond which the operator is considered to be
 			// changed (in radians)
-  Double  skyPositionThreshold_p;     // a sky position threshold beyond
+  double  skyPositionThreshold_p;     // a sky position threshold beyond
                         // which the operator is considered to be changed
 			// (in radians)
-  Block<Double> lastParallacticAngles_p; // a cache of parallactic angles
+  Block<double> lastParallacticAngles_p; // a cache of parallactic angles
                         // used when the operator was applied last time.
 			// One value in radians for each beam model in PBMaths.
 			// A zero-length block means that the operator
@@ -298,35 +299,35 @@ private:
   // This requires some sorting out for heterogeneous arrays!
   Block<PBMath> myPBMaths_p;  
   // Names of telescopes (parralel with PBMaths
-  Block<String> myTelescopes_p;
+  Block<std::string> myTelescopes_p;
 
   // Antenna IDs (parallel with PBMaths)
-  Block<Int> myAntennaIDs_p;
+  Block<int> myAntennaIDs_p;
   // Feed IDs (parallel with PBMaths)
-  Block<Int> myFeedIDs_p;
+  Block<int> myFeedIDs_p;
 
   // cache of the indices to the PBMaths container for antenna/feed 1 and 2  
   mutable const VisBuffer *lastUpdateVisBuffer_p; // to ensure that the cache
                                           // is filled for the correct
 					  // VisBuffer. The value is used
 					  // for comparison only
-  mutable Int lastUpdateRow_p;  // to ensure that the cache is filled for
+  mutable int lastUpdateRow_p;  // to ensure that the cache is filled for
                                 // correct row in the VisBuffer
-  mutable Int lastUpdateIndex1_p; // index of the first antenna/feed
-  mutable Int lastUpdateIndex2_p; // index of the second antenna/feed
+  mutable int lastUpdateIndex1_p; // index of the first antenna/feed
+  mutable int lastUpdateIndex2_p; // index of the second antenna/feed
   //
 
-  mutable Bool hasBeenApplied;  // True if the operator has been applied at least once
+  mutable bool hasBeenApplied;  // True if the operator has been applied at least once
 
   // update the indices cache. This method could be made protected in the
   // future (need access functions for lastUpdateIndex?_p to benefit from it)
   // Cache will be valid for a given VisBuffer and row
-  void updatePBMathIndices(const VisBuffer &vb, Int row) const;
+  void updatePBMathIndices(const VisBuffer &vb, int row) const;
 
 protected:
   // return True if two directions are close enough to consider the
   // operator unchanged, False otherwise
-  Bool directionsCloseEnough(const MDirection &dir1,
+  bool directionsCloseEnough(const MDirection &dir1,
                              const MDirection &dir2) const;
   			     
   // return index of compareTelescope, compareAntenna and compareFeed in
@@ -339,9 +340,9 @@ protected:
   // It would be good to rename this function to indexBeams as this name
   // is more appropriate. 
   //
-  Int indexTelescope(const String & compareTelescope,
-                     const Int &compareAntenna=-1,
-		     const Int &compareFeed=-1) const;
+  int indexTelescope(const std::string & compareTelescope,
+                     const int &compareAntenna=-1,
+		     const int &compareFeed=-1) const;
 
 };
  

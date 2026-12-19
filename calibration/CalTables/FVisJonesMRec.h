@@ -82,12 +82,12 @@ class FVisJonesMRec : public TimeVarVisJonesMRec
    FVisJonesMRec (const Record& inpRec);
 
    // a) define
-   void defineRotMeas    (const Float& rotMeas);
-   void defineRotMeasErr (const Float& rotMeasErr);
+   void defineRotMeas    (const float& rotMeas);
+   void defineRotMeasErr (const float& rotMeasErr);
 
    // b) get
-   void getRotMeas    (Float& rotMeas);
-   void getRotMeasErr (Float& rotMeasErr);
+   void getRotMeas    (float& rotMeas);
+   void getRotMeasErr (float& rotMeasErr);
  };
 
 // <summary> 
@@ -138,12 +138,12 @@ class FVisJonesIonoMRec : public FVisJonesMRec
 
    // Field accessors
    // a) define
-   void defineTEC    (const Float& tec);
-   void defineTECErr (const Float& tecErr);
+   void defineTEC    (const float& tec);
+   void defineTECErr (const float& tecErr);
 
    // b) get
-   void getTEC    (Float& tec);
-   void getTECErr (Float& tecErr);
+   void getTEC    (float& tec);
+   void getTECErr (float& tecErr);
  };
 
 

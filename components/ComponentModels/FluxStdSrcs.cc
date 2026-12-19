@@ -24,6 +24,8 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <components/ComponentModels/FluxStdSrcs.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/System/Aipsrc.h>
@@ -56,7 +58,7 @@ FluxStdSrcs::FluxStdSrcs()
                                   "J0521+1638").vector();          // Jhhmm+ddmm, CAS-2020
   directions_p[FSS::THREEC138] = MDirection(MVDirection(1.401346673041897, 0.2904130912582342),
 					     MDirection::J2000);
-  names_p[FSS::NINETEEN34M638] = RigidVector<String, 2>("1934-638","J1939-6342").vector();
+  names_p[FSS::NINETEEN34M638] = RigidVector<std::string, 2>("1934-638","J1939-6342").vector();
   directions_p[FSS::NINETEEN34M638] = MDirection(MVDirection(5.146176021557448, -1.1119977478136984),
 						  MDirection::J2000);
   names_p[FSS::THREEC295] = RVS6("3C295", "3C 295", "3C_295", "1409+524", "1411+522",
@@ -81,15 +83,15 @@ FluxStdSrcs::FluxStdSrcs()
 
 FluxStdSrcs::~FluxStdSrcs(){ }
 
-FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDirection& dir) const
+FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const std::string& srcName, const MDirection& dir) const
 {
   FSS::Source srcEnum = FSS::UNKNOWN_SOURCE;  
-  String tmpSrcName(srcName);
-  tmpSrcName.upcase();
-  for(std::map<FSS::Source, Vector<String> >::const_iterator it = names_p.begin();
+  std::string tmpSrcName(srcName);
+  casacore::ToUpperCaseInPlace(tmpSrcName);
+  for(std::map<FSS::Source, Vector<std::string> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
-    for(Int i = it->second.nelements(); i--;){
-      if(tmpSrcName.contains(it->second[i])){
+    for(int i = it->second.nelements(); i--;){
+      if((tmpSrcName.find(it->second[i]) != std::string::npos)){
         srcEnum = it->first;
         break;
       }
@@ -100,8 +102,8 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
   // now try cone search usng the flux calibrator table
   if(srcEnum == FSS::UNKNOWN_SOURCE) {
       LogIO os(LogOrigin("FluxStdSrcs", "srcNameToEnum"));
-      String fcaldatapath;
-      String tabName("fluxcalibrator.data");
+      std::string fcaldatapath;
+      std::string tabName("fluxcalibrator.data");
       if(!Aipsrc::findDir(fcaldatapath,"./"+tabName)) {
           if(!Aipsrc::findDir(fcaldatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+tabName)) {
               //LogIO os(LogOrigin("FluxStdSrcs", "srcNameToEnum", WHERE));
@@ -113,12 +115,12 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
           }
       }
       // input source coordinates (input dir must be in J2000)
-      Quantum<Vector<Double> > radec = dir.getAngle();
-      String srcRA = String::toString(radec.getValue("rad")[0])+"rad";
-      String srcDec = String::toString(radec.getValue("rad")[1])+"rad";
+      Quantum<Vector<double> > radec = dir.getAngle();
+      std::string srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
+      std::string srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
       //String radius("0.0001454441rad"); //search radius is set to 30arcsec
-      String radius("4.8481367e-06rad"); //search radius is set to 1arcsec
-      String taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+
+      std::string radius("4.8481367e-06rad"); //search radius is set to 1arcsec
+      std::string taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+
 		 " where anycone([RA_J2000,Dec_J2000]"+",["+srcRA+","+srcDec+"],"+radius+")";
       //cerr<<"taql command="<<taql<<endl;
       os << LogIO::NORMAL
@@ -126,12 +128,12 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
 	 << LogIO::POST;
       Table tmpsubtab = tableCommand(taql).table();
       if(tmpsubtab.nrow()) {
-	  ScalarColumn<String> srcNameCol(tmpsubtab,"Name");
-	  String srcNameInTable = srcNameCol.getColumnCells(RefRows(0,0))[0];
+	  ScalarColumn<std::string> srcNameCol(tmpsubtab,"Name");
+	  std::string srcNameInTable = srcNameCol.getColumnCells(RefRows(0,0))[0];
 	  //cerr<<"srcNameInTable="<<srcNameInTable<<endl;
-	  for (std::map<FSS::Source, Vector<String> >::const_iterator it2 = names_p.begin(); 
+	  for (std::map<FSS::Source, Vector<std::string> >::const_iterator it2 = names_p.begin();
 	       it2 != names_p.end(); ++it2) {
-	      if (srcNameInTable.contains(it2->second[0])) {
+	      if ((srcNameInTable.find(it2->second[0]) != std::string::npos)) {
 		  srcEnum = it2->first;
 		  os << LogIO::NORMAL
 		     << "Found "<<srcNameInTable
@@ -151,7 +153,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
   return srcEnum;
 }
 
-String FluxStdSrcs::EnumToSrcName(const FSS::Source srcEnum) const
+std::string FluxStdSrcs::EnumToSrcName(const FSS::Source srcEnum) const
 {
    return names_p.find(srcEnum)->second[0];
 }

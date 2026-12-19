@@ -27,6 +27,7 @@
 
 
 #include <synthesis/Images/ImageFFT.h>
+#include <string>
 
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -65,7 +66,7 @@ ImageFFT::ImageFFT()
 : itsTempImagePtr(0),
   itsInImagePtrFloat(0),
   itsInImagePtrComplex(0),
-  itsDone(False)
+  itsDone(false)
 {
 }
 
@@ -86,7 +87,7 @@ ImageFFT::ImageFFT(const ImageFFT& other)
 : itsTempImagePtr(0),
   itsInImagePtrFloat(0),
   itsInImagePtrComplex(0),
-  itsDone(False)
+  itsDone(false)
 {
   if (this != &other) {
      if (other.itsTempImagePtr!=0) {
@@ -133,15 +134,15 @@ ImageFFT& ImageFFT::operator=(const ImageFFT& other)
 
 
 
-void ImageFFT::fftsky(const ImageInterface<Float>& in) 
+void ImageFFT::fftsky(const ImageInterface<float>& in)
 {
    LogIO os(LogOrigin("ImageFFT", "fftsky()", WHERE));
 
 // Try and find the sky first.   Exception if not there
 
-   Int dC;
-   Vector<Int> pixelAxes, worldAxes;
-   findSky(os, dC, pixelAxes, worldAxes, in.coordinates(), True);
+   int dC;
+   Vector<int> pixelAxes, worldAxes;
+   findSky(os, dC, pixelAxes, worldAxes, in.coordinates(), true);
 
 // Set pointer for the input image
 
@@ -160,19 +161,19 @@ void ImageFFT::fftsky(const ImageInterface<Float>& in)
 
 // Set new coordinate system in TempImage
 
-   uInt dC2 = dC;
+   unsigned int dC2 = dC;
    setSkyCoordinates (os, *itsTempImagePtr, *itsInImagePtrFloat, dC2);
 
 // Do complex FFT
   
    fftsky2(*itsTempImagePtr, *itsInImagePtrFloat, pixelAxes);
 //
-   itsDone = True;
+   itsDone = true;
 }
 
 
-void ImageFFT::fft(const ImageInterface<Float>& in,
-                   const Vector<Bool>& axes)
+void ImageFFT::fft(const ImageInterface<float>& in,
+                   const Vector<bool>& axes)
 {
    LogIO os(LogOrigin("ImageFFT", "fft(,,)", WHERE));
 
@@ -203,13 +204,13 @@ void ImageFFT::fft(const ImageInterface<Float>& in,
   
    fft2(*itsTempImagePtr, *itsInImagePtrFloat, axes);
 // 
-   itsDone = True;
+   itsDone = true;
 }
 
 
 
 void ImageFFT::fft(const ImageInterface<Complex>& in,
-                   const Vector<Bool>& axes)
+                   const Vector<bool>& axes)
 {
    LogIO os(LogOrigin("ImageFFT", "fft(,,)", WHERE));
 
@@ -240,7 +241,7 @@ void ImageFFT::fft(const ImageInterface<Complex>& in,
   
    fft3(*itsTempImagePtr, *itsInImagePtrComplex, axes);
 // 
-   itsDone = True;
+   itsDone = true;
 }
 
 
@@ -265,7 +266,7 @@ void ImageFFT::getComplex(ImageInterface<Complex>& out)  const
 }
 
 
-void ImageFFT::getReal(ImageInterface<Float>& out)  const
+void ImageFFT::getReal(ImageInterface<float>& out)  const
 {
    LogIO os(LogOrigin("ImageFFT", "getReal()", WHERE));
    if (!itsDone) {
@@ -275,7 +276,7 @@ void ImageFFT::getReal(ImageInterface<Float>& out)  const
       os << "Input and output images have inconsistent shapes" << LogIO::EXCEPTION;
    }
 //
-   out.copyData(LatticeExpr<Float>(real(*itsTempImagePtr)));
+   out.copyData(LatticeExpr<float>(real(*itsTempImagePtr)));
    copyMask(out);
 //
    if (!out.setCoordinateInfo(itsTempImagePtr->coordinates())) {
@@ -286,7 +287,7 @@ void ImageFFT::getReal(ImageInterface<Float>& out)  const
 }
 
 
-void ImageFFT::getImaginary(ImageInterface<Float>& out) const
+void ImageFFT::getImaginary(ImageInterface<float>& out) const
 {
    LogIO os(LogOrigin("ImageFFT", "getImaginary(,,)", WHERE));
    if (!itsDone) {
@@ -296,7 +297,7 @@ void ImageFFT::getImaginary(ImageInterface<Float>& out) const
       os << "Input and output images have inconsistent shapes" << LogIO::EXCEPTION;
    }
 //
-   out.copyData(LatticeExpr<Float>(imag(*itsTempImagePtr)));
+   out.copyData(LatticeExpr<float>(imag(*itsTempImagePtr)));
    copyMask(out);
 //
    if (!out.setCoordinateInfo(itsTempImagePtr->coordinates())) {
@@ -307,7 +308,7 @@ void ImageFFT::getImaginary(ImageInterface<Float>& out) const
 }
 
 
-void ImageFFT::getAmplitude(ImageInterface<Float>& out) const
+void ImageFFT::getAmplitude(ImageInterface<float>& out) const
 {
    LogIO os(LogOrigin("ImageFFT", "getAmplitude(,,)", WHERE));
    if (!itsDone) {
@@ -317,7 +318,7 @@ void ImageFFT::getAmplitude(ImageInterface<Float>& out) const
       os << "Input and output images have inconsistent shapes" << LogIO::EXCEPTION;
    }
 //
-   out.copyData(LatticeExpr<Float>(abs(*itsTempImagePtr)));
+   out.copyData(LatticeExpr<float>(abs(*itsTempImagePtr)));
    copyMask(out);
 //
    if (!out.setCoordinateInfo(itsTempImagePtr->coordinates())) {
@@ -328,7 +329,7 @@ void ImageFFT::getAmplitude(ImageInterface<Float>& out) const
 }
 
 
-void ImageFFT::getPhase(ImageInterface<Float>& out) const
+void ImageFFT::getPhase(ImageInterface<float>& out) const
 {
    LogIO os(LogOrigin("ImageFFT", "getPhase(,,)", WHERE));
    if (!itsDone) {
@@ -338,7 +339,7 @@ void ImageFFT::getPhase(ImageInterface<Float>& out) const
       os << "Input and output images have inconsistent shapes" << LogIO::EXCEPTION;
    }
 //
-   out.copyData(LatticeExpr<Float>(arg(*itsTempImagePtr)));
+   out.copyData(LatticeExpr<float>(arg(*itsTempImagePtr)));
    copyMask(out, *itsInImagePtrFloat);
 //
    if (!out.setCoordinateInfo(itsTempImagePtr->coordinates())) {
@@ -352,7 +353,7 @@ void ImageFFT::getPhase(ImageInterface<Float>& out) const
 
 // Private functions
 
-void ImageFFT::checkAxes(const CoordinateSystem& cSys, uInt ndim, const Vector<Bool>& axes)
+void ImageFFT::checkAxes(const CoordinateSystem& cSys, unsigned int ndim, const Vector<bool>& axes)
 {
    LogIO os(LogOrigin("ImageFFT", "checkAxes(,)", WHERE));
 //
@@ -363,9 +364,9 @@ void ImageFFT::checkAxes(const CoordinateSystem& cSys, uInt ndim, const Vector<B
 // See if we have the sky.  If the user wishes to FFT the sky, they
 // must have both sky axes in their list
 
-   Int dC;
-   Vector<Int> pixelAxes, worldAxes;
-   Bool haveSky = findSky(os, dC, pixelAxes, worldAxes, cSys, False);
+   int dC;
+   Vector<int> pixelAxes, worldAxes;
+   bool haveSky = findSky(os, dC, pixelAxes, worldAxes, cSys, false);
    if (haveSky) {
       if (axes(pixelAxes(0)) || axes(pixelAxes(1))) {
          if (! (axes(pixelAxes(0)) && axes(pixelAxes(1)))) {
@@ -377,7 +378,7 @@ void ImageFFT::checkAxes(const CoordinateSystem& cSys, uInt ndim, const Vector<B
 
 }
 
-void ImageFFT::copyMask (ImageInterface<Float>& out) const
+void ImageFFT::copyMask (ImageInterface<float>& out) const
 {
    if (itsInImagePtrFloat!=0) {
       copyMask(out, *itsInImagePtrFloat);
@@ -396,8 +397,8 @@ void ImageFFT::copyMask (ImageInterface<Complex>& out) const
 }
 
 
-void ImageFFT::copyMask (ImageInterface<Float>& out, 
-                         const ImageInterface<Float>& in) const
+void ImageFFT::copyMask (ImageInterface<float>& out,
+                         const ImageInterface<float>& in) const
 {
    if (in.isMasked()) {
       if (out.isMasked() && out.hasPixelMask()) {
@@ -423,15 +424,15 @@ void ImageFFT::copyMask (ImageInterface<Float>& out,
 // Create an iterator for the output to setup the cache.
 // It is not used, because using putSlice directly is faster and as easy.
       
-   LatticeIterator<Float> dummyIter(out);
-   RO_MaskedLatticeIterator<Float> iter(in, stepper);
-   Lattice<Bool>& outMask = out.pixelMask();
+   LatticeIterator<float> dummyIter(out);
+   RO_MaskedLatticeIterator<float> iter(in, stepper);
+   Lattice<bool>& outMask = out.pixelMask();
    for (iter.reset(); !iter.atEnd(); iter++) {
-      outMask.putSlice(iter.getMask(False), iter.position());
+      outMask.putSlice(iter.getMask(false), iter.position());
    }
 }
 
-void ImageFFT::copyMask (ImageInterface<Float>& out,
+void ImageFFT::copyMask (ImageInterface<float>& out,
                          const ImageInterface<Complex>& in) const
 {
    if (in.isMasked()) {
@@ -458,16 +459,16 @@ void ImageFFT::copyMask (ImageInterface<Float>& out,
 // Create an iterator for the output to setup the cache.
 // It is not used, because using putSlice directly is faster and as easy.
       
-   LatticeIterator<Float> dummyIter(out);   
+   LatticeIterator<float> dummyIter(out);
    RO_MaskedLatticeIterator<Complex> iter(in, stepper);   
-   Lattice<Bool>& outMask = out.pixelMask();
+   Lattice<bool>& outMask = out.pixelMask();
    for (iter.reset(); !iter.atEnd(); iter++) {
-      outMask.putSlice(iter.getMask(False), iter.position());
+      outMask.putSlice(iter.getMask(false), iter.position());
    }
 }
 
 void ImageFFT::copyMask (ImageInterface<Complex>& out,
-                         const ImageInterface<Float>& in) const
+                         const ImageInterface<float>& in) const
 {
    if (in.isMasked()) {
       if (out.isMasked() && out.hasPixelMask()) {
@@ -494,10 +495,10 @@ void ImageFFT::copyMask (ImageInterface<Complex>& out,
 // It is not used, because using putSlice directly is faster and as easy.
       
    LatticeIterator<Complex> dummyIter(out);   
-   RO_MaskedLatticeIterator<Float> iter(in, stepper);   
-   Lattice<Bool>& outMask = out.pixelMask();
+   RO_MaskedLatticeIterator<float> iter(in, stepper);
+   Lattice<bool>& outMask = out.pixelMask();
    for (iter.reset(); !iter.atEnd(); iter++) {
-      outMask.putSlice(iter.getMask(False), iter.position());
+      outMask.putSlice(iter.getMask(false), iter.position());
    }
 }
 
@@ -530,15 +531,15 @@ void ImageFFT::copyMask (ImageInterface<Complex>& out,
       
    LatticeIterator<Complex> dummyIter(out);   
    RO_MaskedLatticeIterator<Complex> iter(in, stepper);   
-   Lattice<Bool>& outMask = out.pixelMask();
+   Lattice<bool>& outMask = out.pixelMask();
    for (iter.reset(); !iter.atEnd(); iter++) {
-      outMask.putSlice(iter.getMask(False), iter.position());
+      outMask.putSlice(iter.getMask(false), iter.position());
    }
 }
 
 
 
-void ImageFFT::copyMiscellaneous (ImageInterface<Float>& out) const
+void ImageFFT::copyMiscellaneous (ImageInterface<float>& out) const
 {
    if (itsInImagePtrFloat!=0) {
       out.setMiscInfo(itsInImagePtrFloat->miscInfo());
@@ -571,8 +572,8 @@ void ImageFFT::copyMiscellaneous (ImageInterface<Complex>& out) const
 
 
 void ImageFFT::fftsky2(ImageInterface<Complex>& out, 
-                       const ImageInterface<Float>& in,
-                       const Vector<Int>& pixelAxes)
+                       const ImageInterface<float>& in,
+                       const Vector<int>& pixelAxes)
 {
 
 // Do the FFT.  Use in place complex because it does
@@ -580,7 +581,7 @@ void ImageFFT::fftsky2(ImageInterface<Complex>& out,
 // by zero and then convert to Complex.  LEL is a marvel.
 
    if (in.isMasked()) {
-      Float zero = 0.0;
+      float zero = 0.0;
       LatticeExpr<Complex> expr(toComplex(replace(in,zero)));
       out.copyData(expr);
    } else {
@@ -588,32 +589,32 @@ void ImageFFT::fftsky2(ImageInterface<Complex>& out,
       out.copyData(expr);
    }    
 //
-   Vector<Bool> whichAxes(in.ndim(), False);
-   whichAxes(pixelAxes(0)) = True;
-   whichAxes(pixelAxes(1)) = True;
-   LatticeFFT::cfft(out, whichAxes, True);
+   Vector<bool> whichAxes(in.ndim(), false);
+   whichAxes(pixelAxes(0)) = true;
+   whichAxes(pixelAxes(1)) = true;
+   LatticeFFT::cfft(out, whichAxes, true);
 }
 
 
 void ImageFFT::fft2(ImageInterface<Complex>& out, 
-                    const ImageInterface<Float>& in,
-                    const Vector<Bool>& axes)
+                    const ImageInterface<float>& in,
+                    const Vector<bool>& axes)
 {
 
 // Do the FFT.  Use in place complex because it does
 // all the unscrambling for me.  Replace masked values
 // by zero and then convert to Complex.  LEL is a marvel.
 
-   Float zero = 0.0;
+   float zero = 0.0;
    LatticeExpr<Complex> expr(toComplex(replace(in,zero)));
    out.copyData(expr);
 //
-   LatticeFFT::cfft(out, axes, True);
+   LatticeFFT::cfft(out, axes, true);
 }
 
 void ImageFFT::fft3(ImageInterface<Complex>& out, 
                     const ImageInterface<Complex>& in,
-                    const Vector<Bool>& axes)
+                    const Vector<bool>& axes)
 {
 
 // Do the FFT.  Use in place complex because it does
@@ -624,14 +625,14 @@ void ImageFFT::fft3(ImageInterface<Complex>& out,
    LatticeExpr<Complex> expr(replace(in,zero));
    out.copyData(expr);
 //
-   LatticeFFT::cfft(out, axes, True);
+   LatticeFFT::cfft(out, axes, true);
 }
 
 
 void ImageFFT::setSkyCoordinates (LogIO& os,
                                   ImageInterface<Complex>& out,
-                                  const ImageInterface<Float>& in,
-                                  uInt dC)
+                                  const ImageInterface<float>& in,
+                                  unsigned int dC)
 //
 // dC is the DC coordinate number
 //
@@ -639,14 +640,14 @@ void ImageFFT::setSkyCoordinates (LogIO& os,
 // Find the input CoordinateSystem
 
    CoordinateSystem cSys = in.coordinates();
-   Vector<Int> pixelAxes = cSys.pixelAxes(dC);
+   Vector<int> pixelAxes = cSys.pixelAxes(dC);
    AlwaysAssert(pixelAxes.nelements()==2,AipsError);
 
 // Set the DirectionCoordinate axes to True
 
-   Vector<Bool> axes(cSys.nPixelAxes(), False);
-   axes(pixelAxes(0)) = True;
-   axes(pixelAxes(1)) = True;
+   Vector<bool> axes(cSys.nPixelAxes(), false);
+   axes(pixelAxes(0)) = true;
+   axes(pixelAxes(1)) = true;
 
 // FT the CS
 
@@ -666,7 +667,7 @@ void ImageFFT::setSkyCoordinates (LogIO& os,
 void ImageFFT::setCoordinates (LogIO& os,
                                ImageInterface<Complex>& out,
                                const CoordinateSystem& cSys,
-                               const Vector<Bool>& axes,
+                               const Vector<bool>& axes,
                                const IPosition& shape)
 {
 // FT CS
@@ -687,17 +688,17 @@ void ImageFFT::setCoordinates (LogIO& os,
 }
 
 
-Bool ImageFFT::findSky(LogIO& os, Int& dC, Vector<Int>& pixelAxes, 
-                       Vector<Int>& worldAxes, const CoordinateSystem& cSys,
-                       Bool throwIt)
+bool ImageFFT::findSky(LogIO& os, int& dC, Vector<int>& pixelAxes,
+                       Vector<int>& worldAxes, const CoordinateSystem& cSys,
+                       bool throwIt)
 {
-   String error;
-   Bool ok = CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);
+   std::string error;
+   bool ok = CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);
    if (!ok) {
       if (throwIt) {
          os << error << LogIO::EXCEPTION;
       } else {
-         return False;
+         return false;
       }
    }
    return ok;

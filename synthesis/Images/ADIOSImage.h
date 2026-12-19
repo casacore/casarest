@@ -5,6 +5,7 @@
 
 //# Includes
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/images/Images/PagedImage.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/ImageAttrHandlerCasa.h>
@@ -56,9 +57,9 @@ public:
     /// @param[in] rowNumber number of rows
     ADIOSImage(const casacore::TiledShape& mapShape,
                const casacore::CoordinateSystem& coordinateInfo,
-               const casacore::String& nameOfNewFile,
+               const std::string& nameOfNewFile,
                const float tolerance = 0.0,
-               const casacore::String& configname = "", 
+               const std::string& configname = "",
                const casacore::rownr_t rowNumber = 0);
 
     /// @brief create adios image accessor
@@ -72,9 +73,9 @@ public:
     ADIOSImage(MPI_Comm comms,
                const casacore::TiledShape& mapShape,
                const casacore::CoordinateSystem& coordinateInfo,
-               const casacore::String& nameOfNewFile,
+               const std::string& nameOfNewFile,
                const float tolerance = 0.0,
-               const casacore::String& configname = "",
+               const std::string& configname = "",
                const casacore::rownr_t rowNumber = 0);
 
     /// @brief create adios image accessor
@@ -83,9 +84,9 @@ public:
     /// @param[in] configname name of configuration file
     /// @param[in] spec mask value
     /// @param[in] rowNumber number of rows
-    explicit ADIOSImage(const casacore::String &filename,
+    explicit ADIOSImage(const std::string &filename,
                         const float tolerance = 0.0,
-                        const casacore::String& configname = "",
+                        const std::string& configname = "",
                         const casacore::rownr_t rowNumber = 0);
 
     /// @brief create adios image accessor
@@ -96,9 +97,9 @@ public:
     /// @param[in] spec mask value
     /// @param[in] rowNumber number of rows
     ADIOSImage(MPI_Comm comms,
-               const casacore::String &filename,
+               const std::string &filename,
                const float tolerance = 0.0,
-               const casacore::String& configname = "",
+               const std::string& configname = "",
                const casacore::rownr_t rowNumber = 0);
 
     /// @brief copy constructor
@@ -107,39 +108,39 @@ public:
 
     casacore::Table& table() { return itsTable; }
 
-    static casacore::String className()
+    static std::string className()
     { return "ADIOSImage"; }
 
     /// @brief Create a table that contains an array of columns to be managed by Adios2StMan
     /// @param[in] shape shape of the array/data
     /// @param[in] rowNumber number of rows
     /// @param[in] filename name of the file
-    void makeNewTable (const casacore::TiledShape& shape, const casacore::rownr_t rowNumber, const casacore::String& filename);
+    void makeNewTable (const casacore::TiledShape& shape, const casacore::rownr_t rowNumber, const std::string& filename);
 
     ///@brief override base abstract methods
     casacore::ImageInterface<T>* cloneII() const override;
-    casacore::String imageType() const override;
+    std::string imageType() const override;
     void resize (const casacore::TiledShape& newShape) override;
     const casacore::LatticeRegion* getRegionPtr() const override;
-    casacore::Bool setImageInfo(const casacore::ImageInfo& info) override;
-    casacore::Bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
+    bool setImageInfo(const casacore::ImageInfo& info) override;
+    bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
     casacore::IPosition shape() const;
     ///@brief get a slice of the image cube
-    casacore::Bool doGetSlice (casacore::Array<T>& buffer, const casacore::Slicer& theSlice);
+    bool doGetSlice (casacore::Array<T>& buffer, const casacore::Slicer& theSlice);
     ///@brief get a slice of the mask.
-    casacore::Bool doGetMaskSlice (casacore::Array<bool>& buffer, const casacore::Slicer& theSlice);
+    bool doGetMaskSlice (casacore::Array<bool>& buffer, const casacore::Slicer& theSlice);
     ///@brief put a slice of data into the image cube
     void doPutSlice (const casacore::Array<T>& sourceBuffer, const casacore::IPosition& where, 
                      const casacore::IPosition& stride);
     void doPutMaskSlice(const casacore::Array<bool> &mask, const casacore::IPosition& where,
                         const casacore::IPosition& stride);
-    casacore::Bool setUnits (const casacore::Unit& newUnits) override;
-    casacore::String name(casacore::Bool stripPath=casacore::False) const override;
+    bool setUnits (const casacore::Unit& newUnits) override;
+    std::string name(bool stripPath=false) const override;
 
     ///@brief override base virtual methods
-    casacore::Bool ok() const;
-    casacore::Bool setMiscInfo (const casacore::RecordInterface& newInfo) override;
-    casacore::Bool isPaged() const;
+    bool ok() const;
+    bool setMiscInfo (const casacore::RecordInterface& newInfo) override;
+    bool isPaged() const;
  
     ///@brief reopen the table column
     void reopenColumn();
@@ -147,10 +148,10 @@ public:
     // masking operation on the whole image cube is not supported
     bool isMasked() const override { return false; }
     bool hasPixelMask() const override { return false; }
-    virtual const Lattice<casacore::Bool>& pixelMask() const override;
-    virtual Lattice<casacore::Bool>& pixelMask() override;
+    virtual const Lattice<bool>& pixelMask() const override;
+    virtual Lattice<bool>& pixelMask() override;
 
-    static casacore::Table& getTable(void* imagePtr, casacore::Bool writable);
+    static casacore::Table& getTable(void* imagePtr, bool writable);
 // MV: the code seems to build file with the following methods declared private (as they were in the
 // PagedImage interface where it presumably was copied from). Unless there is a good reason not to, it
 // would be better to keep them private. I won't insist on further design improvements for code which 
@@ -174,19 +175,19 @@ private:
     casacore::Table itsTable;
     
     const casacore::rownr_t itsRow;
-    casacore::String itsConfig;
+    std::string itsConfig;
     // @brief MPI communicator the default MPI_COMM_SELF is assigned in the constructor (unless proper communicator is provided)
     MPI_Comm itsIOComms;
     int rank() const; 
     void setup(const casacore::TiledShape& shape, const casacore::rownr_t rowNumber, 
-               const casacore::String& filename, const casacore::CoordinateSystem& coordinateInfo);
-    void setup(const casacore::String& filename);
+               const std::string& filename, const casacore::CoordinateSystem& coordinateInfo);
+    void setup(const std::string& filename);
 };
 // The tcc include must be here and not after the namespace
 // otherwise the template definition in the tcc file must have 
 // askap::imageaccess::ADIOSImage<T>::blah(...) instead of
 // ADIOSImage<T>::blah(...)
-#include <synthesis/Images//ADIOSImage.tcc>
+#include "ADIOSImage.tcc"
 }
 #else
 #warning "Using ADIOSImage requires building casacore with ADIOS2 support. It also requires building casarest with -DHAVE_ADIOS2=YES"

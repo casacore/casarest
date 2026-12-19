@@ -30,6 +30,7 @@
 #define MSVIS_VISSETUTIL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
@@ -69,19 +70,19 @@ class VisSetUtil {
   
 public:
   // Calculate sensitivity
-  static void Sensitivity(VisSet &vs, Quantity& pointsourcesens, Double& relativesens,
-			  Double& sumwt);
+  static void Sensitivity(VisSet &vs, Quantity& pointsourcesens, double& relativesens,
+			  double& sumwt);
   static void Sensitivity(ROVisibilityIterator &vi, Quantity& pointsourcesens, 
-			  Double& relativesens,
-			  Double& sumwt);
+			  double& relativesens,
+			  double& sumwt);
   // Hanning smoothing of spectral channels
-  static void HanningSmooth(VisSet &vs, const String& dataCol="corrected", 
-			    const Bool& doFlagAndWeight=True);
-  static void HanningSmooth(VisibilityIterator &vi, const String& dataCol="corrected",
-			    const Bool& doFlagAndWeight=True);
+  static void HanningSmooth(VisSet &vs, const std::string& dataCol="corrected",
+			    const bool& doFlagAndWeight=true);
+  static void HanningSmooth(VisibilityIterator &vi, const std::string& dataCol="corrected",
+			    const bool& doFlagAndWeight=true);
   // Subtract/add model from/to corrected visibility data
-  static void UVSub(VisSet &vs, Bool reverse=False);
-  static void UVSub(VisibilityIterator &vs, Bool reverse=False);
+  static void UVSub(VisSet &vs, bool reverse=false);
+  static void UVSub(VisibilityIterator &vs, bool reverse=false);
 };
 
 } //# NAMESPACE CASACORE - END

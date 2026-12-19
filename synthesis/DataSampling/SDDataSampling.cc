@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <synthesis/DataSampling/SDDataSampling.h>
+#include <string>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -67,16 +68,16 @@ SDDataSampling::SDDataSampling(MeasurementSet& ms,
   Block<int> sort(1);
   sort[0] = MS::TIME;
   
-  Matrix<Int> noselection;
+  Matrix<int> noselection;
   VisSet vs(ms,sort,noselection);
   
   // First get the CoordinateSystem for the image and then find
   // the DirectionCoordinate
-  Int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
+  int directionIndex=coords.findCoordinate(Coordinate::DIRECTION);
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate directionCoord=coords.directionCoordinate(directionIndex);
 
-  Int lastRow = 0;
+  int lastRow = 0;
 
   MSPointingColumns mspc(ms.pointing());
 
@@ -92,19 +93,19 @@ SDDataSampling::SDDataSampling(MeasurementSet& ms,
   vi.originChunks();
   vi.origin();
 
-  Vector<Double> imagePos;
+  Vector<double> imagePos;
   imagePos = directionCoord.referenceValue();
 
-  Vector<Double> worldPos;
+  Vector<double> worldPos;
 
   MDirection imagePosMeas;
   MDirection worldPosMeas;
 
   // First try the POINTING sub-table
-  Int pointIndex=getIndex(mspc, vb.time()(0));
+  int pointIndex=getIndex(mspc, vb.time()(0));
   // If no valid POINTING entry, then use FIELD phase center
   ROMSColumns msc(ms);
-  if(pointIndex >= 0 || pointIndex < static_cast<Int>(mspc.time().nrow()))
+  if(pointIndex >= 0 || pointIndex < static_cast<int>(mspc.time().nrow()))
     worldPosMeas = mspc.directionMeas(pointIndex);
   else
     worldPosMeas = msc.field().phaseDirMeas(vb.fieldId());
@@ -114,53 +115,53 @@ SDDataSampling::SDDataSampling(MeasurementSet& ms,
   imagePosMeas = pointingToImage(worldPosMeas);
   directionCoord.setReferenceValue(imagePosMeas.getAngle().getValue());
 
-  Vector<Double> unitVec(2);
-  Int nx=shape(0);
-  Int ny=shape(1);
+  Vector<double> unitVec(2);
+  int nx=shape(0);
+  int ny=shape(1);
   unitVec(0)=nx/2;
   unitVec(1)=ny/2;
   directionCoord.setReferencePixel(unitVec);
   CoordinateSystem iCoords(coords);
   iCoords.replaceCoordinate(directionCoord, directionIndex);
 
-  TempImage<Float> PB(shape, iCoords);
+  TempImage<float> PB(shape, iCoords);
   PB.set(1.0);
 
   sj.applySquare(PB, PB, vb, 0);
   prf_p=PB.getSlice(IPosition(4, 0, 0, 0, 0),
-		    IPosition(4, nx, ny, 1, 1), True);
+		    IPosition(4, nx, ny, 1, 1), true);
 
   // Reset the direction coordinate
   directionCoord=coords.directionCoordinate(directionIndex);
   // Now fill in the data and position columns
-  ProgressMeter pm(1.0, Double(ms.nrow()), "Sampling Data", "", "", "", True);
+  ProgressMeter pm(1.0, double(ms.nrow()), "Sampling Data", "", "", "", true);
 
   // Loop over all visibilities
-  Int cohDone = 0;
-  Float sigmaVal=sigmaConst.getValue();
-  Vector<Double> xyPos(2);
+  int cohDone = 0;
+  float sigmaVal=sigmaConst.getValue();
+  Vector<double> xyPos(2);
 
-  Array<Float> dx(IPosition(2, 2, ms.nrow()));
+  Array<float> dx(IPosition(2, 2, ms.nrow()));
   dx=-1.0;
-  Array<Float> data(IPosition(1, ms.nrow()));
+  Array<float> data(IPosition(1, ms.nrow()));
   data=0.0;
-  Array<Float> sigma(IPosition(1, ms.nrow()));
+  Array<float> sigma(IPosition(1, ms.nrow()));
   sigma=-1.0;
 
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi++) {
-      for (Int row=0;row<vb.nRow();row++) {
-	Int pointIndex=getIndex(mspc, vb.time()(row));
-	if(pointIndex >= 0 || pointIndex < static_cast<Int>(mspc.time().nrow())){
+      for (int row=0;row<vb.nRow();row++) {
+	int pointIndex=getIndex(mspc, vb.time()(row));
+	if(pointIndex >= 0 || pointIndex < static_cast<int>(mspc.time().nrow())){
 	  imagePosMeas =
 	    pointingToImage(mspc.directionMeas(pointIndex));
 	  if(directionCoord.toPixel(xyPos, imagePosMeas)) {
 	    if((!vb.flagRow()(row))&&
 	       (vb.sigma()(row)>0.0)&&
-	       (Float(xyPos(0))>0.0)&&
-	       (Float(xyPos(1))>0.0)) {
-	      dx(IPosition(2, 0, lastRow)) = Float(xyPos(0));
-	      dx(IPosition(2, 1, lastRow)) = Float(xyPos(1));
+	       (float(xyPos(0))>0.0)&&
+	       (float(xyPos(1))>0.0)) {
+	      dx(IPosition(2, 0, lastRow)) = float(xyPos(0));
+	      dx(IPosition(2, 1, lastRow)) = float(xyPos(1));
 	      IPosition irow(1, lastRow);
 	      data(irow) = real(vb.correctedVisCube()(0,0,row));
 	      if(sigmaVal>0.0) {
@@ -175,7 +176,7 @@ SDDataSampling::SDDataSampling(MeasurementSet& ms,
 	}
       }
       cohDone+=vb.nRow();
-      pm.update(Double(cohDone));
+      pm.update(double(cohDone));
     }
   }
   if(lastRow==0) {
@@ -187,7 +188,7 @@ SDDataSampling::SDDataSampling(MeasurementSet& ms,
   dx_p.resize(IPosition(2, 2, lastRow)); 
   data_p.resize(IPosition(1, lastRow));  
   sigma_p.resize(IPosition(1, lastRow)); 
-  for (Int row=0;row<lastRow;row++) {
+  for (int row=0;row<lastRow;row++) {
     IPosition ip(2, 0, row);
     dx_p(ip)=dx(ip);
     ip(0)=1;
@@ -220,18 +221,18 @@ SDDataSampling::~SDDataSampling() {
 void SDDataSampling::ok() {
 }
 
-Int SDDataSampling::getIndex(const MSPointingColumns& mspc, const Double& time) {
-  Int start=lastIndex_p;
+int SDDataSampling::getIndex(const MSPointingColumns& mspc, const double& time) {
+  int start=lastIndex_p;
   // Search forwards
-  Int nrows=mspc.time().nrow();
-  for (Int i=start;i<nrows;i++) {
+  int nrows=mspc.time().nrow();
+  for (int i=start;i<nrows;i++) {
     if(abs(mspc.time()(i)-time) < mspc.interval()(i)) {
       lastIndex_p=i;
       return i;
     }
   }
   // Search backwards
-  for (Int i=start;i>=0;i--) {
+  for (int i=start;i>=0;i--) {
     if(abs(mspc.time()(i)-time) < mspc.interval()(i)) {
       lastIndex_p=i;
       return i;

@@ -26,6 +26,7 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/casa/Quanta/Euler.h>
 #include <casacore/casa/Quanta/RotMatrix.h>
@@ -73,7 +74,7 @@ ComponentFTMachine::ComponentFTMachine(const ComponentFTMachine& other)
 ComponentFTMachine::~ComponentFTMachine() {
 }
 
-void ComponentFTMachine::rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
+void ComponentFTMachine::rotateUVW(Matrix<double>& uvw, Vector<double>& dphase,
 				   const VisBuffer& vb,
 				   const MDirection& mDesired)
 {
@@ -88,15 +89,15 @@ void ComponentFTMachine::rotateUVW(Matrix<Double>& uvw, Vector<Double>& dphase,
   MeasFrame mFrame((MEpoch(Quantity(vb.time()(0), "s"))), mLocation_p);
 
   UVWMachine uvwMachine(mDesired, vb.phaseCenter(), mFrame,
-			False, True);
+			false, true);
 
   // Now we convert all rows and also calculate the
   // change in phase
-  uInt nrows=dphase.nelements();
-  Vector<Double> thisRow(3);
+  unsigned int nrows=dphase.nelements();
+  Vector<double> thisRow(3);
   thisRow=0.0;
-  uInt i;
-  for (uInt row=0;row<nrows;row++) {
+  unsigned int i;
+  for (unsigned int row=0;row<nrows;row++) {
     for (i=0;i<3;i++) thisRow(i)=uvw(i,row);
     uvwMachine.convertUVW(dphase(row), thisRow);
     for (i=0;i<3;i++) uvw(i,row)=thisRow(i);

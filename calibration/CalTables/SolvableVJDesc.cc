@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/SolvableVJDesc.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ArrColDesc.h>
 
@@ -48,7 +49,7 @@ SolvableVisJonesDesc::SolvableVisJonesDesc() : TimeVarVisJonesDesc(),
 
 //----------------------------------------------------------------------------
 
-SolvableVisJonesDesc::SolvableVisJonesDesc (const String& type) : 
+SolvableVisJonesDesc::SolvableVisJonesDesc (const std::string& type) :
   TimeVarVisJonesDesc (type), itsFitDesc()
 {
 // Constructor for time-variable VisJones calibration table description (v2.0)
@@ -118,11 +119,11 @@ TableDesc GJonesDelayRateSBDesc::calMainDesc()
   td.add (GJonesDesc::calMainDesc());
 
   //  Add PHASE_OFFSET, SB_DELAY, DELAY_RATE columns:
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::PHASE_OFFSET)));
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::SB_DELAY)));
-  td.addColumn (ArrayColumnDesc <Float> 
+  td.addColumn (ArrayColumnDesc <float>
                 (MSC::fieldName (MSC::DELAY_RATE)));
 
   return td;

@@ -29,6 +29,7 @@
 #define COMPONENTS_COMPONENTSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Complexfwd.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -41,7 +42,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 class DirectionCoordinate;
 class MVAngle;
 class RecordInterface;
-class String;
+
 
 // <summary>Base class for component shapes</summary>
 
@@ -144,7 +145,7 @@ public:
   // return the actual shape. The ident function returns it as a String.
   // <group>
   virtual ComponentType::Shape type() const = 0;
-  virtual const String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference direction
@@ -158,10 +159,10 @@ public:
   // are usually interpreted as the 1-sigma bounds in latitude/longitude and
   // implicitly assume a Gaussian distribution.
   // <group>
-  void setRefDirectionError(const Quantum<Double>& newRefDirErrLat, 
-			    const Quantum<Double>& newRefDirErrLong);
-  const Quantum<Double>& refDirectionErrorLat() const;
-  const Quantum<Double>& refDirectionErrorLong() const;
+  void setRefDirectionError(const Quantum<double>& newRefDirErrLat,
+			    const Quantum<double>& newRefDirErrLong);
+  const Quantum<double>& refDirectionErrorLat() const;
+  const Quantum<double>& refDirectionErrorLong() const;
   // </group>
 
   // copy direction info from that object to this object
@@ -170,7 +171,7 @@ public:
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-  virtual Double sample(const MDirection& direction,
+  virtual double sample(const MDirection& direction,
 			const MVAngle& pixelLatSize, 
 			const MVAngle& pixelLongSize) const = 0;
 
@@ -180,7 +181,7 @@ public:
   // available that uses the single pixel sample function described above.
   // However customised versions of this function will be more efficient as
   // intermediate values only need to be computed once.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
 		      const Vector<MDirection::MVType>& directions, 
 		      const MDirection::Ref& refFrame,
 		      const MVAngle& pixelLatSize,
@@ -199,8 +200,8 @@ public:
   // component. This means for symmetric components, where the reference
   // direction is at the centre, that the Fourier transform will always be
   // real.
-  virtual DComplex visibility(const Vector<Double>& uvw,
-			      const Double& frequency) const = 0;
+  virtual DComplex visibility(const Vector<double>& uvw,
+			      const double& frequency) const = 0;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. The observation frequency is the same for all the
@@ -210,17 +211,17 @@ public:
   // visibility function described above.  However customised versions of this
   // function may be more efficient as intermediate values only need to be
   // computed once.
-  virtual void visibility(Vector<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Double& frequency) const = 0;
+  virtual void visibility(Vector<DComplex>& scale, const Matrix<double>& uvw,
+			  const double& frequency) const = 0;
 
   //Same as above except for lots of frequencies too...scale rows is uvw points, columns
   // is frequency values
-  virtual void visibility(Matrix<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Vector<Double>& frequency) const = 0;
+  virtual void visibility(Matrix<DComplex>& scale, const Matrix<double>& uvw,
+			  const Vector<double>& frequency) const = 0;
 
   // determine whether the shape is symmetric or not. If it is then all the
   // scale factors returned by the visibility functions will be real numbers.
-  virtual Bool isSymmetric() const = 0;
+  virtual bool isSymmetric() const = 0;
 
   // Return a pointer to a copy of the derived object upcast to a
   // ComponentShape object. The class that uses this function is responsible
@@ -232,13 +233,13 @@ public:
   // functions provide a way to set/get the error (nominally 1-sigma in an
   // implicit Gaussian distribution) in the corresponding parameter.
   // <group>
-  virtual uInt nParameters() const = 0;
-  virtual void setParameters(const Vector<Double>& newParms) = 0;
-  virtual Vector<Double> parameters() const = 0;
-  virtual void setErrors(const Vector<Double>& newErrs) = 0;
-  virtual Vector<Double> errors() const = 0;
-  virtual Vector<Double> optParameters() const = 0;
-  virtual void setOptParameters(const Vector<Double>& newOptParms) = 0;
+  virtual unsigned int nParameters() const = 0;
+  virtual void setParameters(const Vector<double>& newParms) = 0;
+  virtual Vector<double> parameters() const = 0;
+  virtual void setErrors(const Vector<double>& newErrs) = 0;
+  virtual Vector<double> errors() const = 0;
+  virtual Vector<double> optParameters() const = 0;
+  virtual void setOptParameters(const Vector<double>& newOptParms) = 0;
   // </group>
 
   // These functions convert between a record and a ComponentShape. This way
@@ -251,9 +252,9 @@ public:
   // measure.  The interpretation of all other fields depends on the specific
   // component shape used.
   // <group>
-  virtual Bool fromRecord(String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record) = 0;
-  virtual Bool toRecord(String& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			RecordInterface& record) const = 0;
   // </group>
 
@@ -265,7 +266,7 @@ public:
   // the existing ones. If there is any problem parsing the record then an
   // error message is appended to the supplied string and the function returns
   // False.
-  virtual Bool convertUnit(String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const RecordInterface& record) = 0;
   
   // Return the shape that the supplied record represents. The
@@ -274,29 +275,29 @@ public:
   // (which contains a string) could not be translated into a known
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::Shape getType(String& errorMessage,
+  static ComponentType::Shape getType(std::string& errorMessage,
 				      const RecordInterface& record);
 
   // Convert component shape to absolute pixels.  The returned
   // vector is the longitude and latitude location in absolute pixels.
-  virtual Vector<Double> toPixel (const DirectionCoordinate& dirCoord) const;
+  virtual Vector<double> toPixel (const DirectionCoordinate& dirCoord) const;
 
   // Fill the shape direction from the vector (longitude and latitude
   // in absolute pixels).  The return value is always True.
-  virtual Bool fromPixel (const Vector<Double>& parameters,
+  virtual bool fromPixel (const Vector<double>& parameters,
                           const DirectionCoordinate& dirCoord);
 
   // Function which checks the internal data of this class for correct
   // dimensionality and consistant values. Returns True if everything is fine
   // otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
   // Return a pointer to the object. All subclasses must implement. 
   virtual const ComponentShape* getPtr() const = 0;
 
   // Return a nicely formatted string describing the component's size.
   // All subclasses must implement.
-  virtual String sizeToString() const = 0;
+  virtual std::string sizeToString() const = 0;
 
 protected:
   // The constructors and assignment operator are protected as only derived
@@ -317,25 +318,25 @@ protected:
 
   //# Try and decide if the two reference directions are different, as the
   //# MeasRef<T>::operator== function is too restrictive.
-  static Bool differentRefs(const MeasRef<MDirection>& ref1,
+  static bool differentRefs(const MeasRef<MDirection>& ref1,
 			    const MeasRef<MDirection>& ref2);
 
   // returns True if the quantum is not a non-negative angular quantity
-  static Bool badError(const Quantum<Double>& quantum);
+  static bool badError(const Quantum<double>& quantum);
 
   // Turns the specified field in the specified record into an Quantum 
   // with angular units
-  static Bool fromAngQRecord(Quantum<Double>& returnValue, 
-			     String& errorMessage,
-			     const String& fieldString, 
+  static bool fromAngQRecord(Quantum<double>& returnValue,
+			     std::string& errorMessage,
+			     const std::string& fieldString,
 			     const RecordInterface& record);
 
 private:
   //# The reference direction of the component
   MDirection itsDir;
   //# The errors in the reference direction of the component in radians
-  Quantum<Double> itsDirErrLat;
-  Quantum<Double> itsDirErrLong;
+  Quantum<double> itsDirErrLat;
+  Quantum<double> itsDirErrLong;
 };
 
 } //# NAMESPACE CASACORE - END

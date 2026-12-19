@@ -30,6 +30,7 @@
 #define COMPONENTS_POINTSHAPE_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -40,7 +41,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 class MVAngle;
 class MDirection;
 class RecordInterface;
-class String;
+
 
 // <summary>A shape where emission comes from only one direction</summary>
 
@@ -175,14 +176,14 @@ public:
   // size centered on the specified direction. Because this is a point shape
   // the returned value is either zero or one.  It is one if the specified
   // direction is less than half a pixelSize away from the reference direction.
-  virtual Double sample(const MDirection& direction, 
+  virtual double sample(const MDirection& direction,
 			const MVAngle& pixelLatSize,
 			const MVAngle& pixelLongSize) const;
 
   // Same as the previous function except that many directions can be sampled
   // at once. The reference frame and pixel size must be the same for all the
   // specified directions. This is a customised version.
-  virtual void sample(Vector<Double>& scale, 
+  virtual void sample(Vector<double>& scale,
 		      const Vector<MDirection::MVType>& directions, 
 		      const MDirection::Ref& refFrame, 
 		      const MVAngle& pixelLatSize,
@@ -199,23 +200,23 @@ public:
   // component. Hence the returned value is always a constant real value of
   // one.  The input arguments are ignored except in debug mode where the
   // length of the uvw Vector and sign of the frequency variable are checked.
-  virtual DComplex visibility(const Vector<Double>& uvw,
-			      const Double& frequency) const;
+  virtual DComplex visibility(const Vector<double>& uvw,
+			      const double& frequency) const;
 
   // Same as the previous function except that many (u,v,w) points can be
   // sampled at once. As with the previous function the returned value is
   // always a constant real vector of one.  The input arguments are ignored
   // except in debug mode where the shape of the uvw Matrix and the scale
   // Vector are checked as is the  sign of the frequency variable.
-  virtual void visibility(Vector<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Double& frequency) const;
+  virtual void visibility(Vector<DComplex>& scale, const Matrix<double>& uvw,
+			  const double& frequency) const;
 
   //Same as above except with many frequencies
-  virtual void visibility(Matrix<DComplex>& scale, const Matrix<Double>& uvw,
-			  const Vector<Double>& frequency) const;
+  virtual void visibility(Matrix<DComplex>& scale, const Matrix<double>& uvw,
+			  const Vector<double>& frequency) const;
 
   // A point shape is symmetric so this function always returns True;
-  virtual Bool isSymmetric() const;
+  virtual bool isSymmetric() const;
 
   // Return a pointer to a copy of this object upcast to a ComponentShape
   // object. The class that uses this function is responsible for deleting the
@@ -230,13 +231,13 @@ public:
   // <src>parameters</src> and <src>errors</src> functions will always return
   // zero length Vectors.
   // <group>
-  virtual uInt nParameters() const;
-  virtual void setParameters(const Vector<Double>& newParms);
-  virtual Vector<Double> parameters() const;
-  virtual void setErrors(const Vector<Double>& newParms);
-  virtual Vector<Double> errors() const;
-  virtual Vector<Double> optParameters() const;
-  virtual void setOptParameters(const Vector<Double>& newOptParms);
+  virtual unsigned int nParameters() const;
+  virtual void setParameters(const Vector<double>& newParms);
+  virtual Vector<double> parameters() const;
+  virtual void setErrors(const Vector<double>& newParms);
+  virtual Vector<double> errors() const;
+  virtual Vector<double> optParameters() const;
+  virtual void setOptParameters(const Vector<double>& newOptParms);
   // </group>
 
   // This functions convert between a Record and a PointShape. These functions
@@ -244,31 +245,31 @@ public:
   // the synopsis above.  They return False if the supplied Record is malformed
   // and append an error message to the supplied String giving the reason.
   // <group>
-  virtual Bool fromRecord(String& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const RecordInterface& record);
-  virtual Bool toRecord(String& errorMessage, RecordInterface& record) const;
+  virtual bool toRecord(std::string& errorMessage, RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the component to the specified units. As a point
   // component has no parameters this function does nothing and always returns
   // True.
-  virtual Bool convertUnit(String&, const RecordInterface&);
+  virtual bool convertUnit(std::string&, const RecordInterface&);
 
 
 
   // Function which checks the internal data of this class for consistent
   // values. Returns True if everything is fine otherwise returns False.
-  virtual Bool ok() const;
+  virtual bool ok() const;
 
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
 
-  virtual String sizeToString() const;
+  virtual std::string sizeToString() const;
 
 private:
 
 // FInd out if a direction is located within a pixel 
-   Double dirIsInPixel (Double longSize, Double latSize, Double nearSize,
+   double dirIsInPixel (double longSize, double latSize, double nearSize,
                                     const MDirection::MVType& dirValue,
                                     const MDirection::MVType* compDirValue) const;
 };

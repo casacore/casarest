@@ -27,6 +27,8 @@
 
 
 #include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/MeasurementComponents/WBCleanImageSkyModel.h>
 #include <synthesis/MeasurementEquations/CubeSkyEquation.h>
 #include <casacore/casa/OS/File.h>
@@ -70,7 +72,7 @@ WBCleanImageSkyModel::WBCleanImageSkyModel()
   refFrequency_p=1.42e+09;
   scaleSizes_p.resize(0);
 };
-  WBCleanImageSkyModel::WBCleanImageSkyModel(const Int ntaylor,const Int nscales,const Double reffreq)
+  WBCleanImageSkyModel::WBCleanImageSkyModel(const int ntaylor,const int nscales,const double reffreq)
 {
   initVars();
   nscales_p=nscales;
@@ -78,7 +80,7 @@ WBCleanImageSkyModel::WBCleanImageSkyModel()
   refFrequency_p=reffreq;
   scaleSizes_p.resize(0);
 };
-  WBCleanImageSkyModel::WBCleanImageSkyModel(const Int ntaylor,const Vector<Float>& userScaleSizes,const Double reffreq)
+  WBCleanImageSkyModel::WBCleanImageSkyModel(const int ntaylor,const Vector<float>& userScaleSizes,const double reffreq)
 {
   initVars();
   if(userScaleSizes.nelements()==0)  os << "No scales set !" << LogIO::WARN;
@@ -86,14 +88,14 @@ WBCleanImageSkyModel::WBCleanImageSkyModel()
   {
     nscales_p=userScaleSizes.nelements()+1;
     scaleSizes_p.resize(nscales_p);
-    for(Int i=1;i<nscales_p;i++) scaleSizes_p[i] = userScaleSizes[i-1];
+    for(int i=1;i<nscales_p;i++) scaleSizes_p[i] = userScaleSizes[i-1];
     scaleSizes_p[0]=0.0;
   }
   else
   {
     nscales_p=userScaleSizes.nelements();
     scaleSizes_p.resize(nscales_p);
-    for(Int i=0;i<nscales_p;i++) scaleSizes_p[i] = userScaleSizes[i];
+    for(int i=0;i<nscales_p;i++) scaleSizes_p[i] = userScaleSizes[i];
   }
   ntaylor_p=ntaylor;
   refFrequency_p=reffreq;
@@ -105,9 +107,9 @@ void WBCleanImageSkyModel::initVars()
   ddbg=1; // output per iteration
   tdbg=0;
   
-  modified_p=True;
-  memoryMB_p = Double(HostInfo::memoryTotal(true)/1024)/(2.0);
-  donePSF_p=False;
+  modified_p=true;
+  memoryMB_p = double(HostInfo::memoryTotal(true)/1024)/(2.0);
+  donePSF_p=false;
 
   numbermajorcycles_p=0;
   nfields_p=1;
@@ -130,11 +132,11 @@ WBCleanImageSkyModel::~WBCleanImageSkyModel()
 /*************************************
  *          Solver
  *************************************/
-Bool WBCleanImageSkyModel::solve(SkyEquation& se) 
+bool WBCleanImageSkyModel::solve(SkyEquation& se)
 {
 	os << "MSMFS algorithm (v2.3) with " << ntaylor_p << " Taylor coefficients and Reference Frequency of " << refFrequency_p  << " Hz" << LogIO::POST;
-	Int stopflag=0;
-	Int nchan=0,npol=0;
+	int stopflag=0;
+	int nchan=0,npol=0;
 
 	/* Gather shape information */
 	nmodels_p = numberOfModels();
@@ -156,7 +158,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
         AlwaysAssert(nfields_p==1, AipsError);
 
         /* Current restriction : one pol and one chan-plane */
-	for(Int model=0;model<nmodels_p;model++)
+	for(int model=0;model<nmodels_p;model++)
 	{
 	  nx = image(model).shape()(0);
 	  ny = image(model).shape()(1);
@@ -169,11 +171,11 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	}
 
         /* Check if each field is solveable (not sure what this means) */
-	for(Int field=0;field<=nfields_p;field++)
+	for(int field=0;field<=nfields_p;field++)
 	  if( !isSolveable(getModelIndex(field,0)) ) 
 	  {
 		  os << "No more processing on this field" << LogIO::POST;
-		  return True;
+		  return true;
 	  }
 	
 	/* Calculate the initial residual image for all models. */
@@ -188,8 +190,8 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	if(lc_p.nelements()==0)
 	{
 		lc_p.resize(nfields_p);
-                Bool state=True;
-		for(Int thismodel=0;thismodel<nfields_p;thismodel++)
+                bool state=true;
+		for(int thismodel=0;thismodel<nfields_p;thismodel++)
 		{
 			lc_p[thismodel].setscales(scaleSizes_p);
 			lc_p[thismodel].setntaylorterms(ntaylor_p);
@@ -202,7 +204,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 		  lc_p.resize(0);
 		  //                  os << "Could not initialize MS-MFS minor cycle" << LogIO::EXCEPTION;
                   os << LogIO::SEVERE << "Could not initialize MS-MFS minor cycle" << LogIO::POST;
-                  return False;
+                  return false;
 		}
 	}
 
@@ -210,7 +212,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	if(!donePSF_p)
 	{
   	    /* Resize the work arrays to calculate extra PSFs */
-	    Int original_nmodels = nmodels_p;
+	    int original_nmodels = nmodels_p;
 	    nmodels_p = original_nmodels + nfields_p * (ntaylor_p - 1);
 	    resizeWorkArrays(nmodels_p);
 
@@ -229,14 +231,14 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	    }
 
 	    /* Send all 2N-1 PSFs into the MultiTermLatticeCleaner */
-	    for(Int thismodel=0;thismodel<nfields_p;thismodel++)
+	    for(int thismodel=0;thismodel<nfields_p;thismodel++)
 	    {
-	      for (Int order=0;order<2*ntaylor_p-1;order++)
+	      for (int order=0;order<2*ntaylor_p-1;order++)
 	      {
 	        // This should be doing a reference only. Make sure of this.
-	        Matrix<Float> tempMat;
-	        Array<Float> tempArr;
-                (PSF(getModelIndex(thismodel,order))).get(tempArr,True);
+	        Matrix<float> tempMat;
+	        Array<float> tempArr;
+                (PSF(getModelIndex(thismodel,order))).get(tempArr,true);
                 tempMat.reference(tempArr);
   
 	        lc_p[thismodel].setpsf( order , tempMat ); 
@@ -248,7 +250,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	    resizeWorkArrays(nmodels_p);
             ///// TODO : Make sure this releases memory as it is supposed to.	   
 
-	    donePSF_p=True;
+	    donePSF_p=true;
 	}
 	
 	/* Return if niter=0 */
@@ -256,19 +258,19 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	if(adbg) cout << "NumberIterations - before any cycles: " << numberIterations() << endl;
 	if(numberIterations() < 1)
 	{
-		return True;
+		return true;
 	}
 
 	/* Set up the Mask image */
-	for(Int thismodel=0;thismodel<nfields_p;thismodel++)
+	for(int thismodel=0;thismodel<nfields_p;thismodel++)
 	{
 	  if(hasMask(getModelIndex(thismodel,0))) 
 	  {
 	    os << "Sending in the mask" << LogIO::POST;
 
-            Matrix<Float> tempMat;
-            Array<Float> tempArr;
-            (mask(getModelIndex(thismodel,0))).get(tempArr,True);
+            Matrix<float> tempMat;
+            Array<float> tempArr;
+            (mask(getModelIndex(thismodel,0))).get(tempArr,true);
             tempMat.reference(tempArr);
 
 	    lc_p[thismodel].setmask( tempMat );
@@ -282,17 +284,17 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
            major cycle...) is a bit of a mess. Needs cleanup. Right now, hard-coded for
            nfields=1 */
         previous_maxresidual_p=1e+10;
-	Int index=0;
-        Float fractionOfPsf=0.1;
-        Int iterationcount=0;
-        Int moreiterations=0;
-        Int thiscycleniter=0;
-	for(Int itercountmaj=0;itercountmaj<1000;itercountmaj++)
+	int index=0;
+        float fractionOfPsf=0.1;
+        int iterationcount=0;
+        int moreiterations=0;
+        int thiscycleniter=0;
+	for(int itercountmaj=0;itercountmaj<1000;itercountmaj++)
 	{
           numbermajorcycles_p ++;
           os << "**** Major Cycle " << numbermajorcycles_p << LogIO::POST;
           thiscycleniter=0;
-	  for(Int thismodel=0;thismodel<nfields_p;thismodel++) // For now, nfields_p=1 always.
+	  for(int thismodel=0;thismodel<nfields_p;thismodel++) // For now, nfields_p=1 always.
 	    {
              /* Compute stopping threshold for this major cycle */
              stopflag = computeFluxLimit(thismodel,fractionOfPsf);
@@ -313,18 +315,18 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
              //lc_p[thismodel].setcontrol(CleanEnums::MULTISCALE, moreiterations, cyclethreshold, Quantity(threshold(),"Jy"));
 		
 	     /* Send in the current model and residual */
-	     for (Int order=0;order<ntaylor_p;order++)
+	     for (int order=0;order<ntaylor_p;order++)
 	     {
 	        index = getModelIndex(thismodel,order);
 
-                Matrix<Float> tempMat;
-                Array<Float> tempArr;
+                Matrix<float> tempMat;
+                Array<float> tempArr;
         
-                (residual(index)).get(tempArr,True);
+                (residual(index)).get(tempArr,true);
                 tempMat.reference(tempArr);
 		lc_p[thismodel].setresidual(order,tempMat); 
 		
-                (image(index)).get(tempArr,True);
+                (image(index)).get(tempArr,true);
                 tempMat.reference(tempArr);
                 lc_p[thismodel].setmodel(order,tempMat); 
 	     }
@@ -344,10 +346,10 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
              iterationcount += thiscycleniter;
 
 	     /* Get out the updated model */
-	     for (Int order=0;order<ntaylor_p;order++)
+	     for (int order=0;order<ntaylor_p;order++)
 	     {
 	        index = getModelIndex(thismodel,order);
-                Matrix<Float> tempMod;
+                Matrix<float> tempMod;
                 lc_p[thismodel].getmodel(order,tempMod);
                 image(index).put(tempMod);
 	     }           
@@ -372,7 +374,7 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
 	   {
 	       os << "Calculating final residual images..." << LogIO::POST;
 	      /* Call 'solveResiduals' with modelToMS = True to write the model to the MS */
-	       solveResiduals(se,True);
+	       solveResiduals(se,true);
                break;
 	   }
 	   else 
@@ -391,8 +393,8 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
         /* stopflag=-1 -> stopped because number of iterations was reached */
         /* stopflag=-2 -> stopped because of singular Hessian */
         /* stopflag=0 -> reached maximum number of major-cycle iterations !! */
-	if(stopflag>0) return(True);
-	else return(False);
+	if(stopflag>0) return(true);
+	else return(false);
 } // END OF SOLVE
 
 
@@ -403,15 +405,15 @@ Bool WBCleanImageSkyModel::solve(SkyEquation& se)
               TODO : Perhaps move this function back into MTMC. 
                           (It was brought out to conform to the other devonvolvers..)
 */
-Float WBCleanImageSkyModel::computeFluxLimit(Int model,Float &fractionOfPsf)
+float WBCleanImageSkyModel::computeFluxLimit(int model,float &fractionOfPsf)
 {
   LogIO os(LogOrigin("WBCleanImageSkyModel", "computeFluxLimit", WHERE));
-  Float maxres=0.0,maxval=0.0,minval=0.0;
+  float maxres=0.0,maxval=0.0,minval=0.0;
 
    /* Measure the peak residual */
-  Float index = getModelIndex(model,0);
-  Array<Float> tempArr;
-  (residual(index)).get(tempArr,True);
+  float index = getModelIndex(model,0);
+  Array<float> tempArr;
+  (residual(index)).get(tempArr,true);
   IPosition maxpos(tempArr.shape()),minpos(tempArr.shape());
   minMax(minval,maxval, minpos, maxpos,tempArr);
   maxres = maxval;
@@ -433,7 +435,7 @@ Float WBCleanImageSkyModel::computeFluxLimit(Int model,Float &fractionOfPsf)
 
   /* Find PSF sidelobe level */
   /* abs(min of the PSF) will be treated as the max sidelobe level */
-  (PSF(index)).get(tempArr,True);
+  (PSF(index)).get(tempArr,true);
   minMax(minval,maxval, minpos, maxpos,tempArr);
 
   fractionOfPsf = min(cycleMaxPsfFraction_p, cycleFactor_p * abs(minval));
@@ -452,7 +454,7 @@ Float WBCleanImageSkyModel::computeFluxLimit(Int model,Float &fractionOfPsf)
 /***********************************************************************/
 /***********************************************************************/
 ///// Write alpha and beta to disk. Calculate from smoothed model + residuals.
-Int WBCleanImageSkyModel::writeResultsToDisk()
+int WBCleanImageSkyModel::writeResultsToDisk()
 {
   if(ntaylor_p<=1) return 0;
 
@@ -460,88 +462,88 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
 //  if(ntaylor_p==2) os << "Calculating Spectral Index" << LogIO::POST;
 //  if(ntaylor_p>2) os << "Calculating Spectral Index and Curvature" << LogIO::POST;
   
-  PtrBlock<TempLattice<Float>* > smoothed;
+  Block<TempLattice<float>* > smoothed;
   if(ntaylor_p>2) smoothed.resize(3);
   else if(ntaylor_p==2) smoothed.resize(2);
 
   Quantity bmaj=0.0,bmin=0.0,bpa=0.0;
-  Int index=0;
+  int index=0;
   
-  for(Int model=0;model<nfields_p;model++)
+  for(int model=0;model<nfields_p;model++)
   {
 
-    String alphaname,betaname;
-    if(  ( (imageNames[0]).substr( (imageNames[0]).length()-3 , 3 ) ).matches("tt0") )
+    std::string alphaname,betaname;
+    if(  imageNames[0].ends_with("tt0") )
     {
 	    alphaname = (imageNames[0]).substr(0,(imageNames[0]).length()-3) + "alpha";
 	    betaname = (imageNames[0]).substr(0,(imageNames[0]).length()-3) + "beta";
     }
     else
     {
-            alphaname = (imageNames[0]) +  String(".alpha");
-            betaname = (imageNames[0]) +  String(".beta");
+            alphaname = (imageNames[0]) +  std::string(".alpha");
+            betaname = (imageNames[0]) +  std::string(".beta");
     }
   
     StokesImageUtil::FitGaussianPSF(PSF(model), bmaj, bmin, bpa);
 
     /* Create empty alpha image */
-    PagedImage<Float> imalpha(image(model).shape(),image(model).coordinates(),alphaname); 
+    PagedImage<float> imalpha(image(model).shape(),image(model).coordinates(),alphaname);
     imalpha.set(0.0);
     
 
     /* Apply Inverse Hessian to the residuals */
     IPosition gip(4,image(model).shape()[0],image(model).shape()[1],1,1);
-    Matrix<Double> invhessian;
+    Matrix<double> invhessian;
     lc_p[model].getinvhessian(invhessian);
     //cout << "Inverse Hessian : " << invhessian << endl;
 
-    Int tindex;
+    int tindex;
     LatticeExprNode len_p;
-    PtrBlock<TempLattice<Float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
-    for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
+    Block<TempLattice<float>* > coeffresiduals(ntaylor_p); //,smoothresiduals(ntaylor_p);
+    for(int taylor1=0;taylor1<ntaylor_p;taylor1++)
     {
-	coeffresiduals[taylor1] = new TempLattice<Float>(gip,memoryMB_p);
+	coeffresiduals[taylor1] = new TempLattice<float>(gip,memoryMB_p);
     }
     
     /* Apply the inverse Hessian to the residuals */
-    for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
+    for(int taylor1=0;taylor1<ntaylor_p;taylor1++)
     {
 	    len_p = LatticeExprNode(0.0);
-	    for(Int taylor2=0;taylor2<ntaylor_p;taylor2++)
+	    for(int taylor2=0;taylor2<ntaylor_p;taylor2++)
 	    {
                     tindex = getModelIndex(model,taylor2);
-		    len_p = len_p + LatticeExprNode((Float)(invhessian)(taylor1,taylor2)*(residual(tindex)));
+		    len_p = len_p + LatticeExprNode((float)(invhessian)(taylor1,taylor2)*(residual(tindex)));
 	    }
-	    (*coeffresiduals[taylor1]).copyData(LatticeExpr<Float>(len_p));
+	    (*coeffresiduals[taylor1]).copyData(LatticeExpr<float>(len_p));
     }
     
     /* Smooth the model images and add the above coefficient residuals */
-    for(uInt i=0;i<smoothed.nelements();i++)
+    for(unsigned int i=0;i<smoothed.nelements();i++)
     {
-	    smoothed[i] = new TempLattice<Float>(gip,memoryMB_p);
+	    smoothed[i] = new TempLattice<float>(gip,memoryMB_p);
   
 	    index = getModelIndex(model,i);
-	    LatticeExpr<Float> cop(image(index));
+	    LatticeExpr<float> cop(image(index));
 	    imalpha.copyData(cop);
 	    StokesImageUtil::Convolve(imalpha, bmaj, bmin, bpa);
 	    //LatticeExpr<Float> le(imalpha); 
-	    LatticeExpr<Float> le(imalpha+( *coeffresiduals[i] )); 
+	    LatticeExpr<float> le(imalpha+( *coeffresiduals[i] ));
 	    (*smoothed[i]).copyData(le);
     }
 
 
     /* Create a mask - make this adapt to the signal-to-noise */
     LatticeExprNode leMaxRes=max(residual( getModelIndex(model,0) ));
-    Float maxres = leMaxRes.getFloat();
+    float maxres = leMaxRes.getFloat();
     // Threshold is either 10% of the peak residual (psf sidelobe level) or 
     // user threshold, if deconvolution has gone that deep.
-    Float specthreshold = MAX( threshold()*5 , maxres/5.0 );
+    float specthreshold = MAX( threshold()*5 , maxres/5.0 );
     os << "Calculating spectral parameters for  Intensity > MAX(threshold*5,peakresidual/5) = " << specthreshold << " Jy/beam" << LogIO::POST;
-    LatticeExpr<Float> mask1(iif((*smoothed[0])>(specthreshold),1.0,0.0));
-    LatticeExpr<Float> mask0(iif((*smoothed[0])>(specthreshold),0.0,1.0));
+    LatticeExpr<float> mask1(iif((*smoothed[0])>(specthreshold),1.0,0.0));
+    LatticeExpr<float> mask0(iif((*smoothed[0])>(specthreshold),0.0,1.0));
 
     /* Calculate alpha and beta */
-    LatticeExpr<Float> alphacalc( ((*smoothed[1])*mask1)/((*smoothed[0])+(mask0)) );
+    LatticeExpr<float> alphacalc( ((*smoothed[1])*mask1)/((*smoothed[0])+(mask0)) );
     imalpha.copyData(alphacalc);
     
     ImageInfo ii = imalpha.imageInfo();
@@ -554,10 +556,10 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
 
     if(ntaylor_p>2)
     {
-      PagedImage<Float> imbeta(image(model).shape(),image(model).coordinates(),betaname); 
+      PagedImage<float> imbeta(image(model).shape(),image(model).coordinates(),betaname);
       imbeta.set(0.0);
 
-      LatticeExpr<Float> betacalc( ((*smoothed[2])*mask1)/((*smoothed[0])+(mask0))-0.5*(imalpha)*(imalpha-1.0) );
+      LatticeExpr<float> betacalc( ((*smoothed[2])*mask1)/((*smoothed[0])+(mask0))-0.5*(imalpha)*(imalpha-1.0) );
       imbeta.copyData(betacalc);
       
       imbeta.setImageInfo(ii);
@@ -585,8 +587,8 @@ Int WBCleanImageSkyModel::writeResultsToDisk()
     
 
     /* Clean up temp arrays */
-    for(uInt i=0;i<smoothed.nelements();i++) if(smoothed[i]) delete smoothed[i];
-    for(uInt i=0;i<coeffresiduals.nelements();i++) 
+    for(unsigned int i=0;i<smoothed.nelements();i++) if(smoothed[i]) delete smoothed[i];
+    for(unsigned int i=0;i<coeffresiduals.nelements();i++)
     {
 	    if(coeffresiduals[i]) delete coeffresiduals[i];
     }
@@ -599,11 +601,11 @@ return 0;
 /*************************************
  *          Make Residuals and compute the current peak  
  *************************************/
-Bool WBCleanImageSkyModel::solveResiduals(SkyEquation& se, Bool modelToMS) 
+bool WBCleanImageSkyModel::solveResiduals(SkyEquation& se, bool modelToMS)
 {
-        makeNewtonRaphsonStep(se,False,modelToMS);
+        makeNewtonRaphsonStep(se,false,modelToMS);
 	
-	return True;
+	return true;
 }
 /***********************************************************************/
 
@@ -613,27 +615,27 @@ Bool WBCleanImageSkyModel::solveResiduals(SkyEquation& se, Bool modelToMS)
 // Currently - all normalized by ggS from taylor0.
 // SAME WITH MAKE_SPECTRAL_PSFS
 
-Bool WBCleanImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool incremental, Bool modelToMS) 
+bool WBCleanImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, bool incremental, bool modelToMS)
 {
   LogIO os(LogOrigin("WBCleanImageSkyModel", "makeNewtonRaphsonStep"));
   se.gradientsChiSquared(incremental, modelToMS);
 
-  Int index=0;
-  for(Int thismodel=0;thismodel<nfields_p;thismodel++) 
+  int index=0;
+  for(int thismodel=0;thismodel<nfields_p;thismodel++)
   {
-    for(Int taylor=0;taylor<ntaylor_p;taylor++)
+    for(int taylor=0;taylor<ntaylor_p;taylor++)
     {
       /* Normalize by the Taylor 0 weight image */
       index = getModelIndex(thismodel,taylor);
       //LatticeExpr<Float> le(iif(ggS(index)>(0.0), -gS(index)/ggS(index), 0.0));
-      LatticeExpr<Float> le(iif(ggS(thismodel)>(0.0), -gS(index)/ggS(thismodel), 0.0));
+      LatticeExpr<float> le(iif(ggS(thismodel)>(0.0), -gS(index)/ggS(thismodel), 0.0));
       residual(index).copyData(le);
       
-      //storeAsImg(String("TstRes.")+String::toString(thismodel)+String(".")+String::toString(taylor),residual(index));
+      //storeAsImg(String("TstRes.")+casacore::ValueToString(thismodel)+String(".")+casacore::ValueToString(taylor),residual(index));
     }
   }
-  modified_p=False;
-  return True;
+  modified_p=false;
+  return true;
 }
 
 /*************************************
@@ -641,13 +643,13 @@ Bool WBCleanImageSkyModel::makeNewtonRaphsonStep(SkyEquation& se, Bool increment
  *************************************/
 // The normalization ignores that done in makeSimplePSFs in the Sky Eqn
 // and recalculates it from gS and ggS.
-Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se) 
+int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se)
 {
   LogIO os(LogOrigin("WBCleanImageSkyModel", "makeSpectralPSFs"));
   if(!donePSF_p)
   {
     //make sure the psf images are made
-    for (Int thismodel=0;thismodel<nmodels_p;thismodel++) 
+    for (int thismodel=0;thismodel<nmodels_p;thismodel++)
     {
       PSF(thismodel);
     }
@@ -657,17 +659,17 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se)
   se.makeApproxPSF(psf_p);  
 
   // Normalize
-  Float normfactor=1.0;
-  Int index=0;
-  for (Int thismodel=0;thismodel<nfields_p;thismodel++) 
+  float normfactor=1.0;
+  int index=0;
+  for (int thismodel=0;thismodel<nfields_p;thismodel++)
   {
      normfactor=1.0;
-     for(Int taylor=0;taylor<2*ntaylor_p-1;taylor++)
+     for(int taylor=0;taylor<2*ntaylor_p-1;taylor++)
      {
 	/* Normalize by the Taylor 0 weight image */
  	index = getModelIndex(thismodel,taylor);
 	//LatticeExpr<Float> le(iif(ggS(index)>(0.0), gS(index)/ggS(index), 0.0));
-	LatticeExpr<Float> le(iif(ggS(thismodel)>(0.0), gS(index)/ggS(thismodel), 0.0));
+	LatticeExpr<float> le(iif(ggS(thismodel)>(0.0), gS(index)/ggS(thismodel), 0.0));
 	PSF(index).copyData(le);
 	if(taylor==0)
 	{ 
@@ -675,13 +677,13 @@ Int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se)
 	  normfactor = maxPSF.getFloat();
 	  if(adbg) os << "Normalize PSFs for field " << thismodel << " by " << normfactor << LogIO::POST;
 	}
-	LatticeExpr<Float> lenorm(PSF(index)/normfactor);
+	LatticeExpr<float> lenorm(PSF(index)/normfactor);
 	PSF(index).copyData(lenorm);
 	LatticeExprNode maxPSF2=max(PSF(index));
-        Float maxpsf=maxPSF2.getFloat();
+        float maxpsf=maxPSF2.getFloat();
 	if(adbg) os << "Psf for Model " << thismodel << " and Taylor " << taylor << " has peak " << maxpsf << LogIO::POST;
 
-	//storeAsImg(String("TstPsf.")+String::toString(thismodel)+String(".")+String::toString(taylor),PSF(index));
+	//storeAsImg(String("TstPsf.")+casacore::ValueToString(thismodel)+String(".")+casacore::ValueToString(taylor),PSF(index));
      }
      
      index = getModelIndex(thismodel,0);
@@ -729,13 +731,13 @@ Int WBCleanImageSkyModel::storeTLAsImg(String fileName, TempLattice<Complex> &TL
   Resize Work Arrays to calculate extra PSFs.
   (Resizing back to a shorter list must free memory correctly).
   *************************/
-Bool WBCleanImageSkyModel::resizeWorkArrays(Int length)
+bool WBCleanImageSkyModel::resizeWorkArrays(int length)
 {
-   Int originallength = gS_p.nelements();
+   int originallength = gS_p.nelements();
   
    if(length < originallength) // Clean up extra arrays
    {
-     for(Int i = length; i < originallength; ++i)
+     for(int i = length; i < originallength; ++i)
      {
 	if(psf_p[i]){delete psf_p[i]; psf_p[i]=0;}
 	if(image_p[i]){delete image_p[i]; image_p[i]=0;}
@@ -747,23 +749,23 @@ Bool WBCleanImageSkyModel::resizeWorkArrays(Int length)
      }
    }
 
-   psf_p.resize(length,True);
-   image_p.resize(length,True);
-   cimage_p.resize(length,True);
-   gS_p.resize(length,True);
-   ggS_p.resize(length,True);
-   work_p.resize(length,True);
-   fluxScale_p.resize(length,True);
+   psf_p.resize(length,true);
+   image_p.resize(length,true);
+   cimage_p.resize(length,true);
+   gS_p.resize(length,true);
+   ggS_p.resize(length,true);
+   work_p.resize(length,true);
+   fluxScale_p.resize(length,true);
    
    if(length > originallength) // Add extra arrays
    {
-     for(Int i = originallength; i < length; ++i)
+     for(int i = originallength; i < length; ++i)
      {
        psf_p[i]=0;gS_p[i]=0;ggS_p[i]=0;cimage_p[i]=0;work_p[i]=0;fluxScale_p[i]=0;
 
-       Int ind = getFieldIndex(i);
-       TempImage<Float>* imptr = 
-	 new TempImage<Float> (IPosition(image_p[ind]->ndim(),
+       int ind = getFieldIndex(i);
+       TempImage<float>* imptr =
+	 new TempImage<float> (IPosition(image_p[ind]->ndim(),
 				 image_p[ind]->shape()(0),
 				 image_p[ind]->shape()(1),
 				 image_p[ind]->shape()(2),
@@ -773,7 +775,7 @@ Bool WBCleanImageSkyModel::resizeWorkArrays(Int length)
        image_p[i] = imptr;
      }
    }
-   return True;
+   return true;
 }
 
 /************************************************************************************
@@ -787,20 +789,20 @@ Check some input parameters and print warnings for the user
 	   if(nchan==1) or fbw = 0, then ask to use only nterms=1, or choose more than one chan 
 	
 ***********************************************************************************/
-Bool WBCleanImageSkyModel::checkParameters()
+bool WBCleanImageSkyModel::checkParameters()
 {
    /* Check ntaylor_p, nrefFrequency_p with min and max freq from the image-coords */
    
-   for(Int i=0; i<image(0).coordinates().nCoordinates(); i++)
+   for(int i=0; i<image(0).coordinates().nCoordinates(); i++)
    {
        if( image(0).coordinates().type(i) == Coordinate::SPECTRAL )
        {
             SpectralCoordinate speccoord(image(0).coordinates().spectralCoordinate(i));
-	    Double startfreq=0.0,startpixel=-0.5;
-	    Double endfreq=0.0,endpixel=+0.5;
+	    double startfreq=0.0,startpixel=-0.5;
+	    double endfreq=0.0,endpixel=+0.5;
 	    speccoord.toWorld(startfreq,startpixel);
 	    speccoord.toWorld(endfreq,endpixel);
-	    Float fbw = (endfreq - startfreq)/refFrequency_p;
+	    float fbw = (endfreq - startfreq)/refFrequency_p;
 	    //cout << "Freq range of the mfs channel : " << startfreq << " -> " << endfreq << endl;
 	    //cout << "Fractional bandwidth : " << fbw << endl;
 	     
@@ -819,7 +821,7 @@ Bool WBCleanImageSkyModel::checkParameters()
    }
 
    
-   return True;
+   return true;
 }
 
 

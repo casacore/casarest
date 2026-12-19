@@ -28,6 +28,7 @@
 #ifndef CALTABLES_CALINTERP_H
 #define CALTABLES_CALINTERP_H
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <calibration/CalTables/CalSet.h>
 #include <casacore/casa/OS/File.h>
@@ -46,36 +47,36 @@ public:
 
   // From CalSet 
   CalInterp(CalSet<Complex>& cs,
-	    const String& timetype,
-	    const String& freqtype);
+	    const std::string& timetype,
+	    const std::string& freqtype);
 
   // Destructor
   virtual ~CalInterp();
 
 
   // Set non-trivial spw mapping
-  void setSpwMap(const Vector<Int>& spwmap) {spwMap_ = spwmap; setSpwOK();};
+  void setSpwMap(const Vector<int>& spwmap) {spwMap_ = spwmap; setSpwOK();};
 
   // Interpolate, given timestamp, spw, freq list; returns T if new result
-  Bool interpolate(const Double& time,
-		   const Int& spw,
-		   const Vector<Double>& freq=Vector<Double>());
+  bool interpolate(const double& time,
+		   const int& spw,
+		   const Vector<double>& freq=Vector<double>());
 
   // Do time-dep interpolation (called by interpolate)
-  Bool interpTime(const Double& time);
+  bool interpTime(const double& time);
 
   // Do freq-dep interpolation (called by interpolate)
-  void interpFreq(const Vector<Double>& freq);
+  void interpFreq(const Vector<double>& freq);
 
   // Timestamp of current Slot
-  Double slotTime() { return csTimes()(currSlot()); };
+  double slotTime() { return csTimes()(currSlot()); };
 
   // Access to result (by reference)
   inline Cube<Complex>& result() { return r; };
-  inline Cube<Bool>& resultOK() { return ok; };
+  inline Cube<bool>& resultOK() { return ok; };
 
   // Spwmap-sensitive spwOK()
-  inline Vector<Bool> spwOK() { return spwOK_; };
+  inline Vector<bool> spwOK() { return spwOK_; };
 
   // Set spwOK_ according to spwmap  RI made public 200910
   void setSpwOK();
@@ -83,13 +84,13 @@ public:
 protected:
 
   // Find the reference timeslot for requested time
-  Bool findSlot(const Double& time);
+  bool findSlot(const double& time);
 
   void updTimeCoeff();
 
-  void interpTimeCalc(const Double& time);
+  void interpTimeCalc(const double& time);
 
-  void initFreqInterp(const Vector<Double> freq);
+  void initFreqInterp(const Vector<double> freq);
 
   void calcAPC();
 
@@ -106,40 +107,40 @@ protected:
   void deflFreqA();
 
   // Access to private shape data (reflecting CalSet)
-  inline Int& nSpw()  { return cs_->nSpw();  };
-  inline Int& nPar()  { return cs_->nPar();  };
-  inline Int& nElem() { return cs_->nElem(); };
+  inline int& nSpw()  { return cs_->nSpw();  };
+  inline int& nPar()  { return cs_->nPar();  };
+  inline int& nElem() { return cs_->nElem(); };
 
   // Access to imutable private data
-  inline String& timeType()  { return timeType_; };
-  inline Bool   nearestT() { return (timeType()=="nearest"); };
-  inline Bool   linearT()  { return (timeType()=="linear"); };
-  inline Bool   aipslinT() { return (timeType()=="aipslin"); };
-  inline String& freqType()  { return freqType_; };
-  inline Bool   nearestF() { return (freqType()=="nearest"); };
-  inline Bool   linearF()  { return (freqType()=="linear"); };
-  inline Bool   aipslinF() { return (freqType()=="aipslin"); };
+  inline std::string& timeType()  { return timeType_; };
+  inline bool   nearestT() { return (timeType()=="nearest"); };
+  inline bool   linearT()  { return (timeType()=="linear"); };
+  inline bool   aipslinT() { return (timeType()=="aipslin"); };
+  inline std::string& freqType()  { return freqType_; };
+  inline bool   nearestF() { return (freqType()=="nearest"); };
+  inline bool   linearF()  { return (freqType()=="linear"); };
+  inline bool   aipslinF() { return (freqType()=="aipslin"); };
 
-  inline Vector<Int>& spwMap()  { return spwMap_; };
-  inline Int spwMap(const Int& spw) { return ((spwMap_(spw)>-1) ? spwMap_(spw) : spw); };
+  inline Vector<int>& spwMap()  { return spwMap_; };
+  inline int spwMap(const int& spw) { return ((spwMap_(spw)>-1) ? spwMap_(spw) : spw); };
 
   // Access to info relevant to currSpw
-  inline Int& currSpw()     { return currSpw_; };
-  inline Int currSpwMap()  { return spwMap(currSpw()); };
-  inline Int& currSlot()    { return currSlot_(currSpw()); };
-  inline Int& nFreq()       { return nFreq_(currSpw()); };
-  inline Vector<Double>& datFreq() { return (*datFreq_[currSpw()]); };
-  inline Bool& finit()      { return finit_(currSpw()); };
-  inline Double& lastTime() { return lastTime_(currSpw_); };
-  inline Bool& exactTime()  { return exactTime_; };
+  inline int& currSpw()     { return currSpw_; };
+  inline int currSpwMap()  { return spwMap(currSpw()); };
+  inline int& currSlot()    { return currSlot_(currSpw()); };
+  inline int& nFreq()       { return nFreq_(currSpw()); };
+  inline Vector<double>& datFreq() { return (*datFreq_[currSpw()]); };
+  inline bool& finit()      { return finit_(currSpw()); };
+  inline double& lastTime() { return lastTime_(currSpw_); };
+  inline bool& exactTime()  { return exactTime_; };
 
   // Access to in-focus portion of CalSet (spwmap'd)
-  inline Int& nTime()              { return cs_->nTime(currSpwMap()); };
-  inline Int& nChan()              { return cs_->nChan(currSpwMap()); }
-  inline Vector<Double>& csTimes() { return cs_->time(currSpwMap()); };
-  inline Vector<Double>& csFreq()  { return cs_->frequencies(currSpwMap()); };
+  inline int& nTime()              { return cs_->nTime(currSpwMap()); };
+  inline int& nChan()              { return cs_->nChan(currSpwMap()); }
+  inline Vector<double>& csTimes() { return cs_->time(currSpwMap()); };
+  inline Vector<double>& csFreq()  { return cs_->frequencies(currSpwMap()); };
   inline Array<Complex>& csPar()   { return cs_->par(currSpwMap()); };
-  inline Array<Bool>&    csParOK() { return cs_->parOK(currSpwMap()); };
+  inline Array<bool>&    csParOK() { return cs_->parOK(currSpwMap()); };
 
   // Access to IPositions
   inline IPosition&  ip4d() { return (*ip4d_[currSpw_]); };
@@ -147,33 +148,33 @@ protected:
   inline IPosition&  ip2d() { return (*ip2d_[currSpw_]); };
 
   // Access to in-focus interpolation abscissa data
-  inline Double&         t0()  {return t0_(currSpw_);};
-  inline Double&         tS()  {return tS_(currSpw_);};
-  inline Int&        lastlo()  {return lastlo_(currSpw_); };
+  inline double&         t0()  {return t0_(currSpw_);};
+  inline double&         tS()  {return tS_(currSpw_);};
+  inline int&        lastlo()  {return lastlo_(currSpw_); };
 
-  inline Vector<Int>&    ch0() {return (*ch0_[currSpw_]); };
-  inline Vector<Bool>&   ef()  {return (*ef_[currSpw_]); };
-  inline Vector<Double>& df()  {return (*df_[currSpw_]); };
-  inline Vector<Double>& fdf() {return (*df_[currSpw_]); };
+  inline Vector<int>&    ch0() {return (*ch0_[currSpw_]); };
+  inline Vector<bool>&   ef()  {return (*ef_[currSpw_]); };
+  inline Vector<double>& df()  {return (*df_[currSpw_]); };
+  inline Vector<double>& fdf() {return (*df_[currSpw_]); };
 
   // In-focus Time Interpolation coefficients 
-  inline Array<Float>&   tAC() {return (*tAC_[currSpw()]); };
-  inline Array<Float>&   tPC() {return (*tPC_[currSpw()]); };
+  inline Array<float>&   tAC() {return (*tAC_[currSpw()]); };
+  inline Array<float>&   tPC() {return (*tPC_[currSpw()]); };
   inline Array<Complex>& tCC() {return (*tCC_[currSpw()]); };
-  inline Cube<Bool>&     tOk() {return (*tOk_[currSpw()]); };
+  inline Cube<bool>&     tOk() {return (*tOk_[currSpw()]); };
 
   // In-focus Freq Interpolation coefficients
-  inline Array<Float>&   fAC() {return (*fAC_[currSpw()]); };
-  inline Array<Float>&   fPC() {return (*fPC_[currSpw()]); };
+  inline Array<float>&   fAC() {return (*fAC_[currSpw()]); };
+  inline Array<float>&   fPC() {return (*fPC_[currSpw()]); };
   inline Array<Complex>& fCC() {return (*fCC_[currSpw()]); };
-  inline Cube<Bool>&     fOk() {return (*fOk_[currSpw()]); };
+  inline Cube<bool>&     fOk() {return (*fOk_[currSpw()]); };
 
-  inline void rPart(Array<Complex>& c,Array<Float>& rp) { return part(c,0,rp); };
-  inline void iPart(Array<Complex>& c,Array<Float>& ip) { return part(c,1,ip); };
+  inline void rPart(Array<Complex>& c,Array<float>& rp) { return part(c,0,rp); };
+  inline void iPart(Array<Complex>& c,Array<float>& ip) { return part(c,1,ip); };
 
-  void asFloatArr(const Array<Complex>& in, Array<Float>& out);
+  void asFloatArr(const Array<Complex>& in, Array<float>& out);
 
-  void part(const Array<Complex>& c, const Int& which, Array<Float>& f);
+  void part(const Array<Complex>& c, const int& which, Array<float>& f);
 
 private:
 
@@ -181,77 +182,77 @@ private:
   CalSet<Complex>* cs_;
 
   // Interpolation modes
-  String timeType_, freqType_;
+  std::string timeType_, freqType_;
 
   // Spw map
-  Vector<Int> spwMap_;
+  Vector<int> spwMap_;
 
   // SpwOK
-  Vector<Bool> spwOK_;
+  Vector<bool> spwOK_;
 
   // Prior interp time, per spw
-  Vector<Double> lastTime_;
+  Vector<double> lastTime_;
 
   // Frequency initialization flag (True if init complete)
-  Vector<Bool> finit_;
+  Vector<bool> finit_;
 
   // Number of channels
-  Vector<Int> nFreq_;          // (nSpw_) number of _data_ channels per spw
+  Vector<int> nFreq_;          // (nSpw_) number of _data_ channels per spw
 
   // Freq lists
-  PtrBlock<Vector<Double>*> solFreq_;   // [nSpw](nChan)
-  PtrBlock<Vector<Double>*> datFreq_;   // [nSpw](nFreq)
+  Block<Vector<double>*> solFreq_;   // [nSpw](nChan)
+  Block<Vector<double>*> datFreq_;   // [nSpw](nFreq)
 
-  Int currSpw_;
-  Vector<Int> currSlot_;
+  int currSpw_;
+  Vector<int> currSlot_;
 
   // Exact time match flag
-  Bool exactTime_;
+  bool exactTime_;
 
-  Cube<Float> a,p;    // For referencing interp results
+  Cube<float> a,p;    // For referencing interp results
   Cube<Complex> c;
-  Cube<Bool> ok;
+  Cube<bool> ok;
 
   Cube<Complex> r, r_;
 
   // Array shapes
-  PtrBlock<IPosition*> ip4d_;     // [nSpw]
-  PtrBlock<IPosition*> ip3d_;     // [nSpw]
-  PtrBlock<IPosition*> ip2d_;     // [nSpw]
+  Block<IPosition*> ip4d_;     // [nSpw]
+  Block<IPosition*> ip3d_;     // [nSpw]
+  Block<IPosition*> ip2d_;     // [nSpw]
 
   // Time Interpolation ordinate info (per spw)
-  Vector<Double>            t0_;         // (nSpw)
-  Vector<Double>            tS_;         // (nSpw)
-  Vector<Int>               lastlo_;     // (nSpw)
+  Vector<double>            t0_;         // (nSpw)
+  Vector<double>            tS_;         // (nSpw)
+  Vector<int>               lastlo_;     // (nSpw)
 
   // Time Interpolation coefficients (per spw)
-  PtrBlock<Array<Float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
-  PtrBlock<Array<Complex>*> tCC_;        // [nSpw](2,nPar,nChan,nElem)
-  PtrBlock<Cube<Bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
+  Block<Array<float>*>   tAC_, tPC_;  // [nSpw](2,nPar,nChan,nElem)
+  Block<Array<Complex>*> tCC_;        // [nSpw](2,nPar,nChan,nElem)
+  Block<Cube<bool>*>     tOk_;        // [nSpw](nPar,nChan,nElem)
 
   // Time Interpolation results (currSpw)
-  Cube<Float>    tA_, tP_;    // (nPar,nChan,nElem)
+  Cube<float>    tA_, tP_;    // (nPar,nChan,nElem)
   Cube<Complex>  tC_;         // (nPar,nChan,nElem)
 
   // Freq Interpolation ordinate info (per spw)
-  PtrBlock<Vector<Int>*>    ch0_;        // [nSpw](nFreq)
-  PtrBlock<Vector<Bool>*>   ef_;         // [nSpw](nFreq)
-  PtrBlock<Vector<Double>*> df_;         // [nSpw](nFreq)
-  PtrBlock<Vector<Double>*> fdf_;        // [nSpw](nFreq)
+  Block<Vector<int>*>    ch0_;        // [nSpw](nFreq)
+  Block<Vector<bool>*>   ef_;         // [nSpw](nFreq)
+  Block<Vector<double>*> df_;         // [nSpw](nFreq)
+  Block<Vector<double>*> fdf_;        // [nSpw](nFreq)
 
   // Freq Interpolation coefficients (per spw)
-  PtrBlock<Array<Float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
-  PtrBlock<Array<Complex>*> fCC_;        // [nSpw](2,nPar,nFreq,nElem)
-  PtrBlock<Cube<Bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
+  Block<Array<float>*>   fAC_, fPC_;  // [nSpw](2,nPar,nFreq,nElem)
+  Block<Array<Complex>*> fCC_;        // [nSpw](2,nPar,nFreq,nElem)
+  Block<Cube<bool>*>     fOk_;        // [nSpw](nPar,nFreq,nElem)
 
   // Freq Interpolation results (currSspw)
-  Cube<Float>    fA_, fP_;               // (nPar,nFreq,nElem)
+  Cube<float>    fA_, fP_;               // (nPar,nFreq,nElem)
   Cube<Complex>  fC_;                    // (nPar,nFreq,nElem)
 
   LogSink logSink_p;
   LogSink& logSink() {return logSink_p;};
 
-  Bool verbose_;
+  bool verbose_;
 
 };
 

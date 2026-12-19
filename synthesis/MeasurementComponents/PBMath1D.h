@@ -157,23 +157,23 @@ public:
 
   PBMath1D(Quantity maximumRadius,
 	   Quantity refFreq,
-	   Bool isThisVP,
+	   bool isThisVP,
 	   BeamSquint squint,
-	   Bool useSymmetricBeam);
+	   bool useSymmetricBeam);
 
   virtual ~PBMath1D() = 0;
 
   // Get the PB in a vector to look at
   // Concerning n_elements: they are evenly spaced between 0 and maxradius.
   // r is in units of arcminutes at 1 GHz
-  void viewPB(Vector<Float>& r, Vector<Float>& PB, Int n_elements);
+  void viewPB(Vector<float>& r, Vector<float>& PB, int n_elements);
   
   // Summarize the Voltage Pattern;
   // For PBMath1D, list nValues worth of the VP array
-  virtual void summary(Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath OK?
-  virtual Bool ok();
+  virtual bool ok();
 
   // Get the ImageRegion of the primary beam on an Image for a given pointing
   // Note: ImageRegion is not necesarily constrained to lie within the
@@ -186,19 +186,19 @@ public:
   // present in the input image.
   ImageRegion* extent (const ImageInterface<Complex>& in, 
 		       const MDirection& pointing,
-		       const Int irow,	
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int irow,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType sizeType);
-  ImageRegion* extent (const ImageInterface<Float>& in, 
+  ImageRegion* extent (const ImageInterface<float>& in,
 		       const MDirection& pointing,
-		       const Int irow,	
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int irow,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType sizeType);
 
 
-  virtual Int support(const CoordinateSystem& cs);
+  virtual int support(const CoordinateSystem& cs);
 
 
 protected:
@@ -210,7 +210,7 @@ protected:
   // return in blc and trc (which are NOT contrained to be inside
   // the image
   void extentguts (const CoordinateSystem& coords, const MDirection& pointing,
-                    const Float fPad,  const Int iChan, Vector<Float> &blc, Vector<Float>& trc);
+                    const float fPad,  const int iChan, Vector<float> &blc, Vector<float>& trc);
 
   // push blc lower, trc higher such that they define an image which is
   // a power of 2 in size.
@@ -218,7 +218,7 @@ protected:
   // Adjust blc and trc such that they are within the image and such that they
   // create an image with power of 2 (SkyJones::POWEROF2) shape or
   // composite number  (SkyJones::COMPOSITE) shape 
-  void refineSize(Vector<Float>& blc, Vector<Float>& trc, 
+  void refineSize(Vector<float>& blc, Vector<float>& trc,
 		  const IPosition& shape, SkyJones::SizeType);
 
 
@@ -227,20 +227,20 @@ protected:
 				 const MDirection& sp,
 				 const Quantity parAngle,	      
 				 const BeamSquint::SquintType doSquint,
-				 Bool inverse,
-				 Bool conjugate,
-				 Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-				 Float cutoff,
-				 Bool forward); 
+				 bool inverse,
+				 bool conjugate,
+				 int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+				 float cutoff,
+				 bool forward);
 
 
-  ImageInterface<Float>& apply(const ImageInterface<Float>& in,
-			       ImageInterface<Float>& out,
+  ImageInterface<float>& apply(const ImageInterface<float>& in,
+			       ImageInterface<float>& out,
 			       const MDirection& sp,
 			       const Quantity parAngle,	      
 			       const BeamSquint::SquintType doSquint,
-			       Float cutoff, 
-			       const Int ipower=4); //only 2 values allowed 2 and 4
+			       float cutoff,
+			       const int ipower=4); //only 2 values allowed 2 and 4
                                               //PB and PB^2
 
   SkyComponent& apply(SkyComponent& in,
@@ -249,11 +249,11 @@ protected:
 		      const Quantity frequency,	      
 		      const Quantity parAngle,	      
 		      const BeamSquint::SquintType doSquint,
-		      Bool inverse,
-		      Bool conjugate,
-		      Int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
-		      Float cutoff,
-		      Bool forward); 
+		      bool inverse,
+		      bool conjugate,
+		      int ipower,  // ie, 1=VP, 2=PB, 4=PB^2
+		      float cutoff,
+		      bool forward);
 
 
   // Fill in PB_p array from construction parameters, rescale construction
@@ -296,13 +296,13 @@ protected:
   Quantity refFreq_p;
 
   // internal scaling from refFreq_p to 1GHz; used during construction
-  Double fScale_p;
+  double fScale_p;
 
   // Increment in radius
-  Double inverseIncrementRadius_p;
+  double inverseIncrementRadius_p;
 
   // Scale to convert to tabulated units
-  Double scale_p;
+  double scale_p;
 
   // CompositeNumber (for beam application and the like)
   CompositeNumber composite_p;

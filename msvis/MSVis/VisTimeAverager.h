@@ -75,8 +75,8 @@ class VisTimeAverager
 public:
   // Construct from the number of antennas, the averaging interval and
   // the pre-normalization flag
-  VisTimeAverager (const Int& nAnt, const Double& interval, 
-		   const Bool& prenorm);
+  VisTimeAverager (const int& nAnt, const double& interval,
+		   const bool& prenorm);
 
   // Null destructor
   ~VisTimeAverager();
@@ -103,23 +103,23 @@ private:
   void normalize();
 
   // Hash function to return the row offset for an interferometer (ant1, ant2)
-  Int hashFunction (const Int& ant1, const Int& ant2);
+  int hashFunction (const int& ant1, const int& ant2);
 
   // Number of antennas and channels
-  Int nAnt_p, nChan_p;
+  int nAnt_p, nChan_p;
 
   // Averaging interval
-  Double interval_p;
+  double interval_p;
 
   // Pre-normalization flag
-  Bool prenorm_p;
+  bool prenorm_p;
 
   // Start time and row of current accumulation
-  Double tStart_p;
-  Int avrow_p;
+  double tStart_p;
+  int avrow_p;
 
   // Flag to mark the first accumulation interval
-  Bool firstInterval_p;
+  bool firstInterval_p;
 
   // Averaging buffer
   VisBuffer avBuf_p;

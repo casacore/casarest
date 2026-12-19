@@ -32,19 +32,19 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void ROVisibilityIterator::swapyz(Cube<T>& out, const Cube<T>& in) const
   {
     IPosition inShape = in.shape();
-    uInt nx = inShape(0), ny = inShape(2), nz = inShape(1);
+    unsigned int nx = inShape(0), ny = inShape(2), nz = inShape(1);
 
     out.resize(nx, ny, nz);
-    Bool deleteIn, deleteOut;
+    bool deleteIn, deleteOut;
     const T* pin = in.getStorage(deleteIn);
     T* pout = out.getStorage(deleteOut);
-    uInt i = 0, zOffset = 0;
+    unsigned int i = 0, zOffset = 0;
 
-    for(uInt iz = 0; iz < nz; iz++, zOffset += nx){
-      Int yOffset = zOffset;
+    for(unsigned int iz = 0; iz < nz; iz++, zOffset += nx){
+      int yOffset = zOffset;
 
-      for(uInt iy = 0; iy < ny; iy++, yOffset += nx * nz){
-        for(uInt ix = 0; ix < nx; ix++)
+      for(unsigned int iy = 0; iy < ny; iy++, yOffset += nx * nz){
+        for(unsigned int ix = 0; ix < nx; ix++)
           pout[i++] = pin[ix + yOffset];
       }
     }

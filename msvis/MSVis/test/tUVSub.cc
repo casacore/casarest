@@ -49,14 +49,14 @@ int main(int argc, char **argv) {
     sort[3] = MS::ARRAY_ID;
     sort[1] = MS::DATA_DESC_ID;
     sort[0] = MS::TIME;
-    Matrix<Int> allChannels;
-    Double intrvl;
+    Matrix<int> allChannels;
+    double intrvl;
 
     VisSet vs(ms,sort,allChannels,intrvl);
     VisIter& vi(vs.iter());
     VisBuffer vb(vi);
 
-    Int row, chn, pol;
+    int row, chn, pol;
 
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin();vi.more();vi++) {
@@ -64,9 +64,9 @@ int main(int argc, char **argv) {
 	Cube<Complex>& vc= vb.correctedVisCube();
 	Cube<Complex>& mc= vb.modelVisCube();
 
-	Int nRow=vb.nRow();
-	Int nChan=vb.nChannel();
-        Int nPol=vi.visibilityShape()(0);
+	int nRow=vb.nRow();
+	int nChan=vb.nChannel();
+        int nPol=vi.visibilityShape()(0);
 	Cube<Complex> residualData(nPol,nChan,nRow);
 	for (row=0; row<nRow; row++) {
 	  for (pol=0; pol<nPol; pol++) {

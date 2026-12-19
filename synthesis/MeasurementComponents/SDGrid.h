@@ -30,6 +30,7 @@
 #define SYNTHESIS_SDGRID_H
 
 #include <synthesis/MeasurementComponents/FTMachine.h>
+#include <string>
 #include <synthesis/MeasurementComponents/SkyJones.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -130,14 +131,14 @@ public:
   // larger support for the convolution if the user wants it ..-1 will 
   // use the default  i.e 1 for BOX and 3 for others
   // <group>
-  SDGrid(SkyJones& sj, Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
-  SDGrid(MPosition& ml, SkyJones& sj, Int cachesize,
-	 Int tilesize, String convType="BOX", Int userSupport=-1);
-  SDGrid(Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
-  SDGrid(MPosition& ml, Int cachesize, Int tilesize,
-	 String convType="BOX", Int userSupport=-1);
+  SDGrid(SkyJones& sj, int cachesize, int tilesize,
+	 std::string convType="BOX", int userSupport=-1);
+  SDGrid(MPosition& ml, SkyJones& sj, int cachesize,
+	 int tilesize, std::string convType="BOX", int userSupport=-1);
+  SDGrid(int cachesize, int tilesize,
+	 std::string convType="BOX", int userSupport=-1);
+  SDGrid(MPosition& ml, int cachesize, int tilesize,
+	 std::string convType="BOX", int userSupport=-1);
   // </group>
 
   // Copy constructor
@@ -158,7 +159,7 @@ public:
   void finalizeToVis();
 
   // Initialize transform to Sky plane: initializes the image
-  void initializeToSky(ImageInterface<Complex>& image,  Matrix<Float>& weight,
+  void initializeToSky(ImageInterface<Complex>& image,  Matrix<float>& weight,
 		       const VisBuffer& vb);
 
   // Finalize transform to Sky plane: flushes the image
@@ -167,28 +168,28 @@ public:
   void finalizeToSky();
 
   // Get actual coherence from grid by degridding
-  void get(VisBuffer& vb, Int row=-1);
+  void get(VisBuffer& vb, int row=-1);
 
   // Put coherence to grid by gridding.
-  void put(const VisBuffer& vb, Int row=-1, Bool dopsf=False,
+  void put(const VisBuffer& vb, int row=-1, bool dopsf=false,
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
   // Get the final image: do the Fourier transform and
   // grid-correct, then optionally normalize by the summed weights
-  ImageInterface<Complex>& getImage(Matrix<Float>&, Bool normalize=True);
+  ImageInterface<Complex>& getImage(Matrix<float>&, bool normalize=true);
   virtual void normalizeImage(Lattice<Complex>& skyImage,
-			      const Matrix<Double>& sumOfWts,
-			      Lattice<Float>& sensitivityImage,
-			      Bool fftNorm)
+			      const Matrix<double>& sumOfWts,
+			      Lattice<float>& sensitivityImage,
+			      bool fftNorm)
     {throw(AipsError("SDGrid::normalizeImage() called"));}
 
   // Get the final weights image
-  void getWeightImage(ImageInterface<Float>&, Matrix<Float>&);
+  void getWeightImage(ImageInterface<float>&, Matrix<float>&);
 
   // Has this operator changed since the last application?
-  virtual Bool changed(const VisBuffer& vb);
-  virtual void setMiscInfo(const Int qualifier){(void)qualifier;};
-  virtual void ComputeResiduals(VisBuffer&vb, Bool useCorrected) {};
+  virtual bool changed(const VisBuffer& vb);
+  virtual void setMiscInfo(const int qualifier){(void)qualifier;};
+  virtual void ComputeResiduals(VisBuffer&vb, bool useCorrected) {};
 
 private:
 
@@ -199,8 +200,8 @@ private:
   SkyJones* sj_p;
 
   // Get the appropriate data pointer
-  Array<Complex>* getDataPointer(const IPosition&, Bool);
-  Array<Float>* getWDataPointer(const IPosition&, Bool);
+  Array<Complex>* getDataPointer(const IPosition&, bool);
+  Array<float>* getWDataPointer(const IPosition&, bool);
 
   void ok();
 
@@ -208,66 +209,66 @@ private:
 
   // Image cache
   LatticeCache<Complex> * imageCache;
-  LatticeCache<Float> * wImageCache;
+  LatticeCache<float> * wImageCache;
 
   // Sizes
-  Int cachesize, tilesize;
+  int cachesize, tilesize;
 
   // Is this tiled?
-  Bool isTiled;
+  bool isTiled;
 
   // Storage for weights
-  ImageInterface<Float>* wImage;
+  ImageInterface<float>* wImage;
 
   // Array lattice
   Lattice<Complex> * arrayLattice;
-  Lattice<Float> * wArrayLattice;
+  Lattice<float> * wArrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
   Lattice<Complex>* lattice;
-  Lattice<Float>* wLattice;
+  Lattice<float>* wLattice;
 
-  String convType;
+  std::string convType;
 
   // Useful IPositions
   IPosition centerLoc, offsetLoc;
 
   // Array for non-tiled gridding
   Array<Complex> griddedData;
-  Array<Float> wGriddedData;
+  Array<float> wGriddedData;
 
 
   DirectionCoordinate directionCoord;
 
   MDirection::Convert* pointingToImage;
 
-  Vector<Double> xyPos;
+  Vector<double> xyPos;
   //Original xypos of moving source
-  Vector<Double> xyPosMovingOrig_p;
+  Vector<double> xyPosMovingOrig_p;
 
   MDirection worldPosMeas;
 
-  Cube<Int> flags;
+  Cube<int> flags;
 
-  Vector<Float> convFunc;
-  Int convSampling;
-  Int convSize;
-  Int convSupport;
-  Int userSetSupport_p;
+  Vector<float> convFunc;
+  int convSampling;
+  int convSize;
+  int convSupport;
+  int userSetSupport_p;
 
-  Int lastIndex_p;
+  int lastIndex_p;
 
-  Int getIndex(const ROMSPointingColumns& mspc, const Double& time,
-	       const Double& interval);
+  int getIndex(const ROMSPointingColumns& mspc, const double& time,
+	       const double& interval);
 
-  Bool getXYPos(const VisBuffer& vb, Int row);
+  bool getXYPos(const VisBuffer& vb, int row);
 
   //get the MDirection from a chosen column of pointing table
-  MDirection directionMeas(const ROMSPointingColumns& mspc, const Int& index);
-  MDirection directionMeas(const ROMSPointingColumns& mspc, const Int& index, const Double& time);
-  MDirection interpolateDirectionMeas(const ROMSPointingColumns& mspc, const Double& time,
-                                  const Int& index, const Int& index1, const Int& index2);
+  MDirection directionMeas(const ROMSPointingColumns& mspc, const int& index);
+  MDirection directionMeas(const ROMSPointingColumns& mspc, const int& index, const double& time);
+  MDirection interpolateDirectionMeas(const ROMSPointingColumns& mspc, const double& time,
+                                  const int& index, const int& index1, const int& index2);
 
   //for debugging
   //FILE *pfile;

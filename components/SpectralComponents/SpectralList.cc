@@ -27,6 +27,7 @@
 
 //# Includes
 #include <components/SpectralComponents/SpectralList.h>
+#include <string>
 
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -44,7 +45,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 SpectralList::SpectralList() :
   nmax_p(0), list_p(0) {}
 
-SpectralList::SpectralList(uInt nmax) :
+SpectralList::SpectralList(unsigned int nmax) :
   nmax_p(nmax), list_p(0) {
 }
 
@@ -55,7 +56,7 @@ SpectralList::SpectralList(const SpectralElement &in) :
 
 SpectralList::SpectralList(const SpectralList &other) :
   nmax_p(other.nmax_p), list_p(other.list_p.nelements()) {
-  for (uInt i=0; i<list_p.nelements(); i++) {
+  for (unsigned int i=0; i<list_p.nelements(); i++) {
     list_p[i] = other.list_p[i]->clone();
   }
 }
@@ -69,53 +70,53 @@ SpectralList &SpectralList::operator=(const SpectralList &other) {
     clear();
     nmax_p = other.nmax_p;
     list_p.resize(other.list_p.nelements());
-    for (uInt i=0; i<list_p.nelements(); i++) {
+    for (unsigned int i=0; i<list_p.nelements(); i++) {
       list_p[i] = other.list_p[i]->clone();
     }
   }
   return *this;
 }
 
-Double SpectralList::operator()(const Double x) const {
-  Double s(0);
-  for (uInt i=0; i<list_p.nelements(); i++) s += (*list_p[i])(x);
+double SpectralList::operator()(const double x) const {
+  double s(0);
+  for (unsigned int i=0; i<list_p.nelements(); i++) s += (*list_p[i])(x);
   return s;
 }
 
-const SpectralElement* SpectralList::operator[](const uInt n) const {
+const SpectralElement* SpectralList::operator[](const unsigned int n) const {
   if (n >= list_p.nelements()) {
       throw(AipsError("SpectralList: Illegal index for element"));
   }
   return list_p[n];
 }
 
-SpectralElement* SpectralList::operator[](const uInt n) {
+SpectralElement* SpectralList::operator[](const unsigned int n) {
   if (n >= list_p.nelements()) {
       throw(AipsError("SpectralList: Illegal index for element"));
   }
   return list_p[n];
 }
 
-Bool SpectralList::add(const SpectralElement &in) {
-  uInt i = list_p.nelements();
-  if (nmax_p != 0 && i >= nmax_p) return False;
+bool SpectralList::add(const SpectralElement &in) {
+  unsigned int i = list_p.nelements();
+  if (nmax_p != 0 && i >= nmax_p) return false;
   list_p.resize(i+1);
   list_p[i] = in.clone();
-  return True;
+  return true;
 }
 
-Bool SpectralList::add(const SpectralList &in) {
-  for (uInt i=0; i<in.nelements(); i++) {
+bool SpectralList::add(const SpectralList &in) {
+  for (unsigned int i=0; i<in.nelements(); i++) {
 	  if (! add(*in[i])) {
-		  return False;
+		  return false;
 	  }
   }
-  return True;
+  return true;
 }
 
 void SpectralList::insert(const SpectralElement &in) {
-	uInt n = list_p.nelements();
-	uInt i;
+	unsigned int n = list_p.nelements();
+	unsigned int i;
 	for (i=0; i<n; i++) {
 		if (compar(in, *list_p[i]) > 0) {
 			break;
@@ -129,7 +130,7 @@ void SpectralList::insert(const SpectralElement &in) {
 			list_p.resize(n+1);
 			list_p[n++] = 0;
 		}
-		for (uInt j=n-1; j>i; j--) list_p[j] = list_p[j-1];
+		for (unsigned int j=n-1; j>i; j--) list_p[j] = list_p[j-1];
 		if (in.getType() == SpectralElement::GAUSSIAN) {
 			const GaussianSpectralElement *gIn = dynamic_cast<const GaussianSpectralElement *>(&in);
 			list_p[i] = new GaussianSpectralElement(*gIn);
@@ -142,71 +143,71 @@ void SpectralList::insert(const SpectralElement &in) {
 }
 
 void SpectralList::insert(const SpectralList &in) {
-	for (uInt i=0; i<in.nelements(); i++) {
+	for (unsigned int i=0; i<in.nelements(); i++) {
 		insert(*in[i]);
 	}
 }
 
-Bool SpectralList::set(const SpectralElement &in, const uInt which) {
-  uInt i = list_p.nelements();
-  if (nmax_p != 0 && which >= nmax_p) return False;
-  if (which > i) return False;
+bool SpectralList::set(const SpectralElement &in, const unsigned int which) {
+  unsigned int i = list_p.nelements();
+  if (nmax_p != 0 && which >= nmax_p) return false;
+  if (which > i) return false;
   if (which == i) add(in);
   delete list_p[which]; list_p[which] = 0;
   list_p[which] = in.clone();
-  return True;
+  return true;
 }
 
 void SpectralList::clear() {
-  for (uInt i=0; i<list_p.nelements(); i++) {
+  for (unsigned int i=0; i<list_p.nelements(); i++) {
     delete list_p[i]; list_p[i] = 0;
   }
-  list_p.resize(0, True);
+  list_p.resize(0, true);
 }
 
-void SpectralList::set(const uInt nmax) {
+void SpectralList::set(const unsigned int nmax) {
   if (nmax != 0 && nmax < list_p.nelements()) {
-    for (uInt i=nmax; i<list_p.nelements(); i++) {
+    for (unsigned int i=nmax; i<list_p.nelements(); i++) {
       delete list_p[i]; list_p[i] = 0;
     }
-    list_p.resize(nmax, True);
+    list_p.resize(nmax, true);
   }
   nmax_p = nmax;
 }
 
-Bool SpectralList::fromRecord (String& errMsg, const RecordInterface& container)
+bool SpectralList::fromRecord (std::string& errMsg, const RecordInterface& container)
 {
    clear();
-   for (uInt i=0; i<container.nfields(); i++) {
+   for (unsigned int i=0; i<container.nfields(); i++) {
       if (container.dataType(i)==TpRecord) {
          const RecordInterface& rec = container.asRecord(i);
          std::unique_ptr<SpectralElement> specEl(SpectralElementFactory::fromRecord(rec));
          add(*specEl);
       } else {
-         errMsg = String("Illegal record structure");
-         return False;
+         errMsg = std::string("Illegal record structure");
+         return false;
       }
    }
-   return True;
+   return true;
 }
 
-Bool SpectralList::toRecord(RecordInterface& container) const {
-   String errMsg;
-   for (uInt i=0; i<list_p.nelements(); i++) {
+bool SpectralList::toRecord(RecordInterface& container) const {
+   std::string errMsg;
+   for (unsigned int i=0; i<list_p.nelements(); i++) {
       Record elRec;
       list_p[i]->toRecord(elRec);
       container.defineRecord(i, elRec);
    }
-   return True;
+   return true;
 }
   
 
 void SpectralList::sort() {
-  uInt n = list_p.nelements();
+  unsigned int n = list_p.nelements();
   if (n < 2) return;
   SpectralElement *x;
-  for (uInt i=0; i<n-1; i++) {
-    for (uInt j=n-1; j>i; j--) {
+  for (unsigned int i=0; i<n-1; i++) {
+    for (unsigned int j=n-1; j>i; j--) {
       if (compar(*list_p[j-1], *list_p[j]) < 0) {
 	x = list_p[j-1];
 	list_p[j-1] = list_p[j];
@@ -216,14 +217,14 @@ void SpectralList::sort() {
   }
 }
 
-Int SpectralList::compar(
+int SpectralList::compar(
 	const SpectralElement &p1,
 	const SpectralElement &p2
 ) const {
 	SpectralElement::Types p1Type = p1.getType();
 	SpectralElement::Types p2Type = p2.getType();
-	Double p1Amp = 0;
-	Double p2Amp = 0;
+	double p1Amp = 0;
+	double p2Amp = 0;
 	if (p1Type == SpectralElement::GAUSSIAN) {
 		const GaussianSpectralElement *g1 = dynamic_cast<const GaussianSpectralElement *>(&p1);
 		p1Amp = g1->getAmpl();
@@ -245,7 +246,7 @@ Int SpectralList::compar(
 
 ostream &operator<<(ostream &os, const SpectralList &lst) {
   os << lst.nelements() << " in SpectralList:" << endl;
-  for (uInt i=0; i<lst.nelements(); i++) os << *lst[i];
+  for (unsigned int i=0; i<lst.nelements(); i++) os << *lst[i];
 
   return os;
 }
@@ -258,17 +259,17 @@ ostream &operator<<(ostream &os, const SpectralList &lst) {
 #include <components/SpectralComponents/SpectralList2.tcc>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
-template void SpectralList::residual<Double>(Vector<Double> &) const;
-template void SpectralList::residual<Float>(Vector<Float> &) const;
-template void SpectralList::evaluate<Double>(Vector<Double> &) const;
-template void SpectralList::evaluate<Float>(Vector<Float> &) const;
-template void SpectralList::residual<Double>(Vector<Double> &, 
-				     Vector<Double> const &) const; 
-template void SpectralList::residual<Float>(Vector<Float> &,
-				     Vector<Float> const &) const; 
-template void SpectralList::evaluate<Double>(Vector<Double> &, 
-				     Vector<Double> const &) const; 
-template void SpectralList::evaluate<Float>(Vector<Float> &,
-				     Vector<Float> const &) const; 
+template void SpectralList::residual<double>(Vector<double> &) const;
+template void SpectralList::residual<float>(Vector<float> &) const;
+template void SpectralList::evaluate<double>(Vector<double> &) const;
+template void SpectralList::evaluate<float>(Vector<float> &) const;
+template void SpectralList::residual<double>(Vector<double> &,
+				     Vector<double> const &) const;
+template void SpectralList::residual<float>(Vector<float> &,
+				     Vector<float> const &) const;
+template void SpectralList::evaluate<double>(Vector<double> &,
+				     Vector<double> const &) const;
+template void SpectralList::evaluate<float>(Vector<float> &,
+				     Vector<float> const &) const;
 } //# NAMESPACE CASACORE - END
 #endif

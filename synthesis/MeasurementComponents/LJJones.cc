@@ -25,6 +25,7 @@
 //#
 
 #include <synthesis/MeasurementComponents/LJJones.h>
+#include <string>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -58,11 +59,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   extern "C" { 
     void leakyantso(Complex *corgain,
-		    Float *corwt,
-		    Int* nant, 
+		    float *corwt,
+		    int* nant,
 		    Complex *antgain, Complex *leakage,
-		    Int *mode, Float *oresid, Float *nresid,
-		    Float *scanwt, Int* refant, Int* stat, Int *ByPass);
+		    int *mode, float *oresid, float *nresid,
+		    float *scanwt, int* refant, int* stat, int *ByPass);
   };
   // **********************************************************
   //  LJJones
@@ -110,10 +111,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-----------------------------------------------------------------------
   //  
   void LJJones::makeComplexGrid(TempImage<Complex>& Grid, 
-				PagedImage<Float>& ModelImage,
+				PagedImage<float>& ModelImage,
 				VisBuffer& vb)
   {
-    Vector<Int> whichStokes(0);
+    Vector<int> whichStokes(0);
     CoordinateSystem cimageCoord =
       StokesImageUtil::CStokesCoord(//cimageShape,
 				    ModelImage.coordinates(),
@@ -138,12 +139,12 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::setModel(const String& modelImageName)
+  void LJJones::setModel(const std::string& modelImageName)
   {
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
     
-    PagedImage<Float> modelImage(modelImageName);
+    PagedImage<float> modelImage(modelImageName);
     makeComplexGrid(targetVisModel_,modelImage,vb);
     vi.originChunks();
     vi.origin();
@@ -158,10 +159,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void LJJones::setSolve(const Record& solve)
   {
     //    Int nFacets=1; 
-    Long cachesize=200000000;
-    Float paInc=1.0; // 1 deg.
-    String cfCacheDirName("tmpCFCache.dir");
-    Bool doPBCorr=False;// applyPointingOffsets=True;
+    long cachesize=200000000;
+    float paInc=1.0; // 1 deg.
+    std::string cfCacheDirName("tmpCFCache.dir");
+    bool doPBCorr=false;// applyPointingOffsets=True;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
     if (solve.isDefined("painc"))
@@ -209,7 +210,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       solint()=solve.asString("solint");
     
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -256,8 +257,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	preavg()=DBL_MAX;
     
     // This is the solve context
-    setSolved(True);
-    setApplied(False);
+    setSolved(true);
+    setApplied(false);
     //  SolvableVisCal::setSolve(solve);
     cs_ = new CalSet<Complex>(nSpw());
   };
@@ -316,7 +317,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     
     // TBD: move spw to VisCal version?
     if (apply.isDefined("spwmap")) {
-      Vector<Int> spwmap(apply.asArrayInt("spwmap"));
+      Vector<int> spwmap(apply.asArrayInt("spwmap"));
       spwMap()(IPosition(1,0),IPosition(1,spwmap.nelements()-1))=spwmap;
     }
     
@@ -325,8 +326,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
       interval()=apply.asFloat("t");
     
     // This is apply context  
-    setApplied(True);
-    setSolved(False);
+    setApplied(true);
+    setSolved(false);
     
     //  TBD:  "Arranging to apply...."
     
@@ -354,7 +355,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // Inflate model data in VB, Mout references it
     //  (In this type, model data is always re-calc'd from scratch)
     //
-    vb.modelVisCube(True);
+    vb.modelVisCube(true);
     Mout.reference(vb.modelVisCube());
   }
   //
@@ -363,7 +364,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   void LJJones::differentiate(VisBuffer& vb,
 			      Cube<Complex>& Mout,
 			      Array<Complex>& dMout,
-			      Matrix<Bool>& Mflg) 
+			      Matrix<bool>& Mflg)
   {
     /*
       Int nCorr(2); // TBD
@@ -445,7 +446,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //-----------------------------------------------------------------------
   //  
   void LJJones::differentiate(VisBuffer& vb,VisBuffer& dAZVB,VisBuffer& dELVB,
-			      Matrix<Bool>& Mflg) 
+			      Matrix<bool>& Mflg)
   {
     /*
     //
@@ -504,7 +505,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     */
   }
   
-  void LJJones::keep(const Int& slot)
+  void LJJones::keep(const int& slot)
   {
     if (prtlev()>4) cout << " SVC::keep(i)" << endl;
     
@@ -536,7 +537,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	cs().parOK(currSpw())(blc4,trc4).nonDegenerate(3)= solveParOK();
 	cs().parErr(currSpw())(blc4,trc4).nonDegenerate(3)= solveParErr();
 	cs().parSNR(currSpw())(blc4,trc4).nonDegenerate(3)= solveParSNR();
-	cs().solutionOK(currSpw())(slot) = anyEQ(solveParOK(),True);
+	cs().solutionOK(currSpw())(slot) = anyEQ(solveParOK(),true);
 	
       }
     else
@@ -555,8 +556,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     calTableName()="<none>";
     
     // This is the solve context
-    setSolved(True);
-    setApplied(False);
+    setSolved(true);
+    setApplied(false);
     
     // Create a pristine CalSet
     //  TBD: move this to inflate()?
@@ -565,8 +566,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::inflate(const Vector<Int>& nChan,const Vector<Int>& startChan,
-			const Vector<Int>& nSlot) 
+  void LJJones::inflate(const Vector<int>& nChan,const Vector<int>& startChan,
+			const Vector<int>& nSlot)
   {
     if (prtlev()>3) cout << "  LJJ::inflate(,,)" << endl;
     //
@@ -605,7 +606,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   {
     if (prtlev()>3) cout << " LJJ::initSolvePar()" << endl;
     
-    for (Int ispw=0;ispw<nSpw();++ispw) 
+    for (int ispw=0;ispw<nSpw();++ispw)
       {
 	currSpw()=ispw;
 	
@@ -615,7 +616,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	solveParErr().resize(nPar(),1,nAnt());
 	
 	solvePar()=(0.0);
-	solveParOK()=True;
+	solveParOK()=true;
 	
 	solveParSNR().resize(nPar(),1,nAnt());
 	solveParSNR()=0.0;
@@ -642,7 +643,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::store(const String& table,const Bool& append) 
+  void LJJones::store(const std::string& table,const bool& append)
   {
     if (prtlev()>3) cout << " LJJ::store(table,append)" << endl;
     
@@ -656,18 +657,18 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  Bool LJJones::verifyForSolve(VisBuffer& vb) 
+  bool LJJones::verifyForSolve(VisBuffer& vb)
   {
     //  cout << "verifyForSolve..." << endl;
     
-    Int nAntForSolveFinal(-1);
-    Int nAntForSolve(0);
+    int nAntForSolveFinal(-1);
+    int nAntForSolve(0);
     
     // We will count baselines and weights per ant
     //   and set solveParOK accordingly
-    Vector<Int> blperant(nAnt(),0);
-    Vector<Double> wtperant(nAnt(),0.0);
-    Vector<Bool> antOK(nAnt(),False);
+    Vector<int> blperant(nAnt(),0);
+    Vector<double> wtperant(nAnt(),0.0);
+    Vector<bool> antOK(nAnt(),false);
     
     
     while (nAntForSolve!=nAntForSolveFinal) 
@@ -677,10 +678,10 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	// TBD: optimize indexing with pointers in the following
 	blperant=0;
 	wtperant=0.0;
-	for (Int irow=0;irow<vb.nRow();++irow) 
+	for (int irow=0;irow<vb.nRow();++irow)
 	  {
-	    Int a1=vb.antenna1()(irow);
-	    Int a2=vb.antenna2()(irow);
+	    int a1=vb.antenna1()(irow);
+	    int a2=vb.antenna2()(irow);
 	    if (!vb.flagRow()(irow) && a1!=a2) 
 	      {
 		if (!vb.flag()(focusChan(),irow)) 
@@ -688,27 +689,27 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 		    blperant(a1)+=1;
 		    blperant(a2)+=1;
 		    
-		    wtperant(a1)+=Double(sum(vb.weightMat().column(irow)));
-		    wtperant(a2)+=Double(sum(vb.weightMat().column(irow)));
+		    wtperant(a1)+=double(sum(vb.weightMat().column(irow)));
+		    wtperant(a2)+=double(sum(vb.weightMat().column(irow)));
 		  }
 	      }
 	  }
 	
-	antOK=False;
-	for (Int iant=0;iant<nAnt();++iant) 
+	antOK=false;
+	for (int iant=0;iant<nAnt();++iant)
 	  {
 	    if (blperant(iant)>3 &&
 		wtperant(iant)>0.0) 
 	      {
 		// This antenna is good, keep it
 		nAntForSolve+=1;
-		antOK(iant)=True;
+		antOK(iant)=true;
 	      }
 	    else 
 	      {
 		// This antenna under-represented; flag it
-		vb.flagRow()(vb.antenna1()==iant)=True;
-		vb.flagRow()(vb.antenna2()==iant)=True;
+		vb.flagRow()(vb.antenna1()==iant)=true;
+		vb.flagRow()(vb.antenna2()==iant)=true;
 	      }
 	  }
 	//    cout << "blperant     = " << blperant << endl;
@@ -719,11 +720,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     nAntForSolveFinal=nAntForSolve;
     
     // Set a priori solution flags  
-    solveParOK() = False;
-    for (Int iant=0;iant<nAnt();++iant)
+    solveParOK() = false;
+    for (int iant=0;iant<nAnt();++iant)
       if (antOK(iant))
 	// This ant ok
-	solveParOK().xyPlane(iant) = True;
+	solveParOK().xyPlane(iant) = true;
       else
 	// This ant not ok, set soln to zero
 	solveRPar().xyPlane(iant)=0.0;
@@ -739,9 +740,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //  
   void LJJones::postSolveMassage(const VisBuffer& vb)
   {
-    Array<Float> sol;
-    Double PA = getPA(vb);
-    Float dL, dM;
+    Array<float> sol;
+    double PA = getPA(vb);
+    float dL, dM;
     IPosition ndx(3,0,0,0);
     
     for(ndx(2)=0;ndx(2)<nAnt();ndx(2)++)
@@ -757,38 +758,38 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::printActivity(const Int slotNo, const Int fieldId, 
-			      const Int spw, const Int nSolutions)
+  void LJJones::printActivity(const int slotNo, const int fieldId,
+			      const int spw, const int nSolutions)
   {
-    Int nSlots, nMesg;
+    int nSlots, nMesg;
     
     nSlots = cs().nTime(spw);
     
-    Double timeTaken = timer.all();
+    double timeTaken = timer.all();
     if (maxTimePerSolution < timeTaken) maxTimePerSolution = timeTaken;
     if (minTimePerSolution > timeTaken) minTimePerSolution = timeTaken;
     avgTimePerSolution += timeTaken;
-    Double avgT =  avgTimePerSolution/(nSolutions>0?nSolutions:1);
+    double avgT =  avgTimePerSolution/(nSolutions>0?nSolutions:1);
     //
     // Boost the no. of messages printed if the next message, based on
     // the average time per solution, is going to appear after a time
     // longer than my (SB) patience would permit!  The limit of
     // patience is set to 10 min.
     //
-    Float boost = avgT*printFraction(nSlots)*nSlots/(10*60.0);
+    float boost = avgT*printFraction(nSlots)*nSlots/(10*60.0);
     boost = (boost < 1.0)? 1.0:boost;
-    nMesg = (Int)(nSlots*printFraction(nSlots)/boost);
+    nMesg = (int)(nSlots*printFraction(nSlots)/boost);
     nMesg = (nMesg<1?1:nMesg);
     
-    Int tmp=abs(nSlots-slotNo); Bool print;
-    print = False;
-    if ((slotNo == 0) || (slotNo == nSlots-1))  print=True;
-    else if ((tmp > 0 ) && ((slotNo+1)%nMesg ==0)) print=True;
-    else print=False;
+    int tmp=abs(nSlots-slotNo); bool print;
+    print = false;
+    if ((slotNo == 0) || (slotNo == nSlots-1))  print=true;
+    else if ((tmp > 0 ) && ((slotNo+1)%nMesg ==0)) print=true;
+    else print=false;
     
     if (print)
       {
-	Int f = (Int)(100*(slotNo+1)/(nSlots>0?nSlots:1));
+	int f = (int)(100*(slotNo+1)/(nSlots>0?nSlots:1));
 	logSink()<< LogIO::NORMAL 
 		 << "Spw=" << spw << " slot=" << slotNo << "/" << nSlots 
                  << " field=" << fieldId << ". Done " << f << "%"
@@ -811,7 +812,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     // Arrange for iteration over data - set up the VisIter and the VisBuffer
     //
-    Block<Int> columns;
+    Block<int> columns;
     if (interval()==0.0) 
       {
 	columns.resize(5);
@@ -838,21 +839,21 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     //
     guessPar(vb);
     initSolve(vs);
-    Vector<Int> islot(vs.numberSpw(),0);
+    Vector<int> islot(vs.numberSpw(),0);
     Array<Complex> visArray,antgain,leakage;
-    Array<Float> visWts;
-    Int refantNdx=refant()+1, ByPass=0,stat,nant,mode=2; // mode=0 ==> Phase-only, 1 ==> Amp-only, 2 ==> AP
-    Int iPol, outPol, spw, nGood(0);
-    Float oresid, nresid,scanwt;
-    Bool ppPolFound=False, keepSolutions=False;
+    Array<float> visWts;
+    int refantNdx=refant()+1, ByPass=0,stat,nant,mode=2; // mode=0 ==> Phase-only, 1 ==> Amp-only, 2 ==> AP
+    int iPol, outPol, spw, nGood(0);
+    float oresid, nresid,scanwt;
+    bool ppPolFound=false, keepSolutions=false;
     antgain.set(1.0);
     leakage.set(0.0);
     for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) 
       {
-	VisBuffAccumulator avgXij(nAnt(),preavg(),False);
+	VisBuffAccumulator avgXij(nAnt(),preavg(),false);
 	spw=vi.spectralWindow();
 	currSpw()=spw;
-	Int n=0;
+	int n=0;
 	for (vi.origin(); vi.more(); vi++) 
 	  if (syncSolveMeta(vb,vi.fieldId()))
 	    {
@@ -869,38 +870,38 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	    }
 	avgXij.finalizeAverage();
 	VisBuffer& avgVB(avgXij.aveVisBuff());
-	Int nPol=avgVB.corrType().shape()[0];
+	int nPol=avgVB.corrType().shape()[0];
 	//	cerr << spwMap() << " " << avgVB.spectralWindow() << endl;
-	Bool vbOk;
-	if (n==0) vbOk=False;
+	bool vbOk;
+	if (n==0) vbOk=false;
 	else vbOk = syncSolveMeta(avgVB,vi.fieldId());
 
 	if (vbOk) 
 	  {
-	    Bool totalGoodSol(False);
+	    bool totalGoodSol(false);
 	    antgain.set(1.0);		    leakage.set(0.0);
-	    for (Int ich=nChanPar()-1;ich>-1;--ich) 
+	    for (int ich=nChanPar()-1;ich>-1;--ich)
 	      {
-		keepSolutions=False;
+		keepSolutions=false;
 		for(iPol=0;iPol<nPol;iPol++)
 		  {
-		    ppPolFound=False;
-		    if (avgVB.corrType()[iPol] == Stokes::RR) {outPol=0; ppPolFound=True;}
-		    else if (avgVB.corrType()[iPol] == Stokes::LL) {outPol=2; ppPolFound=True;}
+		    ppPolFound=false;
+		    if (avgVB.corrType()[iPol] == Stokes::RR) {outPol=0; ppPolFound=true;}
+		    else if (avgVB.corrType()[iPol] == Stokes::LL) {outPol=2; ppPolFound=true;}
 		    if (ppPolFound)
 		      {
 			focusChan()=ich;
 			timer.mark();
 			reformVisibilities(avgVB,ich,iPol,visArray, visWts);
 
-			Bool del;
+			bool del;
 			nant = nAnt();
-			antgain.resize(IPosition(1,nant),True);
-			leakage.resize(IPosition(1,nant),True);
+			antgain.resize(IPosition(1,nant),true);
+			leakage.resize(IPosition(1,nant),true);
 			Complex *visArrayPtr=visArray.getStorage(del),
 			  *antgainPtr = antgain.getStorage(del),
 			  *leakagePtr = leakage.getStorage(del);
-			Float *visWtsPtr=visWts.getStorage(del);
+			float *visWtsPtr=visWts.getStorage(del);
 			ByPass=0;
 			leakyantso(visArrayPtr, visWtsPtr, &nant, antgainPtr, leakagePtr, &mode,
 				   &oresid, &nresid, &scanwt, &refantNdx, &stat, &ByPass);
@@ -935,7 +936,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 			      VisBuffer& residuals,
 			      VisBuffer& dAZVB,
 			      VisBuffer& dELVB,
-			      Matrix<Bool>& Mflg)
+			      Matrix<bool>& Mflg)
   {
     /*
       VisBuffAccumulator resAvgr(nAnt(),preavg(),False),
@@ -1069,16 +1070,16 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   // Quick-n-dirty implementation - to be replaced by use of CalInterp
   // class if-and-when that's ready for use
   //
-  void  LJJones::nearest(const Double thisTime, Array<Complex>& vals)
+  void  LJJones::nearest(const double thisTime, Array<Complex>& vals)
   {
     Array<Complex>  par  = getOffsets(currSpw());
-    Vector<Double> time = getTime(currSpw());
+    Vector<double> time = getTime(currSpw());
     //    Int nant=nAnt();
-    uInt nTimes = time.nelements(), slot=0;
-    Double dT=abs(time[0]-thisTime);
+    unsigned int nTimes = time.nelements(), slot=0;
+    double dT=abs(time[0]-thisTime);
     IPosition shp=par.shape();
     
-    for(uInt i=0;i<nTimes;i++)
+    for(unsigned int i=0;i<nTimes;i++)
       if (abs(time[i]-thisTime) < dT)
 	{
 	  dT = abs(time[i]-thisTime);
@@ -1094,8 +1095,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   
   void LJJones::printRPar()
   {
-    Int n=solveRPar().shape()(2);
-    for(Int i=0;i<n;i++)
+    int n=solveRPar().shape()(2);
+    for(int i=0;i<n;i++)
       cout << solveRPar()(0,0,i) << " "
 	   << solveRPar()(1,0,i) << " "
 	   << solveRPar()(2,0,i) << " "
@@ -1103,24 +1104,24 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 	   << endl;
   }
   
-  void LJJones::reformVisibilities(const VisBuffer& vb, const Int whichChan,
-				   const Int whichPol,
+  void LJJones::reformVisibilities(const VisBuffer& vb, const int whichChan,
+				   const int whichPol,
 				   Array<Complex>& visArray,
-				   Array<Float>& visWts)
+				   Array<float>& visWts)
   {
-    Int nant = nAnt(), nRows = vb.nRow();
-    Bool useModelVis = (modelImageName_p != "");
+    int nant = nAnt(), nRows = vb.nRow();
+    bool useModelVis = (modelImageName_p != "");
     IPosition shp(2,nant,nant);
     visArray.resize(shp);
     visWts.resize(shp);
     visArray.set(0.0);
     visWts.set(0.0);
-    for(Int r=0; r<nRows; r++)
+    for(int r=0; r<nRows; r++)
       {
-	Int a1=vb.antenna1()(r), a2=vb.antenna2()(r);
+	int a1=vb.antenna1()(r), a2=vb.antenna2()(r);
 	Complex vis=vb.visCube()(whichPol,whichChan,r),
 	  mvis=vb.modelVisCube()(whichPol,whichChan,r);
-	Float wts = vb.weight()(r);
+	float wts = vb.weight()(r);
 	if (!useModelVis) mvis=1.0;
 	mvis=1.0;
 	if (vb.flagRow()(r) || vb.flagCube()(whichPol, whichChan, r)) 
@@ -1156,11 +1157,11 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     // cout << "----------------------------------------------" << endl;
   }
   
-  Int LJJones::getRefAnt(const Array<Float>& visWts)
+  int LJJones::getRefAnt(const Array<float>& visWts)
   {
     IPosition shp(visWts.shape());
-    Float sumWts;
-    Int nx=shp[0], ny=shp[1];
+    float sumWts;
+    int nx=shp[0], ny=shp[1];
     for (shp[0]=0;shp[0]<nx; shp[0]++)
       {
 	sumWts=0;
@@ -1172,9 +1173,9 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
   }
   void LJJones::getAvgVB(VisIter& vi, VisEquation& ve, VisBuffer& vb)
   {
-    VisBuffAccumulator avgXij(nAnt(),preavg(),False);
+    VisBuffAccumulator avgXij(nAnt(),preavg(),false);
     VisBuffer accumVB(vi);
-    Int n=0;
+    int n=0;
     
     for (vi.origin(); vi.more(); vi++) 
       {

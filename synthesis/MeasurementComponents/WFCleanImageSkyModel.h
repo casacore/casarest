@@ -30,6 +30,7 @@
 #define SYNTHESIS_WFCLEANIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/MFCleanImageSkyModel.h>
+#include <memory>
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //forward
@@ -89,19 +90,19 @@ public:
 
   virtual ~WFCleanImageSkyModel();
 
-  WFCleanImageSkyModel(const Int nfacets, Bool largeMemory=False);
+  WFCleanImageSkyModel(const int nfacets, bool largeMemory=false);
 
-  virtual Int add(ImageInterface<Float>& image, const Int maxNumXfr=100);
+  virtual int add(ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual Bool addResidual(Int image, ImageInterface<Float>& residual);
+  virtual bool addResidual(int image, ImageInterface<float>& residual);
 
-  virtual Bool addMask(Int image, ImageInterface<Float>& mask);
+  virtual bool addMask(int image, ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   //This will return for model 0 the main residual image i.e nxn facets
-  virtual ImageInterface<Float>& getResidual(Int physImageID);
+  virtual ImageInterface<float>& getResidual(int physImageID);
 
   //void makeApproxPSFs(SkyEquation& se);
   
@@ -112,30 +113,30 @@ public:
 protected:
 
   // Make a facet
-  SubImage<Float>* makeFacet(Int facet, ImageInterface<Float>& image);
+  SubImage<float>* makeFacet(int facet, ImageInterface<float>& image);
 
   // Make the slicers
-  Bool makeSlicers(const Int facet, const IPosition& imageShape, 
+  bool makeSlicers(const int facet, const IPosition& imageShape,
 		   IPosition& facetShape,
 		   Slicer& imageSlicer);
   // Number of facets
-  Int nfacets_p;
+  int nfacets_p;
 
 
 private:
 
-  CountedPtr<ImageInterface<Float> > imageImage_p;
-  CountedPtr<ImageInterface<Float> > residualImage_p;
-  CountedPtr<ImageInterface<Float> > maskImage_p;
+  std::shared_ptr<ImageInterface<float> > imageImage_p;
+  std::shared_ptr<ImageInterface<float> > residualImage_p;
+  std::shared_ptr<ImageInterface<float> > maskImage_p;
 
-  Int facets_p;
-  Bool largeMem_p;
+  int facets_p;
+  bool largeMem_p;
 
   // Here we store the facets for the various images: Model, Mask
   // and Residual
-  Block<CountedPtr<SubImage<Float> > > facetImages_p;
-  Block<CountedPtr<SubImage<Float> > > facetMaskImages_p;
-  Block<CountedPtr<SubImage<Float> > > facetResidualImages_p;
+  Block<std::shared_ptr<SubImage<float> > > facetImages_p;
+  Block<std::shared_ptr<SubImage<float> > > facetMaskImages_p;
+  Block<std::shared_ptr<SubImage<float> > > facetResidualImages_p;
   
 };
 

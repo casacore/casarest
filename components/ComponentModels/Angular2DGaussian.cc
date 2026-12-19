@@ -24,6 +24,7 @@
 //#
 
 #include <components/ComponentModels/Angular2DGaussian.h>
+#include <string>
 
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Quanta/QC.h>
@@ -32,39 +33,39 @@
 
 namespace casacore {
 
-Bool Angular2DGaussian::deconvolve(
+bool Angular2DGaussian::deconvolve(
 	Angular2DGaussian& deconvolvedSize,
 	const Angular2DGaussian& convolvedSize
 ) const {
-	Unit radians(String("rad"));
+	Unit radians(std::string("rad"));
 	Unit positionAngleModelUnit = deconvolvedSize._pa.getFullUnit();
 	Unit majorAxisModelUnit = deconvolvedSize._major.getFullUnit();
 	Unit minorAxisModelUnit = deconvolvedSize._minor.getFullUnit();
 
 	// Get values in radians
-	Double majorSource = convolvedSize._major.getValue(radians);
-	Double minorSource = convolvedSize._minor.getValue(radians);
-	Double thetaSource = convolvedSize._pa.getValue(radians);
-	Double majorBeam = _major.getValue(radians);
-	Double minorBeam = _minor.getValue(radians);
-	Double thetaBeam = _pa.getValue(radians);
+	double majorSource = convolvedSize._major.getValue(radians);
+	double minorSource = convolvedSize._minor.getValue(radians);
+	double thetaSource = convolvedSize._pa.getValue(radians);
+	double majorBeam = _major.getValue(radians);
+	double minorBeam = _minor.getValue(radians);
+	double thetaBeam = _pa.getValue(radians);
 	// Do the sums
 
-	Double alpha  = square(majorSource*cos(thetaSource)) +
+	double alpha  = square(majorSource*cos(thetaSource)) +
 		square(minorSource*sin(thetaSource)) -
 		square(majorBeam*cos(thetaBeam)) -
 		square(minorBeam*sin(thetaBeam));
-	Double beta   = square(majorSource*sin(thetaSource)) +
+	double beta   = square(majorSource*sin(thetaSource)) +
 		square(minorSource*cos(thetaSource)) -
 		square(majorBeam*sin(thetaBeam)) -
 		square(minorBeam*cos(thetaBeam));
-	Double gamma  = 2 * ( (square(minorSource)-square(majorSource))*sin(thetaSource)*cos(thetaSource) -
+	double gamma  = 2 * ( (square(minorSource)-square(majorSource))*sin(thetaSource)*cos(thetaSource) -
 		(square(minorBeam)-square(majorBeam))*sin(thetaBeam)*cos(thetaBeam) );
 	// Set result in radians
 
-	Double s = alpha + beta;
-	Double t = sqrt(square(alpha-beta) + square(gamma));
-	Double limit = min(majorSource,minorSource);
+	double s = alpha + beta;
+	double t = sqrt(square(alpha-beta) + square(gamma));
+	double limit = min(majorSource,minorSource);
 	limit = min(limit,majorBeam);
 	limit = min(limit,minorBeam);
 	limit = 0.1*limit*limit;
@@ -78,8 +79,8 @@ Bool Angular2DGaussian::deconvolve(
 				Quantity(_pa.get(positionAngleModelUnit))
 			);
 			// unwrap
-			deconvolvedSize.setPA(deconvolvedSize.getPA(True));
-			return True;
+			deconvolvedSize.setPA(deconvolvedSize.getPA(true));
+			return true;
 		}
 		else {
 			throw AipsError("Source may be only (slightly) resolved in one direction");
@@ -97,8 +98,8 @@ Bool Angular2DGaussian::deconvolve(
 	pa.convert(positionAngleModelUnit);
 	deconvolvedSize = GaussianBeam(majax, minax, pa);
 	// unwrap
-	deconvolvedSize.setPA(deconvolvedSize.getPA(True));
-	return False;
+	deconvolvedSize.setPA(deconvolvedSize.getPA(true));
+	return false;
 }
 
 } // end namespace

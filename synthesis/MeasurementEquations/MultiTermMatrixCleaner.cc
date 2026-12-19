@@ -26,6 +26,8 @@
 
 // Same include list as in MatrixCleaner.cc
 #include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/MatrixMath.h>
@@ -52,7 +54,6 @@
 #include <casacore/casa/Utilities/GenSort.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/Fallible.h>
 
 #include <casacore/casa/BasicSL/Constants.h>
 
@@ -78,8 +79,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
     MatrixCleaner(),
     ntaylor_p(0),psfntaylor_p(0),nscales_p(0),nx_p(0),ny_p(0),totalIters_p(0),
     globalmaxpos_p(IPosition(0)),maxscaleindex_p(0),
-    memoryMB_p(0),donePSF_p(False),donePSP_p(False),doneCONV_p(False),
-    adbg(False)
+    memoryMB_p(0),donePSF_p(false),donePSP_p(false),doneCONV_p(false),
+    adbg(false)
   { }
 
   /*
@@ -98,7 +99,7 @@ MultiTermMatrixCleaner &MultiTermMatrixCleaner:: operator=(const MultiTermMatrix
  MultiTermMatrixCleaner::~MultiTermMatrixCleaner(){}
 
 
-Bool MultiTermMatrixCleaner::setscales(const Vector<Float> & scales)
+bool MultiTermMatrixCleaner::setscales(const Vector<float> & scales)
 {
    nscales_p = scales.nelements();
    scaleSizes_p.resize();
@@ -111,21 +112,21 @@ Bool MultiTermMatrixCleaner::setscales(const Vector<Float> & scales)
    globalmaxval_p=-1e+10;
    globalmaxpos_p=IPosition(2,0);
    maxscaleindex_p=0;
-   return True;
+   return true;
 }
 
 
-Bool MultiTermMatrixCleaner::setntaylorterms(const int & nterms)
+bool MultiTermMatrixCleaner::setntaylorterms(const int & nterms)
 {
    ntaylor_p = nterms;
    psfntaylor_p = 2*nterms-1;
    totalTaylorFlux_p.resize(ntaylor_p);
    totalTaylorFlux_p.set(0.0);
-   return True;
+   return true;
 }
 
 // Allocate memory, based on nscales and ntaylor
-Bool MultiTermMatrixCleaner::initialise(Int nx, Int ny)
+bool MultiTermMatrixCleaner::initialise(int nx, int ny)
 {
   LogIO os(LogOrigin("MultiTermMatrixCleaner", "initialise()", WHERE));
   
@@ -148,10 +149,10 @@ Bool MultiTermMatrixCleaner::initialise(Int nx, Int ny)
 
   /* Allocate memory for many many TempMatrices. */
   /* Check on a return value of -1 - for insuffucient memory */
-  if( allocateMemory() == -1 ) return False;
+  if( allocateMemory() == -1 ) return false;
 
   /* FFTServer */
-  fftcomplex = FFTServer<Float,Complex>(IPosition(2,nx_p,ny_p));
+  fftcomplex = FFTServer<float,Complex>(IPosition(2,nx_p,ny_p));
   
   /* Create the scale functions and their FTs */
   setupScaleFunctions();
@@ -161,62 +162,62 @@ Bool MultiTermMatrixCleaner::initialise(Int nx, Int ny)
   min_max_p = 1e+10;
 
   if(adbg) os << "Finished initializing MultiTermMatrixCleaner" << LogIO::POST;
-  return True;
+  return true;
 }
 
 
-Bool MultiTermMatrixCleaner::setpsf(int order, Matrix<Float> & psf)
+bool MultiTermMatrixCleaner::setpsf(int order, Matrix<float> & psf)
 {
 	AlwaysAssert((order>=(int)0 && order<(int)vecPsfFT_p.nelements()), AipsError);
 	if(order==0) AlwaysAssert(validatePsf(psf), AipsError);
         // Directly store the FFT of the PSFs.
         // The FT'd matrix is reshaped automatically.
-	fftcomplex.fft0(vecPsfFT_p[order],psf,False);
+	fftcomplex.fft0(vecPsfFT_p[order],psf,false);
         //fftcomplex.flip(vecPsfFT_p[order],False,False);
 	//        Matrix<Float> temp(real(vecPsfFT_p[order]));
-	//        writeMatrixToDisk("psfFT_"+String::toString(order), temp);
-        return True;
+	//        writeMatrixToDisk("psfFT_"+casacore::ValueToString(order), temp);
+        return true;
 }
 
 /* Input : Dirty Images */
-Bool MultiTermMatrixCleaner::setresidual(int order, Matrix<Float> & dirty)
+bool MultiTermMatrixCleaner::setresidual(int order, Matrix<float> & dirty)
 {
 	AlwaysAssert((order>=(int)0 && order<(int)vecDirty_p.nelements()), AipsError);
 	vecDirty_p[order].reference(dirty);
-  return True;
+  return true;
 }
 
 /* Input : Model Component Image */
 
-Bool MultiTermMatrixCleaner::setmodel(int order, Matrix<Float> & model)
+bool MultiTermMatrixCleaner::setmodel(int order, Matrix<float> & model)
 {
 	AlwaysAssert((order>=(int)0 && order<(int)vecModel_p.nelements()), AipsError);
 	vecModel_p[order].assign(model);
 	totalTaylorFlux_p[order] = (sum(vecModel_p[order]));
-  return True;
+  return true;
 }
 
 /* Input : Mask */
 
-Bool MultiTermMatrixCleaner::setmask(Matrix<Float> & mask)
+bool MultiTermMatrixCleaner::setmask(Matrix<float> & mask)
 {
   if(!itsMask) 
-       itsMask.reset(new Matrix<Float>(mask));  // it's a counted ptr
+       itsMask.reset(new Matrix<float>(mask));  // it's a counted ptr
   else
     {
       AlwaysAssert(itsMask->shape()==mask.shape(), AipsError);
       (*itsMask).assign(mask);
     }
-  return True;
+  return true;
 }
 
 /* Output : Model Component Image */
 
-Bool MultiTermMatrixCleaner::getmodel(int order, Matrix<Float> & model)
+bool MultiTermMatrixCleaner::getmodel(int order, Matrix<float> & model)
 {
 	AlwaysAssert((order>=(int)0 && order<(int)vecModel_p.nelements()), AipsError);
 	model.assign(vecModel_p[order]);
-  return True;
+  return true;
 }
 
 /* Output Residual Image */
@@ -232,15 +233,15 @@ Bool MultiTermMatrixCleaner::getresidual(int order, Matrix<Float> & residual)
 
 
  /* Output Hessian matrix */
-Bool MultiTermMatrixCleaner::getinvhessian(Matrix<Double> & invhessian)
+bool MultiTermMatrixCleaner::getinvhessian(Matrix<double> & invhessian)
 {
         invhessian.resize((invMatA_p[0]).shape());
 	invhessian = (invMatA_p[0]); 
-  return True;
+  return true;
 }
 
 /* Do the deconvolution */
-Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inputgain, Float userthreshold)
+int MultiTermMatrixCleaner::mtclean(int maxniter, float stopfraction, float inputgain, float userthreshold)
 {
   LogIO os(LogOrigin("MultiTermMatrixCleaner", "mtclean()", WHERE));
   if(adbg)os << "SOLVER for Multi-Frequency Synthesis deconvolution" << LogIO::POST;
@@ -253,11 +254,11 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
  userthreshold_p=userthreshold;
 
 
-  Int convergedflag = 0;
-  Float fluxlimit = -1;
-  Float loopgain = 0.5; 
-  if(inputgain>(Float)0.0) loopgain=inputgain;
-  Int criterion=5; // This chooses among a list of 'penalty functions'
+  int convergedflag = 0;
+  float fluxlimit = -1;
+  float loopgain = 0.5;
+  if(inputgain>(float)0.0) loopgain=inputgain;
+  int criterion=5; // This chooses among a list of 'penalty functions'
   itercount_p=0;
  
   /* Compute all convolutions and the matrix A */
@@ -287,8 +288,8 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
   for(itercount_p=0;itercount_p<maxniter_p;itercount_p++)
   {
       globalmaxval_p=-1e+10;
-      Int scale=0;
-      Int ntaylor=ntaylor_p;
+      int scale=0;
+      int ntaylor=ntaylor_p;
       #pragma omp parallel default(shared) private(scale) firstprivate(ntaylor,criterion)
        { 
 	 #pragma omp for 
@@ -302,7 +303,7 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
        }//end pragma omp
 
        /* Find the best component over all scales */
-       for(Int scale=0;scale<nscales_p;scale++)
+       for(int scale=0;scale<nscales_p;scale++)
        {
           if((maxScaleVal_p[scale]*scaleBias_p[scale]) > globalmaxval_p)
           {
@@ -347,39 +348,39 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
   //if(adbg)
   {
     os << "Total flux by scale :"; 
-    for(Int scale=0;scale<nscales_p;scale++) os << "  [" << scaleSizes_p[scale] << "]: " << totalScaleFlux_p[scale] ;
+    for(int scale=0;scale<nscales_p;scale++) os << "  [" << scaleSizes_p[scale] << "]: " << totalScaleFlux_p[scale] ;
      os << " (in this run) " << LogIO::POST;
      os << "Total flux by Taylor coefficient :";
-     for(Int taylor=0;taylor<ntaylor_p;taylor++) os << "  [" << taylor << "]: " << totalTaylorFlux_p[taylor] ;
+     for(int taylor=0;taylor<ntaylor_p;taylor++) os << "  [" << taylor << "]: " << totalTaylorFlux_p[taylor] ;
      os << LogIO::POST;
      //     for(Int taylor=0;taylor<ntaylor_p;taylor++) os << "Taylor " << taylor << " has total flux = " << totalTaylorFlux_p[taylor] << LogIO::POST;
   }
 
   /* Write out the multiscale model images - to disk */ 
   //  for(Int scale=0;scale<nscales_p;scale++)
-  //  writeMatrixToDisk("modelimage_scale_"+String::toString(scale) , vecScaleModel_p[scale]);
+  //  writeMatrixToDisk("modelimage_scale_"+casacore::ValueToString(scale) , vecScaleModel_p[scale]);
 
   /* Return the number of minor-cycle iterations completed in this run */
   return(itercount_p+1);
 }
 
 /* Indexing Rules... */
-Int MultiTermMatrixCleaner::IND2(Int taylor, Int scale)
+int MultiTermMatrixCleaner::IND2(int taylor, int scale)
 {
 	return  taylor * nscales_p + scale;
 }
 
-Int MultiTermMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale2)
+int MultiTermMatrixCleaner::IND4(int taylor1, int taylor2, int scale1, int scale2)
 {
-	Int tt1=taylor1;
-	Int tt2=taylor2;
-	Int ts1=scale1;
-	Int ts2=scale2;
+	int tt1=taylor1;
+	int tt2=taylor2;
+	int ts1=scale1;
+	int ts2=scale2;
 	scale1 = MAX(ts1,ts2);
 	scale2 = MIN(ts1,ts2);
 	taylor1 = MAX(tt1,tt2);
 	taylor2 = MIN(tt1,tt2);
-	Int totscale = nscales_p*(nscales_p+1)/2;
+	int totscale = nscales_p*(nscales_p+1)/2;
 	return ((taylor1*(taylor1+1)/2)+taylor2)*totscale + ((scale1*(scale1+1)/2)+scale2);
 }
 
@@ -390,8 +391,8 @@ Int MultiTermMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale
 void MultiTermMatrixCleaner::verifyScaleSizes()
 {
   LogIO os(LogOrigin("MultiTermMatrixCleaner", "verifyScaleSizes()", WHERE));
-  Vector<Int> scaleflags(nscales_p); scaleflags=0;
-  for(Int scale=0;scale<nscales_p;scale++)
+  Vector<int> scaleflags(nscales_p); scaleflags=0;
+  for(int scale=0;scale<nscales_p;scale++)
    {
      if(scaleSizes_p[scale] > nx_p/2  || scaleSizes_p[scale] > ny_p/2)
        {
@@ -401,9 +402,9 @@ void MultiTermMatrixCleaner::verifyScaleSizes()
    }
   if(sum(scaleflags)>0) // prune the scalevector and change nscales_p
     {
-      Vector<Float> newscalesizes(nscales_p - sum(scaleflags));
-      Int i=0;
-      for(Int scale=0;scale<nscales_p;scale++)
+      Vector<float> newscalesizes(nscales_p - sum(scaleflags));
+      int i=0;
+      for(int scale=0;scale<nscales_p;scale++)
 	{
 	  if(!scaleflags[scale])
           {
@@ -415,9 +416,9 @@ void MultiTermMatrixCleaner::verifyScaleSizes()
           AlwaysAssert(i==newscalesizes.nelements(), AipsError);
           scaleSizes_p.assign(newscalesizes);
           nscales_p = newscalesizes.nelements();
-          totalScaleFlux_p.resize(nscales_p,True);
-          maxScaleVal_p.resize(nscales_p,True);
-          maxScalePos_p.resize(nscales_p,True);
+          totalScaleFlux_p.resize(nscales_p,true);
+          maxScaleVal_p.resize(nscales_p,true);
+          maxScalePos_p.resize(nscales_p,true);
 
     }
   os << "Scale sizes to be used for deconvolution : " << scaleSizes_p << LogIO::POST;
@@ -427,25 +428,25 @@ void MultiTermMatrixCleaner::verifyScaleSizes()
  *          Allocate Memory
  *************************************/
 
-Int MultiTermMatrixCleaner::allocateMemory()
+int MultiTermMatrixCleaner::allocateMemory()
 {
        LogIO os(LogOrigin("MultiTermMatrixCleaner", "allocateMemory()", WHERE));
 	// Define max memory usage. (half of available);
 	
-	Int ntotal4d = (nscales_p*(nscales_p+1)/2) * (ntaylor_p*(ntaylor_p+1)/2);
+	int ntotal4d = (nscales_p*(nscales_p+1)/2) * (ntaylor_p*(ntaylor_p+1)/2);
 
-        Int ntempfull = ntotal4d                    // cubeA
+        int ntempfull = ntotal4d                    // cubeA
                                + 1                          // scratch
 	                       + nscales_p * 3      // vecScales, vecScaleMasks, vecWork_p, ////vecScaleModel_p
                                + ntaylor_p   // vecModel (vecDirty is a ref)
                                + 2 * nscales_p * ntaylor_p; // matR and matCoeff
 
-        Int ntemphalf = 2  // scratch
+        int ntemphalf = 2  // scratch
 	                        + nscales_p  // vecSCalesFT
                                 + psfntaylor_p; // vecPsfFT
 
-	Int numMB = nx_p*ny_p*4*(ntempfull + ntemphalf/2.0)/(1024*1024);
-        memoryMB_p = Double(HostInfo::memoryTotal()/1024);
+	int numMB = nx_p*ny_p*4*(ntempfull + ntemphalf/2.0)/(1024*1024);
+        memoryMB_p = double(HostInfo::memoryTotal()/1024);
 
         if(adbg) os << "This algorithm needs to allocate " << numMB << " MBytes for " << ntempfull + ntemphalf << " Matrices. " << LogIO::POST;
         if (numMB > 0.75*memoryMB_p) 
@@ -461,7 +462,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 	
 	// Small HessianPeak matrix to be inverted for each point..
 	matA_p.resize(nscales_p); invMatA_p.resize(nscales_p);
-	for(Int i=0;i<nscales_p;i++)
+	for(int i=0;i<nscales_p;i++)
 	{
 	  matA_p[i].resize(tgip); 
 	  invMatA_p[i].resize(tgip);
@@ -480,7 +481,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
         vecScaleMasks_p.resize(nscales_p);
 	vecWork_p.resize(nscales_p);
 	//        vecScaleModel_p.resize(nscales_p);
-	for(Int i=0;i<nscales_p;i++) 
+	for(int i=0;i<nscales_p;i++)
 	{
 	  vecScales_p[i].resize(gip);
 	  vecScalesFT_p[i].resize();
@@ -492,7 +493,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 	
 	// Psfs and Models 
 	vecPsfFT_p.resize(psfntaylor_p);
-	for(Int i=0;i<psfntaylor_p;i++) 
+	for(int i=0;i<psfntaylor_p;i++)
 	{
                   vecPsfFT_p[i].resize();
 	}
@@ -500,7 +501,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 	// Dirty/Residual Images
 	vecDirty_p.resize(ntaylor_p);
 	vecModel_p.resize(ntaylor_p);
-	for(Int i=0;i<ntaylor_p;i++) 
+	for(int i=0;i<ntaylor_p;i++)
 	{
 	  vecDirty_p[i].resize();
 	  vecModel_p[i].resize(gip);
@@ -509,7 +510,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 	// (Psf * Scales) * (Psf * Scales)
 	cubeA_p.resize(ntotal4d);
 
-	for(Int i=0;i<ntotal4d;i++) 
+	for(int i=0;i<ntotal4d;i++)
 	{
 		  cubeA_p[i].resize(gip); 
 	}
@@ -519,7 +520,7 @@ Int MultiTermMatrixCleaner::allocateMemory()
 	// Coefficients to be solved for.
 	matCoeffs_p.resize(ntaylor_p*nscales_p);
 	
-	for(Int i=0;i<ntaylor_p*nscales_p;i++) 
+	for(int i=0;i<ntaylor_p*nscales_p;i++)
 	{
 		  matR_p[i].resize(gip); 
 		  matCoeffs_p[i].resize(gip);
@@ -531,12 +532,12 @@ Int MultiTermMatrixCleaner::allocateMemory()
 
 /* Make masks for each scale size */
 /* At the end, force a scale-dependent border */
-Int MultiTermMatrixCleaner::setupUserMask()
+int MultiTermMatrixCleaner::setupUserMask()
 {
     if(!itsMask)
     {
            /* Make a mask the full size, for all scales */
-           for(Int scale=0;scale<nscales_p;scale++)
+           for(int scale=0;scale<nscales_p;scale++)
 	    {
               vecScaleMasks_p[scale] = 1.0;
 	    }
@@ -546,25 +547,25 @@ Int MultiTermMatrixCleaner::setupUserMask()
       /* Compute the convolutions of the input mask with each scale size */
       if(adbg) os << "Convolving user mask with scales, and using 0.1 as a threshold." << LogIO::POST;
       Matrix<Complex> maskft;
-      fftcomplex.fft0(maskft , *itsMask , False);
+      fftcomplex.fft0(maskft , *itsMask , false);
 
-      for(Int scale=0;scale<nscales_p;scale++)
+      for(int scale=0;scale<nscales_p;scale++)
       {
         AlwaysAssert(maskft.shape() == vecScalesFT_p[scale].shape(),AipsError);
         cWork_p.assign(maskft * vecScalesFT_p[scale]);
-       	fftcomplex.fft0( vecScaleMasks_p[scale] , cWork_p , False  );
-        fftcomplex.flip( vecScaleMasks_p[scale] , False , False);
+        fftcomplex.fft0( vecScaleMasks_p[scale] , cWork_p , false  );
+        fftcomplex.flip( vecScaleMasks_p[scale] , false , false);
 	
-        for (Int j=0 ; j < (itsMask->shape())(1); ++j)
-        for (Int k =0 ; k < (itsMask->shape())(0); ++k)
+        for (int j=0 ; j < (itsMask->shape())(1); ++j)
+        for (int k =0 ; k < (itsMask->shape())(0); ++k)
         {
-	  if(itsMaskThreshold > (Float)0.0)  // if negative, use the continuous mask
+	  if(itsMaskThreshold > (float)0.0)  // if negative, use the continuous mask
                 {
-		  (vecScaleMasks_p[scale])(k,j) =  (vecScaleMasks_p[scale])(k,j) > (Float)0.1 ? 1.0 : 0.0;
+		  (vecScaleMasks_p[scale])(k,j) =  (vecScaleMasks_p[scale])(k,j) > (float)0.1 ? 1.0 : 0.0;
 	        }
         }
 	
-	//	       writeMatrixToDisk("scalemask."+String::toString(scale), vecScaleMasks_p[scale]);
+	//	       writeMatrixToDisk("scalemask."+casacore::ValueToString(scale), vecScaleMasks_p[scale]);
       }// end of for scale
 
           /* TO DO... maybe :
@@ -600,9 +601,9 @@ Int MultiTermMatrixCleaner::setupUserMask()
 
  /* Set the edges of the masks according to the scale size */
  // Set the values OUTSIDE the box to zero....
-  for(Int scale=0;scale<nscales_p;scale++)
+  for(int scale=0;scale<nscales_p;scale++)
   {
-      Int border = (Int)(scaleSizes_p[scale]*1.5);
+      int border = (int)(scaleSizes_p[scale]*1.5);
       // bottom
       IPosition blc1(2, 0 , 0 );
       IPosition trc1(2,nx_p-1, border );
@@ -625,7 +626,7 @@ Int MultiTermMatrixCleaner::setupUserMask()
       LCBox::verify(blc1,trc1,inc1,vecScaleMasks_p[scale].shape());
       (vecScaleMasks_p[scale])(blc1,trc1) = 0.0;
 
-      //      writeMatrixToDisk("maskforscale_"+String::toString(scale),vecScaleMasks_p[scale]);
+      //      writeMatrixToDisk("maskforscale_"+casacore::ValueToString(scale),vecScaleMasks_p[scale]);
   }
 
    return 0;
@@ -636,18 +637,18 @@ Int MultiTermMatrixCleaner::setupUserMask()
  *  Set up the Blobs of various scales.
  ****************************************/
 
-Int MultiTermMatrixCleaner::setupScaleFunctions()
+int MultiTermMatrixCleaner::setupScaleFunctions()
 {
   LogIO os(LogOrigin("MultiTermMatrixCleaner", "setupScaleFunctions", WHERE));
 	// Set the scale sizes
 	if(scaleSizes_p.nelements()==0)
 	{
 		scaleSizes_p.resize(nscales_p);
-		Float scaleInc = 2.0;
+		float scaleInc = 2.0;
 		scaleSizes_p[0] = 0.0;
-		for (Int scale=1; scale<nscales_p;scale++) 
+		for (int scale=1; scale<nscales_p;scale++)
 		{
-			scaleSizes_p[scale] = scaleInc * pow(10.0, (Float(scale)-2.0)/2.0) ;
+			scaleSizes_p[scale] = scaleInc * pow(10.0, (float(scale)-2.0)/2.0) ;
 		}  
 	}
 
@@ -658,7 +659,7 @@ Int MultiTermMatrixCleaner::setupScaleFunctions()
 	//Float fac=6.0;
 	if(nscales_p>1)
 	{
-		for(Int scale=0;scale<nscales_p;scale++) 
+		for(int scale=0;scale<nscales_p;scale++)
 		{
 		  //scaleBias_p[scale] = 1 - itsSmallScaleBias * scaleSizes_p[scale]/scaleSizes_p(nscales_p-1);
 			//scaleBias_p[scale] = 1 - 0.4 * scaleSizes_p[scale]/scaleSizes_p(nscales_p-1);
@@ -679,15 +680,15 @@ Int MultiTermMatrixCleaner::setupScaleFunctions()
 		// NSCALES = 1;
 		if(adbg) os << "Calculating scales and their FTs " << LogIO::POST;
 			
-		for (Int scale=0; scale<nscales_p;scale++) 
+		for (int scale=0; scale<nscales_p;scale++)
 		{
 			// First make the scale
 			makeScale(vecScales_p[scale], scaleSizes_p(scale));
 			// Now store the XFR (shape of FT is set automatically)
-                        fftcomplex.fft0(vecScalesFT_p[scale] , vecScales_p[scale] , False);
+                        fftcomplex.fft0(vecScalesFT_p[scale] , vecScales_p[scale] , false);
                         //fftcomplex.flip(vecScalesFT_p[scale] , False , False);
 		}
-		donePSP_p=True;
+		donePSP_p=true;
 	}
 	
 	return 0;
@@ -699,7 +700,7 @@ Int MultiTermMatrixCleaner::setupScaleFunctions()
  *  Compute convolutions and the A matrix.
  ****************************************/
 
-Int MultiTermMatrixCleaner::computeHessianPeak()
+int MultiTermMatrixCleaner::computeHessianPeak()
 {
   LogIO os(LogOrigin("MultiTermMatrixCleaner", "computeHessianPeak", WHERE));
    gip = IPosition(2,nx_p,ny_p);  
@@ -718,37 +719,37 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 
       // (PSF * scale) * (PSF * scale) -> cubeA_p [nx_p,ny_p,ntaylor,ntaylor,nscales]
       os << "Calculating PSF and Scale convolutions " << LogIO::POST;
-      for (Int taylor1=0; taylor1<ntaylor_p;taylor1++) 
-      for (Int taylor2=0; taylor2<=taylor1;taylor2++) 
-      for (Int scale1=0; scale1<nscales_p;scale1++) 
-      for (Int scale2=0; scale2<=scale1;scale2++) 
+      for (int taylor1=0; taylor1<ntaylor_p;taylor1++)
+      for (int taylor2=0; taylor2<=taylor1;taylor2++)
+      for (int scale1=0; scale1<nscales_p;scale1++)
+      for (int scale2=0; scale2<=scale1;scale2++)
       {
-	Int ttay1 = taylor1+taylor2;
+	int ttay1 = taylor1+taylor2;
         
         // CALC Hess : Calculate  PSF_(t1+t2)  * scale_1 * scale 2
 
 	///        cWork_p.assign( ((vecPsfFT_p[ttay1]) *(vecPsfFT_p[0]))*(vecScalesFT_p[scale1])*(vecScalesFT_p[scale2]) );
         cWork_p.assign( (vecPsfFT_p[ttay1]) *(vecScalesFT_p[scale1])*(vecScalesFT_p[scale2]) );
-       	fftcomplex.fft0( cubeA_p[IND4(taylor1,taylor2,scale1,scale2)]  , cWork_p , False  );
+        fftcomplex.fft0( cubeA_p[IND4(taylor1,taylor2,scale1,scale2)]  , cWork_p , false  );
 	//        fftcomplex.flip( cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] , False , False);
 
-	//writeMatrixToDisk("psfconv_t_"+String::toString(taylor1)+"-"+String::toString(taylor2)+"_s_"+String::toString(scale1)+"-"+String::toString(scale2)+".im", cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] );
+	//writeMatrixToDisk("psfconv_t_"+casacore::ValueToString(taylor1)+"-"+casacore::ValueToString(taylor2)+"_s_"+casacore::ValueToString(scale1)+"-"+casacore::ValueToString(scale2)+".im", cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] );
       }	  
 
       // Construct A, invA for each scale.
       if(itsPositionPeakPsf != IPosition(2,(nx_p/2),(ny_p/2)))
 	os << LogIO::WARN << "The PSF peak is not at the center of the image..." << LogIO::POST;
 
-      Int stopnow=False;
-      for (Int scale=0; scale<nscales_p;scale++) 
+      int stopnow=false;
+      for (int scale=0; scale<nscales_p;scale++)
       {
 	      // Fill up A
-	      for (Int taylor1=0; taylor1<ntaylor_p;taylor1++) 
-	      for (Int taylor2=0; taylor2<ntaylor_p;taylor2++) 
+	      for (int taylor1=0; taylor1<ntaylor_p;taylor1++)
+	      for (int taylor2=0; taylor2<ntaylor_p;taylor2++)
 	      {
                 (matA_p[scale])(taylor1,taylor2) = (cubeA_p[IND4(taylor1,taylor2,scale,scale)])(itsPositionPeakPsf);
 		/* Check for exact zeros. Usually indicative of error */
-		if( fabs( (matA_p[scale])(taylor1,taylor2) )  == 0.0 ) stopnow = True;
+		if( fabs( (matA_p[scale])(taylor1,taylor2) )  == 0.0 ) stopnow = true;
 	      }
 	      
 	      if(stopnow)
@@ -760,17 +761,17 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 
 	      /* If all elements are non-zero, check by brute-force if the rows/cols 
 		 are nearly linearly dependant, making the matrix nearly singular. */
-	       Vector<Float> ratios(ntaylor_p);
-	       Float tsum=0.0;
-	       for(Int taylor1=0; taylor1<ntaylor_p-1; taylor1++)
+	       Vector<float> ratios(ntaylor_p);
+	       float tsum=0.0;
+	       for(int taylor1=0; taylor1<ntaylor_p-1; taylor1++)
 	       {
-	           for(Int taylor2=0; taylor2<ntaylor_p; taylor2++)
+	           for(int taylor2=0; taylor2<ntaylor_p; taylor2++)
 		     ratios[taylor2] = (matA_p[scale])(taylor1,taylor2) / (matA_p[scale])(taylor1+1,taylor2);
                    tsum=0.0;
-		   for(Int taylor2=0; taylor2<ntaylor_p-1; taylor2++)
+		   for(int taylor2=0; taylor2<ntaylor_p-1; taylor2++)
 		      tsum += fabs(ratios[taylor2] - ratios[taylor2+1]);
 		   tsum /= ntaylor_p-1;
-		   if(tsum < 1e-04) stopnow=True;
+		   if(tsum < 1e-04) stopnow=true;
 
 		   //cout << "Ratios for row " << taylor1 << " are " << ratios << endl;
 		   //cout << "tsum : " << tsum << endl;
@@ -792,7 +793,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 	      //
 	      try
 	      {
-	             Double deter=0.0;
+	             double deter=0.0;
 	             //invert((*invMatA_p[scale]),deter,(*matA_p[scale]));
 	             //os << "Matrix Inverse : inv(A) : " << (*invMatA_p[scale]) << LogIO::POST;
 	      
@@ -813,7 +814,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
 	      
       }// end for scales
       
-      doneCONV_p=True;
+      doneCONV_p=true;
    } 
    
    return 0;
@@ -825,7 +826,7 @@ Int MultiTermMatrixCleaner::computeHessianPeak()
  *  --> the Right-Hand-Side of the matrix equation.
  ****************************************/
 
-Int MultiTermMatrixCleaner::computeRHS()
+int MultiTermMatrixCleaner::computeRHS()
 {
   //  LogIO os(LogOrigin("MultiTermMatrixCleaner", "computeRHS()", WHERE));
 	IPosition blc1(2,0,0);
@@ -838,12 +839,12 @@ Int MultiTermMatrixCleaner::computeRHS()
 	 */
 
 	/* I_D * (PSF * scale) -> matR_p [nx_p,ny_p,ntaylor,nscales] */
-	for (Int taylor=0; taylor<ntaylor_p;taylor++) 
+	for (int taylor=0; taylor<ntaylor_p;taylor++)
 	{
 	   /* Compute FT of dirty image */
-	  fftcomplex.fft0( dirtyFT_p , vecDirty_p[taylor] , False );
+	  fftcomplex.fft0( dirtyFT_p , vecDirty_p[taylor] , false );
 	   
-	   for (Int scale=0; scale<nscales_p;scale++) 
+	   for (int scale=0; scale<nscales_p;scale++)
 	   {
 
 	     // CALC RHS :  Calculate   Dirty_t  * scale_s
@@ -851,10 +852,10 @@ Int MultiTermMatrixCleaner::computeRHS()
                 // Let cWork get resized if needed. Force matR to have the right shape
 		////                cWork_p.assign( (dirtyFT_p)*(vecPsfFT_p[0])*(vecScalesFT_p[scale]) );
                 cWork_p.assign( (dirtyFT_p)*(vecScalesFT_p[scale]) );
-                fftcomplex.fft0( matR_p[IND2(taylor,scale)] , cWork_p , False );
-                fftcomplex.flip(  matR_p[IND2(taylor,scale)] , False , False );
+                fftcomplex.fft0( matR_p[IND2(taylor,scale)] , cWork_p , false );
+                fftcomplex.flip(  matR_p[IND2(taylor,scale)] , false , false );
 	   }
-	   //	   writeMatrixToDisk("resid_"+String::toString(taylor)+".im", matR_p[IND2(taylor,0)] );
+	   //	   writeMatrixToDisk("resid_"+casacore::ValueToString(taylor)+".im", matR_p[IND2(taylor,0)] );
 	}
 	
 	return 0;
@@ -864,7 +865,7 @@ Int MultiTermMatrixCleaner::computeRHS()
  *  Compute  flux limit for minor cycles
  ****************************************/
 
-Int MultiTermMatrixCleaner::computeFluxLimit(Float &fluxlimit, Float threshold)
+int MultiTermMatrixCleaner::computeFluxLimit(float &fluxlimit, float threshold)
 {
   // LogIO os(LogOrigin("MultiTermMatrixCleaner", "computeFluxLimit", WHERE));
 
@@ -884,15 +885,15 @@ Int MultiTermMatrixCleaner::computeFluxLimit(Float &fluxlimit, Float threshold)
  *  Solve the matrix eqn for each point in the lattice.
 Note : This function is called within the 'scale' omp/pragma loop. Needs to be thread-safe
  ****************************************/
-Int MultiTermMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale)
+int MultiTermMatrixCleaner::solveMatrixEqn(int ntaylor, int scale)
 {
          /* Solve for the coefficients, one scale at at time*/
-	for(Int taylor1=0;taylor1<ntaylor;taylor1++)
+	for(int taylor1=0;taylor1<ntaylor;taylor1++)
 	{
 	     (matCoeffs_p[IND2(taylor1,scale)]) = 0.0; 
-             for(Int taylor2=0;taylor2<ntaylor;taylor2++)
+             for(int taylor2=0;taylor2<ntaylor;taylor2++)
 	     {
-		  matCoeffs_p[IND2(taylor1,scale)] = matCoeffs_p[IND2(taylor1,scale)] + ((Float)(invMatA_p[scale])(taylor1,taylor2))*(matR_p[IND2(taylor2,scale)]);
+		  matCoeffs_p[IND2(taylor1,scale)] = matCoeffs_p[IND2(taylor1,scale)] + ((float)(invMatA_p[scale])(taylor1,taylor2))*(matR_p[IND2(taylor2,scale)]);
 	     }
 	}
 	return 0;
@@ -910,7 +911,7 @@ Int MultiTermMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale)
 Note : This function is called within the 'scale' omp/pragma loop. Needs to be thread-safe
  ****************************************/
 
-Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterion)
+int MultiTermMatrixCleaner::chooseComponent(int ntaylor, int scale, int criterion)
 {
     switch(criterion)
      {
@@ -930,10 +931,10 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
 	 */
 	       /// Code block using pre-allocated matrices
                vecWork_p[scale] = 0.0;
-                for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
+                for(int taylor1=0;taylor1<ntaylor_p;taylor1++)
                 {
-                      vecWork_p[scale] = vecWork_p[scale] + (Float)2.0  * (  (matCoeffs_p[IND2(taylor1,scale)])  *  (matR_p[IND2(taylor1,scale)])  );
-	              for(Int taylor2=0;taylor2<ntaylor_p;taylor2++)
+                      vecWork_p[scale] = vecWork_p[scale] + (float)2.0  * (  (matCoeffs_p[IND2(taylor1,scale)])  *  (matR_p[IND2(taylor1,scale)])  );
+	              for(int taylor2=0;taylor2<ntaylor_p;taylor2++)
 	                     vecWork_p[scale] = vecWork_p[scale] -  matCoeffs_p[IND2(taylor1,scale)] * matCoeffs_p[IND2(taylor2,scale)] * cubeA_p[IND4(taylor1,taylor2,scale,scale)];
                 }
                 findMaxAbsMask(vecWork_p[scale],vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
@@ -942,7 +943,7 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
        break;
      case 2 : /* For each scale, find the peak residual */
        {
-               Float norm = sqrt((1.0/(matA_p[scale])(0,0)));
+               float norm = sqrt((1.0/(matA_p[scale])(0,0)));
                findMaxAbsMask( norm*matR_p[IND2(0,scale)] , vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
        }
        break;
@@ -953,13 +954,13 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
        break;
      case 4: /* For each scale find the max chisq derivative (diag approx for all hessians) - BAD*/
        {
- 	       Matrix<Float> ttWork_p((matR_p[IND2(0,0)]).shape());
+               Matrix<float> ttWork_p((matR_p[IND2(0,0)]).shape());
                 ttWork_p = 0.0;
-                for(Int taylor1=0;taylor1<ntaylor_p;taylor1++)
+                for(int taylor1=0;taylor1<ntaylor_p;taylor1++)
                 {
-		    ttWork_p = ttWork_p + (Float)(2.0  * (matA_p[scale])(taylor1,taylor1) ) *  (matR_p[IND2(taylor1,scale)])  ;
-	            for(Int taylor2=0;taylor2<ntaylor_p;taylor2++)
-			ttWork_p = ttWork_p - (Float)(2.0*( (matA_p[scale])(taylor1,taylor1) * (matA_p[scale])(taylor1,taylor2))) * matCoeffs_p[IND2(taylor2,scale)] ; 
+		    ttWork_p = ttWork_p + (float)(2.0  * (matA_p[scale])(taylor1,taylor1) ) *  (matR_p[IND2(taylor1,scale)])  ;
+	            for(int taylor2=0;taylor2<ntaylor_p;taylor2++)
+			ttWork_p = ttWork_p - (float)(2.0*( (matA_p[scale])(taylor1,taylor1) * (matA_p[scale])(taylor1,taylor2))) * matCoeffs_p[IND2(taylor2,scale)] ;
                 }
                 findMaxAbsMask(ttWork_p,vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
        }
@@ -981,11 +982,11 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
 		
 	 /// Code block using pre-allocated matrices
 	        vecWork_p[scale] = 0.0;
-                for(Int taylor1=0;taylor1<ntaylor;taylor1++)
+                for(int taylor1=0;taylor1<ntaylor;taylor1++)
                 {
-		  vecWork_p[scale] = vecWork_p[scale] + (Float)2.0  * (  (matCoeffs_p[IND2(taylor1,scale)])  *  (matR_p[IND2(taylor1,scale)])  );
-	          for(Int taylor2=0;taylor2<ntaylor;taylor2++)
-			vecWork_p[scale] = vecWork_p[scale] - (Float)((matA_p[scale])(taylor1,taylor2)) * matCoeffs_p[IND2(taylor1,scale)] * matCoeffs_p[IND2(taylor2,scale)] ;
+		  vecWork_p[scale] = vecWork_p[scale] + (float)2.0  * (  (matCoeffs_p[IND2(taylor1,scale)])  *  (matR_p[IND2(taylor1,scale)])  );
+	          for(int taylor2=0;taylor2<ntaylor;taylor2++)
+			vecWork_p[scale] = vecWork_p[scale] - (float)((matA_p[scale])(taylor1,taylor2)) * matCoeffs_p[IND2(taylor1,scale)] * matCoeffs_p[IND2(taylor2,scale)] ;
                 }
                 findMaxAbsMask(vecWork_p[scale],vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
 		
@@ -997,7 +998,7 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
 
 	 /// Code block using pre-allocated matrices
 	        vecWork_p[scale] = 0.0;
-                for(Int taylor1=0;taylor1<ntaylor;taylor1++)
+                for(int taylor1=0;taylor1<ntaylor;taylor1++)
                 {
 		  vecWork_p[scale] = vecWork_p[scale] + (  abs(matR_p[IND2(taylor1,scale)])  );
                 }
@@ -1017,14 +1018,14 @@ Int MultiTermMatrixCleaner::chooseComponent(Int ntaylor, Int scale, Int criterio
 /* Update the RHS vector - Called from 'updateModelandRHS'.
 Note : This function is called within the 'scale' omp/pragma loop. Needs to be thread-safe for scales.
  */
-void MultiTermMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector<Float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
+void MultiTermMatrixCleaner::updateRHS(int ntaylor, int scale, float loopgain, Vector<float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
 {
-    for(Int taylor1=0;taylor1<ntaylor;taylor1++)
+    for(int taylor1=0;taylor1<ntaylor;taylor1++)
     {
-      Matrix<Float> residSub = (matR_p[IND2(taylor1,scale)])(blc,trc);  
-	   for(Int taylor2=0;taylor2<ntaylor;taylor2++)
+      Matrix<float> residSub = (matR_p[IND2(taylor1,scale)])(blc,trc);
+	   for(int taylor2=0;taylor2<ntaylor;taylor2++)
 	   {
-	     Matrix<Float> smoothSub = (cubeA_p[IND4(taylor1,taylor2,scale,maxscaleindex_p)])(blcPsf,trcPsf);
+	     Matrix<float> smoothSub = (cubeA_p[IND4(taylor1,taylor2,scale,maxscaleindex_p)])(blcPsf,trcPsf);
              residSub -= smoothSub * loopgain * coeffs[taylor2];
 	     //	     residSub = residSub - smoothSub * loopgain * (matCoeffs_p[IND2(taylor2,maxscaleindex_p)])(globalmaxpos_p);
 	   }
@@ -1038,7 +1039,7 @@ TODO : The current assumption is that only one scale is chosen at a time,
                However the chi-sq derivative can be computed across scales too
                and the update could be all scales at once for the 'best' location.
  ****************************************/
-Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
+int MultiTermMatrixCleaner::updateModelAndRHS(float loopgain)
 {
 
    /* Max support size for all updates is the full image size */
@@ -1080,10 +1081,10 @@ Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
 
 
    /* Update the model images */
-   Matrix<Float> scaleSub = (vecScales_p[maxscaleindex_p])(blcPsf,trcPsf); 
-   for(Int taylor=0;taylor<ntaylor_p;taylor++)
+   Matrix<float> scaleSub = (vecScales_p[maxscaleindex_p])(blcPsf,trcPsf);
+   for(int taylor=0;taylor<ntaylor_p;taylor++)
    {
-     Matrix<Float> modelSub = (vecModel_p[taylor])(blc,trc); 
+     Matrix<float> modelSub = (vecModel_p[taylor])(blc,trc);
      modelSub += scaleSub * loopgain * (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p);
    }
 
@@ -1094,12 +1095,12 @@ Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
    //    }
    
    /* Update the convolved residuals */
-   Vector<Float> coeffs(ntaylor_p);
-   for(Int taylor=0;taylor<ntaylor_p;taylor++) 
+   Vector<float> coeffs(ntaylor_p);
+   for(int taylor=0;taylor<ntaylor_p;taylor++)
           coeffs[taylor] = (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p);
    
-   Int scale;
-   Int ntaylor=ntaylor_p;
+   int scale;
+   int ntaylor=ntaylor_p;
    #pragma omp parallel default(shared) private(scale) firstprivate(ntaylor,loopgain,coeffs,blc,trc,blcPsf,trcPsf)
   { 
     #pragma omp for 
@@ -1110,7 +1111,7 @@ Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
   }//End pragma parallel  
 
    /* Update flux counters */
-   for(Int taylor=0;taylor<ntaylor_p;taylor++)
+   for(int taylor=0;taylor<ntaylor_p;taylor++)
    {
 	   totalTaylorFlux_p[taylor] += loopgain*(matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p);
    }
@@ -1120,20 +1121,20 @@ Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
 }/* end of updateModelAndRHS() */
 
 /* ................ */
-Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Float &loopgain)
+int MultiTermMatrixCleaner::checkConvergence(int criterion, float &fluxlimit, float &loopgain)
 {
-    Float rmaxval=0.0;
+    float rmaxval=0.0;
     
     /* Use the maximum residual (current), to compare against the convergence threshold */
-    Float maxres=0.0;
+    float maxres=0.0;
     IPosition maxrespos;
     findMaxAbsMask((matR_p[IND2(0,0)]),vecScaleMasks_p[0],maxres,maxrespos);
-    Float norma = (1.0/(matA_p[0])(0,0));
+    float norma = (1.0/(matA_p[0])(0,0));
     //rmaxval = MAX(rmaxval, maxres*norma/5.0);
     rmaxval = abs(maxres*norma);
     
     /* Check for convergence */
-    Int convergedflag = 0;
+    int convergedflag = 0;
     if( fabs(rmaxval) < MAX(userthreshold_p,fluxlimit) ) 
     {
       os << "Reached stopping threshold at iteration " << totalIters_p << ". Peak residual " << fabs(rmaxval) << LogIO::POST;
@@ -1141,7 +1142,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Fl
     }
 
     /* Levenberg-Macquart-like change in step size */
-    if(itercount_p>1 && inputgain_p<=(Float)0.0)
+    if(itercount_p>1 && inputgain_p<=(float)0.0)
    { 
      
 	if (globalmaxval_p < prev_max_p) 
@@ -1150,17 +1151,17 @@ Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Fl
             loopgain = loopgain / 1.5;
 
         loopgain = MIN((1-stopfraction_p),loopgain);
-        loopgain = MIN((Float)0.6,loopgain);
+        loopgain = MIN((float)0.6,loopgain);
         
         /* detect divergence by approximately 10 consecutive increases in maxval */
-        if(loopgain < (Float)0.01)
+        if(loopgain < (float)0.01)
    	{
 	  os << "Not converging any more. May be diverging. Stopping minor cycles at iteration " << totalIters_p << ". Peak residual " << fabs(rmaxval) << LogIO::POST;
           convergedflag=-1; 
 	 }
      
     /* Stop if there is divergence : 200% increase from the current minimum value */
-	if( fabs(  (min_max_p-globalmaxval_p)/min_max_p ) > (Float)2.0 )
+	if( fabs(  (min_max_p-globalmaxval_p)/min_max_p ) > (float)2.0 )
       {
 	os << "Diverging.... Stopping minor cycles at iteration " << totalIters_p << ". Peak residual " << fabs(rmaxval) << " Max: " << globalmaxval_p << LogIO::POST;
         convergedflag=-1;
@@ -1202,7 +1203,7 @@ Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Fl
     }
     else
     {
-      if( totalIters_p==maxniter_p || (adbg==(Bool)True) || maxniter_p < (int)5 || (totalIters_p%(Int)20==0) )
+      if( totalIters_p==maxniter_p || (adbg==(bool)true) || maxniter_p < (int)5 || (totalIters_p%(int)20==0) )
        {
 	 
 	    os << "[" << totalIters_p << "] Res: " << rmaxval << " Max: " << globalmaxval_p;
@@ -1211,12 +1212,12 @@ Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Fl
 	    //os << "[" << totalIters_p << "] Max: " << globalmaxval_p;
             os << " Pos: " <<  globalmaxpos_p << " Scale: " << scaleSizes_p[maxscaleindex_p];
             os << " Coeffs: ";
-            for(Int taylor=0;taylor<ntaylor_p;taylor++)
+            for(int taylor=0;taylor<ntaylor_p;taylor++)
                os << (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p) << "  ";
             if(adbg)
 	      {
               os << " OrigRes: ";
-              for(Int taylor=0;taylor<ntaylor_p;taylor++)
+              for(int taylor=0;taylor<ntaylor_p;taylor++)
                    os << (matR_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p) << "  ";
 	      }
             os << LogIO::POST;
@@ -1230,14 +1231,14 @@ Int MultiTermMatrixCleaner::checkConvergence(Int criterion, Float &fluxlimit, Fl
 
 
 /* Save a matrix to disk */
-void MultiTermMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+void MultiTermMatrixCleaner::writeMatrixToDisk(std::string imagename, Matrix<float>& themat)
 {
-  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
-  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
+  TabularCoordinate tab1(0, 1.0, 0, std::string("deg"), std::string("axis1"));
+  TabularCoordinate tab2(0, 1.0, 0, std::string("deg"), std::string("axis2"));
       CoordinateSystem csys;
       csys.addCoordinate(tab1);
       csys.addCoordinate(tab2);
-      PagedImage<Float> limage(themat.shape(), csys, imagename);
+      PagedImage<float> limage(themat.shape(), csys, imagename);
       limage.put(themat);
 }
 

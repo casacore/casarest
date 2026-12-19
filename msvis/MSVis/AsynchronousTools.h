@@ -9,6 +9,7 @@
 #define ASYNCHRONOUSTOOLS_H_
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/aipstype.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <boost/utility.hpp>
@@ -39,7 +40,7 @@ public:
     void lock ();
     //Bool lock (Int milliseconds);
     void unlock ();
-    Bool trylock ();
+    bool trylock ();
 
 protected:
 
@@ -98,16 +99,16 @@ public:
     Semaphore (int initialValue = 0);
     ~Semaphore ();
 
-    Int getValue ();
+    int getValue ();
     void post ();
-    Bool trywait ();
+    bool trywait ();
     void wait ();
-    Bool wait (int milliseconds);
+    bool wait (int milliseconds);
 
 private:
 
     SemaphoreImpl * impl_p;
-    String name_p;
+    std::string name_p;
 
     Semaphore (const Semaphore & other); // illegal operation: do not define
     Semaphore operator= (const Semaphore & other); // illegal operation: do not define
@@ -150,7 +151,7 @@ class Logger : private boost::noncopyable {
 public:
 
     void log (const char * format, ...);
-    void registerName (const String & threadName);
+    void registerName (const std::string & threadName);
     void start (const char * logFilename);
 
     static Logger * get ();
@@ -163,8 +164,8 @@ protected:
         LoggerThread ();
         ~LoggerThread ();
 
-        void log (const string & text);
-        void setLogFilename (const String & filename);
+        void log (const std::string & text);
+        void setLogFilename (const std::string & filename);
         void terminate ();
 
     protected:
@@ -173,12 +174,12 @@ protected:
 
     private:
 
-        Bool      deleteStream_p;
-        String    logFilename_p;
+        bool      deleteStream_p;
+        std::string    logFilename_p;
         Condition loggerChanged_p;
-        ostream * logStream_p;
+        std::ostream * logStream_p;
         async::Mutex mutex_p;
-        queue<string> outputQueue_p;
+        queue<std::string> outputQueue_p;
     };
 
 
@@ -188,7 +189,7 @@ protected:
 
 private:
 
-    typedef map <pthread_t, String>  ThreadNames;
+    typedef map <pthread_t, std::string>  ThreadNames;
 
     LoggerThread * loggerThread_p;
     bool loggingStarted_p;

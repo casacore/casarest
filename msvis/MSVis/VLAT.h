@@ -30,6 +30,7 @@
 #define VLAT_H_
 
 #include "AsynchronousTools.h"
+#include <string>
 #include "UtilJ.h"
 using casacore::utilj::ThreadTimes;
 using casacore::utilj::DeltaThreadTimes;
@@ -104,22 +105,22 @@ class VisBuffer;
 // <todo asof="yyyy/mm/dd">
 // </todo>
 
-class SubChunkPair : public pair<Int, Int>{
+class SubChunkPair : public pair<int, int>{
 public:
 
-    SubChunkPair () : pair<Int,Int> (-1, -1) {}
-    SubChunkPair (Int a, Int b) : pair<Int,Int> (a,b) {}
+    SubChunkPair () : pair<int,int> (-1, -1) {}
+    SubChunkPair (int a, int b) : pair<int,int> (a,b) {}
 
-    Bool operator== (const SubChunkPair & other){
+    bool operator== (const SubChunkPair & other){
         return first == other.first && second == other.second;
     }
 
-    Bool operator< (const SubChunkPair & other){
+    bool operator< (const SubChunkPair & other){
         return first < other.first ||
                (first == other.first && second < other.second);
     }
 
-    String toString () const
+    std::string toString () const
     {
         return utilj::format ("(%d,%d)", first, second);
     }
@@ -132,13 +133,13 @@ public:
 
 	typedef enum {Empty, Filling, Full, Reading} State;
 
-	VlaDatum (Int chunkNumber, Int subChunkNumber);
+	VlaDatum (int chunkNumber, int subChunkNumber);
 	~VlaDatum ();
 
 	SubChunkPair  getSubChunkPair () const;
     VisBufferAsync * getVisBuffer ();
     //const VisBufferAsync * getVisBuffer () const;
-    Bool isSubChunk (Int chunkNumber, Int subchunkNumber) const;
+    bool isSubChunk (int chunkNumber, int subchunkNumber) const;
 
 	VisBufferAsync * releaseVisBufferAsync ();
 	void reset ();
@@ -149,8 +150,8 @@ private:
 
 	// Add: --> Cache of values normally obtained from MSIter
 
-	Int              chunkNumber_p;
-	Int              subChunkNumber_p;
+	int              chunkNumber_p;
+	int              subChunkNumber_p;
 	VisBufferAsync * visBuffer_p;
 
 	// Illegal operations
@@ -247,39 +248,39 @@ class VlaData {
 
 public:
 
-	VlaData (Int maxNBuffers);
+	VlaData (int maxNBuffers);
 	~VlaData ();
 
 	void addModifier (asyncio::RoviaModifier * modifier);
 	void fillComplete (VlaDatum * datum);
-	VlaDatum * fillStart (Int chunkNumber, Int subChunkNumber);
+	VlaDatum * fillStart (int chunkNumber, int subChunkNumber);
 	asyncio::ChannelSelection getChannelSelection () const;
 	void initialize ();
-	void insertValidChunk (Int chunkNumber);
-	void insertValidSubChunk (Int chunkNumber, Int subChunkNumber);
-	Bool isSweepTerminationRequested () const;
-	Bool isValidChunk (Int chunkNumber) const;
-	Bool isValidSubChunk (Int chunkNumber, Int subChunkNumber) const;
-	void readComplete (Int chunkNumber, Int subChunkNumber);
-	VisBufferAsync * readStart (Int chunkNumber, Int subChunkNumber);
+	void insertValidChunk (int chunkNumber);
+	void insertValidSubChunk (int chunkNumber, int subChunkNumber);
+	bool isSweepTerminationRequested () const;
+	bool isValidChunk (int chunkNumber) const;
+	bool isValidSubChunk (int chunkNumber, int subChunkNumber) const;
+	void readComplete (int chunkNumber, int subChunkNumber);
+	VisBufferAsync * readStart (int chunkNumber, int subChunkNumber);
     void requestViReset ();
 	void setNoMoreData ();
 	void storeChannelSelection (const asyncio::ChannelSelection & channelSelection);
     void terminateLookahead ();
-	pair<Bool,RoviaModifiers> waitForViReset ();
+	pair<bool,RoviaModifiers> waitForViReset ();
 
 	static void debugBlock ();
 	static void debugUnblock ();
 
-	static Bool loggingInitialized_p;
-	static Int logLevel_p;
+	static bool loggingInitialized_p;
+	static int logLevel_p;
 
 protected:
 
 private:
 
     typedef queue<VlaDatum *> Data;
-    typedef queue<Int> ValidChunks;
+    typedef queue<int> ValidChunks;
     typedef queue<SubChunkPair> ValidSubChunks;
 
     asyncio::ChannelSelection channelSelection_p; // last channels selected for the VI in use
@@ -290,8 +291,8 @@ private:
     DeltaThreadTimes fillCycle_p;
     DeltaThreadTimes fillOperate_p;
     DeltaThreadTimes fillWait_p;
-    volatile Bool lookaheadTerminationRequested_p;
-    const Int MaxNBuffers_p;
+    volatile bool lookaheadTerminationRequested_p;
+    const int MaxNBuffers_p;
     ThreadTimes      read1_p;
     ThreadTimes      read2_p;
     ThreadTimes      read3_p;
@@ -299,26 +300,26 @@ private:
     DeltaThreadTimes readOperate_p;
     DeltaThreadTimes readWait_p;
 	asyncio::RoviaModifiers roviaModifiers_p;
-    volatile Bool sweepTerminationRequested_p;
+    volatile bool sweepTerminationRequested_p;
     ThreadTimes timeStart_p;
     ThreadTimes timeStop_p;
-	volatile Bool viResetRequested_p;
-    volatile Bool viResetComplete_p;
+	volatile bool viResetRequested_p;
+    volatile bool viResetComplete_p;
 	mutable ValidChunks validChunks_p;       // Queue of valid chunk numbers
 	mutable ValidSubChunks validSubChunks_p; // Queue of valid subchunk pairs
 	mutable Condition vlaDataChanged_p;
 	mutable async::Mutex vlaDataMutex_p;
 
-    Int clock (Int arg, Int base);
-    String makeReport ();
+    int clock (int arg, int base);
+    std::string makeReport ();
 
     void resetBufferData ();
-    Bool statsEnabled () const;
+    bool statsEnabled () const;
 	void terminateSweep ();
 
 	//// static Semaphore debugBlockSemaphore_p; // used to block a thread for debugging
 
-	static Bool initializeLogging ();
+	static bool initializeLogging ();
 
 	// Illegal operations
 
@@ -343,7 +344,7 @@ class VlatFunctor {
 
 public:
 
-	VlatFunctor (Int precedence = 0)
+	VlatFunctor (int precedence = 0)
 	: id_p (casacore::asyncio::N_PrefetchColumnIds), precedence_p (precedence)
 	{}
 	virtual ~VlatFunctor () {}
@@ -353,18 +354,18 @@ public:
 
 	casacore::asyncio::PrefetchColumnIds getId () const { return id_p;}
 	void setId (casacore::asyncio::PrefetchColumnIds id) { id_p = id;}
-	void setPrecedence (Int precedence) { precedence_p = precedence; }
+	void setPrecedence (int precedence) { precedence_p = precedence; }
 
-	static Bool byDecreasingPrecedence (const VlatFunctor * a, const VlatFunctor * b)
+	static bool byDecreasingPrecedence (const VlatFunctor * a, const VlatFunctor * b)
 	{   // First by increasing precedence and then by decreasing id (make deterministic)
-	    Bool result = (a->precedence_p > b->precedence_p) ||
+	    bool result = (a->precedence_p > b->precedence_p) ||
 	                  (a->precedence_p == b->precedence_p && a->id_p < b->id_p);
 	    return result;
 	}
 private:
 
 	casacore::asyncio::PrefetchColumnIds id_p;
-	Int precedence_p;
+	int precedence_p;
 
 };
 
@@ -375,7 +376,7 @@ public:
 
 	typedef Ret (VisBuffer::* Nullary) ();
 
-	VlatFunctor0 (Nullary nullary, Int precedence = 0) : VlatFunctor (precedence), f_p (nullary) {}
+	VlatFunctor0 (Nullary nullary, int precedence = 0) : VlatFunctor (precedence), f_p (nullary) {}
 	virtual ~VlatFunctor0 () {}
 
 	void operator() (VisBuffer * c) { (c->*f_p)(); }
@@ -397,7 +398,7 @@ public:
 
 	typedef Ret (VisBuffer::* Unary) (Arg);
 
-	VlatFunctor1 (Unary unary, Arg arg, Int precedence = 0) : VlatFunctor (precedence) { f_p = unary; arg_p = arg;}
+	VlatFunctor1 (Unary unary, Arg arg, int precedence = 0) : VlatFunctor (precedence) { f_p = unary; arg_p = arg;}
 	virtual ~VlatFunctor1 () {}
 
 	void operator() (VisBuffer * c) { (c->*f_p)(arg_p); }
@@ -489,20 +490,20 @@ public:
 	void clearFillTerminationRequest ();
 	void initialize (const ROVisibilityIterator & rovi);
 	void initialize (const MeasurementSet & ms,
-			         const Block<Int> & sortColumns,
-                     Double timeInterval=0);
+			         const Block<int> & sortColumns,
+                     double timeInterval=0);
 	void initialize (const MeasurementSet & ms,
-			         const Block<Int> & sortColumns,
-	                 const Bool addDefaultSortCols,
-	                 Double timeInterval=0);
+			         const Block<int> & sortColumns,
+	                 const bool addDefaultSortCols,
+	                 double timeInterval=0);
 	void initialize (const Block<MeasurementSet> & mss,
-	                 const Block<Int> & sortColumns,
-	                 Double timeInterval=0);
+	                 const Block<int> & sortColumns,
+	                 double timeInterval=0);
 	void initialize (const Block<MeasurementSet> & mss,
-	                 const Block<Int> & sortColumns,
-	                 const Bool addDefaultSortCols,
-	                 Double timeInterval=0);
-	Bool isTerminated () const;
+	                 const Block<int> & sortColumns,
+	                 const bool addDefaultSortCols,
+	                 double timeInterval=0);
+	bool isTerminated () const;
 	void setModifiers (asyncio::RoviaModifiers & modifiers);
 	void setPrefetchColumns (const ROVisibilityIteratorAsync::PrefetchColumns & prefetchColumns);
 	void requestSweepTermination ();
@@ -531,7 +532,7 @@ protected:
     void fillDatumMiscellanyBefore (VlaDatum * datum);
     void fillLsrInfo (VlaDatum * datum);
     void * run ();
-    Bool sweepTerminationRequested () const;
+    bool sweepTerminationRequested () const;
     void sweepVi ();
 
 private:
@@ -540,8 +541,8 @@ private:
 	FillerDictionary fillerDictionary_p;
 	Fillers fillers_p;
 	asyncio::RoviaModifiers roviaModifiers_p;
-	volatile Bool sweepTerminationRequested_p;
-	Bool threadTerminated_p;
+	volatile bool sweepTerminationRequested_p;
+	bool threadTerminated_p;
 	ROVisibilityIterator * visibilityIterator_p; // [own]
 	VlaData * vlaData_p; // [use]
 

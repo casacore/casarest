@@ -29,24 +29,24 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-template <Int lford, Int errord>
-void FluxCalcLogFreqPolynomial::fill_coeffs(const RigidVector<Float, lford>& lfrv,
-                                            const RigidVector<Float, errord>& errrv)
+template <int lford, int errord>
+void FluxCalcLogFreqPolynomial::fill_coeffs(const RigidVector<float, lford>& lfrv,
+                                            const RigidVector<float, errord>& errrv)
 {
   coeffs_p(0) = lfrv.vector();
   coeffs_p(1) = errrv.vector();
 }
 
-template <Int lford>
-void FluxCalcLogFreqPolynomial::fill_coeffs(const RigidVector<Float, lford>& lfrv)
+template <int lford>
+void FluxCalcLogFreqPolynomial::fill_coeffs(const RigidVector<float, lford>& lfrv)
 {
   coeffs_p(0) = lfrv.vector();
 }
 
-template <Int lford>
-void FluxCalcLogFreqBrokenPolynomial::fill_lohi_coeffs(const RigidVector<Float, lford>& lorv,
+template <int lford>
+void FluxCalcLogFreqBrokenPolynomial::fill_lohi_coeffs(const RigidVector<float, lford>& lorv,
                                                        const MFrequency& break_freq,
-                                                       const RigidVector<Float, lford>& hirv)
+                                                       const RigidVector<float, lford>& hirv)
 {
   low_coeffs_p = lorv.vector();
   break_freq_p = break_freq;

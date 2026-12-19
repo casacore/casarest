@@ -56,12 +56,12 @@ int main() {
 		vector<GaussianSpectralElement> doublet(2);
 		doublet[0] = g1;
 		doublet[1] = g2;
-		Matrix<Double> relations(2, 3, 0);
+		Matrix<double> relations(2, 3, 0);
 		relations(0,0) = 4;
-		Bool result = True;
+		bool result = true;
 		try {
 			GaussianMultipletSpectralElement(doublet, relations);
-			result = False;
+			result = false;
 		}
 		catch (AipsError) {}
 		AlwaysAssert(result, AipsError);
@@ -74,12 +74,12 @@ int main() {
 		vector<GaussianSpectralElement> doublet(2);
 		doublet[0] = g1;
 		doublet[1] = g2;
-		Matrix<Double> relations(1, 4, 0);
+		Matrix<double> relations(1, 4, 0);
 		relations(0,0) = 4;
-		Bool result = True;
+		bool result = true;
 		try {
 			GaussianMultipletSpectralElement(doublet, relations);
-			result = False;
+			result = false;
 		}
 		catch (AipsError) {}
 		AlwaysAssert(result, AipsError);
@@ -102,12 +102,12 @@ int main() {
 		cout << "doub 1 " << doublet[1] << " " << &doublet[1] << endl;
 		cout << "g1 " << g1 << endl;
 				cout << "g2 " << g2 << endl;
-		Matrix<Double> relations(1, 3, 0);
+		Matrix<double> relations(1, 3, 0);
 		relations(0,0) = 4;
-		Bool result = True;
+		bool result = true;
 		try {
 			GaussianMultipletSpectralElement(doublet, relations);
-			result = False;
+			result = false;
 		}
 		catch (AipsError x) {}
 		AlwaysAssert(result, AipsError);
@@ -121,12 +121,12 @@ int main() {
 		vector<GaussianSpectralElement> doublet(2);
 		doublet[0] = g1;
 		doublet[1] = g2;
-		Matrix<Double> relations(1, 3, 0);
+		Matrix<double> relations(1, 3, 0);
 		relations(0,1) = 4;
-		Bool result = True;
+		bool result = true;
 		try {
 			GaussianMultipletSpectralElement(doublet, relations);
-			result = False;
+			result = false;
 		}
 		catch (AipsError x) {}
 		AlwaysAssert(result, AipsError);
@@ -140,12 +140,12 @@ int main() {
 		vector<GaussianSpectralElement> doublet(2);
 		doublet[0] = g1;
 		doublet[1] = g2;
-		Matrix<Double> relations(1, 3, 0);
+		Matrix<double> relations(1, 3, 0);
 		relations(0, 2) = 4;
-		Bool result = True;
+		bool result = true;
 		try {
 			GaussianMultipletSpectralElement(doublet, relations);
-			result = False;
+			result = false;
 		}
 		catch (AipsError x) {}
 		AlwaysAssert(result, AipsError);
@@ -157,44 +157,44 @@ int main() {
 		vector<GaussianSpectralElement> gaussians(2);
 		gaussians[0] = g1;
 		gaussians[1] = g2;
-		Matrix<Double> relations(1, 3, 0);
-		Double ampRatio = 4.5;
+		Matrix<double> relations(1, 3, 0);
+		double ampRatio = 4.5;
 		relations(0, 0) = ampRatio;
 		GaussianMultipletSpectralElement doublet(gaussians, relations);
-		for (uInt i=0; i<gaussians.size(); i++) {
-			Vector<Double> expected = gaussians[i].get();
+		for (unsigned int i=0; i<gaussians.size(); i++) {
+			Vector<double> expected = gaussians[i].get();
 			if (i==1) {
 				expected[0] = ampRatio*gaussians[0].getAmpl();
 			}
-			Vector<Double> got = doublet.getGaussians()[i].get();
+			Vector<double> got = doublet.getGaussians()[i].get();
 			cout << "*** got " << got << endl;
 			cout << "*** exp " << expected << endl;
 			AlwaysAssert(allTrue(got == expected), AipsError);
 		}
 
 		relations = 0;
-		Double centerOff = -20;
+		double centerOff = -20;
 		relations(0, 1) = centerOff;
 		doublet = GaussianMultipletSpectralElement(gaussians, relations);
-		for (uInt i=0; i<gaussians.size(); i++) {
-			Vector<Double> expected = gaussians[i].get();
+		for (unsigned int i=0; i<gaussians.size(); i++) {
+			Vector<double> expected = gaussians[i].get();
 			if (i==1) {
 				expected[1] = centerOff + gaussians[0].getCenter();
 			}
-			Vector<Double> got = doublet.getGaussians()[i].get();
+			Vector<double> got = doublet.getGaussians()[i].get();
 			AlwaysAssert(allTrue(got == expected), AipsError);
 		}
 		relations = 0;
-		Vector<Double> x(5, 2);
-		Double sigmaRatio = 0.5;
+		Vector<double> x(5, 2);
+		double sigmaRatio = 0.5;
 		relations(0, 2) = sigmaRatio;
 		doublet = GaussianMultipletSpectralElement(gaussians, relations);
-		for (uInt i=0; i<gaussians.size(); i++) {
-			Vector<Double> expected = gaussians[i].get();
+		for (unsigned int i=0; i<gaussians.size(); i++) {
+			Vector<double> expected = gaussians[i].get();
 			if (i==1) {
 				expected[2] = sigmaRatio * gaussians[0].getSigma();
 			}
-			Vector<Double> got = doublet.getGaussians()[i].get();
+			Vector<double> got = doublet.getGaussians()[i].get();
 			AlwaysAssert(allTrue(got == expected), AipsError);
 		}
 	}
@@ -205,7 +205,7 @@ int main() {
 		vector<GaussianSpectralElement> gaussians(2);
 		gaussians[0] = g1;
 		gaussians[1] = g2;
-		Matrix<Double> relations(1, 3, 0);
+		Matrix<double> relations(1, 3, 0);
 		relations(0, 2) = 4;
 		GaussianMultipletSpectralElement doublet(gaussians, relations);
 		Record myRec;
@@ -230,13 +230,13 @@ int main() {
 		GaussianSpectralElement g2(5.6, 5.2, 5.5);
 		GaussianSpectralElement g3(6.6, 6.2, 6.5);
 
-		Vector<Double> errs(3, 0);
+		Vector<double> errs(3, 0);
 		errs[0] = 0.1;
 		errs[1] = 0.2;
 		errs[2] = 0.3;
 		g1.setError(errs);
-		Vector<Bool> fixed(3, False);
-		fixed[1] = True;
+		Vector<bool> fixed(3, false);
+		fixed[1] = true;
 		g1.fix(fixed);
 
 
@@ -245,14 +245,14 @@ int main() {
 		gaussians[1] = g2;
 		gaussians[2] = g3;
 
-		Matrix<Double> relations(2, 3, 0);
+		Matrix<double> relations(2, 3, 0);
 		relations(0, 2) = 4;
 		relations(1, 1) = 10;
 		GaussianMultipletSpectralElement triplet(gaussians, relations);
 
-		Vector<Double> g(7, 0);
-		uInt j = 0;
-		for (uInt i=0; i<9; i++) {
+		Vector<double> g(7, 0);
+		unsigned int j = 0;
+		for (unsigned int i=0; i<9; i++) {
 			if (i != 5 && i != 7) {
 				g[j] = gaussians[i/3].get()[i%3];
 				j++;
@@ -274,9 +274,9 @@ int main() {
 				gaussians[0].fixed() == triplet.getGaussians()[0].fixed()
 			), AipsError
 		);
-		Vector<Double> z = gaussians[1].get();
+		Vector<double> z = gaussians[1].get();
 		z[2] = relations(0, 2) * gaussians[0].getSigma();
-		Vector<Double> err = gaussians[1].getError();
+		Vector<double> err = gaussians[1].getError();
 		err[2] = relations(0, 2) * gaussians[0].getSigmaErr();
 		AlwaysAssert(
 			allNear(
@@ -316,8 +316,8 @@ int main() {
 			), AipsError
 		);
 		cout << triplet.getFunction() << endl;
-		Vector<Double> parms(7);
-		for (uInt i=0; i < parms.size(); i++) {
+		Vector<double> parms(7);
+		for (unsigned int i=0; i < parms.size(); i++) {
 			parms[i] = 10+i;
 		}
 		triplet.set(parms);
@@ -327,7 +327,7 @@ int main() {
 				triplet.get(), parms, 1e-5
 			), AipsError
 		);
-		Vector<Double> exp(3);
+		Vector<double> exp(3);
 		exp[0] = parms[0];
 		exp[1] = parms[1];
 		exp[2] = parms[2];

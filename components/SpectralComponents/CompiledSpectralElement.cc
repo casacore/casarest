@@ -25,6 +25,8 @@
 //#
 
 #include <components/SpectralComponents/CompiledSpectralElement.h>
+#include <string>
+#include <memory>
 
 #include <casacore/scimath/Functionals/CompiledFunction.h>
 #include <casacore/scimath/Mathematics/AutoDiffMath.h>
@@ -36,8 +38,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 CompiledSpectralElement::CompiledSpectralElement() {}
 
 CompiledSpectralElement::CompiledSpectralElement(
-		const String& function,
-		const Vector<Double>& param
+		const std::string& function,
+		const Vector<double>& param
 ) : SpectralElement(SpectralElement::COMPILED, param)/*, _function(function)*/ {
 	_setFunction(function);
 	/*
@@ -57,12 +59,12 @@ CompiledSpectralElement::CompiledSpectralElement(
 }
 
 CompiledSpectralElement::CompiledSpectralElement(
-	SpectralElement::Types type, const Vector<Double>& param
+	SpectralElement::Types type, const Vector<double>& param
 ) : SpectralElement(type, param)/*, _function("")*/ {}
 
 CompiledSpectralElement::CompiledSpectralElement(
-	SpectralElement::Types type, uInt nParam
-) : SpectralElement(type, Vector<Double>(nParam))/*, _function("")*/ {}
+	SpectralElement::Types type, unsigned int nParam
+) : SpectralElement(type, Vector<double>(nParam))/*, _function("")*/ {}
 
 CompiledSpectralElement::CompiledSpectralElement(
 	const CompiledSpectralElement& other
@@ -102,19 +104,19 @@ Double CompiledSpectralElement::operator()(const Double x) const {
 }
 */
 
-const String& CompiledSpectralElement::getFunction() const {
+const std::string& CompiledSpectralElement::getFunction() const {
 	// return _function;
-	CountedPtr<Function<Double, Double> >  f = _getFunction();
-	return dynamic_cast<CompiledFunction<Double> *>(SpectralElement::_getFunction().get())->getText();
+	std::shared_ptr<Function<double, double> >  f = _getFunction();
+	return dynamic_cast<CompiledFunction<double> *>(SpectralElement::_getFunction().get())->getText();
 }
 
 
-void CompiledSpectralElement::_setFunction(const String& function) {
+void CompiledSpectralElement::_setFunction(const std::string& function) {
 	//_function = function;
-	CountedPtr<Function<Double, Double> > f = _getFunction();
-	CompiledFunction<Double> *cf = f.get() == 0
-		? new CompiledFunction<Double>()
-		: dynamic_cast<CompiledFunction<Double> *>(f.get());
+	std::shared_ptr<Function<double, double> > f = _getFunction();
+	CompiledFunction<double> *cf = f.get() == 0
+		? new CompiledFunction<double>()
+		: dynamic_cast<CompiledFunction<double> *>(f.get());
 	if (! cf->setFunction(function)) {
 		throw AipsError(
 			"CompiledSpectralElement: An illegal functional string "
@@ -124,7 +126,7 @@ void CompiledSpectralElement::_setFunction(const String& function) {
 	if (f.get() == 0) {
 		f.reset(cf);
 	}
-	uInt n = get().size();
+	unsigned int n = get().size();
 	if(n > 0 && cf->nparameters() != n) {
 		throw AipsError(
 			"CompiledSpectralElement: Number of parameters in the "
@@ -135,17 +137,17 @@ void CompiledSpectralElement::_setFunction(const String& function) {
 }
 
 
-Bool CompiledSpectralElement::toRecord(RecordInterface& out) const {
+bool CompiledSpectralElement::toRecord(RecordInterface& out) const {
 	SpectralElement::toRecord(out);
 	out.define(RecordFieldId("compiled"), getFunction());
-	return True;
+	return true;
 }
 
 ostream &operator<<(ostream& os, const CompiledSpectralElement& elem) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
 	os << "  Function:    " << elem.getFunction() << endl;
-	const Vector<Double> p = elem.get();
-	for (uInt i=0; i<p.size(); i++) {
+	const Vector<double> p = elem.get();
+	for (unsigned int i=0; i<p.size(); i++) {
 		os << "p" << i << ": " << p[i] << endl;
 	}
 	return os;

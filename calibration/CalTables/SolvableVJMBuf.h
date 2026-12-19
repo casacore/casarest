@@ -30,6 +30,7 @@
 #define CALIBRATION_SOLVABLEVJMBUF_H
 
 #include <calibration/CalTables/TimeVarVJMBuf.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJMCol.h>
 #include <calibration/CalTables/SolvableVJTable.h>
 
@@ -83,8 +84,8 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  SolvableVisJonesMBuf (const Vector<Int>& calIndices, 
-			const Block<Vector<Int> >& indexValues);
+  SolvableVisJonesMBuf (const Vector<int>& calIndices,
+			const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -92,20 +93,20 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
 
   // Write the current buffer at the end of a specified cal table;
   // returns the number of rows appended
-  virtual Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual Int nRow();
+  virtual int nRow();
 
   // Data field accessors
-  virtual Vector<Bool>& totalSolnOk();
-  virtual Vector<Float>& totalFit();
-  virtual Vector<Float>& totalFitWgt();
-  virtual Array<Bool>& solnOk();
-  virtual Array<Float>& fit();
-  virtual Array<Float>& fitWgt();
-  virtual Array<Bool>& flag();
-  virtual Array<Float>& snr();
+  virtual Vector<bool>& totalSolnOk();
+  virtual Vector<float>& totalFit();
+  virtual Vector<float>& totalFitWgt();
+  virtual Array<bool>& solnOk();
+  virtual Array<float>& fit();
+  virtual Array<float>& fitWgt();
+  virtual Array<bool>& flag();
+  virtual Array<float>& snr();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -127,33 +128,33 @@ class SolvableVisJonesMBuf : public TimeVarVisJonesMBuf
   // as non-attribute columns
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const Vector<Int>& calIndices,
+  virtual void fillAttributes(const Vector<int>& calIndices,
 			      const VisBuffer& vb) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices);
+  virtual void fillAttributes(const Vector<int>& calIndices);
   // </group>
 
  private:
   // Buffer fields
-  Vector<Bool> totalSolnOk_p;
-  Vector<Float> totalFit_p;
-  Vector<Float> totalFitWgt_p;
-  Array<Bool> solnOk_p;
-  Array<Float> fit_p;
-  Array<Float> fitWgt_p;
-  Array<Bool> flag_p;
-  Array<Float> snr_p;
+  Vector<bool> totalSolnOk_p;
+  Vector<float> totalFit_p;
+  Vector<float> totalFitWgt_p;
+  Array<bool> solnOk_p;
+  Array<float> fit_p;
+  Array<float> fitWgt_p;
+  Array<bool> flag_p;
+  Array<float> snr_p;
 
   // Buffer field status flags
-  Bool totalSolnOkOK_p;
-  Bool totalFitOK_p;
-  Bool totalFitWgtOK_p;
-  Bool solnOkOK_p;
-  Bool fitOK_p;
-  Bool fitWgtOK_p;
-  Bool flagOK_p;
-  Bool snrOK_p;
+  bool totalSolnOkOK_p;
+  bool totalFitOK_p;
+  bool totalFitWgtOK_p;
+  bool solnOkOK_p;
+  bool fitOK_p;
+  bool fitWgtOK_p;
+  bool flagOK_p;
+  bool snrOK_p;
 };
 
 // <summary> 
@@ -203,19 +204,19 @@ class GJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  GJonesMBuf (const Vector<Int>& calIndices, 
-	      const Block<Vector<Int> >& indexValues);
+  GJonesMBuf (const Vector<int>& calIndices,
+	      const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
   GJonesMBuf (CalIterBase& calIter);
 
   // Update the calibration solution in each of a set of buffer rows
-  virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
+  virtual bool fillMatchingRows (const Vector<int>& matchingRows,
+				 const std::string& sFreqGrpName,
 				 const Complex& sGain,
 				 const MFrequency& sRefFreq,
-				 const Int& sRefAnt);
+				 const int& sRefAnt);
  protected:
 
  private:
@@ -268,8 +269,8 @@ class DJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  DJonesMBuf (const Vector<Int>& calIndices, 
-	      const Block<Vector<Int> >& indexValues);
+  DJonesMBuf (const Vector<int>& calIndices,
+	      const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -327,8 +328,8 @@ class TJonesMBuf : public SolvableVisJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  TJonesMBuf (const Vector<Int>& calIndices, 
-	      const Block<Vector<Int> >& indexValues);
+  TJonesMBuf (const Vector<int>& calIndices,
+	      const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.

@@ -30,6 +30,7 @@
 #define CALIBRATION_TJONESMBUF_H
 
 #include <casacore/measures/Measures/MFrequency.h>
+#include <string>
 #include <calibration/CalTables/SolvableVJMBuf.h>
 #include <calibration/CalTables/TJonesMCol.h>
 #include <calibration/CalTables/TJonesTable.h>
@@ -85,8 +86,8 @@ class TJonesPolyMBuf : public TJonesMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  TJonesPolyMBuf (const Vector<Int>& calIndices, 
-		  const Block<Vector<Int> >& indexValues);
+  TJonesPolyMBuf (const Vector<int>& calIndices,
+		  const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -97,33 +98,33 @@ class TJonesPolyMBuf : public TJonesMBuf
   virtual void invalidate();
 
   // Write the current buffer at the end of a specified cal table
-  virtual Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution in each of a set of buffer rows
-  virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
-				 const String& sPolyType, 
-				 const String& sPolyMode,
+  virtual bool fillMatchingRows (const Vector<int>& matchingRows,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const Complex& sScaleFactor,
-				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
-				 const Vector<Double>& sPolyCoeffAmp,
-				 const Vector<Double>& sPolyCoeffPhase,
-				 const String& sPhaseUnits, 
+				 const int& sNPolyAmp, const int& sNPolyPhase,
+				 const Vector<double>& sPolyCoeffAmp,
+				 const Vector<double>& sPolyCoeffPhase,
+				 const std::string& sPhaseUnits,
 				 const MFrequency& sRefFreq, 
-				 const Int& sRefAnt);
+				 const int& sRefAnt);
 
   // Data field accessors
-  virtual Vector<String>& polyType();
-  virtual Vector<String>& polyMode();
+  virtual Vector<std::string>& polyType();
+  virtual Vector<std::string>& polyMode();
   virtual Vector<Complex>& scaleFactor();
-  virtual Vector<Int>& nPolyAmp();
-  virtual Vector<Int>& nPolyPhase();
-  virtual Array<Double>& polyCoeffAmp();
-  virtual Array<Double>& polyCoeffPhase();
-  virtual Vector<String>& phaseUnits();
+  virtual Vector<int>& nPolyAmp();
+  virtual Vector<int>& nPolyPhase();
+  virtual Array<double>& polyCoeffAmp();
+  virtual Array<double>& polyCoeffPhase();
+  virtual Vector<std::string>& phaseUnits();
 
  protected:
   // Factory method to create a columns accessor object of the 
@@ -142,33 +143,33 @@ class TJonesPolyMBuf : public TJonesMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const Vector<Int>& calIndices,
+  virtual void fillAttributes(const Vector<int>& calIndices,
 			      const VisBuffer& vb) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices);
+  virtual void fillAttributes(const Vector<int>& calIndices);
   // </group>
 
  private:
   // Buffer fields
-  Vector<String> polyType_p;
-  Vector<String> polyMode_p;
+  Vector<std::string> polyType_p;
+  Vector<std::string> polyMode_p;
   Vector<Complex> scaleFactor_p;
-  Vector<Int> nPolyAmp_p;
-  Vector<Int> nPolyPhase_p;
-  Array<Double> polyCoeffAmp_p;
-  Array<Double> polyCoeffPhase_p;
-  Vector<String> phaseUnits_p;
+  Vector<int> nPolyAmp_p;
+  Vector<int> nPolyPhase_p;
+  Array<double> polyCoeffAmp_p;
+  Array<double> polyCoeffPhase_p;
+  Vector<std::string> phaseUnits_p;
 
   // Buffer field status flags
-  Bool polyTypeOK_p;
-  Bool polyModeOK_p;
-  Bool scaleFactorOK_p;
-  Bool nPolyAmpOK_p;
-  Bool nPolyPhaseOK_p;
-  Bool polyCoeffAmpOK_p;
-  Bool polyCoeffPhaseOK_p;
-  Bool phaseUnitsOK_p;
+  bool polyTypeOK_p;
+  bool polyModeOK_p;
+  bool scaleFactorOK_p;
+  bool nPolyAmpOK_p;
+  bool nPolyPhaseOK_p;
+  bool polyCoeffAmpOK_p;
+  bool polyCoeffPhaseOK_p;
+  bool phaseUnitsOK_p;
 };
 
 // <summary> 
@@ -221,8 +222,8 @@ class TJonesSplineMBuf : public TJonesPolyMBuf
   // their specified values. Non-index columns will be set 
   // to default values, and there is no connection to an 
   // underlying calibration table iterator in this case.
-  TJonesSplineMBuf (const Vector<Int>& calIndices, 
-		    const Block<Vector<Int> >& indexValues);
+  TJonesSplineMBuf (const Vector<int>& calIndices,
+		    const Block<Vector<int> >& indexValues);
 
   // Construct from a calibration table iterator. The calibration
   // buffer will remain synchronized with the iterator.
@@ -233,33 +234,33 @@ class TJonesSplineMBuf : public TJonesPolyMBuf
   virtual void invalidate();
 
   // Write the current buffer at the end of a specified cal table
-  virtual Int append (CalTable& calTable);
+  virtual int append (CalTable& calTable);
 
   // Maximum number of rows in the calibration buffer
-  virtual Int nRow();
+  virtual int nRow();
 
   // Update the parametrized solution in each of a set of buffer rows
-  virtual Bool fillMatchingRows (const Vector<Int>& matchingRows,
-				 const String& sFreqGrpName,
-				 const String& sPolyType, 
-				 const String& sPolyMode,
+  virtual bool fillMatchingRows (const Vector<int>& matchingRows,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const Complex& sScaleFactor,
-				 const Int& sNPolyAmp, const Int& sNPolyPhase, 
-				 const Vector<Double>& sPolyCoeffAmp,
-				 const Vector<Double>& sPolyCoeffPhase,
-				 const String& sPhaseUnits, 
-				 const Int& sNKnotsAmp, 
-				 const Int& sNKnotsPhase,
-				 const Vector<Double>& sSplineKnotsAmp,
-				 const Vector<Double>& sSplineKnotsPhase,
+				 const int& sNPolyAmp, const int& sNPolyPhase,
+				 const Vector<double>& sPolyCoeffAmp,
+				 const Vector<double>& sPolyCoeffPhase,
+				 const std::string& sPhaseUnits,
+				 const int& sNKnotsAmp,
+				 const int& sNKnotsPhase,
+				 const Vector<double>& sSplineKnotsAmp,
+				 const Vector<double>& sSplineKnotsPhase,
 				 const MFrequency& sRefFreq, 
-				 const Int& sRefAnt);
+				 const int& sRefAnt);
 
   // Data field accessors
-  virtual Vector<Int>& nKnotsAmp();
-  virtual Vector<Int>& nKnotsPhase();
-  virtual Array<Double>& splineKnotsAmp();
-  virtual Array<Double>& splineKnotsPhase();
+  virtual Vector<int>& nKnotsAmp();
+  virtual Vector<int>& nKnotsPhase();
+  virtual Array<double>& splineKnotsAmp();
+  virtual Array<double>& splineKnotsPhase();
 
  protected:
   // Factory method to create a columns accessor object of the 
@@ -278,25 +279,25 @@ class TJonesSplineMBuf : public TJonesPolyMBuf
   // as non-attribute columns.
   //
   // Use a visibility buffer to define the attribute values (NYI)
-  virtual void fillAttributes(const Vector<Int>& calIndices,
+  virtual void fillAttributes(const Vector<int>& calIndices,
 			      const VisBuffer& vb) {};
   //
   // Set default attribute values
-  virtual void fillAttributes(const Vector<Int>& calIndices);
+  virtual void fillAttributes(const Vector<int>& calIndices);
   // </group>
 
     private:
   // Buffer fields
-  Vector<Int> nKnotsAmp_p;
-  Vector<Int> nKnotsPhase_p;
-  Array<Double> splineKnotsAmp_p;
-  Array<Double> splineKnotsPhase_p;
+  Vector<int> nKnotsAmp_p;
+  Vector<int> nKnotsPhase_p;
+  Array<double> splineKnotsAmp_p;
+  Array<double> splineKnotsPhase_p;
 
   // Buffer field status flags
-  Bool nKnotsAmpOK_p;
-  Bool nKnotsPhaseOK_p;
-  Bool splineKnotsAmpOK_p;
-  Bool splineKnotsPhaseOK_p;
+  bool nKnotsAmpOK_p;
+  bool nKnotsPhaseOK_p;
+  bool splineKnotsAmpOK_p;
+  bool splineKnotsPhaseOK_p;
 };
 
 

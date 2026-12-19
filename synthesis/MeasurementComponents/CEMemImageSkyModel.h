@@ -30,6 +30,7 @@
 #define SYNTHESIS_CEMEMIMAGESKYMODEL_H
 
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
+#include <string>
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //forward
@@ -80,46 +81,46 @@ class CEMemImageSkyModel : public CleanImageSkyModel {
 public:
 
   // constructor
-  CEMemImageSkyModel(Float sigma, 
-		     Float targetFlux,
-		     Bool constrainFlux,
-		     const Vector<String>& priors,
-		     const String& entropy);
+  CEMemImageSkyModel(float sigma,
+		     float targetFlux,
+		     bool constrainFlux,
+		     const Vector<std::string>& priors,
+		     const std::string& entropy);
 
   // destructor
   ~CEMemImageSkyModel();
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
   // Set control parameters which are different from Clean:
   //<group>
-  void setSigma(const Float targetSigma) {itsSigma = targetSigma; }
-  void setTargetFlux(const Float targetFlux) {itsTargetFlux = targetFlux; }
-  void setConstrainTargetFlux(const Bool constrainFlux) { itsConstrainFlux = constrainFlux; }
-  void setPrior(const Vector<String>& prior) { itsPrior = prior; }
-  void setEntropy(const String& ent) { itsEntropy = ent; }
+  void setSigma(const float targetSigma) {itsSigma = targetSigma; }
+  void setTargetFlux(const float targetFlux) {itsTargetFlux = targetFlux; }
+  void setConstrainTargetFlux(const bool constrainFlux) { itsConstrainFlux = constrainFlux; }
+  void setPrior(const Vector<std::string>& prior) { itsPrior = prior; }
+  void setEntropy(const std::string& ent) { itsEntropy = ent; }
   //</group>
 
   // Get the various control parameters which are different from Clean:
   //<group>
-  Float sigma() { return itsSigma; }
-  Float targetFlux() { return itsTargetFlux; }
-  Bool constrainFlux() { return itsConstrainFlux; }
-  Vector<String> prior() { return itsPrior; }
-  String entropy() { return itsEntropy; }
+  float sigma() { return itsSigma; }
+  float targetFlux() { return itsTargetFlux; }
+  bool constrainFlux() { return itsConstrainFlux; }
+  Vector<std::string> prior() { return itsPrior; }
+  std::string entropy() { return itsEntropy; }
   //</group>
 
 protected:
 
-  Bool initializeModel() { return itsInitializeModel; }
+  bool initializeModel() { return itsInitializeModel; }
   
-  Float itsSigma;
-  Float itsTargetFlux;
-  Bool itsConstrainFlux;
-  Vector<String> itsPrior;
-  String itsEntropy;
-  Bool itsInitializeModel;
+  float itsSigma;
+  float itsTargetFlux;
+  bool itsConstrainFlux;
+  Vector<std::string> itsPrior;
+  std::string itsEntropy;
+  bool itsInitializeModel;
 
   CEMemProgress *itsProgress;
 

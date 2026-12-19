@@ -75,13 +75,13 @@ class PWFCleanImageSkyModel : public WFCleanImageSkyModel {
 public:
   // Constructors
   PWFCleanImageSkyModel();
-  PWFCleanImageSkyModel(const Int nfacets);
+  PWFCleanImageSkyModel(const int nfacets);
 
   // Null destructor
   virtual ~PWFCleanImageSkyModel(){};
 
   // Parallelized solve for the sky model
-  virtual Bool solve(SkyEquation& se);
+  virtual bool solve(SkyEquation& se);
 
   // Parallelized formation of the approximate PSF's
   virtual void makeApproxPSFs(SkyEquation& se);

@@ -6,6 +6,8 @@
  */
 
 #include <stdarg.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <cstdio>
 #include <cstring>
 #include <errno.h>
@@ -29,8 +31,8 @@ namespace casacore {
 
 namespace utilj {
 
-String
-formatV (const String & formatString, va_list vaList)
+std::string
+formatV (const std::string & formatString, va_list vaList)
 {
 	char buffer [4096];
 	int nPrinted = vsnprintf (buffer, sizeof (buffer), formatString.c_str(), vaList);
@@ -42,7 +44,7 @@ formatV (const String & formatString, va_list vaList)
 	return buffer;
 }
 
-String
+std::string
 format (const char * formatString, ...)
 {
 
@@ -54,7 +56,7 @@ format (const char * formatString, ...)
 
 	va_start (vaList, formatString);
 
-	String result = formatV (formatString, vaList);
+	std::string result = formatV (formatString, vaList);
 
 	va_end (vaList);
 
@@ -62,8 +64,8 @@ format (const char * formatString, ...)
 }
 
 
-Bool
-getEnv (const String & name, const Bool & defaultValue)
+bool
+getEnv (const std::string & name, const bool & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -71,24 +73,24 @@ getEnv (const String & name, const Bool & defaultValue)
 		return defaultValue;
 	}
 	else{
-		String stringValue = value;
-		stringValue.downcase();
-		Bool truthValue = True;
+		std::string stringValue = value;
+		casacore::ToLowerCaseInPlace(stringValue);
+		bool truthValue = true;
 
 		if (stringValue == "false" ||
 			stringValue == "f" ||
 			stringValue == "0" ||
 			stringValue == "no"){
 
-			truthValue = False;
+			truthValue = false;
 		}
 
 		return truthValue;
 	}
 }
 
-Int
-getEnv (const String & name, const Int & defaultValue)
+int
+getEnv (const std::string & name, const int & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -111,7 +113,7 @@ getEnv (const String & name, const Int & defaultValue)
 }
 
 
-String
+std::string
 getTimestamp ()
 {
 	// Get a possibly decent resolution time value
@@ -141,8 +143,8 @@ getTimestamp ()
 	return buffer2;
 }
 
-Bool
-isEnvDefined (const String & name)
+bool
+isEnvDefined (const std::string & name)
 {
 	char * value = getenv (name.c_str());
 
@@ -150,7 +152,7 @@ isEnvDefined (const String & name)
 }
 
 void
-printBacktrace (ostream & os, const String & prefix)
+printBacktrace (ostream & os, const std::string & prefix)
 {
   /*
     void * stack [512];
@@ -169,7 +171,7 @@ printBacktrace (ostream & os, const String & prefix)
 }
 
 void
-sleepMs (Int milliseconds)
+sleepMs (int milliseconds)
 {
     struct timespec t, tRemaining;
     t.tv_sec = milliseconds / 1000;
@@ -181,7 +183,7 @@ sleepMs (Int milliseconds)
     // the remainder of one interation becomes the wait value proper on the
     // next iteration.
 
-    Bool done;
+    bool done;
     do {
         done = nanosleep (& t, & tRemaining) == 0 || errno != EINTR;
         t = tRemaining;
@@ -191,7 +193,7 @@ sleepMs (Int milliseconds)
 
 
 void
-toStdError (const String & m, const String & prefix)
+toStdError (const std::string & m, const std::string & prefix)
 {
     cerr << prefix << m << endl;
     cerr.flush();
@@ -199,7 +201,7 @@ toStdError (const String & m, const String & prefix)
 
 
 void
-throwIf (bool condition, const String & message, const String & file, Int line)
+throwIf (bool condition, const std::string & message, const std::string & file, int line)
 {
 
 	// If the condition is met then throw an AipsError
@@ -216,7 +218,7 @@ throwIf (bool condition, const String & message, const String & file, Int line)
 }
 
 void
-throwIfError (int errorCode, const String & prefix, const String & file, Int line)
+throwIfError (int errorCode, const std::string & prefix, const std::string & file, int line)
 {
 	// If the provided error code is not equal to success (0) then
 	// throw an AipsError using the provided suffix and then details
@@ -261,29 +263,29 @@ DeltaThreadTimes::operator+= (const DeltaThreadTimes & other)
 }
 
 
-String
-DeltaThreadTimes::formatAverage (const String & floatFormat,
-                           Double scale,
-                           const String & units) const // to convert to ms
+std::string
+DeltaThreadTimes::formatAverage (const std::string & floatFormat,
+                           double scale,
+                           const std::string & units) const // to convert to ms
 {
-    String realFormat = casacore::utilj::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
+    std::string realFormat = casacore::utilj::format ("(el=%s,cp=%s,%%4.1f%%%%) %s",
                                              floatFormat.c_str(), floatFormat.c_str(), units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double e = elapsed_p / n * scale;
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double e = elapsed_p / n * scale;
+    double p = c / e * 100;
 
-    String result = casacore::utilj::format (realFormat.c_str(), e, c, p);
+    std::string result = casacore::utilj::format (realFormat.c_str(), e, c, p);
 
     return result;
 }
 
-String
-DeltaThreadTimes::formatStats (const String & floatFormat,
-                         Double scale,
-                         const String & units) const  // to convert to ms
+std::string
+DeltaThreadTimes::formatStats (const std::string & floatFormat,
+                         double scale,
+                         const std::string & units) const  // to convert to ms
 {
-    String realFormat = casacore::utilj::format ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
+    std::string realFormat = casacore::utilj::format ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
                                              floatFormat.c_str(),
                                              floatFormat.c_str(),
                                              floatFormat.c_str(),
@@ -293,20 +295,20 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
                                              floatFormat.c_str(),
                                              floatFormat.c_str(),
                                              units.c_str());
-    Int n = n_p != 0 ? n_p : 1;
-    Double c = cpu_p / n * scale;
-    Double cS = sqrt (cpuSsq_p / n_p - c * c);
-    Double e = elapsed_p / n * scale;
-    Double eS = sqrt (elapsedSsq_p / n_p - e * e);
-    Double p = c / e * 100;
+    int n = n_p != 0 ? n_p : 1;
+    double c = cpu_p / n * scale;
+    double cS = sqrt (cpuSsq_p / n_p - c * c);
+    double e = elapsed_p / n * scale;
+    double eS = sqrt (elapsedSsq_p / n_p - e * e);
+    double p = c / e * 100;
 
-    String result = casacore::utilj::format (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
+    std::string result = casacore::utilj::format (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
                                          c, cpuMin_p, cpuMax_p, cS, p);
 
     return result;
 }
 
-AipsErrorTrace::AipsErrorTrace ( const String &msg, const String &filename, uInt lineNumber,
+AipsErrorTrace::AipsErrorTrace ( const std::string &msg, const std::string &filename, unsigned int lineNumber,
                                  Category c)
 : AipsError (msg, filename, lineNumber, c)
 {

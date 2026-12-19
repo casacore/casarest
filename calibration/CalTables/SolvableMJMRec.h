@@ -86,22 +86,22 @@ class SolvableMJonesMRec : public TimeVarMJonesMRec
    // as fit parameters are used elsewhere in the inheritance
    // tree for baseline-based and image plane calibration tables.
    // a) define
-   void defineTotalSolnOk (const Bool& totalSolnOk) 
+   void defineTotalSolnOk (const bool& totalSolnOk)
      {dTotalSolnOk (totalSolnOk);};
-   void defineTotalFit (const Float& totalFit) {dTotalFit (totalFit);};
-   void defineTotalFitWgt (const Float& totalFitWgt) 
+   void defineTotalFit (const float& totalFit) {dTotalFit (totalFit);};
+   void defineTotalFitWgt (const float& totalFitWgt)
      {dTotalFitWgt (totalFitWgt);};
-   void defineSolnOk (const Array <Bool>& solnOk) {dSolnOk (solnOk);};
-   void defineFit (const Array <Float>& fit) {dFit (fit);};
-   void defineFitWgt (const Array <Float>& fitWgt) {dFitWgt (fitWgt);};
+   void defineSolnOk (const Array <bool>& solnOk) {dSolnOk (solnOk);};
+   void defineFit (const Array <float>& fit) {dFit (fit);};
+   void defineFitWgt (const Array <float>& fitWgt) {dFitWgt (fitWgt);};
 
    // b) get
-   void getTotalSolnOk (Bool& totalSolnOk) {gTotalSolnOk (totalSolnOk);};
-   void getTotalFit (Float& totalFit) {gTotalFit (totalFit);};
-   void getTotalFitWgt (Float& totalFitWgt) {gTotalFitWgt (totalFitWgt);};
-   void getSolnOk (Array <Bool>& solnOk) {gSolnOk (solnOk);};
-   void getFit (Array <Float>& fit) {gFit (fit);};
-   void getFitWgt (Array <Float>& fitWgt) {gFitWgt (fitWgt);};
+   void getTotalSolnOk (bool& totalSolnOk) {gTotalSolnOk (totalSolnOk);};
+   void getTotalFit (float& totalFit) {gTotalFit (totalFit);};
+   void getTotalFitWgt (float& totalFitWgt) {gTotalFitWgt (totalFitWgt);};
+   void getSolnOk (Array <bool>& solnOk) {gSolnOk (solnOk);};
+   void getFit (Array <float>& fit) {gFit (fit);};
+   void getFitWgt (Array <float>& fitWgt) {gFitWgt (fitWgt);};
  };
 
 // <summary> 

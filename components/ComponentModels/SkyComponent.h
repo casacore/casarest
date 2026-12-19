@@ -30,8 +30,9 @@
 #define COMPONENTS_SKYCOMPONENT_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SkyCompBase.h>
@@ -48,7 +49,7 @@ class MVFrequency;
 class RecordInterface;
 class SkyCompRep;
 class SpectralModel;
-class String;
+
 class Unit;
 class GaussianBeam;
 template<class Ms> class MeasRef;
@@ -144,7 +145,7 @@ public:
   
   // Construct a SkyComponent with a fully specified model for the shape, 
   // spectrum and flux.
-  SkyComponent(const Flux<Double> & flux,
+  SkyComponent(const Flux<double> & flux,
 	       const ComponentShape & shape, 
 	       const SpectralModel & spectrum);
 
@@ -161,8 +162,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Flux<Double> & flux();
-  virtual const Flux<Double> & flux() const;
+  virtual Flux<double> & flux();
+  virtual const Flux<double> & flux() const;
   // </group>
 
   // See the corresponding functions in the
@@ -187,27 +188,27 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual String & label();
-  virtual const String & label() const;
+  virtual std::string & label();
+  virtual const std::string & label() const;
   // </group>
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Vector<Double> & optionalParameters();
-  virtual const Vector<Double> & optionalParameters() const;
+  virtual Vector<double> & optionalParameters();
+  virtual const Vector<double> & optionalParameters() const;
   // </group>
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Bool isPhysical() const;
+  virtual bool isPhysical() const;
   
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<Double> sample(const MDirection & direction, 
+  virtual Flux<double> sample(const MDirection & direction,
 			      const MVAngle & pixelLatSize, 
 			      const MVAngle & pixelLongSize, 
 			      const MFrequency & centerFrequency) const;
@@ -215,7 +216,7 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual void sample(Cube<Double>& samples,
+  virtual void sample(Cube<double>& samples,
 		      const Unit& reqUnit,
 		      const Vector<MVDirection>& directions, 
 		      const MeasRef<MDirection>& dirRef, 
@@ -227,23 +228,23 @@ public:
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  virtual Flux<Double> visibility(const Vector<Double> & uvw,
-				  const Double & frequency) const;
+  virtual Flux<double> visibility(const Vector<double> & uvw,
+				  const double & frequency) const;
 
   // See the corresponding function in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
   virtual void visibility(Cube<DComplex>& visibilities,
-			  const Matrix<Double>& uvws,
-			  const Vector<Double>& frequencies) const;
+			  const Matrix<double>& uvws,
+			  const Vector<double>& frequencies) const;
 
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual Bool fromRecord(String & errorMessage, 
+  virtual bool fromRecord(std::string & errorMessage,
 			  const RecordInterface & record);
-  virtual Bool toRecord(String & errorMessage, 
+  virtual bool toRecord(std::string & errorMessage,
 			RecordInterface & record) const;
   // </group>
 
@@ -255,15 +256,15 @@ public:
   // See the corresponding functions in the
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of this function.
-  Bool ok() const;
+  bool ok() const;
 
   // Convert from and to pixel vectors. See the SkyCompRep class for details.
   // <group>
-   Vector<Double> toPixel (const Unit& brightnessUnitIn,
+   Vector<double> toPixel (const Unit& brightnessUnitIn,
                            const GaussianBeam& restoringBeam,
                            const CoordinateSystem& cSys,
                            Stokes::StokesTypes stokes) const;
-  void fromPixel (Double& fluxRatio, const Vector<Double>& parameters,
+  void fromPixel (double& fluxRatio, const Vector<double>& parameters,
                   const Unit& brightnessUnitIn,
                   const GaussianBeam& restoringBeam,
                   const CoordinateSystem& cSys,
@@ -278,8 +279,8 @@ public:
   // circle of constant longitude. In this case, the longitude error presented as a time has
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
-  virtual String summarize(
-		 const DirectionCoordinate *const &dc = 0, Bool longErrOnGreatCircle=False
+  virtual std::string summarize(
+		 const DirectionCoordinate *const &dc = 0, bool longErrOnGreatCircle=false
   ) const;
 
   // If the <src>dc</src> parameter is specified, also return the corresponding world
@@ -288,14 +289,14 @@ public:
   // circle of constant longitude. In this case, the longitude error presented as a time has
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
-  String positionToString(
-		  const DirectionCoordinate *const &dc = 0, Bool longErrOnGreatCircle=False
+  std::string positionToString(
+		  const DirectionCoordinate *const &dc = 0, bool longErrOnGreatCircle=false
   ) const;
 
 private:
-  CountedPtr<SkyCompRep> itsCompPtr;
+  std::shared_ptr<SkyCompRep> itsCompPtr;
 
-  static std::pair<String, String> _axisLabels(
+  static std::pair<std::string, std::string> _axisLabels(
 		const DirectionCoordinate *const &dc
   );
 

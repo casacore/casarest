@@ -37,7 +37,7 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-VisVector::VisVector(const VisType& vistype, const Bool& owner) :
+VisVector::VisVector(const VisType& vistype, const bool& owner) :
   vistype_(vistype),
   owner_(owner),
   v0_(NULL),
@@ -82,7 +82,7 @@ void VisVector::polznUnMap() {
 }
 
 
-VisVector::VisType visType(const Int& ncorr) {
+VisVector::VisType visType(const int& ncorr) {
 
   switch (ncorr) {
   case 4:
@@ -105,7 +105,7 @@ ostream& operator<<(ostream& os, const VisVector& vec) {
   vi=vec.v_;
   cout << "[" << *vi;
   ++vi;
-  for (Int i=1;i<vec.vistype_;++i,++vi) cout << ", " << *vi;
+  for (int i=1;i<vec.vistype_;++i,++vi) cout << ", " << *vi;
   cout << "]";
 
   return os;

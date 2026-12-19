@@ -29,10 +29,11 @@
 #define SYNTHESIS_SIMPLEPBCONVFUNC_H
 
 #include <casacore/casa/Arrays/Vector.h>
+#include <string>
 #include <synthesis/MeasurementComponents/PixelatedConvFunc.h>
 #include <synthesis/MeasurementComponents/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{
@@ -72,84 +73,84 @@ namespace casacore{
       // visbuffer and skyjones ...this one should be superseded 
       // by the one below and call setSkyJones when necessary
       virtual void findConvFunction(const ImageInterface<Complex>& , 
-			    const VisBuffer& ,const Int& ,
+			    const VisBuffer& ,const int& ,
 			    SkyJones& ,
 			    Matrix<Complex>& , 
-			    Matrix<Complex>& , Int& ,
-				    Int& ){};
+			    Matrix<Complex>& , int& ,
+				    int& ){};
       
       ////Returns the convfunctions in the Cubes...the Matrix rowChanMap maps 
       // the vb.row and channel 
       //to the plane of the convfunc appropriate 
       virtual void findConvFunction(const ImageInterface<Complex>& iimage, 
 				    const VisBuffer& vb,
-				    const Int& convSampling,
+				    const int& convSampling,
 				    Cube<Complex>& convFunc, 
 				    Cube<Complex>& weightConvFunc, 
-				    Vector<Int>& convsize,
-				    Vector<Int>& convSupport,
-				    Vector<Int>& rowChanMap);
-      virtual ImageInterface<Float>&  getFluxScaleImage();
+				    Vector<int>& convsize,
+				    Vector<int>& convSupport,
+				    Vector<int>& rowChanMap);
+      virtual ImageInterface<float>&  getFluxScaleImage();
       // slice fluxscale image by npol 
-      virtual void sliceFluxScale(Int npol);
+      virtual void sliceFluxScale(int npol);
       //This is a function to just store the final weight image
       //as FT machines will share this object ...they can get share this too
-      virtual void setWeightImage(CountedPtr<TempImage<Float> >& wgtimage);
+      virtual void setWeightImage(std::shared_ptr<TempImage<float> >& wgtimage);
 
       virtual void setSkyJones(SkyJones* sj);
 
-      Bool findSupport(Array<Complex>& func, Float& threshold,Int& origin, Int& R) 
+      bool findSupport(Array<Complex>& func, float& threshold,int& origin, int& R)
       {throw(AipsError("SimplePBConvFunc::findSupport() not implemented"));};
-      virtual Bool makeAverageResponse(const VisBuffer& vb, 
+      virtual bool makeAverageResponse(const VisBuffer& vb,
 				       const ImageInterface<Complex>& image,
 				       //				       TempImage<Float>& theavgPB,
-				       ImageInterface<Float>& theavgPB,
-				       Bool reset=True)
+				       ImageInterface<float>& theavgPB,
+				       bool reset=true)
       {throw(AipsError("SimplePBConvFunc::makeAverageRes() called"));};
 
 
     protected:
       SkyJones* sj_p;
-      TempImage<Float> fluxScale_p;
-      Int nx_p; 
-      Int ny_p;
-      Int nchan_p;
-      Int npol_p;
+      TempImage<float> fluxScale_p;
+      int nx_p;
+      int ny_p;
+      int nchan_p;
+      int npol_p;
       CoordinateSystem csys_p;
       DirectionCoordinate dc_p;
       MDirection::Convert pointToPix_p;
       MeasFrame pointFrame_p;
       MEpoch::Types timeMType_p;
       Unit timeUnit_p;
-      Int directionIndex_p;
+      int directionIndex_p;
       MDirection direction1_p;
       MDirection direction2_p;
-      Vector<Double> thePix_p;
-      Bool filledFluxScale_p;
-      Bool doneMainConv_p;
+      Vector<double> thePix_p;
+      bool filledFluxScale_p;
+      bool doneMainConv_p;
       virtual void storeImageParams(const ImageInterface<Complex>& iimage, const VisBuffer& vb);
       //return the direction pixel corresponding to a direction
       virtual void toPix(const VisBuffer& vb);
-      CountedPtr<TempImage<Float> > convWeightImage_p;
+      std::shared_ptr<TempImage<float> > convWeightImage_p;
     private:
-      Bool checkPBOfField(const VisBuffer& vb);
+      bool checkPBOfField(const VisBuffer& vb);
       void addPBToFlux(const VisBuffer& vb);
-      std::map<String, Int> convFunctionMap_p;
-      Int actualConvIndex_p;
+      std::map<std::string, int> convFunctionMap_p;
+      int actualConvIndex_p;
       PBMathInterface::PBClass pbClass_p;
 
       Matrix<Complex> convFunc_p;
       Matrix<Complex> weightConvFunc_p;
       Matrix<Complex> convSave_p;
       Matrix<Complex> weightSave_p;
-      Int convSize_p; 
-      Int convSupport_p;
+      int convSize_p;
+      int convSupport_p;
       //These are cubes for multiple PA
       //May need a per antenna one if each antenna has its own.
-      Block <CountedPtr<Cube<Complex> > > convFunctions_p;
-      Block <CountedPtr<Cube<Complex> > > convWeights_p;
-      Block<CountedPtr<Vector<Int> > > convSizes_p;
-      Block <CountedPtr<Vector<Int> > > convSupportBlock_p;
+      Block <std::shared_ptr<Cube<Complex> > > convFunctions_p;
+      Block <std::shared_ptr<Cube<Complex> > > convWeights_p;
+      Block<std::shared_ptr<Vector<int> > > convSizes_p;
+      Block <std::shared_ptr<Vector<int> > > convSupportBlock_p;
 
       
     };

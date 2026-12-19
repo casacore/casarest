@@ -39,8 +39,8 @@ VisJonesMBuf::VisJonesMBuf() : CalMainBuffer()
 
 //----------------------------------------------------------------------------
 
-VisJonesMBuf::VisJonesMBuf (const Vector<Int>& calIndices,
-			    const Block<Vector<Int> >& indexValues) : 
+VisJonesMBuf::VisJonesMBuf (const Vector<int>& calIndices,
+			    const Block<Vector<int> >& indexValues) :
   CalMainBuffer (calIndices, indexValues)
 {
 // Construct from a set of cal buffer indices and specified index values

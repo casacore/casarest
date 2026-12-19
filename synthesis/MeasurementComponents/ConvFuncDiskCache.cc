@@ -26,6 +26,7 @@
 //#
 //# $Id$
 #include <synthesis/MeasurementComponents/ConvFuncDiskCache.h>
+#include <string>
 #include <synthesis/MeasurementComponents/Utils.h>
 #include <casacore/casa/Exceptions/Error.h>
 #if defined(casacore)
@@ -47,7 +48,7 @@ namespace casacore{
   void ConvFuncDiskCache::initCache()
   {
     ostringstream name;
-    String line;
+    std::string line;
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -59,42 +60,42 @@ namespace casacore{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isWritable()) || (!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable/unwriteable")));
       }
 
     try
       {
 	name << Dir << "/" << aux;
-	File file(name);
-	Int Npa=0,Nw=0;
+	File file(name.str());
+	int Npa=0,Nw=0;
 	ifstream aux;
-	Bool readFromFile=False;
+	bool readFromFile=false;
 	if (file.exists() && file.isRegular()) 
 	  {
-	    readFromFile=True;
+	    readFromFile=true;
 	    aux.open(name.str().c_str());
 	    if (readFromFile && aux.good()) aux >> Npa >> Nw;
 	    else
-	      throw(SynthesisFTMachineError(String("Error while reading convolution function cache file ")+String(name)));
+	      throw(SynthesisFTMachineError(std::string("Error while reading convolution function cache file ")+name.str()));
 	  }
 
 	if (Npa > 0)
 	  {
-	    paList.resize(Npa,True);
+	    paList.resize(Npa,true);
 
 	    IPosition s(3,Nw,1,Npa);
-	    XSup.resize(s,True);
-	    YSup.resize(s,True);
-	    Sampling.resize(Npa,True);
-	    for(Int i=0;i<Npa;i++)
+	    XSup.resize(s,true);
+	    YSup.resize(s,true);
+	    Sampling.resize(Npa,true);
+	    for(int i=0;i<Npa;i++)
 	      {
-		Float pa, S;
-		Int XS, YS;
+		float pa, S;
+		int XS, YS;
 		s[2]=i;
 		aux >> pa;
-		for(Int iw=0;iw<Nw;iw++)
+		for(int iw=0;iw<Nw;iw++)
 		  {
 		    s[0]=iw;
 		    aux >> XS >> YS;
@@ -110,7 +111,7 @@ namespace casacore{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
@@ -129,24 +130,24 @@ namespace casacore{
   //-------------------------------------------------------------------------
   // Write the conv. functions from the mem. cache to the disk cache.
   //
-  void ConvFuncDiskCache::cacheConvFunction(Int which, Float pa, 
+  void ConvFuncDiskCache::cacheConvFunction(int which, float pa,
 					    Array<Complex>& cf, 
 					    CoordinateSystem& coords,
 					    CoordinateSystem& ftCoords,
-					    Int &convSize,
-					    Cube<Int> &convSupport, 
-					    Float convSampling,
-					    String nameQualifier,
-					    Bool savePA)
+					    int &convSize,
+					    Cube<int> &convSupport,
+					    float convSampling,
+					    std::string nameQualifier,
+					    bool savePA)
   {
-    Int N=paList.nelements();
+    int N=paList.nelements();
     if (Dir.length() == 0) return;
 
     try
       {
 	IPosition newConvShape = cf.shape();
-	Int wConvSize = newConvShape(2), directionIndex;
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(2), directionIndex;
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(0),newConvShape(1),1,newConvShape(3));
@@ -157,14 +158,14 @@ namespace casacore{
 	    DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
 	    //	AlwaysAssert(directionIndex>=0, AipsError);
 	    dc=coords.directionCoordinate(directionIndex);
-	    Vector<Bool> axes(2); axes(0)=axes(1)=True;//axes(2)=True;
-	    Vector<Int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
+	    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=True;
+	    Vector<int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
 	    shape=convSize;
-	    Vector<Double>ref(4);
+	    Vector<double>ref(4);
 	    ref(0)=ref(1)=ref(2)=ref(3)=0;
 	    dc.setReferencePixel(ref);
 	    Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-	    Vector<Double> refVal;
+	    Vector<double> refVal;
 	    refVal=ftdc->referenceValue();
 	    refVal(0)=refVal(1)=0;
 	    ftdc->setReferenceValue(refVal);
@@ -181,7 +182,7 @@ namespace casacore{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cf(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -192,14 +193,14 @@ namespace casacore{
 	if (savePA)
 	  {
 	    IPosition s(3,wConvSize,1,N+1);
-	    paList.resize(N+1,True);
+	    paList.resize(N+1,true);
 	    // 	XSup.resize(N+1,True); 
 	    // 	YSup.resize(N+1,True); 
-	    XSup.resize(s,True);
-	    YSup.resize(s,True);
-	    Sampling.resize(N+1,True);
+	    XSup.resize(s,true);
+	    YSup.resize(s,true);
+	    Sampling.resize(N+1,true);
 	    paList[N] = pa;
-	    for(Int iw=0;iw<wConvSize;iw++)
+	    for(int iw=0;iw<wConvSize;iw++)
 	      {
 		YSup(iw,0,N) = convSupport(iw,0,which);
 		XSup(iw,0,N) = convSupport(iw,0,which);
@@ -218,21 +219,21 @@ namespace casacore{
   //-------------------------------------------------------------------------
   // Write the weight functions from the mem. cache to the disk cache.
   //
-  void ConvFuncDiskCache::cacheWeightsFunction(Int which, Float pa, 
+  void ConvFuncDiskCache::cacheWeightsFunction(int which, float pa,
 					       Array<Complex>& cfWt, 
 					       CoordinateSystem& coords,
-					       Int &convSize,
-					       Cube<Int> &convSupport, 
-					       Float convSampling)
+					       int &convSize,
+					       Cube<int> &convSupport,
+					       float convSampling)
   {
-    Int N=paList.nelements();
+    int N=paList.nelements();
     if (Dir.length() == 0) return;
 
     try
       {
 	IPosition newConvShape = cfWt.shape();
-	Int wConvSize = newConvShape(2), directionIndex;
-	for(Int iw=0;iw<wConvSize;iw++)
+	int wConvSize = newConvShape(2), directionIndex;
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    IPosition sliceStart(4,0,0,iw,0), 
 	      sliceLength(4,newConvShape(0),newConvShape(1),1,newConvShape(3));
@@ -242,14 +243,14 @@ namespace casacore{
 	    DirectionCoordinate dc=coords.directionCoordinate(directionIndex);
 	    //	AlwaysAssert(directionIndex>=0, AipsError);
 	    dc=coords.directionCoordinate(directionIndex);
-	    Vector<Bool> axes(2); axes(0)=axes(1)=True;//axes(2)=True;
-	    Vector<Int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
+	    Vector<bool> axes(2); axes(0)=axes(1)=true;//axes(2)=True;
+	    Vector<int> shape(2); shape(0)=newConvShape(0);shape(1)=newConvShape(1);
 	    shape=convSize;
-	    Vector<Double>ref(4);
+	    Vector<double>ref(4);
 	    ref(0)=ref(1)=ref(2)=ref(3)=0;
 	    dc.setReferencePixel(ref);
 	    Coordinate* ftdc=dc.makeFourierCoordinate(axes,shape);
-	    Vector<Double> refVal;
+	    Vector<double> refVal;
 	    refVal=ftdc->referenceValue();
 	    refVal(0)=refVal(1)=0;
 	    ftdc->setReferenceValue(refVal);
@@ -268,7 +269,7 @@ namespace casacore{
 	      
 	      IPosition screenShape(4,newConvShape(0),newConvShape(1),newConvShape(3),1);
 	      
-	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name);
+	      PagedImage<Complex> thisScreen(screenShape, ftCoords, name.str());
 	      
 	      Array<Complex> buf;
 	      buf=((cfWt(Slicer(sliceStart,sliceLength)).nonDegenerate()));
@@ -276,14 +277,14 @@ namespace casacore{
 	    }
 	  }
 	IPosition s(3,wConvSize,1,N+1);
-	paList.resize(N+1,True);
+	paList.resize(N+1,true);
 // 	XSup.resize(N+1,True); 
 // 	YSup.resize(N+1,True); 
-	XSup.resize(s,True);
-	YSup.resize(s,True);
-	Sampling.resize(N+1,True);
+	XSup.resize(s,true);
+	YSup.resize(s,true);
+	Sampling.resize(N+1,true);
 	paList[N] = pa;
-	for(Int iw=0;iw<wConvSize;iw++)
+	for(int iw=0;iw<wConvSize;iw++)
 	  {
 	    YSup(iw,0,N) = convSupport(iw,0,which);
 	    XSup(iw,0,N) = convSupport(iw,0,which);
@@ -300,13 +301,13 @@ namespace casacore{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
+  bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb,
 					    VPSkyJones& vpSJ, 
-					    Int& which,
-					    Float &pa)
+					    int& which,
+					    float &pa)
   {
-    Int i,NPA=paList.nelements(); Bool paFound=False;
-    Float iPA, dPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA, dPA;
     dPA = vpSJ.getPAIncrement().getValue("rad");
     /*
     Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
@@ -323,7 +324,7 @@ namespace casacore{
 	iPA = paList[i];
 	if (fabs(iPA - pa) <= dPA)
 	  {
-	    paFound = True;
+	    paFound = true;
 	    break;
 	  }
       }
@@ -333,14 +334,14 @@ namespace casacore{
   //
   //-------------------------------------------------------------------------
   //  
-  Bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb, 
+  bool ConvFuncDiskCache::searchConvFunction(const VisBuffer& vb,
 					     ParAngleChangeDetector& vpSJ, 
-					     Int& which,
-					     Float &pa)
+					     int& which,
+					     float &pa)
   {
     if (paList.nelements()==0) initCache();
-    Int i,NPA=paList.nelements(); Bool paFound=False;
-    Float iPA, dPA;
+    int i,NPA=paList.nelements(); bool paFound=false;
+    float iPA, dPA;
     dPA = vpSJ.getParAngleTolerance().getValue("rad");
     /*
     Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
@@ -351,8 +352,8 @@ namespace casacore{
     //    cout << "######CFDC::search: " << pa << " " << getPA(vb) << endl;
     //    if (NPA == 0) return -1;
     
-    Float paDiff=2*dPA;
-    Int saveNdx=-1;
+    float paDiff=2*dPA;
+    int saveNdx=-1;
 
     saveNdx = -1;
     for(i=0;i<NPA;i++)
@@ -370,7 +371,7 @@ namespace casacore{
 	if (fabs(iPA - pa) <= dPA)
 	  {
 	    i = saveNdx;
-	    paFound=True;
+	    paFound=true;
 	  }
       }
     /*      
@@ -409,7 +410,7 @@ namespace casacore{
 	IPosition supportShape=XSup.shape();
 	ofstream aux(name.str().c_str());
 	aux << paList.nelements() << " " << supportShape[0] << endl;
-	for(uInt ipa=0;ipa<paList.nelements();ipa++)
+	for(unsigned int ipa=0;ipa<paList.nelements();ipa++)
 	  {
 	    aux << paList[ipa]*180.0/M_PI << " ";
 	    for(int iw=0;iw<supportShape[0];iw++)
@@ -419,15 +420,15 @@ namespace casacore{
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(String("Error while writing ")
-				      + String(name) + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + name.str() + x.getMesg()));
       }
   }
   //
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void ConvFuncDiskCache::finalize(ImageInterface<Float>& avgPB)
+  void ConvFuncDiskCache::finalize(ImageInterface<float>& avgPB)
   {
     if (Dir.length() == 0) return;
     finalize();
@@ -436,22 +437,22 @@ namespace casacore{
     try
       {
 	IPosition newShape(avgPB.shape());
-	PagedImage<Float> tmp(newShape, avgPB.coordinates(), Name);
+	PagedImage<float> tmp(newShape, avgPB.coordinates(), Name.str());
 	
-	LatticeExpr<Float> le(avgPB);
+	LatticeExpr<float> le(avgPB);
 	tmp.copyData(le);
       }
     catch(AipsError &x)
       {
-	throw(SynthesisFTMachineError(String("Error while writing ")
-				      + String(Name) + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while writing ")
+				      + Name.str() + x.getMesg()));
       }
   }
   //
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  void ConvFuncDiskCache::loadAvgPB(ImageInterface<Float>& avgPB)
+  void ConvFuncDiskCache::loadAvgPB(ImageInterface<float>& avgPB)
   {
     if (Dir.length() == 0) return;
     ostringstream name;
@@ -459,7 +460,7 @@ namespace casacore{
     //    cout << name.str() << endl;
     try
       {
-	PagedImage<Float> tmp(name.str().c_str());
+	PagedImage<float> tmp(name.str().c_str());
 	avgPB.resize(tmp.shape());
 	avgPB.put(tmp.get());
       }
@@ -467,8 +468,8 @@ namespace casacore{
                         // Ultimately, this should be used to make
 			// the state of this object consistant.
       {
-	throw(SynthesisFTMachineError(String("Error while loading \"")+
-				      String(name) + String("\": ") + x.getMesg()));
+	throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+				      name.str() + std::string("\": ") + x.getMesg()));
       }
   }
   //
@@ -483,18 +484,18 @@ namespace casacore{
   //It's not much of a memory waste, but still non-optimal!  Leaving
   //it like this for now.
   //
-  Bool ConvFuncDiskCache::loadConvFunction(Int where, Int Nw, 
-					   PtrBlock < Array<Complex> *> &convFuncCache,
-					   Cube<Int> &convSupport,
-					   Vector<Float>& convSampling,
-					   Double& cfRefFreq, CoordinateSystem& coordSys,
-					   String prefix)
+  bool ConvFuncDiskCache::loadConvFunction(int where, int Nw,
+					   Block < Array<Complex> *> &convFuncCache,
+					   Cube<int> &convSupport,
+					   Vector<float>& convSampling,
+					   double& cfRefFreq, CoordinateSystem& coordSys,
+					   std::string prefix)
   {
-    if (Dir.length() == 0) return False;
-    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return False;
+    if (Dir.length() == 0) return false;
+    if (where < (int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return false;
 
-    Int wConvSize, polInUse=2;
-    Int N=convFuncCache.nelements();
+    int wConvSize, polInUse=2;
+    int N=convFuncCache.nelements();
 
     //
     // Re-size the conv. func. memory cache if required, and set the
@@ -502,8 +503,8 @@ namespace casacore{
     // loop below to make a decision about allocating new memory or
     // not.
     //
-    convFuncCache.resize(max(where+1,N), True);
-    for(Int i=N;i<=where;i++) convFuncCache[i]=NULL;
+    convFuncCache.resize(max(where+1,N), true);
+    for(int i=N;i<=where;i++) convFuncCache[i]=NULL;
     //
     // Each w-plan is in a separate disk file.  Each file contains all
     // polarization planes though. Memory cache holds all w-planes and
@@ -512,7 +513,7 @@ namespace casacore{
     // mem. cache for each computed PA.
     //
     wConvSize = Nw;
-    for(Int iw=0;iw<Nw;iw++)
+    for(int iw=0;iw<Nw;iw++)
       {
 	ostringstream name;
 	//	name << Dir << "/CF" << iw << "_" << where;
@@ -521,7 +522,7 @@ namespace casacore{
 	try
 	  {
 	    PagedImage<Complex> tmp(name.str().c_str());
-	    Int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
+	    int index= tmp.coordinates().findCoordinate(Coordinate::SPECTRAL);
 	    coordSys = tmp.coordinates();
 	    SpectralCoordinate spCS = coordSys.spectralCoordinate(index);
 
@@ -547,17 +548,17 @@ namespace casacore{
 	  }
 	catch(AipsError &x)
 	  {
-	    throw(SynthesisFTMachineError(String("Error while loading \"")+
-					  String(name) + String("\": ") + x.getMesg()));
+	    throw(SynthesisFTMachineError(std::string("Error while loading \"")+
+					  name.str() + std::string("\": ") + x.getMesg()));
 	  }
 	
       }
-    convSupport.resize(wConvSize,polInUse,where+1,True);
-    for(Int i=0;i<wConvSize;i++)
-      for(Int j=0;j<polInUse;j++)
+    convSupport.resize(wConvSize,polInUse,where+1,true);
+    for(int i=0;i<wConvSize;i++)
+      for(int j=0;j<polInUse;j++)
 	convSupport(i,j,where) = XSup(i,0,where);
     //    cout << "##### " << convFuncCache.nelements() << endl;
     convSampling = Sampling;
-    return True;
+    return true;
   }
 }

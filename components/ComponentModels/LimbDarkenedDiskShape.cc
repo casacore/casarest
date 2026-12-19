@@ -23,6 +23,9 @@
 //# $Id: LimbDarkenedDiskShape.cc 23251 2013-03-15 23:57:28Z tak.tsutsumi $
 
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
+#include <cfloat>
+#include <numbers>
+#include <string>
 //#include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -55,7 +58,7 @@ LimbDarkenedDiskShape::LimbDarkenedDiskShape()
    itsMajValue(Quantity(1,"'").getValue("rad")),
    itsMinValue(Quantity(1,"'").getValue("rad")),
    itsPaValue(Quantity(0,"deg").getValue("rad")),
-   itsHeight(1.0/(C::pi*itsMajValue*itsMinValue)),
+   itsHeight(1.0/(std::numbers::pi*itsMajValue*itsMinValue)),
    itsAttnFactor(0.05)
 {
 #ifndef HAVE_GSL
@@ -66,15 +69,15 @@ LimbDarkenedDiskShape::LimbDarkenedDiskShape()
 }
 
 LimbDarkenedDiskShape::LimbDarkenedDiskShape(const MDirection& direction,
-                                         const Quantum<Double>& majorAxis,
-                                         const Quantum<Double>& minorAxis,
-                                         const Quantum<Double>& positionAngle,
-                                         const Float& n)
+                                         const Quantum<double>& majorAxis,
+                                         const Quantum<double>& minorAxis,
+                                         const Quantum<double>& positionAngle,
+                                         const float& n)
   :TwoSidedShape(direction, majorAxis.getFullUnit(), minorAxis.getFullUnit(), positionAngle.getFullUnit()),
    itsMajValue(majorAxis.getValue("rad")),
    itsMinValue(minorAxis.getValue("rad")),
    itsPaValue(positionAngle.getValue("rad")),
-   itsHeight(1.0/(C::pi*itsMajValue*itsMinValue)),
+   itsHeight(1.0/(std::numbers::pi*itsMajValue*itsMinValue)),
    itsAttnFactor(n)
 {
   DebugAssert(ok(), AipsError);
@@ -82,16 +85,16 @@ LimbDarkenedDiskShape::LimbDarkenedDiskShape(const MDirection& direction,
 
 
 LimbDarkenedDiskShape::LimbDarkenedDiskShape(const MDirection& direction, 
-                    const Quantum<Double>& width,
-                    const Double axialRatio,
-                    const Quantum<Double>& positionAngle, 
-                    const Float& n)
+                    const Quantum<double>& width,
+                    const double axialRatio,
+                    const Quantum<double>& positionAngle,
+                    const float& n)
   :TwoSidedShape(direction, width.getFullUnit(),
 		    width.getFullUnit(), positionAngle.getFullUnit()),
    itsMajValue(width.getValue("rad")),
    itsMinValue(itsMajValue*axialRatio),
    itsPaValue(positionAngle.getValue("rad")),
-   itsHeight(1.0/(C::pi*itsMajValue*itsMinValue)),
+   itsHeight(1.0/(std::numbers::pi*itsMajValue*itsMinValue)),
    itsAttnFactor(n)
 {
   DebugAssert(ok(), AipsError);
@@ -136,72 +139,72 @@ ComponentType::Shape LimbDarkenedDiskShape::type() const {
 
 
 // use diskshape ones?
-void LimbDarkenedDiskShape::setWidthInRad(const Double majorAxis,
-                             const Double minorAxis,
-                             const Double positionAngle) {
+void LimbDarkenedDiskShape::setWidthInRad(const double majorAxis,
+                             const double minorAxis,
+                             const double positionAngle) {
     itsMajValue = majorAxis;
     itsMinValue = minorAxis;
     itsPaValue = positionAngle;
     AlwaysAssert(itsMajValue > 0 && itsMinValue > 0 && itsMajValue >=itsMinValue,
                  AipsError);
-    itsHeight = 1.0/(C::pi*itsMajValue*itsMinValue);
+    itsHeight = 1.0/(std::numbers::pi*itsMajValue*itsMinValue);
     DebugAssert(ok(), AipsError);
 }
 //
-Double LimbDarkenedDiskShape::majorAxisInRad() const {
+double LimbDarkenedDiskShape::majorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return itsMajValue;
 }
 
-Double LimbDarkenedDiskShape::minorAxisInRad() const {
+double LimbDarkenedDiskShape::minorAxisInRad() const {
   DebugAssert(ok(), AipsError);
   return itsMinValue;
 }
 
-Double LimbDarkenedDiskShape::positionAngleInRad() const {
+double LimbDarkenedDiskShape::positionAngleInRad() const {
   DebugAssert(ok(), AipsError);
   return itsPaValue;
 }
 
-Float LimbDarkenedDiskShape::getAttnFactor() const {
+float LimbDarkenedDiskShape::getAttnFactor() const {
   DebugAssert(ok(), AipsError);
   return itsAttnFactor;
 }
   //set n factor in darkening equation, I=I0(1-rho^2)^n/2
-void LimbDarkenedDiskShape::setAttnFactor(const Float attnFactor) {
+void LimbDarkenedDiskShape::setAttnFactor(const float attnFactor) {
   itsAttnFactor=attnFactor;  
 }
 
-Vector<Double> LimbDarkenedDiskShape::optParameters() const {
+Vector<double> LimbDarkenedDiskShape::optParameters() const {
   DebugAssert(ok(), AipsError);
-  Vector<Double> optparm(1);
-  optparm(0) = (Double)getAttnFactor();
+  Vector<double> optparm(1);
+  optparm(0) = (double)getAttnFactor();
   return optparm;
 }
 
-void LimbDarkenedDiskShape::setOptParameters(const Vector<Double>& newOptParms) {
+void LimbDarkenedDiskShape::setOptParameters(const Vector<double>& newOptParms) {
   DebugAssert(ok(), AipsError);
-  setAttnFactor((Float)newOptParms(0));
+  setAttnFactor((float)newOptParms(0));
 }
 
   // Calculate the proportion of the flux that is in a pixel of specified size
   // centered in the specified direction. The returned value will always be
   // between zero and one (inclusive).
-Double LimbDarkenedDiskShape::sample(const MDirection& direction,
+double LimbDarkenedDiskShape::sample(const MDirection& direction,
                         const MVAngle& pixelLatSize,
                         const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = False;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (ComponentShape::differentRefs(direction.getRef(), compDirFrame)) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, direction.getRef())().getValue());
-    deleteValue = True;
+    deleteValue = true;
   }
-  Double retVal = calcSample(*compDirValue, direction.getValue(),
+  double retVal = calcSample(*compDirValue, direction.getValue(),
                              itsMajValue/2.0, itsMinValue/2.0,
                              itsHeight*pixelLatSize.radian()*
                              pixelLongSize.radian());
@@ -213,83 +216,83 @@ Double LimbDarkenedDiskShape::sample(const MDirection& direction,
   // Same as the previous function except that many directions can be sampled
   // at once. The reference frame and pixel size must be the same for all the
   // specified directions.
-void LimbDarkenedDiskShape::sample(Vector<Double>& scale,
+void LimbDarkenedDiskShape::sample(Vector<double>& scale,
                       const Vector<MDirection::MVType>& directions,
                       const MDirection::Ref& refFrame,
                       const MVAngle& pixelLatSize,
                       const MVAngle& pixelLongSize) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = directions.nelements();
+  const unsigned int nSamples = directions.nelements();
   DebugAssert(scale.nelements() == nSamples, AipsError);
 
   const MDirection& compDir(refDirection());
   const MDirection::Ref& compDirFrame(compDir.getRef());
   const MDirection::MVType* compDirValue = &(compDir.getValue());
-  Bool deleteValue = False;
+  bool deleteValue = false;
   // Convert direction to the same frame as the reference direction
   if (refFrame != compDirFrame) {
     compDirValue = new MDirection::MVType
       (MDirection::Convert(compDir, refFrame)().getValue());
-    deleteValue = True;
+    deleteValue = true;
   }
-  const Double majRad = itsMajValue/2.0;
-  const Double minRad = itsMinValue/2.0;
-  const Double pixValue = itsHeight *
+  const double majRad = itsMajValue/2.0;
+  const double minRad = itsMinValue/2.0;
+  const double pixValue = itsHeight *
     pixelLatSize.radian() * pixelLongSize.radian();
-  for (uInt i = 0; i < nSamples; i++) {
+  for (unsigned int i = 0; i < nSamples; i++) {
     scale(i) = calcSample(*compDirValue, directions(i),
                           majRad, minRad, pixValue);
   }
   if (deleteValue) delete compDirValue;
 }
 
-DComplex LimbDarkenedDiskShape::visibility(const Vector<Double>& uvw,
-                              const Double& frequency) const {
+DComplex LimbDarkenedDiskShape::visibility(const Vector<double>& uvw,
+                              const double& frequency) const {
  DebugAssert(uvw.nelements() == 3, AipsError);
   DebugAssert(frequency > 0, AipsError);
   DebugAssert(ok(), AipsError);
-  Double u = uvw(0);
-  Double v = uvw(1);
+  double u = uvw(0);
+  double v = uvw(1);
   if (near(u + v, 0.0)) return DComplex(1.0, 0.0);
   if (!nearAbs(itsPaValue, 0.0)) {
     rotateVis(u, v, cos(itsPaValue), sin(itsPaValue));
   }
-  return DComplex(calcVis(u, v, C::pi * frequency/C::c), 0.0);
+  return DComplex(calcVis(u, v, std::numbers::pi * frequency/C::c), 0.0);
 }
 
 void LimbDarkenedDiskShape::visibility(Matrix<DComplex>& scale,
-                           const Matrix<Double>& uvw,
-                           const Vector<Double>& frequency) const {
+                           const Matrix<double>& uvw,
+                           const Vector<double>& frequency) const {
 
   scale.resize(uvw.ncolumn(), frequency.nelements());
 
   VectorIterator<DComplex> iter(scale, 0);
-  for ( uInt k =0 ; k < frequency.nelements() ; ++k){
+  for ( unsigned int k =0 ; k < frequency.nelements() ; ++k){
     visibility(iter.vector(), uvw, frequency(k));
     iter.next();
   }
 }
 
 void LimbDarkenedDiskShape::visibility(Vector<DComplex>& scale,
-                           const Matrix<Double>& uvw,
-                           const Double& frequency) const {
+                           const Matrix<double>& uvw,
+                           const double& frequency) const {
   DebugAssert(ok(), AipsError);
-  const uInt nSamples = scale.nelements();
+  const unsigned int nSamples = scale.nelements();
   DebugAssert(uvw.ncolumn() == nSamples, AipsError);
   DebugAssert(uvw.nrow() == 3, AipsError);
   DebugAssert(frequency > 0, AipsError);
 
-  Bool doRotation = False;
-  Double cpa = 1.0, spa = 0.0;
+  bool doRotation = false;
+  double cpa = 1.0, spa = 0.0;
   if (!nearAbs(itsPaValue, 0.0)) {
-    doRotation = True;
+    doRotation = true;
     cpa = cos(itsPaValue);
     spa = sin(itsPaValue);
   }
 
-  const Double factor = C::pi * frequency/C::c;
-  Double u, v;
-  for (uInt i = 0; i < nSamples; i++) {
+  const double factor = std::numbers::pi * frequency/C::c;
+  double u, v;
+  for (unsigned int i = 0; i < nSamples; i++) {
     u = uvw(0, i);
     v = uvw(1, i);
     // DComplex& thisVis = scale(i);
@@ -314,38 +317,38 @@ ComponentShape* LimbDarkenedDiskShape::clone() const {
   return tmpPtr;
 }
 
-Bool LimbDarkenedDiskShape::ok() const {
+bool LimbDarkenedDiskShape::ok() const {
   // The LogIO class is only constructed if an error is detected for
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
-  if (!TwoSidedShape::ok()) return False;
+  if (!TwoSidedShape::ok()) return false;
   if (itsMajValue <= 0) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The major axis width is zero or negative"
            << LogIO::POST;
-    return False;
+    return false;
   }
   if (itsMinValue <= 0) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The minor axis width is zero or negative"
            << LogIO::POST;
-    return False;
+    return false;
   }
   if (itsMinValue > itsMajValue) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The minor axis width is larger than "
            << "the major axis width"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  if (!near(itsHeight, 1.0/(C::pi*itsMajValue*itsMinValue), 10*C::dbl_epsilon)) {
+  if (!near(itsHeight, 1.0/(std::numbers::pi*itsMajValue*itsMinValue), 10*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The disk shape does not have"
            << " unit area"
            << LogIO::POST;
-    return False;
+    return false;
   }
-  return True;
+  return true;
 }
 
 
@@ -354,25 +357,25 @@ const ComponentShape* LimbDarkenedDiskShape::getPtr() const {
     return this;
 }
 
-String LimbDarkenedDiskShape::sizeToString() const {
+std::string LimbDarkenedDiskShape::sizeToString() const {
         return TwoSidedShape::sizeToString(
                 Quantity(itsMajValue, "rad"),
                 Quantity(itsMinValue, "rad"),
                 Quantity(itsPaValue, "rad"),
-                False
+                false
         );
 }
 
 //need to modify here
-Double LimbDarkenedDiskShape::calcSample(const MDirection::MVType& compDirValue,
+double LimbDarkenedDiskShape::calcSample(const MDirection::MVType& compDirValue,
                     const MDirection::MVType& dirVal,
-                    const Double majRad, const Double minRad,
-                    const Double pixValue) const {
-  const Double separation = compDirValue.separation(dirVal);
+                    const double majRad, const double minRad,
+                    const double pixValue) const {
+  const double separation = compDirValue.separation(dirVal);
   if (separation <= majRad) {
-    const Double pa = compDirValue.positionAngle(dirVal) - itsPaValue;
-    const Double x = abs(separation*cos(pa));
-    const Double y = abs(separation*sin(pa));
+    const double pa = compDirValue.positionAngle(dirVal) - itsPaValue;
+    const double x = abs(separation*cos(pa));
+    const double y = abs(separation*sin(pa));
     if ((x <= majRad) &&
         (y <= minRad) &&
         (y <= minRad * sqrt(1 - square(x/majRad)))) {
@@ -383,12 +386,12 @@ Double LimbDarkenedDiskShape::calcSample(const MDirection::MVType& compDirValue,
 }
 
 #ifndef HAVE_GSL
-Double LimbDarkenedDiskShape::calcVis(Double, Double, const Double) const {
+double LimbDarkenedDiskShape::calcVis(double, double, const double) const {
   throw AipsError("LimbDarkenedDiskShape cannot be used, because the "
                   "GSL package is not compiled in");
 }
 #else
-Double LimbDarkenedDiskShape::calcVis(Double u, Double v, const Double factor) const {
+double LimbDarkenedDiskShape::calcVis(double u, double v, const double factor) const {
   u *= itsMinValue;
   v *= itsMajValue;
   const double r = hypot(u, v) * factor;
@@ -396,14 +399,14 @@ Double LimbDarkenedDiskShape::calcVis(Double u, Double v, const Double factor) c
   //return 2.0 * j1(r)/r;
   // Vi(u,v) for the limb-darkened disk from ALMA memo #594 
   // assume u, v are != 0.0 (in such case Vi(u,v)=Vo, handled in visibility())
-  return pow(C::e,lgamma(eta + 1))*pow(2.0/r,eta)*gsl_sf_bessel_Jnu(eta,r); 
+  return pow(std::numbers::e,lgamma(eta + 1))*pow(2.0/r,eta)*gsl_sf_bessel_Jnu(eta,r);
 }
 #endif
 
 
-void LimbDarkenedDiskShape::rotateVis(Double& u, Double& v,
-                        const Double cpa, const Double spa) {
-  const Double utemp = u;
+void LimbDarkenedDiskShape::rotateVis(double& u, double& v,
+                        const double cpa, const double spa) {
+  const double utemp = u;
   u = u * cpa - v * spa;
   v = utemp * spa + v * cpa;
 }

@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <assert.h>
+#include <string>
 #include <time.h>
 #include <sys/time.h>
 
@@ -82,23 +83,23 @@ ROVisibilityIteratorAsyncImpl::ROVisibilityIteratorAsyncImpl ()
 //  **************************
 
 //Semaphore VlaData::debugBlockSemaphore_p (0); // used to block a thread for debugging
-Bool VlaData::loggingInitialized_p = False;
-Int VlaData::logLevel_p = -1;
+bool VlaData::loggingInitialized_p = false;
+int VlaData::logLevel_p = -1;
 
-VlaData::VlaData (Int maxNBuffers)
- : fillCycle_p (True),
-   fillOperate_p (True),
-   fillWait_p (True),
+VlaData::VlaData (int maxNBuffers)
+ : fillCycle_p (true),
+   fillOperate_p (true),
+   fillWait_p (true),
    MaxNBuffers_p (maxNBuffers),
-   readCycle_p (True),
-   readOperate_p (True),
-   readWait_p (True)
+   readCycle_p (true),
+   readOperate_p (true),
+   readWait_p (true)
 {
     timeStart_p = ThreadTimes();
-    lookaheadTerminationRequested_p = False;
-    sweepTerminationRequested_p = False;
-    viResetComplete_p = False;
-    viResetRequested_p = False;
+    lookaheadTerminationRequested_p = false;
+    sweepTerminationRequested_p = false;
+    viResetComplete_p = false;
+    viResetRequested_p = false;
 
     if (logLevel_p < 0){
         loggingInitialized_p = initializeLogging();
@@ -119,17 +120,17 @@ VlaData::~VlaData ()
 void
 VlaData::addModifier (RoviaModifier * modifier)
 {
-    Log (1, "VlaData::addModifier: {%s}\n", lexical_cast<string> (* modifier).c_str());
+    Log (1, "VlaData::addModifier: {%s}\n", lexical_cast<std::string> (* modifier).c_str());
 
     MutexLocker ml (vlaDataMutex_p);
 
     roviaModifiers_p.add (modifier);
 }
 
-Int
-VlaData::clock (Int arg, Int base)
+int
+VlaData::clock (int arg, int base)
 {
-	Int r = arg % base;
+	int r = arg % base;
 
 	if (r < 0){
 		r += base;
@@ -178,17 +179,17 @@ VlaData::fillComplete (VlaDatum * datum)
 
 	Log (2, "VlaData::fillComplete on %s\n", datum->getSubChunkPair ().toString().c_str());
 
-	assert ((Int)data_p.size() <= MaxNBuffers_p);
+	assert ((int)data_p.size() <= MaxNBuffers_p);
 
 	vlaDataChanged_p.broadcast ();
 }
 
 VlaDatum *
-VlaData::fillStart (Int chunkNumber, Int subChunkNumber)
+VlaData::fillStart (int chunkNumber, int subChunkNumber)
 {
     MutexLocker ml (vlaDataMutex_p);
 
-    statsEnabled () && (fill1_p = ThreadTimes(), True);
+    statsEnabled () && (fill1_p = ThreadTimes(), true);
 
 	while ((int) data_p.size() >= MaxNBuffers_p && ! sweepTerminationRequested_p){
 	    vlaDataChanged_p.wait (vlaDataMutex_p);
@@ -203,7 +204,7 @@ VlaData::fillStart (Int chunkNumber, Int subChunkNumber)
 
 	insertValidSubChunk (chunkNumber, subChunkNumber);
 
-	statsEnabled () && (fill2_p = ThreadTimes(), True);
+	statsEnabled () && (fill2_p = ThreadTimes(), true);
 
 	if (sweepTerminationRequested_p){
 	    delete datum;
@@ -228,17 +229,17 @@ VlaData::initialize ()
 
 }
 
-Bool
+bool
 VlaData::initializeLogging()
 {
 	// If the log file variable is defined then start
 	// up the logger
 
-	const String logFileVariable = "Casa_VIA_LogFile";
-	const String logLevelVariable = "Casa_VIA_LogLevel";
+	const std::string logFileVariable = "Casa_VIA_LogFile";
+	const std::string logLevelVariable = "Casa_VIA_LogLevel";
 
-	String logFilename;
-	Bool logFileFound = AipsrcValue<String>::find (logFilename,
+	std::string logFilename;
+	bool logFileFound = AipsrcValue<std::string>::find (logFilename,
 	                                               ROVisibilityIteratorAsync::getAipsRcBase () + ".debug.logFile",
 	                                               "");
 
@@ -246,20 +247,20 @@ VlaData::initializeLogging()
 	    downcase (logFilename) != "none"){
 
 		Logger::get()->start (logFilename.c_str());
-		AipsrcValue<Int>::find (logLevel_p, ROVisibilityIteratorAsync::getAipsRcBase () + ".debug.logLevel", 1);
+		AipsrcValue<int>::find (logLevel_p, ROVisibilityIteratorAsync::getAipsRcBase () + ".debug.logLevel", 1);
 		Logger::get()->log ("VlaData log-level is %d; async I/O: %s; nBuffers=%d\n", logLevel_p,
 		                    ROVisibilityIteratorAsync::isAsynchronousIoEnabled() ? "enabled" : "disabled",
 		                    ROVisibilityIteratorAsync::getDefaultNBuffers() );
 
-		return True;
+		return true;
 
 	}
 
-	return False;
+	return false;
 }
 
 void
-VlaData::insertValidChunk (Int chunkNumber)
+VlaData::insertValidChunk (int chunkNumber)
 {
     // Caller locks mutex.
 
@@ -269,7 +270,7 @@ VlaData::insertValidChunk (Int chunkNumber)
 }
 
 void
-VlaData::insertValidSubChunk (Int chunkNumber, Int subChunkNumber)
+VlaData::insertValidSubChunk (int chunkNumber, int subChunkNumber)
 {
     // Caller locks mutex.
 
@@ -278,16 +279,16 @@ VlaData::insertValidSubChunk (Int chunkNumber, Int subChunkNumber)
 	vlaDataChanged_p.broadcast ();
 }
 
-Bool
+bool
 VlaData::isSweepTerminationRequested () const
 {
     return sweepTerminationRequested_p;
 }
 
-Bool
-VlaData::isValidChunk (Int chunkNumber) const
+bool
+VlaData::isValidChunk (int chunkNumber) const
 {
-    bool validChunk = False;
+    bool validChunk = false;
 
     // Check to see if this is a valid chunk.  If the data structure is empty
     // then sleep for a tiny bit to allow the VLAT thread to either make more
@@ -316,13 +317,13 @@ VlaData::isValidChunk (Int chunkNumber) const
 	return validChunk;
 }
 
-Bool
-VlaData::isValidSubChunk (Int chunkNumber, Int subChunkNumber) const
+bool
+VlaData::isValidSubChunk (int chunkNumber, int subChunkNumber) const
 {
 	SubChunkPair subChunk (chunkNumber, subChunkNumber);
 	SubChunkPair s;
 
-    bool validSubChunk = False;
+    bool validSubChunk = false;
 
     // Check to see if this is a valid subchunk.  If the data structure is empty
     // then sleep for a tiny bit to allow the VLAT thread to either make more
@@ -351,13 +352,13 @@ VlaData::isValidSubChunk (Int chunkNumber, Int subChunkNumber) const
 	return validSubChunk;
 }
 
-String
+std::string
 VlaData::makeReport ()
 {
-    String report;
+    std::string report;
 
     DeltaThreadTimes duration = (timeStop_p - timeStart_p); // seconds
-    report += format ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",
+    report += utilj::format ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",
                       readWait_p.n(), duration.elapsed());
     report += "...ReadWait:    " + readWait_p.formatAverage () + "\n";
     report += "...ReadOperate: " + readOperate_p.formatAverage() + "\n";
@@ -367,11 +368,11 @@ VlaData::makeReport ()
     report += "...FillOperate: " + fillOperate_p.formatAverage () + "\n";
     report += "...FillCycle:   " + fillCycle_p.formatAverage () + "\n";
 
-    Double syncCycle = fillOperate_p.elapsedAvg() + readOperate_p.elapsedAvg();
-    Double asyncCycle = max (fillCycle_p.elapsedAvg(), readCycle_p.elapsedAvg());
-    report += format ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
-    report += format ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
-    report += format ("...Total time savings estimate is %7.3f seconds\n", fillOperate_p.elapsed ());
+    double syncCycle = fillOperate_p.elapsedAvg() + readOperate_p.elapsedAvg();
+    double asyncCycle = max (fillCycle_p.elapsedAvg(), readCycle_p.elapsedAvg());
+    report += utilj::format ("...Sync cycle would be %6.1f ms\n", syncCycle * 1000);
+    report += utilj::format ("...Speedup is %5.1f%%\n", (syncCycle / asyncCycle  - 1) * 100);
+    report += utilj::format ("...Total time savings estimate is %7.3f seconds\n", fillOperate_p.elapsed ());
 
     return report;
 
@@ -379,7 +380,7 @@ VlaData::makeReport ()
 
 
 void
-VlaData::readComplete (Int chunkNumber, Int subChunkNumber)
+VlaData::readComplete (int chunkNumber, int subChunkNumber)
 {
     MutexLocker ml (vlaDataMutex_p);
 
@@ -394,11 +395,11 @@ VlaData::readComplete (Int chunkNumber, Int subChunkNumber)
 }
 
 VisBufferAsync *
-VlaData::readStart (Int chunkNumber, Int subChunkNumber)
+VlaData::readStart (int chunkNumber, int subChunkNumber)
 {
     MutexLocker ml (vlaDataMutex_p);
 
-    statsEnabled () && (read1_p = ThreadTimes(), True);
+    statsEnabled () && (read1_p = ThreadTimes(), true);
 
     // Wait for a subchunk's worth of data to be available.
 
@@ -418,7 +419,7 @@ VlaData::readStart (Int chunkNumber, Int subChunkNumber)
 
 	Log (2, "VlaData::readStart on (%d, %d)\n", chunkNumber, subChunkNumber);
 
-	statsEnabled () && (read2_p = ThreadTimes(), True);
+	statsEnabled () && (read2_p = ThreadTimes(), true);
 
     // Extract the VisBufferAsync enclosed in the datum for return to caller,
     // then destroy the rest of the datum object
@@ -435,8 +436,8 @@ VlaData::requestViReset ()
 
     Log (1, "Requesting VI reset\n");
 
-    viResetRequested_p = True; // officially request the reset
-    viResetComplete_p = False; // clear any previous completions
+    viResetRequested_p = true; // officially request the reset
+    viResetComplete_p = false; // clear any previous completions
 
     terminateSweep ();
 
@@ -484,14 +485,14 @@ VlaData::setNoMoreData ()
     insertValidSubChunk (INT_MAX, INT_MAX);
 }
 
-Bool
+bool
 VlaData::statsEnabled () const
 {
     // Determines whether asynchronous I/O is enabled by looking for the
     // expected AipsRc value.  If not found then async i/o is disabled.
 
-    Bool doStats;
-    AipsrcValue<Bool>::find (doStats, ROVisibilityIteratorAsync::getAipsRcBase () + ".doStats", False);
+    bool doStats;
+    AipsrcValue<bool>::find (doStats, ROVisibilityIteratorAsync::getAipsRcBase () + ".doStats", false);
 
     return doStats;
 }
@@ -511,18 +512,18 @@ VlaData::terminateLookahead ()
 
     MutexLocker ml (vlaDataMutex_p);
 
-    lookaheadTerminationRequested_p = True;
+    lookaheadTerminationRequested_p = true;
     terminateSweep();
 }
 
 void
 VlaData::terminateSweep ()
 {
-    sweepTerminationRequested_p = True;   // stop filling
+    sweepTerminationRequested_p = true;   // stop filling
     vlaDataChanged_p.broadcast ();
 }
 
-pair<Bool, RoviaModifiers>
+pair<bool, RoviaModifiers>
 VlaData::waitForViReset()
 {
     // Called by VLAT
@@ -537,22 +538,22 @@ VlaData::waitForViReset()
 
     if (lookaheadTerminationRequested_p){
         Log (1, "Terminating VLAT during wait for VI reset.\n");
-        return make_pair (False, RoviaModifiers ());
+        return make_pair (false, RoviaModifiers ());
     }
     else {
         Log (1, "Carrying out VI reset\n")
-        viResetRequested_p = False;
+        viResetRequested_p = false;
 
         resetBufferData ();
 
         asyncio::RoviaModifiers roviaModifiersCopy;
         roviaModifiers_p.transfer (roviaModifiersCopy);
 
-        sweepTerminationRequested_p = False;
-        viResetComplete_p = True;
+        sweepTerminationRequested_p = false;
+        viResetComplete_p = true;
 
         vlaDataChanged_p.broadcast();
-        return make_pair (True, roviaModifiersCopy);
+        return make_pair (true, roviaModifiersCopy);
     }
 }
 
@@ -562,7 +563,7 @@ VlaData::waitForViReset()
 //	*                         *
 //  ***************************
 
-VlaDatum::VlaDatum (Int chunkNumber, Int subChunkNumber)
+VlaDatum::VlaDatum (int chunkNumber, int subChunkNumber)
 : chunkNumber_p (chunkNumber),
   subChunkNumber_p (subChunkNumber),
   visBuffer_p (new VisBufferAsync)
@@ -593,8 +594,8 @@ VlaDatum::getVisBuffer ()
 //    return visBuffer_p;
 //}
 
-Bool
-VlaDatum::isSubChunk (Int chunkNumber, Int subChunkNumber) const
+bool
+VlaDatum::isSubChunk (int chunkNumber, int subChunkNumber) const
 {
 	return chunkNumber == chunkNumber_p &&
 		   subChunkNumber == subChunkNumber_p;
@@ -619,7 +620,7 @@ VLAT::VLAT (VlaData * vd)
 {
 	vlaData_p = vd;
 	visibilityIterator_p = NULL;
-	threadTerminated_p = False;
+	threadTerminated_p = false;
 }
 
 VLAT::~VLAT ()
@@ -648,11 +649,11 @@ VLAT::applyModifiers (ROVisibilityIterator * rovi)
     roviaModifiers_p.apply (rovi);
     roviaModifiers_p.clear ();
 
-    Block< Vector<Int> > blockNGroup;
-    Block< Vector<Int> > blockStart;
-    Block< Vector<Int> > blockWidth;
-    Block< Vector<Int> > blockIncr;
-    Block< Vector<Int> > blockSpw;
+    Block< Vector<int> > blockNGroup;
+    Block< Vector<int> > blockStart;
+    Block< Vector<int> > blockWidth;
+    Block< Vector<int> > blockIncr;
+    Block< Vector<int> > blockSpw;
 
     rovi->getChannelSelection (blockNGroup, blockStart, blockWidth, blockIncr, blockSpw);
 
@@ -781,7 +782,7 @@ void
 VLAT::fillDatum (VlaDatum * datum)
 {
 
-    Int fillerId = -1;
+    int fillerId = -1;
     try{
         VisBufferAsync * vb = datum->getVisBuffer();
 
@@ -832,15 +833,15 @@ VLAT::fillDatumMiscellanyAfter (VlaDatum * datum)
 
 	datum->getVisBuffer()->setNCoh(visibilityIterator_p->numberCoh ());
 
-    Vector<Int> nvischan;
-    Vector<Int> spw;
+    Vector<int> nvischan;
+    Vector<int> spw;
 
     visibilityIterator_p->allSelectedSpectralWindows(spw, nvischan);
 
     datum->getVisBuffer()->setSelectedNVisibilityChannels (nvischan);
     datum->getVisBuffer()->setSelectedSpectralWindows (spw);
 
-    Vector<Double> lsrFreq, selFreq;
+    Vector<double> lsrFreq, selFreq;
     visibilityIterator_p->getTopoFreqs (lsrFreq, selFreq);
     datum->getVisBuffer()->setTopoFreqs (lsrFreq, selFreq);
 
@@ -865,15 +866,15 @@ VLAT::fillDatumMiscellanyBefore (VlaDatum * datum)
 void
 VLAT::fillLsrInfo (VlaDatum * datum)
 {
-    Block<Int> channelStart;
-    Block<Int> channelWidth;
-    Block<Int> channelIncrement;
-    Block<Int> channelGroupNumber;
-    const ArrayColumn <Double> * chanFreqs;
-    const ScalarColumn<Int> * obsMFreqTypes;
+    Block<int> channelStart;
+    Block<int> channelWidth;
+    Block<int> channelIncrement;
+    Block<int> channelGroupNumber;
+    const ArrayColumn <double> * chanFreqs;
+    const ScalarColumn<int> * obsMFreqTypes;
     MPosition observatoryPositon;
     MDirection phaseCenter;
-    Bool velocitySelection;
+    bool velocitySelection;
 
     visibilityIterator_p->getLsrInfo (channelStart,
                                       channelWidth,
@@ -905,7 +906,7 @@ VLAT::initialize (const ROVisibilityIterator & rovi)
 
 	//Bool newMS = visibilityIterator_p->msIter_p.newMS();
 
-	visibilityIterator_p->originChunks (True);
+	visibilityIterator_p->originChunks (true);
 	    // force the MSIter, etc., to be rewound, reinitialized, etc.
 
 	//newMS = visibilityIterator_p->msIter_p.newMS();
@@ -916,8 +917,8 @@ VLAT::initialize (const ROVisibilityIterator & rovi)
 
 void
 VLAT::initialize (const MeasurementSet & ms,
-				  const Block<Int> & sortColumns,
-		          Double timeInterval)
+				  const Block<int> & sortColumns,
+		          double timeInterval)
 {
 	ThrowIf (isStarted(), "VLAT::initialize: thread already started");
 
@@ -926,9 +927,9 @@ VLAT::initialize (const MeasurementSet & ms,
 
 void
 VLAT::initialize (const MeasurementSet & ms,
-			      const Block<Int> & sortColumns,
-	              const Bool addDefaultSortCols,
-	              Double timeInterval)
+			      const Block<int> & sortColumns,
+	              const bool addDefaultSortCols,
+	              double timeInterval)
 {
 	ThrowIf (isStarted(), "VLAT::initialize: thread already started");
 
@@ -937,8 +938,8 @@ VLAT::initialize (const MeasurementSet & ms,
 
 void
 VLAT::initialize (const Block<MeasurementSet> & mss,
-	              const Block<Int> & sortColumns,
-	              Double timeInterval)
+	              const Block<int> & sortColumns,
+	              double timeInterval)
 {
 	ThrowIf (isStarted(), "VLAT::initialize: thread already started");
 
@@ -947,16 +948,16 @@ VLAT::initialize (const Block<MeasurementSet> & mss,
 
 void
 VLAT::initialize (const Block<MeasurementSet> & mss,
-	              const Block<Int> & sortColumns,
-	              const Bool addDefaultSortCols,
-	              Double timeInterval)
+	              const Block<int> & sortColumns,
+	              const bool addDefaultSortCols,
+	              double timeInterval)
 {
 	ThrowIf (isStarted(), "VLAT::initialize: thread already started");
 
 	visibilityIterator_p = new ROVisibilityIterator (mss, sortColumns, addDefaultSortCols, timeInterval);
 }
 
-Bool
+bool
 VLAT::isTerminated () const
 {
     return threadTerminated_p;
@@ -985,7 +986,7 @@ VLAT::run ()
 
             sweepVi ();
 
-            pair<Bool,asyncio::RoviaModifiers> resetVi = vlaData_p->waitForViReset ();
+            pair<bool,asyncio::RoviaModifiers> resetVi = vlaData_p->waitForViReset ();
 
             if (! resetVi.first){
                 break; // Not resetting so it's time to quit
@@ -994,7 +995,7 @@ VLAT::run ()
                 setModifiers (resetVi.second);
             }
 
-	    } while (True);
+	    } while (true);
 
 		threadTerminated_p = true;
      	Log (1, "VLAT stopping execution.\n");
@@ -1046,7 +1047,7 @@ VLAT::setPrefetchColumns (const ROVisibilityIteratorAsync::PrefetchColumns & col
 		 c != columns.end();
 		 c ++){
 
-	    ThrowIf (! containsKey (*c, fillerDictionary_p), format ("Unknown prefetch column id (%d)", *c));
+	    ThrowIf (! containsKey (*c, fillerDictionary_p), utilj::format ("Unknown prefetch column id (%d)", *c));
 
 		fillers_p.push_back (fillerDictionary_p [*c]->clone());
 	}
@@ -1059,8 +1060,8 @@ VLAT::setPrefetchColumns (const ROVisibilityIteratorAsync::PrefetchColumns & col
 void
 VLAT::sweepVi ()
 {
-    Int chunkNumber = -1;
-    Int subChunkNumber = -1;
+    int chunkNumber = -1;
+    int subChunkNumber = -1;
 
     applyModifiers (visibilityIterator_p);
 

@@ -30,6 +30,7 @@
 
 //# include directives
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MEpoch.h>
 //#include <casacore/measures/Measures/MFrequency.h>
@@ -93,21 +94,21 @@ class FluxCalc_SS_JPL_Butler
   FluxCalc_SS_JPL_Butler();
 
   // The more useful constructor.
-  FluxCalc_SS_JPL_Butler(const String& objname, const MEpoch& time);
+  FluxCalc_SS_JPL_Butler(const std::string& objname, const MEpoch& time);
   
   ~FluxCalc_SS_JPL_Butler();
 
   // Chooses an object, and returns whether was successful.  It ignores the
   // case of objname.
-  Bool setObj(const String& objname);
+  bool setObj(const std::string& objname);
   
   void setTime(const MEpoch& time);
   //void setFreq(const MFrequency& freq);
 
   // These return whether or not the item has been set, and if has, copy their
   // item to the arg.
-  Bool getName(String& output) const;
-  Bool getTime(MEpoch& output) const;
+  bool getName(std::string& output) const;
+  bool getTime(MEpoch& output) const;
   //Bool getFreq(MFrequency& output) const;
 
   // Returns the default direction (N. Pole) on failure.
@@ -115,13 +116,13 @@ class FluxCalc_SS_JPL_Butler
 
   // Sets angdiam to the source's angular diameter in radians and returns the
   // object's component type (i.e. DISK), or UNKNOWN_SHAPE on failure.
-  ComponentType::Shape getShape(Double& angdiam);
+  ComponentType::Shape getShape(double& angdiam);
 
   // Returns the distance from the object to the Sun in AU, or -1 if unknown.
-  Double getHeliocentricDist();
+  double getHeliocentricDist();
 
   // returns the number of objects supported by this class.
-  uInt n_known() const;
+  unsigned int n_known() const;
   
   // Compute the flux densities, their uncertainties, and the angular diameter
   // of the calibration source for a set of frequencies.  It will try to read
@@ -138,16 +139,16 @@ class FluxCalc_SS_JPL_Butler
   //    value: the calculated flux.
   //    error: the estimated uncertainty of value.
   //    angdiam: angular diameter in radians
-  ComponentType::Shape compute(Vector<Flux<Double> >& values,
-                               Vector<Flux<Double> >& errors, Double& angdiam,
+  ComponentType::Shape compute(Vector<Flux<double> >& values,
+                               Vector<Flux<double> >& errors, double& angdiam,
                                const Vector<MFrequency>& mfreqs,
-			       const Bool report=True);
+			       const bool report=true);
 
   // Same as the above, but for a set of sets of frequencies, i.e.
   // mfreqs[spw] is a set of frequencies for channels in spectral window spw.
-  ComponentType::Shape compute(Vector<Vector<Flux<Double> > >& values,
-                               Vector<Vector<Flux<Double> > >& errors,
-                               Double& angdiam,
+  ComponentType::Shape compute(Vector<Vector<Flux<double> > >& values,
+                               Vector<Vector<Flux<double> > >& errors,
+                               double& angdiam,
                                const Vector<Vector<MFrequency> >& mfreqs);
  private:
   enum KnownObjects {
@@ -177,43 +178,43 @@ class FluxCalc_SS_JPL_Butler
 
   // Tries to set objnum_p to the KnownObject matching name_p.
   // Returns whether or not it found a match.
-  Bool setObjNum();
+  bool setObjNum();
 
   // Reads a JPL-Horizons ephemeris table to get temperature_p,
   // r_p (heliocentric distance), delta_p (geocentric distance),
   // and phang_p (phase angle).
   // Returns whether or not it was able to get the info.
-  Bool readEphem();
+  bool readEphem();
   
   // Compute the flux densities assuming a uniform disk blackbody,
   // and their uncertainties.
   // It does not check whether everything is setup, since it assumes
   // compute() already took care of it!
-  void compute_BB(Vector<Flux<Double> >& values,
-                  Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_BB(Vector<Flux<double> >& values,
+                  Vector<Flux<double> >& errors, const double angdiam,
                   const Vector<MFrequency>& mfreqs);
 
   // Like compute_BB(), except it uses a graybody model where each frequency
   // has a corresponding temperature.
-  void compute_GB(Vector<Flux<Double> >& values,
-                  Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_GB(Vector<Flux<double> >& values,
+                  Vector<Flux<double> >& errors, const double angdiam,
                   const Vector<MFrequency>& mfreqs,
-                  const Vector<Double>& temps);
+                  const Vector<double>& temps);
 
-  void compute_venus(Vector<Flux<Double> >& values,
-		     Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_venus(Vector<Flux<double> >& values,
+		     Vector<Flux<double> >& errors, const double angdiam,
 		     const Vector<MFrequency>& mfreqs);
-  void compute_jupiter(Vector<Flux<Double> >& values,
-                       Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_jupiter(Vector<Flux<double> >& values,
+                       Vector<Flux<double> >& errors, const double angdiam,
                        const Vector<MFrequency>& mfreqs);
-  void compute_uranus(Vector<Flux<Double> >& values,
-                      Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_uranus(Vector<Flux<double> >& values,
+                      Vector<Flux<double> >& errors, const double angdiam,
                       const Vector<MFrequency>& mfreqs);
-  void compute_neptune(Vector<Flux<Double> >& values,
-                       Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_neptune(Vector<Flux<double> >& values,
+                       Vector<Flux<double> >& errors, const double angdiam,
                        const Vector<MFrequency>& mfreqs);
-  void compute_pluto(Vector<Flux<Double> >& values,
-                     Vector<Flux<Double> >& errors, const Double angdiam,
+  void compute_pluto(Vector<Flux<double> >& values,
+                     Vector<Flux<double> >& errors, const double angdiam,
                      const Vector<MFrequency>& mfreqs);
 
   // Uses objnum_p to look up a mean temperature, and uses that.
@@ -221,55 +222,55 @@ class FluxCalc_SS_JPL_Butler
   // temperature.  Intended for use in a loop, i.e. print the
   // messages for the 1st spw but do not repeat them for the others.
   // Returns whether or not it was successful.
-  Bool compute_constant_temperature(Vector<Flux<Double> >& values,
-				    Vector<Flux<Double> >& errors,
-				    const Double angdiam,
+  bool compute_constant_temperature(Vector<Flux<double> >& values,
+				    Vector<Flux<double> >& errors,
+				    const double angdiam,
 				    const Vector<MFrequency>& mfreqs,
-				    const Bool report=True);  
+				    const bool report=true);
 
   // Find the row in mjd closest to time_p, and the rows just before and after
   // it, taking boundaries into account.
-  Bool get_row_numbers(uInt& rowbef, uInt& rowclosest, uInt& rowaft,
-		       const ScalarColumn<Double>& mjd);
+  bool get_row_numbers(unsigned int& rowbef, unsigned int& rowclosest, unsigned int& rowaft,
+		       const ScalarColumn<double>& mjd);
 
   // Put a quadratic, linear, or nearest neighbor interpolation of colname into
   // val.  Returns whether or not it did it.
   // verbose: Send a message to the logger if nearest neighbor is used.
-  static Bool get_interpolated_value(Double& val, const String& colname,
-                                     const Table& tab, const uInt rowbef,
-                                     const uInt rowclosest, const uInt rowaft,
-                                     const Double f, const Double dt,
-                                     const Double tp1mt0, const Double t0mtm1,
-                                     const Bool verbose=True);
+  static bool get_interpolated_value(double& val, const std::string& colname,
+                                     const Table& tab, const unsigned int rowbef,
+                                     const unsigned int rowclosest, const unsigned int rowaft,
+                                     const double f, const double dt,
+                                     const double tp1mt0, const double t0mtm1,
+                                     const bool verbose=true);
 
   // Data members which are initialized in the c'tor's initialization list:
-  String     name_p;
-  Bool       hasName_p;
+  std::string     name_p;
+  bool       hasName_p;
   MEpoch     time_p;
-  Bool       hasTime_p;
+  bool       hasTime_p;
   // MFrequency freq_p;
   // Bool       hasFreq_p;
-  Bool       hasEphemInfo_p;
+  bool       hasEphemInfo_p;
   Unit       hertz_p;           // make it static and/or const?
-  Bool       has_ra_p;
-  Bool       has_dec_p;
-  Bool       has_illu_p;
+  bool       has_ra_p;
+  bool       has_dec_p;
+  bool       has_illu_p;
 
   // These are also initialized by the c'tor, but not in the initialization
   // list:
   FluxCalc_SS_JPL_Butler::KnownObjects objnum_p;
-  Bool                                 hasObjNum_p;
+  bool                                 hasObjNum_p;
 
   // Data members that are not initialized by the c'tor:
-  Double temperature_p; // in K
-  Double mean_rad_p;    // in AU (really!)
-  Double r_p;           // heliocentric distance in AU
-  Double delta_p;       // geocentric distance in AU
-  Double phang_p;       // Phase angle in radians.
-  Bool   has_r_p;
-  Double illu_p;        // Illumination, as a fraction.
-  Double ra_p;          // RA, in deg.
-  Double dec_p;         // Declination, in deg.
+  double temperature_p; // in K
+  double mean_rad_p;    // in AU (really!)
+  double r_p;           // heliocentric distance in AU
+  double delta_p;       // geocentric distance in AU
+  double phang_p;       // Phase angle in radians.
+  bool   has_r_p;
+  double illu_p;        // Illumination, as a fraction.
+  double ra_p;          // RA, in deg.
+  double dec_p;         // Declination, in deg.
 };
 
 

@@ -29,6 +29,7 @@
 #define SYNTHESIS_RESIDUALALGORITHM_H
 
 #include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <msvis/MSVis/VisSet.h>
@@ -89,17 +90,17 @@ class ResidualAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  String &name();
+  std::string &name();
 
  private:
   // Private data
-  Int model_p;
+  int model_p;
   TempImage<Complex> *cImage_p;
-  String myName_p;
-  String msName_p;
-  Bool incremental_p;
-  Matrix<Float> *weight_p;
-  TempImage<Float> psf_p;
+  std::string myName_p;
+  std::string msName_p;
+  bool incremental_p;
+  Matrix<float> *weight_p;
+  TempImage<float> psf_p;
   FTMachine* ft_p;
   MeasurementSet *ms_p ; 
 
@@ -107,8 +108,8 @@ class ResidualAlgorithm : public Algorithm {
   void task();
 
   // Local utility functions
-  void initializePut(const VisBuffer& vb, Int model);
-  void putResidualVis(VisBuffer& vb, Int model);
+  void initializePut(const VisBuffer& vb, int model);
+  void putResidualVis(VisBuffer& vb, int model);
 
 };
 

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/TimeVarVJDesc.h>
+#include <string>
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
@@ -40,7 +41,7 @@ TimeVarVisJonesDesc::TimeVarVisJonesDesc() : VisJonesDesc()
 
 //----------------------------------------------------------------------------
 
-TimeVarVisJonesDesc::TimeVarVisJonesDesc (const String& type) : 
+TimeVarVisJonesDesc::TimeVarVisJonesDesc (const std::string& type) :
   VisJonesDesc (type)
 {
 // Constructor for time-variable VisJones calibration table description (v2.0)

@@ -26,6 +26,7 @@
 //# $Id: tConstantSpectrum.cc 21465 2014-06-19 05:56:56Z gervandiepen $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/ConstantSpectrum.h>
 // #include <components/ComponentModels/Flux.h>
 // #include <components/ComponentModels/SpectralModel.h>
@@ -53,7 +54,7 @@ int main() {
     const MFrequency f1(Quantity(1.0, "GHz"), MFrequency::LSRK);
     const MFrequency f2(Quantity(2.0, "GHz"), MFrequency::LSRK);
     const ConstantSpectrum spModel;
-    Vector<Double> iquv(4);
+    Vector<double> iquv(4);
     iquv(0)=10.0; iquv(1)=0.2; iquv(2)=0.4; iquv(3)=0.1;
     cerr << "iquv in " << iquv << endl;
     spModel.sampleStokes(f1, iquv);

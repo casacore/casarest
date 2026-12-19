@@ -33,7 +33,7 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 //----------------------------------------------------------------------------
 
-CalIntpMatch::CalIntpMatch (const MatchType& matchType, const uInt& indexDim):
+CalIntpMatch::CalIntpMatch (const MatchType& matchType, const unsigned int& indexDim):
   type_p(matchType),
   indexDim_p(indexDim),
   vbIndex_p(0,0),
@@ -147,7 +147,7 @@ CalIntpMatch& CalIntpMatch::operator= (const CalIntpMatch& other)
 
 //----------------------------------------------------------------------------
 
-void CalIntpMatch::setType (const MatchType& matchType, const uInt& indexDim)
+void CalIntpMatch::setType (const MatchType& matchType, const unsigned int& indexDim)
 {
 // Reset the interpolation match type
 // Input:
@@ -216,7 +216,7 @@ void CalIntpMatch::resetCalIndex()
   // Reset the calibration index mapping
   if (cb_p) {
     cbIndex_p.resize(cb_p->nRow());
-    for (Int i=0; i < static_cast<Int>(cbIndex_p.nelements()); i++) {
+    for (int i=0; i < static_cast<int>(cbIndex_p.nelements()); i++) {
       cbIndex_p[i] = 0;
     };
   } else {
@@ -244,9 +244,9 @@ void CalIntpMatch::setVisBuffer (VisBuffer& vb)
   resetVisIndex();
 
   // Refill the visibility buffer index; loop over all vis. buffer rows
-  for (Int row=0; row < vb_p->nRow(); row++) {
+  for (int row=0; row < vb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys(indexDim_p);
+    Block<Record* > keys(indexDim_p);
 
     switch (type_p) {
     case MATCHING_ANT_SPW:
@@ -266,7 +266,7 @@ void CalIntpMatch::setVisBuffer (VisBuffer& vb)
 
     // Match the row keys in the key index and set the
     // visibility index accordingly
-    for (Int i=0; i < indexDim_p; i++) {
+    for (int i=0; i < indexDim_p; i++) {
       vbIndex_p(row,i) = matchOrAddKey (*keys[i]);
     };
   };
@@ -293,19 +293,19 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
   resetCalIndex();
 
   // Refill the calibration buffer index; loop over all cal. buffer rows
-  for (Int row=0; row < cb_p->nRow(); row++) {
+  for (int row=0; row < cb_p->nRow(); row++) {
     // Define the keys for this row
-    PtrBlock<Record* > keys;
+    Block<Record* > keys;
 
     // Extract cal_desc buffer reference and cal_desc id.
     CalDescBuffer& cdb = cb.calDescBuffer();
-    Int calDescId = cb.calDescId()(row);
+    int calDescId = cb.calDescId()(row);
 
     switch (type_p) {
     case MATCHING_ANT_SPW: {
-      Int numSpw = cdb.numSpw()(calDescId);
-      keys.resize(numSpw, True, True);
-      for (Int iSpw=0; iSpw < numSpw; iSpw++) {
+      int numSpw = cdb.numSpw()(calDescId);
+      keys.resize(numSpw, true, true);
+      for (int iSpw=0; iSpw < numSpw; iSpw++) {
 	keys[iSpw] = new Record();
 	keys[iSpw]->define(MSC::fieldName(MSC::ANTENNA1), cb.antenna1()(row));
 	keys[iSpw]->define(MSC::fieldName(MSC::SPECTRAL_WINDOW_ID), 
@@ -321,9 +321,9 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
 
     // Match the row keys in the key index and set the
     // calibration index accordingly
-    Int nKeys = keys.nelements();
-    cbIndex_p[row].resize(nKeys, True);
-    for (Int i=0; i < nKeys; i++) {
+    int nKeys = keys.nelements();
+    cbIndex_p[row].resize(nKeys, true);
+    for (int i=0; i < nKeys; i++) {
       cbIndex_p[row](i) = matchOrAddKey (*keys[i]);
     };
   };
@@ -332,7 +332,7 @@ void CalIntpMatch::setCalBuffer (CalMainBuffer& cb)
 
 //----------------------------------------------------------------------------
 
-Int CalIntpMatch::matchOrAddKey (const Record& key)
+int CalIntpMatch::matchOrAddKey (const Record& key)
 {
 // Match or add index keys
 // Input:
@@ -341,21 +341,21 @@ Int CalIntpMatch::matchOrAddKey (const Record& key)
 //    matchOrAddKey    Int                      Index key id.
 //
   // Search existing keys
-  Int nKeys = matchKeys_p.nelements();
+  int nKeys = matchKeys_p.nelements();
 
-  for (Int i=0; i < nKeys; i++) {
+  for (int i=0; i < nKeys; i++) {
     // Match the key entry
-    Bool match = True;
-    for (uInt j=0; j < key.nfields(); j++) {
+    bool match = true;
+    for (unsigned int j=0; j < key.nfields(); j++) {
       if (matchKeys_p[i]->asInt(j) != key.asInt(j)) {
-	match = False;
+	match = false;
       };
     };
     if (match) return i;
   };
 
   // Add a new key entry
-  matchKeys_p.resize(nKeys+1, True, True);
+  matchKeys_p.resize(nKeys+1, true, true);
   matchKeys_p[nKeys] = new Record(key);
   
   return nKeys;
@@ -363,7 +363,7 @@ Int CalIntpMatch::matchOrAddKey (const Record& key)
 
 //----------------------------------------------------------------------------
 
-Vector<Int> CalIntpMatch::calRows (const Int& matchIndex, 
+Vector<int> CalIntpMatch::calRows (const int& matchIndex,
 				   LogicalArray& calRowMask)
 {
 // Return the calibration buffer rows (and equivalent row mask)
@@ -378,22 +378,22 @@ Vector<Int> CalIntpMatch::calRows (const Int& matchIndex,
 //
   // Initialization
   calRowMask.resize(IPosition(1,cb_p->nRow()));
-  calRowMask = False;
-  Vector<Int> retval(cb_p->nRow());
-  Int nMatch = 0;
+  calRowMask = false;
+  Vector<int> retval(cb_p->nRow());
+  int nMatch = 0;
 
   // Iterate through the calibration buffer key index
-  for (uInt row=0; row < cbIndex_p.nelements(); row++) {
-    for (uInt col=0; col < cbIndex_p[row].nelements(); col++) {
+  for (unsigned int row=0; row < cbIndex_p.nelements(); row++) {
+    for (unsigned int col=0; col < cbIndex_p[row].nelements(); col++) {
       if (cbIndex_p[row](col) == matchIndex) {
 	retval(nMatch) = row;
-	calRowMask(IPosition(1,nMatch)) = True;
+	calRowMask(IPosition(1,nMatch)) = true;
 	nMatch++;
       };
     };
   };
   
-  retval.resize(nMatch, True);
+  retval.resize(nMatch, true);
   return retval;
 };
 

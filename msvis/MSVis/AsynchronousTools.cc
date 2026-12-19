@@ -6,6 +6,7 @@
  */
 
 #include <assert.h>
+#include <string>
 #include <cstdarg>
 #include <cstring>
 #include <errno.h>
@@ -68,7 +69,7 @@ private:
 };
 
 struct timespec
-convertMsDeltaToTimespec (Int milliseconds)
+convertMsDeltaToTimespec (int milliseconds)
 {
     // Get the time with a possible accuracy to microseconds and
     // then convert it into the timeout's data structure used by
@@ -152,7 +153,7 @@ Condition::wait (Mutex & mutex, int milliseconds)
         gotWait = false;
     }
     else{
-        ThrowIfError (code, format ("Condition::wait (%d)", milliseconds));
+        ThrowIfError (code, utilj::format ("Condition::wait (%d)", milliseconds));
     }
 
     return gotWait;
@@ -162,7 +163,7 @@ Condition::wait (Mutex & mutex, int milliseconds)
 Logger * Logger::singleton_p = NULL;
 
 Logger::Logger ()
-: loggingStarted_p (False),
+: loggingStarted_p (false),
   nameMutex_p (NULL)
 {}
 
@@ -203,7 +204,7 @@ Logger::log (const char * format, ...)
 
     // Grab the timestamp and pid (for IDing threads)
 
-    String threadNameText;
+    std::string threadNameText;
 
     {
         MutexLocker ml (* nameMutex_p);
@@ -211,18 +212,18 @@ Logger::log (const char * format, ...)
         pthread_t tid = pthread_self();
         ThreadNames::iterator threadName = threadNames_p.find (tid);
         if (threadName != threadNames_p.end ()){
-            threadNameText = String (" [") + (threadName->second) + "] : ";
+            threadNameText = std::string (" [") + (threadName->second) + "] : ";
         }
         else{
             threadNameText = utilj::format (" [0x%08x] : ", tid);
         }
     }
 
-    String prefix = utilj::getTimestamp() + threadNameText;
+    std::string prefix = utilj::getTimestamp() + threadNameText;
 
     // Allocate a buffer to put into the queue
 
-    string outputText = prefix + buffer;
+    std::string outputText = prefix + buffer;
 
     va_end (vaList);
 
@@ -233,7 +234,7 @@ Logger::log (const char * format, ...)
 }
 
 void
-Logger::registerName (const String & threadName)
+Logger::registerName (const std::string & threadName)
 {
     Assert (nameMutex_p != NULL);
 
@@ -254,7 +255,7 @@ Logger::start (const char * filename)
 
         loggerThread_p ->startThread();
 
-        loggingStarted_p = True;
+        loggingStarted_p = true;
     }
 }
 
@@ -275,7 +276,7 @@ Logger::LoggerThread::~LoggerThread ()
 }
 
 void
-Logger::LoggerThread::log (const string & text)
+Logger::LoggerThread::log (const std::string & text)
 {
     MutexLocker m (mutex_p);
 
@@ -299,15 +300,15 @@ Logger::LoggerThread::run ()
 
         if (logFilename_p.empty () || logFilename_p == "cerr" || logFilename_p == "stderr"){
             logStream_p = & cerr;
-            deleteStream_p = False;
+            deleteStream_p = false;
         }
         else if (logFilename_p == "cout" || logFilename_p == "stdout"){
             logStream_p = & cout;
-            deleteStream_p = False;
+            deleteStream_p = false;
         }
         else{
             logStream_p = new ofstream (logFilename_p.c_str(), ios::out);
-            deleteStream_p = True;
+            deleteStream_p = true;
         }
 
         * logStream_p << utilj::getTimestamp() << ": Logging started, tid=" << gettid() << endl;
@@ -315,9 +316,9 @@ Logger::LoggerThread::run ()
         // Loop waiting on the drain semaphore.  This should be incremented once
         // every time users add a block of text to the queue.
 
-        while (True){
+        while (true){
 
-            string text;
+            std::string text;
 
             {
                 // Pop the front block of output off of the queue
@@ -383,7 +384,7 @@ Logger::LoggerThread::run ()
 }
 
 void
-Logger::LoggerThread::setLogFilename (const String & filename)
+Logger::LoggerThread::setLogFilename (const std::string & filename)
 {
     logFilename_p = filename;
 }
@@ -447,14 +448,14 @@ Mutex::lock (Int milliseconds)
         gotLock = false;
     }
     else{
-        ThrowIfError (code, format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (code, utilj::format ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotLock;
 }
 */
 
-Bool
+bool
 Mutex::trylock ()
 {
     bool gotLock = true;
@@ -525,7 +526,7 @@ Semaphore::~Semaphore ()
     delete impl_p;
 }
 
-Int
+int
 Semaphore::getValue ()
 {
     int value;
@@ -542,7 +543,7 @@ Semaphore::post ()
     ThrowIfError (code == 0 ? 0 : errno, "Semaphore::post");
 }
 
-Bool
+bool
 Semaphore::trywait ()
 {
     int code = sem_trywait (impl_p->semaphore_p);
@@ -574,7 +575,7 @@ Semaphore::wait ()
     ThrowIfError (code == 0 ? 0 : errorCode, "Semaphore::wait");
 }
 
-Bool
+bool
 Semaphore::wait (int milliseconds)
 {
     Assert (milliseconds >= 0); // it's weird if it's negative
@@ -591,14 +592,14 @@ Semaphore::wait (int milliseconds)
     } while (code != 0 && errorCode == EINTR);
 
 
-    Bool gotSemaphore = True;
+    bool gotSemaphore = true;
 
     if (code == 0){
-        gotSemaphore = True;
+        gotSemaphore = true;
     } else if (errno == ETIMEDOUT){
-        gotSemaphore = False;
+        gotSemaphore = false;
     } else {
-        ThrowIfError (errno, format ("Mutex::lock (%d)", milliseconds));
+        ThrowIfError (errno, utilj::format ("Mutex::lock (%d)", milliseconds));
     }
 
     return gotSemaphore;

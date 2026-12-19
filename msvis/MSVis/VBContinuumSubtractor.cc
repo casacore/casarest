@@ -62,8 +62,8 @@ VBContinuumSubtractor::VBContinuumSubtractor():
 {
 }
 
-VBContinuumSubtractor::VBContinuumSubtractor(const Double lofreq,
-                                             const Double hifreq):
+VBContinuumSubtractor::VBContinuumSubtractor(const double lofreq,
+                                             const double hifreq):
   fitorder_p(-1),
   lofreq_p(lofreq),
   hifreq_p(hifreq),
@@ -79,7 +79,7 @@ VBContinuumSubtractor::VBContinuumSubtractor(const Double lofreq,
 }
 
 void VBContinuumSubtractor::resize(Cube<Complex>& coeffs,
-                                   Cube<Bool>& coeffsOK) const
+                                   Cube<bool>& coeffsOK) const
 {
   if(maxAnt_p < 0 || fitorder_p < 0 || ncorr_p < 1)
     throw(AipsError("The fit order, # of corrs, and/or max antenna # must be set."));
@@ -93,9 +93,9 @@ void VBContinuumSubtractor::resize(Cube<Complex>& coeffs,
   coeffsOK.resize(ncorr_p, fitorder_p + 1, nHashes_p);
 }
 
-void VBContinuumSubtractor::init(const IPosition& shp, const uInt maxAnt,
-                                 const uInt totnumchan,
-                                 const Double lof, const Double hif)
+void VBContinuumSubtractor::init(const IPosition& shp, const unsigned int maxAnt,
+                                 const unsigned int totnumchan,
+                                 const double lof, const double hif)
 {
   ncorr_p    = shp[0];
   fitorder_p = shp[1] - 1;
@@ -119,11 +119,11 @@ void VBContinuumSubtractor::initFromVBGA(VisBuffGroupAcc& vbga)
   totnumchan_p = 0;
   hifreq_p = -1.0;
   lofreq_p = DBL_MAX;
-  for(Int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
+  for(int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
     VisBuffer& vb(vbga(ibuf));
 
     totnumchan_p += vb.nChannel();
-    getMinMaxFreq(vb, lofreq_p, hifreq_p, False);
+    getMinMaxFreq(vb, lofreq_p, hifreq_p, false);
   }
   midfreq_p = 0.5 * (lofreq_p + hifreq_p);
   freqscale_p = calcFreqScale();
@@ -132,12 +132,12 @@ void VBContinuumSubtractor::initFromVBGA(VisBuffGroupAcc& vbga)
 VBContinuumSubtractor::~VBContinuumSubtractor()
 {}
 
-void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
+void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const int fitorder,
                                 MS::PredefinedColumns whichcol,
                                 Cube<Complex>& coeffs,
-                                Cube<Bool>& coeffsOK, const Bool doInit,
-                                const Bool doResize,
-                                const Bool squawk)
+                                Cube<bool>& coeffsOK, const bool doInit,
+                                const bool doResize,
+                                const bool squawk)
 {
   LogIO os(LogOrigin("VBContinuumSubtractor", "fit()", WHERE));
 
@@ -167,16 +167,16 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
     throw(AipsError("Shape mismatch in the coefficient storage cubes."));
 
   // Make the estimate
-  LinearFitSVD<Float> fitter;
+  LinearFitSVD<float> fitter;
   fitter.asWeight(true);        // Makes the "sigma" arg = w = 1/sig**2
 
-  coeffsOK.set(False);
+  coeffsOK.set(false);
 
   // Translate vbga to arrays for use by LinearFitSVD.
 
   // The fitorder will actually be clamped on a baseline-by-baseline basis
   // because of flagging, but a summary note is in order here.
-  if(static_cast<Int>(totnumchan_p) < fitorder_p)
+  if(static_cast<int>(totnumchan_p) < fitorder_p)
     os << LogIO::WARN
        << "fitorder = " << fitorder_p
        << ", but only " << totnumchan_p << " channels were selected.\n"
@@ -185,30 +185,30 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
   // Scale frequencies to [-1, 1].
   midfreq_p = 0.5 * (lofreq_p + hifreq_p);
   freqscale_p = calcFreqScale();
-  Vector<Float> freqs(totnumchan_p);
-  uInt totchan = 0;
-  for(Int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
+  Vector<float> freqs(totnumchan_p);
+  unsigned int totchan = 0;
+  for(int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
     VisBuffer& vb(vbga(ibuf));
-    Vector<Double> freq(vb.frequency());
-    uInt nchan = vb.nChannel();
+    Vector<double> freq(vb.frequency());
+    unsigned int nchan = vb.nChannel();
 
-    for(uInt c = 0; c < nchan; ++c){
+    for(unsigned int c = 0; c < nchan; ++c){
       freqs[totchan] = freqscale_p * (freq[c] - midfreq_p);
       ++totchan;
     }
   }
 
-  Vector<Float> wt(totnumchan_p);
-  Vector<Float> unflaggedfreqs(totnumchan_p);
+  Vector<float> wt(totnumchan_p);
+  Vector<float> unflaggedfreqs(totnumchan_p);
   Vector<Complex> vizzes(totnumchan_p);
-  Vector<Float> floatvs(totnumchan_p);
-  Vector<Float> realsolution(fitorder_p + 1);
-  Vector<Float> imagsolution(fitorder_p + 1);
+  Vector<float> floatvs(totnumchan_p);
+  Vector<float> realsolution(fitorder_p + 1);
+  Vector<float> imagsolution(fitorder_p + 1);
 
-  for(uInt corrind = 0; corrind < ncorr_p; ++corrind){
-    for(uInt blind = 0; blind < nHashes_p; ++blind){
-      uInt totchan = 0;
-      uInt totunflaggedchan = 0;
+  for(unsigned int corrind = 0; corrind < ncorr_p; ++corrind){
+    for(unsigned int blind = 0; blind < nHashes_p; ++blind){
+      unsigned int totchan = 0;
+      unsigned int totunflaggedchan = 0;
 
       // Fill wt, unflaggedfreqs, and vizzes with the baseline's values for
       // all channels being used in the fit.
@@ -216,14 +216,14 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
       vizzes.resize(totnumchan_p);
       unflaggedfreqs.resize(totnumchan_p);
 
-      for(Int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
+      for(int ibuf = 0; ibuf < vbga.nBuf(); ++ibuf){
         VisBuffer& vb(vbga(ibuf));
         //Int vbrow = vbga.outToInRow(ibuf, False)[blind];
 
         if(!vb.flagRow()[blind]){
-          uInt nchan = vb.nChannel();
+          unsigned int nchan = vb.nChannel();
           Cube<Complex>& viscube(vb.dataCube(whichcol));
-          Float w;
+          float w;
 
           // 2/24/2011: VisBuffer doesn't (yet) have sigmaSpectrum, and I have
           // never seen it in an MS anyway.  Settle for 1/sqrt(weightSpectrum)
@@ -249,7 +249,7 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
           if(isnan(w) || w < 1.0e-20 || w > 1.0e20)
             w = 1.0;  // Emit a warning?
 
-          for(uInt c = 0; c < nchan; ++c){
+          for(unsigned int c = 0; c < nchan; ++c){
             // AAARRGGGHHH!!  With Calibrater you have to use vb.flag(), not
             // flagCube(), to get the channel selection!
             //if(!vb.flagCube()(corrind, c, vbrow)){
@@ -272,30 +272,30 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
 
       if(totunflaggedchan > 0){                 // OK, try a fit.
         // Truncate the Vectors.
-        wt.resize(totunflaggedchan, True);
+        wt.resize(totunflaggedchan, true);
         //vizzes.resize(totunflaggedchan, True);
         floatvs.resize(totunflaggedchan);
-        unflaggedfreqs.resize(totunflaggedchan, True);
+        unflaggedfreqs.resize(totunflaggedchan, true);
 
         // perform least-squares fit of a polynomial.
         // Don't try to solve for more coefficients than valid channels.
-        Int locFitOrd = min(fitorder_p, static_cast<Int>(totunflaggedchan) - 1);
+        int locFitOrd = min(fitorder_p, static_cast<int>(totunflaggedchan) - 1);
 
         // if(locFitOrd < 1)
         //   os << LogIO::DEBUG1
         //      << "locFitOrd = " << locFitOrd
         //      << LogIO::POST;
 
-        Polynomial<AutoDiff<Float> > pnom(locFitOrd);
+        Polynomial<AutoDiff<float> > pnom(locFitOrd);
 
         // The way LinearFit is templated, "y" can be Complex, but at the cost
         // of "x" being Complex as well, and worse, wt too.  It is better to
         // separately fit the reals and imags.
         // Do reals.
-        for(Int ordind = 0; ordind <= locFitOrd; ++ordind)       // Note <=.
+        for(int ordind = 0; ordind <= locFitOrd; ++ordind)       // Note <=.
           pnom.setCoefficient(ordind, 1.0);
 
-        for(uInt c = 0; c < totunflaggedchan; ++c)
+        for(unsigned int c = 0; c < totunflaggedchan; ++c)
           floatvs[c] = vizzes[c].real();
 
         fitter.setFunction(pnom);
@@ -324,10 +324,10 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
         // }
 
         // Do imags.
-        for(Int ordind = 0; ordind <= locFitOrd; ++ordind)       // Note <=.
+        for(int ordind = 0; ordind <= locFitOrd; ++ordind)       // Note <=.
           pnom.setCoefficient(ordind, 1.0);
 
-        for(uInt c = 0; c < totunflaggedchan; ++c)
+        for(unsigned int c = 0; c < totunflaggedchan; ++c)
           floatvs[c] = vizzes[c].imag();
 
         fitter.setFunction(pnom);
@@ -335,21 +335,21 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
 
           
 
-        for(Int ordind = 0; ordind <= locFitOrd; ++ordind){      // Note <=.
+        for(int ordind = 0; ordind <= locFitOrd; ++ordind){      // Note <=.
           coeffs(corrind, ordind, blind) = Complex(realsolution[ordind],
                                                    imagsolution[ordind]);
-          coeffsOK(corrind, ordind, blind) = True;
+          coeffsOK(corrind, ordind, blind) = true;
         }
 
         // Pad remaining orders (if any) with 0.0.  Note <=.
-        for(Int ordind = locFitOrd + 1; ordind <= fitorder_p; ++ordind){
+        for(int ordind = locFitOrd + 1; ordind <= fitorder_p; ++ordind){
           coeffs(corrind, ordind, blind) = 0.0;
 
           // Since coeffs(corrind, ordind, blind) == 0, it isn't necessary to
           // pay attention to coeffsOK(corrind, ordind, blind) (especially?) if
           // ordind > 0.  But Calibrater's SolvableVisCal::keep() and store()
           // quietly go awry if you try coeffsOK.resize(ncorr_p, 1, nHashes_p);
-          coeffsOK(corrind, ordind, blind) = False;
+          coeffsOK(corrind, ordind, blind) = false;
         }
 
         // TODO: store uncertainties
@@ -359,13 +359,13 @@ void VBContinuumSubtractor::fit(VisBuffGroupAcc& vbga, const Int fitorder,
 }
 
 void VBContinuumSubtractor::getMinMaxFreq(VisBuffer& vb,
-                                          Double& minfreq,
-                                          Double& maxfreq,
-                                          const Bool initialize)
+                                          double& minfreq,
+                                          double& maxfreq,
+                                          const bool initialize)
 {
-  const Vector<Double>& freq(vb.frequency());
-  Int hichan = vb.nChannel() - 1;
-  Int lochan = 0;
+  const Vector<double>& freq(vb.frequency());
+  int hichan = vb.nChannel() - 1;
+  int lochan = 0;
 
   if(initialize){
     maxfreq = -1.0;
@@ -382,13 +382,13 @@ void VBContinuumSubtractor::getMinMaxFreq(VisBuffer& vb,
     minfreq = freq[lochan];
 }
 
-Bool VBContinuumSubtractor::areFreqsInBounds(VisBuffer& vb,
-                                             const Bool squawk) const
+bool VBContinuumSubtractor::areFreqsInBounds(VisBuffer& vb,
+                                             const bool squawk) const
 {
-  Double maxfreq, minfreq;
+  double maxfreq, minfreq;
   
   getMinMaxFreq(vb, minfreq, maxfreq);
-  Bool result = minfreq >= lofreq_p && maxfreq <= hifreq_p;
+  bool result = minfreq >= lofreq_p && maxfreq <= hifreq_p;
 
   if(squawk && !result){
     // The truth was considered too alarming (CAS-1968).
@@ -406,13 +406,13 @@ Bool VBContinuumSubtractor::areFreqsInBounds(VisBuffer& vb,
   return result;
 }
 
-Bool VBContinuumSubtractor::doShapesMatch(VisBuffer& vb,
-                                          LogIO& os, const Bool squawk) const
+bool VBContinuumSubtractor::doShapesMatch(VisBuffer& vb,
+                                          LogIO& os, const bool squawk) const
 {
-  Bool theydo = True;
+  bool theydo = true;
 
-  if(vb.nCorr() != static_cast<Int>(ncorr_p)){
-    theydo = False;
+  if(vb.nCorr() != static_cast<int>(ncorr_p)){
+    theydo = false;
     if(squawk)
       os << LogIO::SEVERE
          << "The supplied number of correlations, " << vb.nCorr()
@@ -422,7 +422,7 @@ Bool VBContinuumSubtractor::doShapesMatch(VisBuffer& vb,
   // It's no longer the # of rows that matter but the maximum antenna #.
   // if(vb.nRow() != nrow_p){
   if(max(vb.antenna2()) > maxAnt_p){
-    theydo = False;             // Should it just flag unknown baselines?
+    theydo = false;             // Should it just flag unknown baselines?
     if(squawk)
       os << LogIO::SEVERE
          << "The fit is only valid for antennas with indices <= " << maxAnt_p
@@ -432,20 +432,20 @@ Bool VBContinuumSubtractor::doShapesMatch(VisBuffer& vb,
 }
 
 // Do the subtraction
-Bool VBContinuumSubtractor::apply(VisBuffer& vb,
+bool VBContinuumSubtractor::apply(VisBuffer& vb,
                                   const MS::PredefinedColumns whichcol,
                                   const Cube<Complex>& coeffs,
-                                  const Cube<Bool>& coeffsOK,
-                                  const Bool doSubtraction,
-                                  const Bool squawk)
+                                  const Cube<bool>& coeffsOK,
+                                  const bool doSubtraction,
+                                  const bool squawk)
 {
   LogIO os(LogOrigin("VBContinuumSubtractor", "apply"));
 
   if(!doShapesMatch(vb, os, squawk))
-    return False;
+    return false;
     
-  Bool ok = areFreqsInBounds(vb, squawk); // A Bool might be too Boolean here.
-  ok = True;                              // Yep, returning False for a slight
+  bool ok = areFreqsInBounds(vb, squawk); // A Bool might be too Boolean here.
+  ok = true;                              // Yep, returning False for a slight
                                           // extrapolation is too harsh.
 
   if(!(whichcol == MS::DATA || whichcol == MS::MODEL_DATA ||
@@ -454,12 +454,12 @@ Bool VBContinuumSubtractor::apply(VisBuffer& vb,
       os << LogIO::SEVERE
          << MS::columnName(whichcol) << " is not supported."
          << LogIO::POST;
-    return False;
+    return false;
   }
   Cube<Complex>& viscube(vb.dataCube(whichcol));
   
-  uInt nchan = vb.nChannel();
-  uInt nvbrow = vb.nRow();
+  unsigned int nchan = vb.nChannel();
+  unsigned int nvbrow = vb.nRow();
 
   // DEBUGGING
   // os << LogIO::DEBUG1
@@ -484,25 +484,25 @@ Bool VBContinuumSubtractor::apply(VisBuffer& vb,
   // }
   // END DEBUGGING
 
-  Vector<Double> freqpow(fitorder_p + 1);           // sf**ordind
+  Vector<double> freqpow(fitorder_p + 1);           // sf**ordind
   freqpow[0] = 1.0;
-  Vector<Double>& freq(vb.frequency());
+  Vector<double>& freq(vb.frequency());
 
-  for(uInt c = 0; c < nchan; ++c){
-    Double sf = freqscale_p * (freq[c] - midfreq_p);      // scaled frequency
+  for(unsigned int c = 0; c < nchan; ++c){
+    double sf = freqscale_p * (freq[c] - midfreq_p);      // scaled frequency
   
-    for(Int ordind = 1; ordind <= fitorder_p; ++ordind)
+    for(int ordind = 1; ordind <= fitorder_p; ++ordind)
       freqpow[ordind] = sf * freqpow[ordind - 1];
 
-    for(uInt vbrow = 0; vbrow < nvbrow; ++vbrow){
-      uInt blind = hashFunction(vb.antenna1()[vbrow],
+    for(unsigned int vbrow = 0; vbrow < nvbrow; ++vbrow){
+      unsigned int blind = hashFunction(vb.antenna1()[vbrow],
                                 vb.antenna2()[vbrow]);
 
-      for(uInt corrind = 0; corrind < ncorr_p; ++corrind){
+      for(unsigned int corrind = 0; corrind < ncorr_p; ++corrind){
         if(coeffsOK(corrind, 0, blind)){
           Complex cont = coeffs(corrind, 0, blind);
 
-          for(Int ordind = 1; ordind <= fitorder_p; ++ordind)
+          for(int ordind = 1; ordind <= fitorder_p; ++ordind)
             cont += coeffs(corrind, ordind, blind) * freqpow[ordind];
           if(doSubtraction)
             viscube(corrind, c, vbrow) -= cont;

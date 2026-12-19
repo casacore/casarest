@@ -75,7 +75,7 @@ public:
 */
 	// Construct with the given parameters. See above constructor for order in which the parameters should
 	// be supplied.
-	PowerLogPolynomialSpectralElement(const Vector<Double> &param);
+	PowerLogPolynomialSpectralElement(const Vector<double> &param);
 
 	// Copy constructor (deep copy)
 	PowerLogPolynomialSpectralElement(const PowerLogPolynomialSpectralElement &other);

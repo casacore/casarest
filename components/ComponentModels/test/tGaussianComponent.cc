@@ -26,6 +26,7 @@
 //# $Id: tGaussianComponent.cc 19986 2007-02-28 10:27:35Z Malte.Marquarding $
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
@@ -244,7 +245,7 @@ int main() {
 
       // Check this is a Gaussian component
       AlwaysAssert(B1934.shape() == ComponentType::GAUSSIAN, AipsError);
-      AlwaysAssert(ComponentType::name(B1934.shape()).matches("Gaussian") == 1,
+      AlwaysAssert((ComponentType::name(B1934.shape()) == "Gaussian") == 1,
  		   AipsError);
 
       // Check the parameters interface
@@ -275,7 +276,7 @@ int main() {
    			"Parameter Vector"));
       }
       catch (AipsError x) {
-  	if (!x.getMesg().contains("newParms.nelements() == nParameters()")) {
+        if (!(x.getMesg().find("newParms.nelements() == nParameters()") != std::string::npos)) {
   	  cerr << x.getMesg() << endl;
   	  cout << "FAIL" << endl;
   	  return 1;

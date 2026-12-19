@@ -26,6 +26,9 @@
 //# $Id: tPointShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
 #include <casacore/casa/aips.h>
+#include <cfloat>
+#include <numbers>
+#include <string>
 #include <components/ComponentModels/PointShape.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -54,16 +57,16 @@ int main() {
       const PointShape defPoint;
       AlwaysAssert(defPoint.type() == ComponentType::POINT, AipsError);
       AlwaysAssert(defPoint.ident() == "Point", AipsError);
-      AlwaysAssert(defPoint.isSymmetric() == True, AipsError);
+      AlwaysAssert(defPoint.isSymmetric() == true, AipsError);
       
       const MVDirection defMVdir;
       const MDirection dirJ2000(defMVdir);
       const MDirection dirB1950(defMVdir, MDirection::B1950);
       const MVAngle tol = Quantity(1E-3, "mas");
       AlwaysAssert(near(defPoint.sample(dirJ2000, tol, tol), 1.0, 
-			C::dbl_epsilon), AipsError);
+			DBL_EPSILON), AipsError);
       AlwaysAssert(nearAbs(defPoint.sample(dirB1950, tol, tol), 0.0,
- 			   C::dbl_min), AipsError);
+                           DBL_MIN), AipsError);
       cout << "Passed the default Point component test" << endl;
     }
     {
@@ -72,9 +75,9 @@ int main() {
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::J2000,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
+	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(nearAbs(v(0), 0.0), AipsError);
-	AlwaysAssert(near(v(1), C::pi_2), AipsError);
+	AlwaysAssert(near(v(1), (std::numbers::pi / 2.0)), AipsError);
       }
       {
 	const MVDirection dir1934(Quantity(180,"deg"), Quantity(45, "deg"));
@@ -84,9 +87,9 @@ int main() {
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::B1950,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
-	AlwaysAssert(nearAbs(v(0), C::pi), AipsError);
-	AlwaysAssert(near(v(1), C::pi/4.0), AipsError);
+	const Vector<double> v = pc.refDirection().getValue().get();
+	AlwaysAssert(nearAbs(v(0), std::numbers::pi), AipsError);
+	AlwaysAssert(near(v(1), std::numbers::pi/4.0), AipsError);
       }
       cout << "Passed the arbitrary Point component test" << endl;
       // test the copy semantics
@@ -95,17 +98,17 @@ int main() {
       pc.setRefDirection(MDirection(MVDirection(Quantity(0,"deg"), 
 						Quantity(0, "deg")),
 				    MDirection::AZEL));
-      pc.setRefDirectionError(Quantum<Double>(1.0, "deg"),
- 			      Quantum<Double>(2.0, "arcsec"));
+      pc.setRefDirectionError(Quantum<double>(1.0, "deg"),
+                              Quantum<double>(2.0, "arcsec"));
       shapePtr->setRefDirection(MDirection(MVDirection(Quantity(90,"deg"), 
 						       Quantity(45, "deg")),
 					   MDirection::SUPERGAL));
-      shapePtr->setRefDirectionError(Quantum<Double>(3.0, "rad"),
- 				     Quantum<Double>(4.0, "arcmin"));
+      shapePtr->setRefDirectionError(Quantum<double>(3.0, "rad"),
+                                     Quantum<double>(4.0, "arcmin"));
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::AZEL,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
+	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(near(v(0), 0.0), AipsError);
 	AlwaysAssert(near(v(1), 0.0), AipsError);
 	AlwaysAssert(near(pc.refDirectionErrorLat().getValue(), 1.0),
@@ -120,9 +123,9 @@ int main() {
       {
 	AlwaysAssert(shapePtr->refDirection().getRef().getType() 
 		     == MDirection::SUPERGAL, AipsError);
-	const Vector<Double> v = shapePtr->refDirection().getValue().get();
-	AlwaysAssert(near(v(0), C::pi_2), AipsError);
-	AlwaysAssert(near(v(1), C::pi_4), AipsError);
+	const Vector<double> v = shapePtr->refDirection().getValue().get();
+	AlwaysAssert(near(v(0), (std::numbers::pi / 2.0)), AipsError);
+	AlwaysAssert(near(v(1), (std::numbers::pi / 4.0)), AipsError);
 	AlwaysAssert(near(shapePtr->refDirectionErrorLat().getValue(), 3.0),
 		     AipsError);
 	AlwaysAssert(near(shapePtr->refDirectionErrorLong().getValue(), 4.0),
@@ -135,9 +138,9 @@ int main() {
       {
 	AlwaysAssert(otherpc.refDirection().getRef().getType() 
 		     == MDirection::B1950, AipsError);
-	const Vector<Double> v = otherpc.refDirection().getValue().get();
-	AlwaysAssert(near(v(0), C::pi), AipsError);
-	AlwaysAssert(near(v(1), C::pi_4), AipsError);
+	const Vector<double> v = otherpc.refDirection().getValue().get();
+	AlwaysAssert(near(v(0), std::numbers::pi), AipsError);
+	AlwaysAssert(near(v(1), (std::numbers::pi / 4.0)), AipsError);
 	AlwaysAssert(near(otherpc.refDirectionErrorLat().getValue(), 0.0),
 		     AipsError);
 	AlwaysAssert(near(otherpc.refDirectionErrorLong().getValue(), 0.0),
@@ -156,7 +159,7 @@ int main() {
       dirs(0) = MVDirection(Quantity(0,"deg"), Quantity(0, "deg"));
       dirs(1) = MVDirection(Quantity(90,"deg"), Quantity(45, "deg"));
       MDirection::Ref ref(shapePtr->refDirection().getRef());
-      Vector<Double> scales(2, -1.0);
+      Vector<double> scales(2, -1.0);
       shapePtr->sample(scales, dirs, ref, pixSize, pixSize);
       AlwaysAssert(nearAbs(scales(0), 0.0), AipsError);
       AlwaysAssert(near(scales(1), 1.0), AipsError);
@@ -165,13 +168,13 @@ int main() {
       AlwaysAssert(nearAbs(scales(0), 0.0), AipsError);
       AlwaysAssert(near(scales(1), 1.0), AipsError);
       
-      Vector<Double> uvw(3,0.0);
-      Double freq = 1E6;
+      Vector<double> uvw(3,0.0);
+      double freq = 1E6;
       AlwaysAssert(near(shapePtr->visibility(uvw, freq).real(), 1.0),
 		   AipsError);
       AlwaysAssert(near(shapePtr->visibility(uvw, freq).imag(), 0.0),
 		   AipsError);
-      Matrix<Double> uvws(3, 2);
+      Matrix<double> uvws(3, 2);
       uvws = 0.0; uvws(1,1) = 1.0;
       freq = 1;
       Vector<DComplex> results(2, DComplex(10.0, 10.0));
@@ -190,10 +193,10 @@ int main() {
     }
     {
       AlwaysAssert(shapePtr->nParameters() == 0, AipsError);
-      Vector<Double> v = shapePtr->parameters().copy();
+      Vector<double> v = shapePtr->parameters().copy();
       AlwaysAssert(v.nelements() == 0, AipsError);
       shapePtr->setParameters(v);
-      Vector<Double> e = shapePtr->errors().copy();
+      Vector<double> e = shapePtr->errors().copy();
       AlwaysAssert(e.nelements() == 0, AipsError);
       shapePtr->setErrors(e);
 #if defined(AIPS_DEBUG)
@@ -203,7 +206,7 @@ int main() {
 	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-	if(!x.getMesg().contains("newParms.nelements() == nParameters()")) {
+	if(!(x.getMesg().find("newParms.nelements() == nParameters()") != std::string::npos)) {
 	  throw;
 	}
       }
@@ -213,7 +216,7 @@ int main() {
 	throw(AipsError("Incorrect parameter vector exception NOT thrown"));
       }
       catch (AipsError x) {
-	if(!x.getMesg().contains("newErrors.nelements() == nParameters()")) {
+	if(!(x.getMesg().find("newErrors.nelements() == nParameters()") != std::string::npos)) {
 	  throw;
 	}
       }
@@ -221,13 +224,13 @@ int main() {
       cout << "Passed the parameter interface test" << endl;
     }
     {
-      String errorMsg;
+      std::string errorMsg;
       Record rec;
       shapePtr->toRecord(errorMsg, rec);
       AlwaysAssert(errorMsg.length() == 0, AipsError);
       AlwaysAssert(rec.isDefined("type"), AipsError);
       AlwaysAssert(rec.isDefined("direction"), AipsError);
-      String type;
+      std::string type;
       rec.get(RecordFieldId("type"), type);
       AlwaysAssert(type == "Point", AipsError);
       Record dirRec = rec.asRecord(RecordFieldId("direction"));
@@ -242,7 +245,7 @@ int main() {
       AlwaysAssert(ComponentShape::getType(errorMsg, emptyRec) ==
 		   ComponentType::POINT, AipsError);
       AlwaysAssert(errorMsg.length() == 0, AipsError);
-      AlwaysAssert(shapePtr->fromRecord(errorMsg, emptyRec) == True,
+      AlwaysAssert(shapePtr->fromRecord(errorMsg, emptyRec) == true,
 		   AipsError);
       AlwaysAssert(errorMsg.length() == 0, AipsError);
       emptyRec.defineRecord(RecordFieldId("direction"), dirRec);

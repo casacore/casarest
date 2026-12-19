@@ -70,108 +70,108 @@ public:
 
   // Make a Gaussian PSF
   //<group>
-  static void MakeGaussianPSF(ImageInterface<Float>& psf, Vector<Float>& beam,
-			      Bool norm=False);
-  static void MakeGaussianPSF(ImageInterface<Float>& psf,
+  static void MakeGaussianPSF(ImageInterface<float>& psf, Vector<float>& beam,
+			      bool norm=false);
+  static void MakeGaussianPSF(ImageInterface<float>& psf,
 			      Quantity& bmaj, Quantity& bmin, Quantity& bpa,
-			      Bool norm=False);
+			      bool norm=false);
   //</group>
   
   // Fit a Gaussian PSF
   //<group>
-  static Bool FitGaussianPSF(ImageInterface<Float>& psf, Vector<Float>& beam);
-  static Bool FitGaussianPSF(ImageInterface<Float>& psf,
+  static bool FitGaussianPSF(ImageInterface<float>& psf, Vector<float>& beam);
+  static bool FitGaussianPSF(ImageInterface<float>& psf,
 			     Quantity& bmaj, Quantity& bmin, Quantity& bpa);
   //</group>
   // Locat peak of PSF return pos, peak and first plane that satisfies 
   // peak >0.9
   
-  static void locatePeakPSF(ImageInterface<Float>& psf, Int& xpos, Int& ypos, 
-			    Float& amp, Matrix<Float>& psfplane);
+  static void locatePeakPSF(ImageInterface<float>& psf, int& xpos, int& ypos,
+			    float& amp, Matrix<float>& psfplane);
 
   // Convolve a Stokes Image in place
   //<group>
-  static void Convolve(ImageInterface<Float>& image,
-		       ImageInterface<Float>& psf);
-  static void Convolve(ImageInterface<Float>& image, Float bmaj,
-		       Float bmin, Float bpa, Bool normalizeVolume=False);
-  static void Convolve(ImageInterface<Float>& image,
+  static void Convolve(ImageInterface<float>& image,
+		       ImageInterface<float>& psf);
+  static void Convolve(ImageInterface<float>& image, float bmaj,
+		       float bmin, float bpa, bool normalizeVolume=false);
+  static void Convolve(ImageInterface<float>& image,
 		       Quantity& bmaj, Quantity& bmin, Quantity& bpa,
-		       Bool normalizeVolume=False);
+		       bool normalizeVolume=false);
   //</group>
   
   
   // Zero selected planes of a Stokes image
-  static void Zero(ImageInterface<Float>& image, Vector<Bool>& mask);
+  static void Zero(ImageInterface<float>& image, Vector<bool>& mask);
 
   // Mask mask iif(image > threshhold), where threshhold is in image's units.
-  static void MaskFrom(ImageInterface<Float>& mask,
-		       ImageInterface<Float>& image,
-		       const Double threshhold);
+  static void MaskFrom(ImageInterface<float>& mask,
+		       ImageInterface<float>& image,
+		       const double threshhold);
 
   // This version uses threshold.get("Jy").getValue().
-  static void MaskFrom(ImageInterface<Float>& mask,
-		       ImageInterface<Float>& image,
+  static void MaskFrom(ImageInterface<float>& mask,
+		       ImageInterface<float>& image,
 		       const Quantity& threshold);
   
 
   // Zero pixels where Stokes I < some value
-  static void MaskOnStokesI(ImageInterface<Float>& image, const Quantity& threshold);
+  static void MaskOnStokesI(ImageInterface<float>& image, const Quantity& threshold);
 
   // Make a box mask
-  static void BoxMask(ImageInterface<Float>& mask, const IPosition& blc,
-		      const IPosition& trc, const Float value);
+  static void BoxMask(ImageInterface<float>& mask, const IPosition& blc,
+		      const IPosition& trc, const float value);
 
   // Constrain a Stokes Image
-  static void Constrain(ImageInterface<Float>& image);
+  static void Constrain(ImageInterface<float>& image);
   
   // Convert to Stokes Image
   static void From(ImageInterface<Complex>& out,
-		   ImageInterface<Float>& in);
+		   ImageInterface<float>& in);
   
   // Convert to Stokes Image
-  static void To(ImageInterface<Float>& out, ImageInterface<Complex>& in);
+  static void To(ImageInterface<float>& out, ImageInterface<Complex>& in);
 
   // Direct copy from Float to Complex with 
   static void directCFromR(ImageInterface<Complex>& out,
-		   ImageInterface<Float>& in);
+		   ImageInterface<float>& in);
   
   // Direct copy To Float...
-  static void directCToR(ImageInterface<Float>& out, ImageInterface<Complex>& in);
+  static void directCToR(ImageInterface<float>& out, ImageInterface<Complex>& in);
 
   
   // Convert to Stokes PSF
-  static void ToStokesPSF(ImageInterface<Float>& out, ImageInterface<Complex>& in);
+  static void ToStokesPSF(ImageInterface<float>& out, ImageInterface<Complex>& in);
   
   // Find the mapping from pixel on the Stokes Axis to I,Q,U,V
-  static Int StokesPolMap(Vector<Int>& map, const CoordinateSystem& coord);
+  static int StokesPolMap(Vector<int>& map, const CoordinateSystem& coord);
   
   // Find the mapping from pixel on the Stokes Axis to either XX,XY,YX,YY
   // of LL, LR, RL, RR. Return type as well: Linear:1, Circular 0
-  static Int CStokesPolMap(Vector<Int>& map, SkyModel::PolRep& polframe,
+  static int CStokesPolMap(Vector<int>& map, SkyModel::PolRep& polframe,
 			   const CoordinateSystem& coord);
   
   // Find all mappings from coordinate to axis number
-  static Bool StokesMap(Vector<Int>& map, const CoordinateSystem& coord);
+  static bool StokesMap(Vector<int>& map, const CoordinateSystem& coord);
   
   //Create a CoordinateSystem from a MeasurementSet and other info
   static CoordinateSystem StokesCoordFromMS(const IPosition& shape,
-					    Vector<Double>& deltas,
+					    Vector<double>& deltas,
 					    MeasurementSet& ms);
   
   // Create a CoordinateSystem from a MeasurementSet and other info
   static CoordinateSystem StokesCoordFromMS(const IPosition& shape,
-					    Vector<Double>& deltas,
+					    Vector<double>& deltas,
 					    MeasurementSet& ms,
-					    Vector<Int>& whichStokes,
-					    Bool doCStokes=False,
-					    Int fieldID=0, Int SPWID=0,
-					    Int feedID=0);
+					    Vector<int>& whichStokes,
+					    bool doCStokes=false,
+					    int fieldID=0, int SPWID=0,
+					    int feedID=0);
   
   // Create a CoordinateSystem 
   static CoordinateSystem CStokesCoord(//const IPosition& shape,
 				       const CoordinateSystem& coord, 
-				       Vector<Int>& whichStokes,
+				       Vector<int>& whichStokes,
 				       SkyModel::PolRep  polRep=SkyModel::CIRCULAR);
   /*
   static CoordinateSystem
@@ -185,15 +185,15 @@ public:
 
   static void changeLabelsStokesToCorrStokes(StokesCoordinate &stokesCoord, 
 					                             SkyModel::PolRep polRep,
-                                                                     Vector<Int>&whichStokes);
+                                                                     Vector<int>&whichStokes);
 
   // check to see if Image coordinates have the standard order:
   // Direction, Stokes, Spectral.  Returns false if this is not
   // the order, or if any are missing
   // <group>
-  static Bool standardImageCoordinates(const CoordinateSystem& coords);
-  static Bool standardImageCoordinates(const ImageInterface<Complex>& image);
-  static Bool standardImageCoordinates(const ImageInterface<Float>& image);
+  static bool standardImageCoordinates(const CoordinateSystem& coords);
+  static bool standardImageCoordinates(const ImageInterface<Complex>& image);
+  static bool standardImageCoordinates(const ImageInterface<float>& image);
   // </group>
 
 };

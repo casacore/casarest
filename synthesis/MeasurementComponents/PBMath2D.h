@@ -161,10 +161,10 @@ public:
 
   // Summarize the Voltage Pattern;
   // For PBMath2D, list nValues worth of the VP array
-  virtual void summary(Int nValues=0);
+  virtual void summary(int nValues=0);
 
   // Is state of PBMath OK?
-  virtual Bool ok();
+  virtual bool ok();
 
   // Get the ImageRegion of the primary beam on an Image for a given pointing
   // Note: ImageRegion is not necesarily constrained to lie within the
@@ -177,18 +177,18 @@ public:
   // present in the input image.
   ImageRegion* extent (const ImageInterface<Complex>& in, 
 		       const MDirection& pointing,
-		       const Int irow,	
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int irow,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType sizeType);
-  ImageRegion* extent (const ImageInterface<Float>& in, 
+  ImageRegion* extent (const ImageInterface<float>& in,
 		       const MDirection& pointing,
-		       const Int irow,	
-		       const Float fPad,  
-		       const Int iChan,  
+		       const int irow,
+		       const float fPad,
+		       const int iChan,
 		       const SkyJones::SizeType sizeType);
 
-  virtual Int support(const CoordinateSystem& cs);
+  virtual int support(const CoordinateSystem& cs);
 
 protected:
 

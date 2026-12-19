@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 #include <calibration/CalTables/FVisJonesDesc.h>
+#include <string>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/tables/Tables/ScaColDesc.h>
 
@@ -40,7 +41,7 @@ FVisJonesDesc::FVisJonesDesc() : TimeVarVisJonesDesc()
 
 //----------------------------------------------------------------------------
 
-FVisJonesDesc::FVisJonesDesc (const String& type) : 
+FVisJonesDesc::FVisJonesDesc (const std::string& type) :
   TimeVarVisJonesDesc (type)
 {
 };
@@ -57,9 +58,9 @@ TableDesc FVisJonesDesc::calMainDesc()
   td.add (TimeVarVisJonesDesc::calMainDesc());
 
   // Add rotation measure and error
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::ROT_MEASURE), ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::ROT_MEASURE_ERROR), ColumnDesc::Direct));
 
   return td;
@@ -71,7 +72,7 @@ FVisJonesIonoDesc::FVisJonesIonoDesc() : FVisJonesDesc()
 
 //----------------------------------------------------------------------------
 
-FVisJonesIonoDesc::FVisJonesIonoDesc (const String& type) : 
+FVisJonesIonoDesc::FVisJonesIonoDesc (const std::string& type) :
   FVisJonesDesc (type)
 {
 };
@@ -88,9 +89,9 @@ TableDesc FVisJonesIonoDesc::calMainDesc()
   td.add (FVisJonesDesc::calMainDesc());
 
   // Add ionospheric TEC and error
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::IONOSPH_TEC), ColumnDesc::Direct));
-  td.addColumn (ScalarColumnDesc <Float> 
+  td.addColumn (ScalarColumnDesc <float>
 		(MSC::fieldName (MSC::IONOSPH_TEC_ERROR), ColumnDesc::Direct));
 
   return td;

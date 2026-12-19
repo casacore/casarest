@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Logging/LogIO.h>
 #include <synthesis/MeasurementComponents/BeamSquint.h>
 
@@ -78,20 +79,20 @@ void BeamSquint::show()
        << refFreq_p.getValue("GHz") << LogIO::POST;
 };
 
-Bool BeamSquint::isNonNull()
+bool BeamSquint::isNonNull()
 {
-  Double x = 0.0; x = squint_p.getAngle().getValue("'")(0);
-  Double y = 0.0; y = squint_p.getAngle().getValue("'")(1);
+  double x = 0.0; x = squint_p.getAngle().getValue("'")(0);
+  double y = 0.0; y = squint_p.getAngle().getValue("'")(1);
   if (abs(x) > 1e-9 || abs(y) > 1e-9) {
-    return True;
+    return true;
   } else {
-    return False;
+    return false;
   }
 };
 
 MDirection& BeamSquint::scale(const Quantity& newFreq)
 {
-  Float fScale = 1.0;
+  float fScale = 1.0;
   fScale = refFreq_p.getValue("GHz") / newFreq.getValue("GHz");
   Quantity q0 = Quantity(fScale*(squint_p.getAngle().getValue("'")(0)), "'");
   Quantity q1 = Quantity(fScale*(squint_p.getAngle().getValue("'")(1)), "'");
@@ -123,12 +124,12 @@ BeamSquint::getPointingDirection (const MDirection& pointDir,
     // The sign convention here was incorrect, as determined on
     // VLA L-band observations of IC2233. I flipped it to obtain
     // the best V image after correction. - TJC 2003/06/18
-    Float fScale =  -refFreq_p.getValue("GHz") / obsFreq.getValue("GHz");
+    float fScale =  -refFreq_p.getValue("GHz") / obsFreq.getValue("GHz");
 
-    Double sx = fScale*(squint_p.getAngle().getValue()(0));
-    Double sy = fScale*(squint_p.getAngle().getValue()(1));  
+    double sx = fScale*(squint_p.getAngle().getValue()(0));
+    double sy = fScale*(squint_p.getAngle().getValue()(1));
 
-    String RRorLL = "RR";
+    std::string RRorLL = "RR";
 
     if (doSquint == LL) {
       RRorLL = "LL";
@@ -137,14 +138,14 @@ BeamSquint::getPointingDirection (const MDirection& pointDir,
     }
     
     // rotate by -ParAngle
-    Double pa = parAngle.getValue("rad");
+    double pa = parAngle.getValue("rad");
 
-    Double dx =  sx * cos(-pa) + sy * sin(-pa);
-    Double dy = -sx * sin(-pa) + sy * cos(-pa);
+    double dx =  sx * cos(-pa) + sy * sin(-pa);
+    double dy = -sx * sin(-pa) + sy * cos(-pa);
     // but this is in an AZ-EL type frame; flip it for combining with RA/DEC
     dx = -dx;
 
-    newPointing.shift(dx, dy, True);
+    newPointing.shift(dx, dy, true);
     //    cout << "BeamSquint: " << RRorLL << "  sx: " << sx << " sy: " << sy 
     //    << " pa: " << pa << " dx: " << dx << " dy: " << dy << endl;
   }    

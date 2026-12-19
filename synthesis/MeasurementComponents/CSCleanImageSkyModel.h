@@ -84,20 +84,20 @@ template<class T> class Lattice;
 class CSCleanImageSkyModel : public CleanImageSkyModel {
 public:
 
-  virtual Int add(ImageInterface<Float>& image, const Int maxNumXfr=100);
+  virtual int add(ImageInterface<float>& image, const int maxNumXfr=100);
 
-  virtual Bool addResidual(Int image, ImageInterface<Float>& residual);
+  virtual bool addResidual(int image, ImageInterface<float>& residual);
 
-  virtual Bool addMask(Int image, ImageInterface<Float>& mask);
+  virtual bool addMask(int image, ImageInterface<float>& mask);
 
   // Solve for this SkyModel
-  virtual Bool solve (SkyEquation& me);
+  virtual bool solve (SkyEquation& me);
 
 protected:
   // Return the maximum absolute value per field
-  Float maxField(Block<Vector<Float> >& imagemax, Block<Vector<Float> >& imagemin);
+  float maxField(Block<Vector<float> >& imagemax, Block<Vector<float> >& imagemin);
   // Return maximum abs outer sidelobe, more than nCenter pixels from the center
-  Vector<Float> outerMinMax(Lattice<Float> & lat, const uInt nCenter );
+  Vector<float> outerMinMax(Lattice<float> & lat, const unsigned int nCenter );
   // Pointer to the progress display object
   ClarkCleanProgress *progress_p;
 

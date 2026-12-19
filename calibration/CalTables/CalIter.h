@@ -80,7 +80,7 @@ class CalIter : public CalIterBase
   // iteration order and iteration sort option. This returns the 
   // input calibration table in its entirety for each iteration, 
   // sorted on the specified iteration indices.
-  CalIter (CalTable& calTable, const Vector<Int>& iterIndices,
+  CalIter (CalTable& calTable, const Vector<int>& iterIndices,
 	   Sort::Order order = Sort::Ascending, 
 	   Sort::Option = Sort::HeapSort);
 
@@ -89,7 +89,7 @@ class CalIter : public CalIterBase
 
   // Iterator control
   void origin() {};
-  Bool more() {return True;};
+  bool more() {return true;};
 
   // Current iteration sub-table
   virtual CalTable& subTable();

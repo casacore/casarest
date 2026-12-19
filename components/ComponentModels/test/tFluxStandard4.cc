@@ -29,6 +29,7 @@
 //#
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/FluxStandard.h>
@@ -49,9 +50,9 @@
 int main(int argc, char* argv[])
 {
   // Parse argument(s), if any.
-  Bool require_stdtable = true;
+  bool require_stdtable = true;
   if(argc > 1){
-    const String arg(argv[1]);
+    const std::string arg(argv[1]);
 
     if(arg == "y"){
       require_stdtable = true;
@@ -60,7 +61,7 @@ int main(int argc, char* argv[])
       require_stdtable = false;
     }
     else{
-      Int retval = 1;    // Exit with fail val unless user _asked_ for help.
+      int retval = 1;    // Exit with fail val unless user _asked_ for help.
 
       cout << argv[0] << ": Test program for Scaife-Heald 2012 FluxStandard.\n"
            << "\nUse:\n\t" << argv[0] << " [[-h|--help]|y|n]\n"
@@ -80,16 +81,16 @@ int main(int argc, char* argv[])
 int main() {
 ***/
   try {
-    String fluxScaleName;
-    Bool matchedScale=False;
+    std::string fluxScaleName;
+    bool matchedScale=false;
 
     //leave possibility to expand
-    Vector<String> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
+    Vector<std::string> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
     qsScNames[0] = "Scaife-Heald 2012";  qsScEnums[0] = FluxStandard::SCAIFE_HEALD_2012;
 
     //Vector<String> srcNames(2);
     //Vector<String> srcNames(3);
-    Vector<String> srcNames(6);
+    Vector<std::string> srcNames(6);
     srcNames[0] = "3C48";  //non-variable for S-H 2012? 
     srcNames[1] = "3C147"; 
     srcNames[2] = "3C196";
@@ -107,11 +108,11 @@ int main() {
     MEpoch mtime(Quantity(54832.0,"d"));
     
     // Expected flux densities for qsScNames with srcNames at freqs.
-    Vector<Vector<Vector<Float> > > expfds(1);
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    Vector<Vector<Vector<float> > > expfds(1);
+    for(int scNum = qsScNames.nelements(); scNum--;){
       // no. sources
       expfds[scNum].resize(6);
-      for(Int srcInd = srcNames.nelements(); srcInd--;)
+      for(int srcInd = srcNames.nelements(); srcInd--;)
         // no. of test freqs
         expfds[scNum][srcInd].resize(2);
     }
@@ -129,7 +130,7 @@ int main() {
     expfds[0][4][1] = 63.2256617737;       // SH 2012, 3C295, 300MHz
     expfds[0][5][0] = 265.816258351;       // SH 2012, 3C380, 30MHz
     expfds[0][5][1] = 45.454987278;       // SH 2012, 3C380, 300MHz
-    Vector<Double> fluxUsed(4);
+    Vector<double> fluxUsed(4);
 
     //dummy source direction
     MDirection srcDir(MVDirection(Quantity(0.0, "rad"), Quantity(0.0, "rad")), MDirection::J2000);
@@ -157,7 +158,7 @@ int main() {
     }
 ***/
 
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    for(int scNum = qsScNames.nelements(); scNum--;){
       FluxStandard::FluxScale fluxScaleEnum;
       matchedScale = FluxStandard::matchStandard(qsScNames[scNum], fluxScaleEnum,
                                                  fluxScaleName);
@@ -168,11 +169,11 @@ int main() {
            << qsScNames[scNum] << ") test" << endl;
 
       FluxStandard fluxStd(fluxScaleEnum);
-      Flux<Double> returnFlux, returnFluxErr;
+      Flux<double> returnFlux, returnFluxErr;
      
-      for(Int srcInd = srcNames.nelements(); srcInd--;){
-        for(Int freqInd = freqs.nelements(); freqInd--;){
-          Bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
+      for(int srcInd = srcNames.nelements(); srcInd--;){
+        for(int freqInd = freqs.nelements(); freqInd--;){
+          bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
                                           mtime, returnFlux, returnFluxErr);
           AlwaysAssert(foundStd, AipsError);
           cout << "Passed foundStd for " << qsScNames[scNum]

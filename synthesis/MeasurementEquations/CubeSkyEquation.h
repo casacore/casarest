@@ -28,6 +28,7 @@
 #define SYNTHESIS_CUBESKYEQUATION_H
 
 #include <synthesis/MeasurementEquations/SkyEquation.h>
+#include <memory>
 //#include <synthesis/Utilities/ThreadTimers.h>
 
 
@@ -45,72 +46,72 @@ class ROVisibilityIterator;
 class CubeSkyEquation : public SkyEquation {
 
  public:
-  CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, ComponentFTMachine& cft, Bool noModelCol=False);
+  CubeSkyEquation(SkyModel& sm, VisSet& vs, FTMachine& ft, ComponentFTMachine& cft, bool noModelCol=false);
  
   //Read only iterator...hence no scratch col
-  CubeSkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft, ComponentFTMachine& cft, Bool noModelCol=False);
+  CubeSkyEquation(SkyModel& sm, ROVisibilityIterator& vi, FTMachine& ft, ComponentFTMachine& cft, bool noModelCol=false);
 
   virtual ~CubeSkyEquation();
-  virtual void predict(Bool incremental=False, MS::PredefinedColumns Type=MS::MODEL_DATA);
-  virtual void gradientsChiSquared(Bool incremental, Bool commitModel=False);
+  virtual void predict(bool incremental=false, MS::PredefinedColumns Type=MS::MODEL_DATA);
+  virtual void gradientsChiSquared(bool incremental, bool commitModel=false);
   
-  virtual void initializePutSlice(const VisBuffer& vb, Int cubeSlice=0, Int nCubeSlice=1);
-  virtual void putSlice(VisBuffer& vb, Bool dopsf, 
-			FTMachine::Type col,Int cubeSlice=0, 
-			Int nCubeSlice=1);
+  virtual void initializePutSlice(const VisBuffer& vb, int cubeSlice=0, int nCubeSlice=1);
+  virtual void putSlice(VisBuffer& vb, bool dopsf,
+			FTMachine::Type col,int cubeSlice=0,
+			int nCubeSlice=1);
   virtual void finalizePutSlice(const VisBuffer& vb,  
-				Int cubeSlice=0, Int nCubeSlice=1);
-  void initializeGetSlice(const VisBuffer& vb, Int row,
-			  Bool incremental, Int cubeSlice=0, 
-			  Int nCubeSlice=1);   
+				int cubeSlice=0, int nCubeSlice=1);
+  void initializeGetSlice(const VisBuffer& vb, int row,
+			  bool incremental, int cubeSlice=0,
+			  int nCubeSlice=1);
   virtual VisBuffer& getSlice(VisBuffer& vb, 
-			      Bool incremental, Int cubeSlice=0,
-			      Int nCubeSlice=1); 
+			      bool incremental, int cubeSlice=0,
+			      int nCubeSlice=1);
   void finalizeGetSlice();
-  void isLargeCube(ImageInterface<Complex>& theIm, Int& nCubeSlice);
+  void isLargeCube(ImageInterface<Complex>& theIm, int& nCubeSlice);
   //void makeApproxPSF(Int model, ImageInterface<Float>& psf);
   //virtual void makeApproxPSF(Int model, ImageInterface<Float>& psf); 
-  void makeApproxPSF(PtrBlock<TempImage<Float> * >& psfs);
+  void makeApproxPSF(Block<TempImage<float> * >& psfs);
 
   //Get the flux scale that the ftmachines have if they have
-  virtual void getCoverageImage(Int model, ImageInterface<Float>& im);
+  virtual void getCoverageImage(int model, ImageInterface<float>& im);
  protected:
 
   //Different versions of psf making
-  void makeSimplePSF(PtrBlock<TempImage<Float> * >& psfs);
-  void makeMosaicPSF(PtrBlock<TempImage<Float> * >& psfs);
+  void makeSimplePSF(Block<TempImage<float> * >& psfs);
+  void makeMosaicPSF(Block<TempImage<float> * >& psfs);
   virtual void fixImageScale();
-  Block<CountedPtr<ImageInterface<Complex> > >imGetSlice_p;
-  Block<CountedPtr<ImageInterface<Complex> > >imPutSlice_p;
-  Block<Matrix<Float> >weightSlice_p;
+  Block<std::shared_ptr<ImageInterface<Complex> > >imGetSlice_p;
+  Block<std::shared_ptr<ImageInterface<Complex> > >imPutSlice_p;
+  Block<Matrix<float> >weightSlice_p;
   Slicer sl_p;
-  Int nchanPerSlice_p;
+  int nchanPerSlice_p;
   // Type of copy 
   // 0 => a independent image just with coordinates gotten from cImage
   // 1 => a subImage referencing cImage ...no image copy
-  void sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, Int nCubeSlice, Int typeOfCopy=0); 
-  void sliceCube(SubImage<Float>*& slice,ImageInterface<Float>& image, Int cubeSlice, Int nCubeSlice);
+  void sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,int model, int cubeSlice, int nCubeSlice, int typeOfCopy=0);
+  void sliceCube(SubImage<float>*& slice,ImageInterface<float>& image, int cubeSlice, int nCubeSlice);
   //frequency range from image
-  Bool getFreqRange(ROVisibilityIterator& vi, const CoordinateSystem& coords,
-		  Int slice, Int nslice);
+  bool getFreqRange(ROVisibilityIterator& vi, const CoordinateSystem& coords,
+		  int slice, int nslice);
 
  private:
   // if skyjones changed in get or put we need to tell put or get respectively
   // about it
   void init(FTMachine& ft);
 
-  Bool destroyVisibilityIterator_p;
+  bool destroyVisibilityIterator_p;
 
-  Bool internalChangesPut_p;
-  Bool internalChangesGet_p;
-  Bool firstOneChangesPut_p;
-  Bool firstOneChangesGet_p;
+  bool internalChangesPut_p;
+  bool internalChangesGet_p;
+  bool firstOneChangesPut_p;
+  bool firstOneChangesGet_p;
 
-  Block< Vector<Int> >blockNumChanGroup_p, blockChanStart_p;
-  Block< Vector<Int> > blockChanWidth_p, blockChanInc_p;
-  Block<Vector<Int> > blockSpw_p;
-  Block<CountedPtr<FTMachine> > ftm_p;
-  Block<CountedPtr<FTMachine> > iftm_p;
+  Block< Vector<int> >blockNumChanGroup_p, blockChanStart_p;
+  Block< Vector<int> > blockChanWidth_p, blockChanInc_p;
+  Block<Vector<int> > blockSpw_p;
+  Block<std::shared_ptr<FTMachine> > ftm_p;
+  Block<std::shared_ptr<FTMachine> > iftm_p;
 
   // DT aInitGrad, aGetChanSel, aCheckVisRows, aGetFreq, aOrigChunks, aVBInValid, aInitGetSlice, aInitPutSlice, aPutSlice, aFinalizeGetSlice, aFinalizePutSlice, aChangeStokes, aInitModel, aGetSlice, aSetModel, aGetRes, aExtra;
 

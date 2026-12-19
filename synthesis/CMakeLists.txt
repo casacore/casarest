@@ -156,14 +156,11 @@ set(synthesis_LIB_SRCS
  fortran/wprojgrid.f
 )
 
+set(synthesis_PROGRAMS lwimager)
 if (HAVE_ADIOS2)
     set(ADIOS_IMAGE_HEADER Images/ADIOSImage.h Images/ADIOSImage.tcc)
-endif (HAVE_ADIOS2)
-
-set(synthesis_PROGRAMS
-    lwimager
-    tAdiosImage
-)
+    list(APPEND synthesis_PROGRAMS tAdiosImage)
+endif()
 
 
 add_library(casa_synthesis ${synthesis_LIB_SRCS})
@@ -176,6 +173,18 @@ foreach(prog ${synthesis_PROGRAMS})
     target_link_libraries(${prog} ${SYNTHESIS_LIBRARIES})
     install(TARGETS ${prog} DESTINATION bin COMPONENT casa_synthesis)
 endforeach(prog ${synthesis_PROGRAMS})
+
+if (BUILD_TESTING AND HAVE_ADIOS2)
+    if (HAVE_MPI)
+        add_test(NAME tAdiosImage COMMAND
+            ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS}
+            $<TARGET_FILE:tAdiosImage> ${MPIEXEC_POSTFLAGS})
+    else()
+        add_test(NAME tAdiosImage COMMAND tAdiosImage)
+    endif()
+    set_tests_properties(tAdiosImage PROPERTIES TIMEOUT 60)
+endif()
+
 
 
 install (FILES

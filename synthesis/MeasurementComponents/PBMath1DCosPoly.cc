@@ -38,13 +38,13 @@
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
-PBMath1DCosPoly::PBMath1DCosPoly(const Vector<Double>& coeff, 
-				 const Vector<Double>& cosScale,
+PBMath1DCosPoly::PBMath1DCosPoly(const Vector<double>& coeff,
+				 const Vector<double>& cosScale,
 				 Quantity maxRad,
 				 Quantity refFreq, 
-				 Bool isThisVP,
+				 bool isThisVP,
 				 BeamSquint squint,
-				 Bool useSymmetricBeam) :
+				 bool useSymmetricBeam) :
   PBMath1D(maxRad, refFreq, isThisVP, squint, useSymmetricBeam),
   coeff_p(coeff),
   cosScale_p(cosScale)
@@ -84,23 +84,23 @@ void PBMath1DCosPoly::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DCosPoly", "fillPBArray"));
-  uInt nSamples=10000;
+  unsigned int nSamples=10000;
   vp_p.resize(nSamples);
 
-  inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
-  Double x;
-  Double y;
+  inverseIncrementRadius_p=double(nSamples-1)/maximumRadius_p.getValue("'");
+  double x;
+  double y;
 
-  Double VP;
+  double VP;
   //  cout << "Coeff: " << coeff_p << endl;
   //  cout << "Scaling: " << cosScale_p << endl;
 
-  uInt k;
-  uInt j;
-  for(uInt i=0;i<nSamples;i++) {
+  unsigned int k;
+  unsigned int j;
+  for(unsigned int i=0;i<nSamples;i++) {
     VP = 0.0;    
     for (j=0;j<coeff_p.nelements();j++) {
-      x = cos( cosScale_p(j)*Double(i)/inverseIncrementRadius_p );
+      x = cos( cosScale_p(j)*double(i)/inverseIncrementRadius_p );
       if (x != 0) {
 	y = 1;
 	for (k=0;k<=j;k++) {  // raise x^j power, will handle negatives too
@@ -122,7 +122,7 @@ void PBMath1DCosPoly::fillPBArray()
 //{};
 
 void
-PBMath1DCosPoly::summary(Int nValues)
+PBMath1DCosPoly::summary(int nValues)
 {
   PBMath1D::summary(nValues);
    LogIO os(LogOrigin("PBMath1DCosPoly", "summary"));

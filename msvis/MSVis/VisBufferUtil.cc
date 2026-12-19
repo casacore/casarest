@@ -27,6 +27,7 @@
 //# $Id$
 
 #include <casacore/casa/aips.h>
+#include <string>
 
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -83,7 +84,7 @@ VisBufferUtil::VisBufferUtil(const VisBuffer& vb) {
   MEpoch ep=vb.msColumns().timeMeas()(0);
 
   // The nominal position
-  String observatory;
+  std::string observatory;
   MPosition pos;
   if (vb.msColumns().observation().nrow() > 0) {
     observatory = vb.msColumns().observation().telescopeName()
@@ -111,20 +112,20 @@ void VisBufferUtil::makePSFVisBuffer(VisBuffer& vb) {
   vb.correctedVisibility()=coh;
 }
 
-Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data, 
-					 Cube<Bool>& flag, 
+bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
+					 Cube<bool>& flag,
 					 const VisBuffer& vb,
-					 const Vector<Float>& outFreqGrid, 	
+					 const Vector<float>& outFreqGrid,
 					 const MS::PredefinedColumns whichCol, 
 					 const MFrequency::Types freqFrame,
-					 const InterpolateArray1D<Float,Complex>::InterpolationMethod interpMethod){
+					 const InterpolateArray1D<float,Complex>::InterpolationMethod interpMethod){
 
   Cube<Complex> origdata;
   // Convert the visibility frequency to the frame requested
-  Vector<Double> visFreqD;
+  Vector<double> visFreqD;
   convertFrequency(visFreqD, vb, freqFrame);
   //convert it to Float
-  Vector<Float> visFreq(visFreqD.nelements());
+  Vector<float> visFreq(visFreqD.nelements());
   convertArray(visFreq, visFreqD);
   
   //Assign which column is to be regridded to origdata
@@ -141,13 +142,13 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     throw(AipsError("Don't know which column is being regridded"));
   }
   Cube<Complex> flipdata;
-  Cube<Bool> flipflag;
+  Cube<bool> flipflag;
   //The interpolator interpolates on the 3rd axis only...so need to flip the axes (y,z)
   swapyz(flipflag,vb.flagCube());
   swapyz(flipdata,origdata);
 
   //interpolate the data and the flag to the output frequency grid
-  InterpolateArray1D<Float,Complex>::
+  InterpolateArray1D<float,Complex>::
     interpolate(data,flag, outFreqGrid,visFreq,flipdata,flipflag,interpMethod);
   flipdata.resize();
   //reflip the data and flag to be in the same order as in Visbuffer output
@@ -159,18 +160,18 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
   flag.resize();     
   flag.reference(flipflag);
 
-  return True;
+  return true;
 
 }
 
-void VisBufferUtil::convertFrequency(Vector<Double>& outFreq, 
+void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
 				     const VisBuffer& vb, 
 				     const MFrequency::Types freqFrame){
-   Int spw=vb.spectralWindow();
+   int spw=vb.spectralWindow();
    MFrequency::Types obsMFreqType=(MFrequency::Types)(vb.msColumns().spectralWindow().measFreqRef()(spw));
 
    // The input frequencies (a reference)
-   Vector<Double> inFreq(vb.frequency());
+   Vector<double> inFreq(vb.frequency());
 
    // The output frequencies
    outFreq.resize(inFreq.nelements());
@@ -202,7 +203,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 				    MFrequency::Ref(newMFreqType, mframe_));
 
      // Do the conversion
-     for (uInt k=0; k< inFreq.nelements(); ++k)
+     for (unsigned int k=0; k< inFreq.nelements(); ++k)
        outFreq(k)=toNewFrame(inFreq(k)).getValue().getValue();
      
    }
@@ -213,14 +214,14 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 
  }
 
- void VisBufferUtil::toVelocity(Vector<Double>& outVel, 
+ void VisBufferUtil::toVelocity(Vector<double>& outVel,
 				const VisBuffer& vb, 
 				const MFrequency::Types freqFrame,
 				const MVFrequency restFreq,
 				const MDoppler::Types veldef){
 
    // The input frequencies (a reference)
-   Vector<Double> inFreq(vb.frequency());
+   Vector<double> inFreq(vb.frequency());
 
    // The output velocities
    outVel.resize(inFreq.nelements());
@@ -233,7 +234,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
    mframe_.resetDirection(vb.msColumns().field().phaseDirMeasCol()(vb.fieldId())(IPosition(1,0)));
  
    // The frequency conversion engine:
-   Int spw=vb.spectralWindow();
+   int spw=vb.spectralWindow();
    MFrequency::Types obsMFreqType=(MFrequency::Types)(vb.msColumns().spectralWindow().measFreqRef()(spw));
 
    MFrequency::Types newMFreqType=freqFrame;
@@ -253,7 +254,7 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
      rf=toNewFrame(inFreq(vb.nChannel()/2)).getValue();
 
    // Do the conversions
-   for (uInt k=0; k< inFreq.nelements(); ++k)
+   for (unsigned int k=0; k< inFreq.nelements(); ++k)
      outVel(k)=dopConv(toNewFrame(inFreq(k)).toDoppler(rf)).getValue().get().getValue();
 
  }
@@ -263,19 +264,19 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
  void VisBufferUtil::swapyz(Cube<Complex>& out, const Cube<Complex>& in)
 {
   IPosition inShape=in.shape();
-  uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+  unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
   //resize breaks  references...so out better have the right shape 
   //if references is not to be broken
   if(out.nelements()==0)
     out.resize(nxx,nyy,nzz);
-  Bool deleteIn,deleteOut;
+  bool deleteIn,deleteOut;
   const Complex* pin = in.getStorage(deleteIn);
   Complex* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nzz; ++iz, zOffset+=nxx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
-      for (uInt ix=0; ix<nxx; ++ix){ 
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nzz; ++iz, zOffset+=nxx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<nyy; ++iy, yOffset+=nxx*nzz) {
+      for (unsigned int ix=0; ix<nxx; ++ix){
 	pout[i++] = pin[ix+yOffset];
       }
     }
@@ -285,20 +286,20 @@ void VisBufferUtil::convertFrequency(Vector<Double>& outFreq,
 }
 
 // helper function to swap the y and z axes of a Cube
-void VisBufferUtil::swapyz(Cube<Bool>& out, const Cube<Bool>& in)
+void VisBufferUtil::swapyz(Cube<bool>& out, const Cube<bool>& in)
 {
   IPosition inShape=in.shape();
-  uInt nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
+  unsigned int nxx=inShape(0),nyy=inShape(2),nzz=inShape(1);
   if(out.nelements()==0)
     out.resize(nxx,nyy,nzz);
-  Bool deleteIn,deleteOut;
-  const Bool* pin = in.getStorage(deleteIn);
-  Bool* pout = out.getStorage(deleteOut);
-  uInt i=0, zOffset=0;
-  for (uInt iz=0; iz<nzz; iz++, zOffset+=nxx) {
-    Int yOffset=zOffset;
-    for (uInt iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
-      for (uInt ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
+  bool deleteIn,deleteOut;
+  const bool* pin = in.getStorage(deleteIn);
+  bool* pout = out.getStorage(deleteOut);
+  unsigned int i=0, zOffset=0;
+  for (unsigned int iz=0; iz<nzz; iz++, zOffset+=nxx) {
+    int yOffset=zOffset;
+    for (unsigned int iy=0; iy<nyy; iy++, yOffset+=nxx*nzz) {
+      for (unsigned int ix=0; ix<nxx; ix++) pout[i++] = pin[ix+yOffset];
     }
   }
   out.putStorage(pout,deleteOut);

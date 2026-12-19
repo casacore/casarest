@@ -26,6 +26,8 @@
 //#
 //# $Id$
 #include <msvis/MSVis/VisBuffer.h>
+#include <numbers>
+#include <string>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/measures/Measures/MEpoch.h>
@@ -51,7 +53,7 @@ namespace casacore{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, Bool writeReIm)
+  void storeImg(std::string fileName,ImageInterface<Complex>& theImg, bool writeReIm)
   {
     PagedImage<Complex> ctmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Complex> le(theImg);
@@ -62,35 +64,35 @@ namespace casacore{
 	reName << "re" << fileName;
 	imName << "im" << fileName;
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
-	  LatticeExpr<Float> le(abs(theImg));
+	  PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), reName.str());
+	  LatticeExpr<float> le(abs(theImg));
 	  tmp.copyData(le);
 	}
 	{
-	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
-	  LatticeExpr<Float> le(arg(theImg));
+	  PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), imName.str());
+	  LatticeExpr<float> le(arg(theImg));
 	  tmp.copyData(le);
 	}
       }
   }
   
-  void storeImg(String fileName,ImageInterface<Float>& theImg)
+  void storeImg(std::string fileName,ImageInterface<float>& theImg)
   {
-    PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
+    PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
+    LatticeExpr<float> le(theImg);
     tmp.copyData(le);
   }
 
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<Complex>& theImg)
   {
     PagedImage<Complex> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
-			 const Array<Float>& theImg)
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
+			 const Array<float>& theImg)
   {
-    PagedImage<Float> ctmp(theImg.shape(), coord, fileName);
+    PagedImage<float> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
   //
@@ -104,10 +106,10 @@ namespace casacore{
   // first timestamp of a row corresponding to an unflagged
   // cross-correlation.
   //
-  Double getCurrentTimeStamp(const VisBuffer& vb)
+  double getCurrentTimeStamp(const VisBuffer& vb)
   {
-    Int N=vb.nRow();
-    for(Int i=0;i<N;i++)
+    int N=vb.nRow();
+    for(int i=0;i<N;i++)
       {
 	if ((!vb.flagRow()(i)) && (vb.antenna1()(i) != vb.antenna2()(i)))
 	  return vb.time()(i);
@@ -119,16 +121,16 @@ namespace casacore{
   // Compute the Parallactic Angle for the give VisBuffer
   //
   void getHADec(MeasurementSet& ms, const VisBuffer& vb, 
-		Double& HA, Double& RA, Double& Dec)
+		double& HA, double& RA, double& Dec)
   {
     MEpoch last;
-    Double time = getCurrentTimeStamp(vb);
+    double time = getCurrentTimeStamp(vb);
     
     Unit Second("s"), Day("d");
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
     MPosition pos;
     MSObservationColumns msoc(ms.observation());
-    String ObsName=msoc.telescopeName()(vb.arrayId());
+    std::string ObsName=msoc.telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       throw(AipsError("Observatory position for "+ ObsName + " not found"));
@@ -141,11 +143,11 @@ namespace casacore{
     Dec=vb.direction1()(0).getAngle().getValue()(1);    
 
     last = toLAST(epoch);
-    Double LST   = last.get(Day).getValue();
+    double LST   = last.get(Day).getValue();
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*std::numbers::pi;// Convert to Raidan
 
-    cout << "LST = " << LST << " " << LST/(2*C::pi) << endl;
+    cout << "LST = " << LST << " " << LST/(2*std::numbers::pi) << endl;
     
     HA = LST - RA;
   }
@@ -153,12 +155,12 @@ namespace casacore{
   //---------------------------------------------------------------------
   // Compute the Parallactic Angle for the give VisBuffer
   //
-  Double getPA(const VisBuffer& vb)
+  double getPA(const VisBuffer& vb)
   {
-    Double pa=0;
-    Int n=0;
-    Vector<Float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
-    for (uInt i=0;i<antPA.nelements();i++)
+    double pa=0;
+    int n=0;
+    Vector<float> antPA = vb.feed_pa(getCurrentTimeStamp(vb));
+    for (unsigned int i=0;i<antPA.nelements();i++)
       {
 	if (!vb.msColumns().antenna().flagRow()(i))
 	  {pa += antPA(i); n++;break;}
@@ -174,7 +176,7 @@ namespace casacore{
   //
   // Make stokes axis, given the polarization types.
   //
-  void makeStokesAxis(Int npol_p, Vector<String>& polType, Vector<Int>& whichStokes)
+  void makeStokesAxis(int npol_p, Vector<std::string>& polType, Vector<int>& whichStokes)
   {
     //    Vector<String> polType=msc.feed().polarizationType()(0);
     SkyModel::PolRep polRep_p;
@@ -244,10 +246,10 @@ namespace casacore{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  Bool isVBNaN(const VisBuffer &vb,String& mesg)
+  bool isVBNaN(const VisBuffer &vb,std::string& mesg)
   {
     IPosition ndx(3,0);
-    Int N = vb.nRow();
+    int N = vb.nRow();
     for(ndx(2)=0;ndx(2)<N;ndx(2)++)
       if (std::isnan(vb.modelVisCube()(ndx).real()) ||
 	  std::isnan(vb.modelVisCube()(ndx).imag())
@@ -257,9 +259,9 @@ namespace casacore{
 	  os << ndx(2) << " " << vb.antenna1()(ndx(2)) << "-" << vb.antenna2()(ndx(2)) << " "
 	     << vb.flagCube()(ndx) << " " << vb.flag()(0,ndx(2)) << " " << vb.weight()(ndx(2));
 	  mesg = os.str().c_str();
-	  return True;
+	  return true;
 	}
-    return False;
+    return false;
   }
   //
   //--------------------------------------------------------------------------------------------
@@ -271,21 +273,21 @@ namespace casacore{
   //     (e.g. a change in the parallactic angle)
   
   // return True if a change occurs somewhere in the buffer
-  Bool IChangeDetector::changed(const VisBuffer &vb) const
+  bool IChangeDetector::changed(const VisBuffer &vb) const
   {
-     for (Int i=0;i<vb.nRow();++i)
-          if (changed(vb,i)) return True;
-     return False;
+     for (int i=0;i<vb.nRow();++i)
+          if (changed(vb,i)) return true;
+     return false;
   }
 
   // return True if a change occurs somewhere in the buffer starting from row1
   // up to row2 (row2=-1 means up to the end of the buffer). The row number,
   // where the change occurs is returned in the row2 parameter
-  Bool IChangeDetector::changedBuffer(const VisBuffer &vb, Int row1, 
-		   Int &row2) const
+  bool IChangeDetector::changedBuffer(const VisBuffer &vb, int row1,
+		   int &row2) const
   {
     if (row1<0) row1=0;
-    Int jrow = row2;
+    int jrow = row2;
     if (jrow < 0) jrow = vb.nRow()-1;
     DebugAssert(jrow<vb.nRow(),AipsError);
     
@@ -296,12 +298,12 @@ namespace casacore{
     // first row where the change occured rather than the last unchanged 
     // row as it was for BeamSkyJones::changedBuffer
       
-    for (Int ii=row1;ii<=jrow;++ii)
+    for (int ii=row1;ii<=jrow;++ii)
          if (changed(vb,ii)) {
              row2 = ii;
-             return True;
+             return true;
          }
-    return False;
+    return false;
   }
   
   // a virtual destructor to make the compiler happy
@@ -342,35 +344,35 @@ namespace casacore{
   
   // return True if a change occurs in the given row since the last call 
   // of update
-  Bool ParAngleChangeDetector::changed(const VisBuffer &vb, Int row) 
+  bool ParAngleChangeDetector::changed(const VisBuffer &vb, int row)
 	        const
   {
      if (row<0) row=0;
      //     const Double feed1_pa=vb.feed1_pa()[row];
-     Double feed1_pa=getPA(vb);
+     double feed1_pa=getPA(vb);
      if (abs(feed1_pa-last_pa_p) > pa_tolerance_p) 
        {
 //  	 cout << "Utils: " << feed1_pa*57.295 << " " << last_pa_p*57.295 << " " << abs(feed1_pa-last_pa_p)*57.295 << " " << ttt*57.295 << " " << vb.time()(0)-4.51738e+09 << endl;
-	 return True;
+	 return true;
        }
      //     const Double feed2_pa=vb.feed2_pa()[row];
-     Double feed2_pa = getPA(vb);
+     double feed2_pa = getPA(vb);
      if (abs(feed2_pa-last_pa_p) > pa_tolerance_p) 
        {
 //  	 cout << "Utils: " << feed2_pa*57.295 << " " 
 //  	      << last_pa_p*57.295 << " " 
 //  	      << abs(feed2_pa-last_pa_p)*57.295 << " " << ttt*57.295 << vb.time()(0)-4.51738e+09 <<endl;
-	 return True;
+	 return true;
        }
-     return False;
+     return false;
   }
   
   // start looking for a change from the given row of the VisBuffer
-  void ParAngleChangeDetector::update(const VisBuffer &vb, Int row) 
+  void ParAngleChangeDetector::update(const VisBuffer &vb, int row)
   {
      if (row<0) row=0;
-     const Double feed1_pa=vb.feed1_pa()[row];
-     const Double feed2_pa=vb.feed2_pa()[row];
+     const double feed1_pa=vb.feed1_pa()[row];
+     const double feed2_pa=vb.feed2_pa()[row];
      if (abs(feed1_pa-feed2_pa)>pa_tolerance_p) {
 	 LogIO os;
 	 os<<LogIO::WARN << LogOrigin("ParAngleChangeDetector","update") 
@@ -381,7 +383,7 @@ namespace casacore{
      last_pa_p=(feed1_pa+feed2_pa)/2.;
   }
 
-  Int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, Int whichField)
+  int getPhaseCenter(MeasurementSet& ms, MDirection& dir0, int whichField)
   {
     MSFieldColumns msfc(ms.field());
     if (whichField < 0)
@@ -390,19 +392,19 @@ namespace casacore{
 	//
 	// An array of shape [2,1,1]!
 	//
-	Vector<Int> fieldId;
+	Vector<int> fieldId;
 	fieldId = msr.range(MSS::FIELD_ID).asArrayInt(RecordFieldId(0));
 	
-	Array<Double> phaseDir = msfc.phaseDir().getColumn();
+	Array<double> phaseDir = msfc.phaseDir().getColumn();
 	
 	if (fieldId.nelements() <= 0)
 	  throw(AipsError("getPhaseCenter: No fields found in the selected MS."));
 	
 	IPosition ndx0(3,0,0,0),ndx1(3,1,0,0);
 	
-	Double maxRA, maxDec, RA,Dec,RA0,Dec0, dist0;
+	double maxRA, maxDec, RA,Dec,RA0,Dec0, dist0;
 	maxRA = maxDec=0;
-	for(uInt i=0;i<fieldId.nelements();i++)
+	for(unsigned int i=0;i<fieldId.nelements();i++)
 	  {
 	    RA   = phaseDir(IPosition(3,0,0,fieldId(i)));
 	    Dec  = phaseDir(IPosition(3,1,0,fieldId(i)));
@@ -411,12 +413,12 @@ namespace casacore{
 	RA0=maxRA/fieldId.nelements(); Dec0=maxDec/fieldId.nelements();
 	
 	dist0=10000;
-	Int field0=0;
-	for(uInt i=0;i<fieldId.nelements();i++)
+	int field0=0;
+	for(unsigned int i=0;i<fieldId.nelements();i++)
 	  {
 	    RA   = RA0-phaseDir(IPosition(3,0,0,fieldId(i)));
 	    Dec  = Dec0-phaseDir(IPosition(3,1,0,fieldId(i)));
-	    Double dist=sqrt(RA*RA + Dec*Dec);
+	    double dist=sqrt(RA*RA + Dec*Dec);
 	    if (dist < dist0) {field0=fieldId(i);dist0=dist;};
 	  }
 	dir0=msfc.phaseDirMeasCol()(field0)(IPosition(1,0));
@@ -432,8 +434,8 @@ namespace casacore{
   //
   //------------------------------------------------------------------
   //
-  Bool findMaxAbsLattice(const ImageInterface<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs) 
+  bool findMaxAbsLattice(const ImageInterface<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs)
   {
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
@@ -441,13 +443,13 @@ namespace casacore{
     const IPosition tileShape = lattice.niceCursorShape();
     TiledLineStepper ls(lattice.shape(), tileShape, 0);
     {
-      RO_LatticeIterator<Float> li(lattice, ls);
+      RO_LatticeIterator<float> li(lattice, ls);
       for(li.reset();!li.atEnd();li++)
 	{
 	  IPosition posMax=li.position();
 	  IPosition posMin=li.position();
-	  Float maxVal=0.0;
-	  Float minVal=0.0;
+	  float maxVal=0.0;
+	  float minVal=0.0;
 	  
 	  minMax(minVal, maxVal, posMin, posMax, li.cursor());
 	  if((maxVal)>(maxAbs)) 
@@ -459,20 +461,20 @@ namespace casacore{
 	}
     }
 
-    return True;
+    return true;
   };
   //
   //------------------------------------------------------------------
   //
-  Bool findMaxAbsLattice(const ImageInterface<Float>& masklat,
-			 const Lattice<Float>& lattice,
-			 Float& maxAbs,IPosition& posMaxAbs, 
-			 Bool flip)
+  bool findMaxAbsLattice(const ImageInterface<float>& masklat,
+			 const Lattice<float>& lattice,
+			 float& maxAbs,IPosition& posMaxAbs,
+			 bool flip)
   {
     
     AlwaysAssert(masklat.shape()==lattice.shape(), AipsError);
 
-    Array<Float> msk;
+    Array<float> msk;
   
     posMaxAbs = IPosition(lattice.shape().nelements(), 0);
     maxAbs=0.0;
@@ -481,17 +483,17 @@ namespace casacore{
     TiledLineStepper ls(lattice.shape(), tileShape, 0);
     TiledLineStepper lsm(masklat.shape(), tileShape, 0);
     {
-      RO_LatticeIterator<Float> li(lattice, ls);
-      RO_LatticeIterator<Float> lim(masklat, lsm);
+      RO_LatticeIterator<float> li(lattice, ls);
+      RO_LatticeIterator<float> lim(masklat, lsm);
       for(li.reset(),lim.reset();!li.atEnd();li++,lim++) 
 	{
 	  IPosition posMax=li.position();
 	  IPosition posMin=li.position();
-	  Float maxVal=0.0;
-	  Float minVal=0.0;
+	  float maxVal=0.0;
+	  float minVal=0.0;
 	  
 	  msk = lim.cursor();
-	  if(flip) msk = (Float)1.0 - msk;
+	  if(flip) msk = (float)1.0 - msk;
 	  
 	  //minMaxMasked(minVal, maxVal, posMin, posMax, li.cursor(),lim.cursor());
 	  minMaxMasked(minVal, maxVal, posMin, posMax, li.cursor(),msk);
@@ -506,7 +508,7 @@ namespace casacore{
 	}
     }
 
-    return True;
+    return true;
   }
   //
   //---------------------------------------------------------------
@@ -520,9 +522,9 @@ namespace casacore{
   void SynthesisUtils::rotateComplexArray(LogIO& logio, Array<Complex>& inArray, 
 					  CoordinateSystem& inCS,
 					  Array<Complex>& outArray,
-					  Double dAngleRad,
-					  String interpMethod,
-					  Bool modifyInCS)
+					  double dAngleRad,
+					  std::string interpMethod,
+					  bool modifyInCS)
   {
 //     logio << LogOrigin("SynthesisUtils", "rotateComplexArray")
 // 	  << "Rotating CF using " << interpMethod << " interpolation." 
@@ -539,24 +541,24 @@ namespace casacore{
     //
     // Re-grid inImage onto outImage
     //
-    Vector<Int> pixelAxes;
-    Int coordInd = -1;
+    Vector<int> pixelAxes;
+    int coordInd = -1;
     // Extract LINRAR coords from inCS.
     // Extract axes2
 
     if(modifyInCS){
-      Vector<Double> refPix = inCS.referencePixel();
+      Vector<double> refPix = inCS.referencePixel();
       refPix(0) = (inArray.shape()(0)+1)/2;
       refPix(1) = (inArray.shape()(1)+1)/2;
       inCS.setReferencePixel(refPix);
     }
 
     coordInd = inCS.findCoordinate(Coordinate::LINEAR);
-    Bool haveLinear = True;
+    bool haveLinear = true;
 
     if(coordInd == -1){ // no linear coordinate found, look for DIRECTION instead
       coordInd = inCS.findCoordinate(Coordinate::DIRECTION);
-      haveLinear = False;
+      haveLinear = false;
     }
 
     pixelAxes=inCS.pixelAxes(coordInd);
@@ -567,8 +569,8 @@ namespace casacore{
 
     CoordinateSystem outCS(inCS);
 
-    Matrix<Double> xf = outCS.coordinate(coordInd).linearTransform();
-    Matrix<Double> rotm(2,2);
+    Matrix<double> xf = outCS.coordinate(coordInd).linearTransform();
+    Matrix<double> rotm(2,2);
     rotm(0,0) = cos(dAngleRad); rotm(0,1) = sin(dAngleRad);
     rotm(1,0) = -rotm(0,1);     rotm(1,1) = rotm(0,0);
 
@@ -578,7 +580,7 @@ namespace casacore{
     // rotm(1,0) = -s; rotm(1,1) = c;
 
     // Create new linear transform matrix
-    Matrix<Double> xform(2,2);
+    Matrix<double> xform(2,2);
     xform(0,0) = rotm(0,0)*xf(0,0)+rotm(0,1)*xf(1,0);
     xform(0,1) = rotm(0,0)*xf(0,1)+rotm(0,1)*xf(1,1);
     xform(1,0) = rotm(1,0)*xf(0,0)+rotm(1,1)*xf(1,0);
@@ -602,14 +604,14 @@ namespace casacore{
     //
     //    TempImage<Complex> inImage(inArray.shape(), inCS);
     {
-      TempImage<Float> inImage(inArray.shape(),inCS);
-      TempImage<Float> outImage(outArray.shape(), outCS);
-      ImageRegrid<Float> ir;
+      TempImage<float> inImage(inArray.shape(),inCS);
+      TempImage<float> outImage(outArray.shape(), outCS);
+      ImageRegrid<float> ir;
       Interpolate2D::Method interpolationMethod = Interpolate2D::stringToMethod(interpMethod);
       //------------------------------------------------------------------------
       // Rotated the real part
       //
-      inImage.copyData(LatticeExpr<Float>(real(ArrayLattice<Complex>(inArray))));
+      inImage.copyData(LatticeExpr<float>(real(ArrayLattice<Complex>(inArray))));
       outImage.set(0.0);
 
       ir.regrid(outImage, interpolationMethod, axes2, inImage);
@@ -617,7 +619,7 @@ namespace casacore{
       //------------------------------------------------------------------------
       // Rotated the imaginary part
       //
-      inImage.copyData(LatticeExpr<Float>(imag(ArrayLattice<Complex>(inArray))));
+      inImage.copyData(LatticeExpr<float>(imag(ArrayLattice<Complex>(inArray))));
       outImage.set(0.0);
 
       ir.regrid(outImage, interpolationMethod, axes2, inImage);
@@ -628,20 +630,20 @@ namespace casacore{
   //---------------------------------------------------------------
   //
   void SynthesisUtils::findLatticeMax(const ImageInterface<Complex>& lattice,
-				      Vector<Float>& maxAbs,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -662,20 +664,20 @@ namespace casacore{
   //---------------------------------------------------------------
   //
   void SynthesisUtils::findLatticeMax(const Array<Complex>& lattice,
-				      Vector<Float>& maxAbs,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -695,21 +697,21 @@ namespace casacore{
   //
   //---------------------------------------------------------------
   //
-  void SynthesisUtils::findLatticeMax(const ImageInterface<Float>& lattice,
-				      Vector<Float>& maxAbs,
+  void SynthesisUtils::findLatticeMax(const ImageInterface<float>& lattice,
+				      Vector<float>& maxAbs,
 				      Vector<IPosition>& posMaxAbs) 
   {
     IPosition lshape(lattice.shape());
     IPosition ndx(lshape);
-    Int nPol=lshape(2);
+    int nPol=lshape(2);
     posMaxAbs.resize(nPol);
-    for(Int i=0;i<nPol;i++)
+    for(int i=0;i<nPol;i++)
       posMaxAbs(i)=IPosition(lattice.shape().nelements(), 0);
     maxAbs.resize(nPol);
     ndx=0;
     
-    for(Int s2=0;s2<lshape(2);s2++)
-      for(Int s3=0;s3<lshape(3);s3++)
+    for(int s2=0;s2<lshape(2);s2++)
+      for(int s3=0;s3<lshape(3);s3++)
 	{
 	  ndx(2) = s2; ndx(3)=s3;
 	  {
@@ -736,9 +738,9 @@ namespace casacore{
   {
     stringstream defaultStr;
     defaultStr << defaultVal;
-    Int val;
-    uInt handle = Aipsrc::registerRC(name, defaultStr.str().c_str());    
-    String strVal = Aipsrc::get(handle);
+    int val;
+    unsigned int handle = Aipsrc::registerRC(name, defaultStr.str().c_str());
+    std::string strVal = Aipsrc::get(handle);
     stringstream toT(strVal);
     toT >> val;
     // Looks like Aipsrc did not find the named variable.  See if an
@@ -755,5 +757,5 @@ namespace casacore{
     return val;
   }
   template 
-  Int SynthesisUtils::getenv(const char *name, const Int defaultVal);
+  int SynthesisUtils::getenv(const char *name, const int defaultVal);
 } // namespace casa

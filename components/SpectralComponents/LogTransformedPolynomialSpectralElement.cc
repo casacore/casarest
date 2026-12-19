@@ -26,18 +26,20 @@
 //# $Id: SpectralElement.cc 21024 2011-03-01 11:46:18Z gervandiepen $
 
 #include <components/SpectralComponents/LogTransformedPolynomialSpectralElement.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 
 #include <casacore/casa/iostream.h>
 #include <casacore/casa/Utilities/Assert.h>
 
-#define _ORIGIN  String("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + String::toString(__LINE__) + ": "
+#define _ORIGIN  std::string("LogTransformedPolynomialSpectralElement::") + __FUNCTION__ + ":" + casacore::ValueToString(__LINE__) + ": "
 
 
 namespace casacore { //# NAMESPACE CASACORE - BEGIN
 
 
 LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement(
-	uInt order
+	unsigned int order
 ) : PolynomialSpectralElement(order) {
 	ThrowIf(
 		order == 0,
@@ -47,7 +49,7 @@ LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement
 }
 
 LogTransformedPolynomialSpectralElement::LogTransformedPolynomialSpectralElement(
-	const Vector<Double>& param
+	const Vector<double>& param
 ) : PolynomialSpectralElement(param) {
 	set(param);
 	_setType(SpectralElement::LOGTRANSPOLY);
@@ -76,13 +78,13 @@ ostream &operator<<(
 	ostream &os, const LogTransformedPolynomialSpectralElement &elem
 ) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
-	uInt degree = elem.getDegree();
+	unsigned int degree = elem.getDegree();
     os << "  Degree:    " << degree << endl;
     os << "  Function: ln(y) = ln(c0) ";
-    ostringstream ss;
-    Vector<Double> c = elem.get();
+    std::ostringstream ss;
+    Vector<double> c = elem.get();
     ss << "c0: " << exp(c[0]) << endl;
-    for (uInt i=1; i<=degree; i++) {
+    for (unsigned int i=1; i<=degree; i++) {
     	os << " + c" << i << "*ln(x)";
     	if (i > 1) {
     		os << "**" << i;

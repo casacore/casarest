@@ -41,8 +41,8 @@ namespace casacore { //# NAMESPACE CASACORE - BEGIN
 PBMath1DAiry::PBMath1DAiry(Quantity dishDiam, Quantity blockedDiam,
 			   Quantity maxRad, Quantity refFreq, 
 			   BeamSquint squint,
-			   Bool useSymmetricBeam) :
-  PBMath1D(maxRad, refFreq, True, squint, useSymmetricBeam),
+			   bool useSymmetricBeam) :
+  PBMath1D(maxRad, refFreq, true, squint, useSymmetricBeam),
   dishDiam_p(dishDiam),  
   blockedDiam_p(blockedDiam)
 {
@@ -76,20 +76,20 @@ void PBMath1DAiry::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DAiry", "fillPBArray"));
-  uInt nSamples=10000;
+  unsigned int nSamples=10000;
   vp_p.resize(nSamples);
 
-  inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
+  inverseIncrementRadius_p=double(nSamples-1)/maximumRadius_p.getValue("'");
   
   // This scales the maximum radius from arcminutes on the sky at
   // 1 GHz for a 24.5 m unblocked aperture to the J1 Bessel function
   // coordinates (7.016 at the 2ns null).
-  Double dimensionless_maxRad = maximumRadius_p.getValue("'") * 
+  double dimensionless_maxRad = maximumRadius_p.getValue("'") *
     7.016/(1.566*60.) * dishDiam_p.getValue("m") / 24.5;  
-  Double dimensionless_iiR = Double(nSamples-1)/dimensionless_maxRad;
-  Double x;
-  Double bd;
-  uInt i;
+  double dimensionless_iiR = double(nSamples-1)/dimensionless_maxRad;
+  double x;
+  double bd;
+  unsigned int i;
   bd = blockedDiam_p.getValue("m");
   if (bd == 0.0) {
     vp_p(0) = 1.0;
@@ -98,9 +98,9 @@ void PBMath1DAiry::fillPBArray()
       vp_p(i) = 2.0 * j1(x)/x;
     }
   } else {
-    Double areaRatio = square( dishDiam_p.getValue("m")/ blockedDiam_p.getValue("m") );
-    Double areaNorm = areaRatio - 1.0;
-    Double lengthRatio = dishDiam_p.getValue("m")/ blockedDiam_p.getValue("m");
+    double areaRatio = square( dishDiam_p.getValue("m")/ blockedDiam_p.getValue("m") );
+    double areaNorm = areaRatio - 1.0;
+    double lengthRatio = dishDiam_p.getValue("m")/ blockedDiam_p.getValue("m");
     vp_p(0) = 1.0;
     //    cout << " areaRat = " << areaRatio << endl;
     //    cout << " areaNrom = " << areaNorm << endl;
@@ -118,7 +118,7 @@ void PBMath1DAiry::fillPBArray()
 //{};
 
 void
-PBMath1DAiry::summary(Int nValues)
+PBMath1DAiry::summary(int nValues)
 {
   PBMath1D::summary(nValues);
    LogIO os(LogOrigin("PBMath1DAiry", "summary"));

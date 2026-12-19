@@ -58,16 +58,16 @@ namespace casacore{
       }
   };
   
-  void CFStore::resize(Int nw,  Bool retainValues)
+  void CFStore::resize(int nw,  bool retainValues)
   {
     xSupport.resize(nw,retainValues); ySupport.resize(nw,retainValues);
     sampling.resize(1);
   }
-  void CFStore::resize(IPosition imShape, Bool retainValues)
+  void CFStore::resize(IPosition imShape, bool retainValues)
   {
     if (imShape.nelements() > CFDefs::NWPOS)
       resize(imShape(CFDefs::NWPOS), retainValues);
-    if ((imShape.nelements() > 0) && (!data.null()))
+    if ((imShape.nelements() > 0) && (data != nullptr))
       data->resize(imShape,retainValues);
   }
 } // end casa namespace

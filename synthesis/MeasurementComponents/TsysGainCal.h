@@ -29,6 +29,7 @@
 #define SYNTHESIS_TSYSGAINCAL_H
 
 #include <casacore/casa/aips.h>
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
@@ -52,7 +53,7 @@ public:
 
   // Constructor
   StandardTsys(VisSet& vs);
-  StandardTsys(const Int& nAnt);
+  StandardTsys(const int& nAnt);
 
   virtual ~StandardTsys();
 
@@ -60,8 +61,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string (ditto)
-  virtual String typeName()     { return "B TSYS"; };
-  virtual String longTypeName() { return "B TSYS (freq-dep Tsys)"; };
+  virtual std::string typeName()     { return "B TSYS"; };
+  virtual std::string longTypeName() { return "B TSYS (freq-dep Tsys)"; };
 
   // Local setSpecify
   using BJones::setSpecify;
@@ -71,17 +72,17 @@ public:
   virtual void specify(const Record& specify);
 
   // In general, we are freq-dep
-  virtual Bool freqDepPar() { return True; };
+  virtual bool freqDepPar() { return true; };
 
 
 protected:
 
   // The Jones matrix elements are not the parameters
   //  ( j = sqrt(p) )
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   // Invert doInv for Tsys corrections
-  virtual void syncJones(const Bool& doInv) { BJones::syncJones(!doInv); };
+  virtual void syncJones(const bool& doInv) { BJones::syncJones(!doInv); };
   
   // Calculate Jones matrix elements from Tsys (j = sqrt(p) )
   virtual void calcAllJones();
@@ -89,7 +90,7 @@ protected:
 private:
 
   // The name of the SYSCAL table
-  String sysCalTabName_;
+  std::string sysCalTabName_;
 
   // <nothing>
 
@@ -107,7 +108,7 @@ public:
 
   // Constructor
   EVLAGainTsys(VisSet& vs);
-  EVLAGainTsys(const Int& nAnt);
+  EVLAGainTsys(const int& nAnt);
 
   virtual ~EVLAGainTsys();
 
@@ -115,8 +116,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string (ditto)
-  virtual String typeName()     { return "G EVLAGAIN"; };
-  virtual String longTypeName() { return "G EVLAGAIN (Switched-power gain)"; };
+  virtual std::string typeName()     { return "G EVLAGAIN"; };
+  virtual std::string longTypeName() { return "G EVLAGAIN (Switched-power gain)"; };
 
   // Local setSpecify
   using GJones::setSpecify;
@@ -126,16 +127,16 @@ public:
   virtual void specify(const Record& specify);
 
   // In general, we are freq-dep
-  virtual Bool freqDepPar() { return False; };
+  virtual bool freqDepPar() { return false; };
 
 
 protected:
 
   // There are 4 parameters (Gain and Tsys for each pol)
-  virtual Int nPar() { return 4; };  
+  virtual int nPar() { return 4; };
 
   // The parameter array is not (just) the Jones matrix element array
-  virtual Bool trivialJonesElem() { return False; };
+  virtual bool trivialJonesElem() { return false; };
 
   
   // Calculate Jones matrix elements (slice out the gains)
@@ -152,10 +153,10 @@ private:
   void fillTcals();
 
   // The name of the SYSCAL table
-  String sysPowTabName_,calDevTabName_;
+  std::string sysPowTabName_,calDevTabName_;
 
   // Tcal storage
-  Cube<Float> tcals_;
+  Cube<float> tcals_;
 
 };
 
