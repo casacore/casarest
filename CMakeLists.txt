@@ -44,8 +44,8 @@ endif(HDF5_ROOT_DIR)
 
 # project version
 set( ${PROJECT_NAME}_MAJOR_VERSION 1 )
-set( ${PROJECT_NAME}_MINOR_VERSION 9 )
-set( ${PROJECT_NAME}_PATCH_LEVEL 1 )
+set( ${PROJECT_NAME}_MINOR_VERSION 10 )
+set( ${PROJECT_NAME}_PATCH_LEVEL 2 )
 
 if (UseCasaNamespace)
     add_definitions (-DUseCasaNamespace)
@@ -110,6 +110,16 @@ add_subdirectory(components)
 add_subdirectory(msvis)
 add_subdirectory(calibration)
 add_subdirectory(synthesis)
+
+# There is no guarantee that the ABI stays the same between minor versions,
+# so the minor version is part of the SOVERSION.
+set( LIB_SOVERSION ${${PROJECT_NAME}_MAJOR_VERSION}.${${PROJECT_NAME}_MINOR_VERSION} )
+set_target_properties(casa_components casa_msvis casa_calibration casa_synthesis
+    PROPERTIES
+        VERSION ${LIB_SOVERSION}.${${PROJECT_NAME}_PATCH_LEVEL}
+        SOVERSION ${LIB_SOVERSION}
+)
+
 if(BUILD_ALL)
 ##    message(STATUS "  Also building flagging and simulators")
     message(STATUS "  flagging and simulators are currently not buildable")
